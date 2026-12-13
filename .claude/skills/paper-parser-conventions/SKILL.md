@@ -1,0 +1,85 @@
+---
+name: paper-parser-conventions
+description: Use when writing, testing or reviewing code in paper-parser, the LaTeXML-HTML-to-Markdown library - where code goes, how to add a conversion rule, unit and snapshot tests, the arXiv download layer, the optional svg extra, the output contract, version bumps and releases. Takes precedence over python-library-conventions and python-house-style where they conflict.
+---
+
+# paper-parser Conventions
+
+Project-specific rules only. `AGENTS.md` overrides this skill; for everything not covered here, follow the `python-library-conventions` and `python-house-style` skills.
+
+## Toolchain
+
+- Python 3.13 only: `requires-python = ">=3.13"`, `.python-version`, and the version mypy checks against.
+- Full gate: `bash scripts/check.sh`.
+- Deviations from the house style:
+  - ruff RUF001-003 are off project-wide, because conversion rules match real Unicode punctuation (bullets, dashes);
+  - no pytest-xdist: the suite is small.
+
+## Layout
+
+```text
+src/paper_parser/
+├── __init__.py      # the public API: imports, __all__, __version__
+├── py.typed
+└── _*.py            # private modules
+tests/
+├── test_public_api.py   # pins __all__
+├── test_<module>.py     # unit tests, one file per private module
+├── fixtures/            # small HTML snippets used by unit tests
+├── test_snapshots.py    # whole-paper snapshots: each case's output.md
+├── snapshots/
+│   ├── SOURCES.md       # provenance, license and coverage of every case
+│   └── <case>/          # input.html, output.md
+```
+
+The converter is planned as private modules that import one way: `_dom.py` (class lookup, page chrome to strip, the base URL) → `_images.py` → `_inline.py` (emphasis, code, links, math, notes, captions) → `_tables.py` and `_listings.py` → `_blocks.py` (the document walk) → `_convert.py` (`convert` itself). Any of them may import `_equations.py` (math), `_svg.py` (inline SVG sanitising and rasterising) and `_text.py` (whitespace and Markdown normalising, code fences). The arXiv layer comes after the converter, as `_arxiv.py`. Converter modules never import `_arxiv.py`.
+
+## Adding or changing a conversion rule
+
+1. Find the LaTeXML structure (classes, nesting) in at least one real paper, and name that paper (arXiv id) in the comment.
+2. Put class sets and regexes in module constants, with a comment that shows the real text they match.
+3. Write a unit test first, using a trimmed real snippet, and watch it fail.
+4. Run the snapshot tests and regenerate the snapshots. Every changed line of an `output.md` is an output change: the commit that makes it explains it, then follow "Output contract" below.
+5. Never special-case one paper or one caller.
+
+## Snapshot tests
+
+- A snapshot records the converter's current output for one real paper. It does not claim the output is correct; it makes every change visible: each commit that changes output shows, in its diff of `output.md`, exactly what changed on real papers.
+- A case directory is named after the arXiv id with its version, e.g. `2112.12750v1`.
+- Each case converts `input.html` with `base_url` set to the page's own URL, `https://arxiv.org/html/<case>` unless the case holds a `base_url.txt` (an ar5iv page, for example), and SVG rendering off (rasterised PNG bytes depend on the PyMuPDF version), then compares the result byte for byte with `output.md`. A mismatch shows a unified diff. A case missing either file fails.
+- `pytest --update-snapshots` rewrites `output.md`. It refuses to run when `CI` is set. Run it in the same commit as the code change, so that commit's diff shows the change on every paper.
+- Unit tests pin intended behaviour; snapshots show every change. A fix needs a unit test even when a snapshot already shows it.
+- Cases are chosen for the LaTeXML structures they cover, not for their topic, and so that every conversion rule changes at least one snapshot. `SOURCES.md` says what each case covers, and which structures and rules no case shows yet. A new case must add coverage. ar5iv pages are LaTeXML output too and are covered the same way.
+
+## Test fixtures and licensing
+
+- Commit only synthetic snippets, or real text under CC BY, CC BY-SA, CC0 or public domain.
+- Record every snapshot case in `tests/snapshots/SOURCES.md`: URL, version, license, retrieval date, LaTeXML version, trimmed or not.
+
+## The arXiv layer
+
+- Standard library only (`urllib.request`): no HTTP client dependency. It is the only module that may use the network.
+- Accept the usual id forms (new-style `2305.18290`, with or without `vN`, the `arXiv:` prefix, old-style `hep-th/9711200`, abs/html/pdf links) and reject anything else with an error that names the input.
+- Try `https://arxiv.org/html/<id>[vN]`, then `https://ar5iv.labs.arxiv.org/html/<id>[vN]`. Never fall back to PDF. When neither has the paper, raise one specific error that names the id and the URLs tried.
+- A request without a version returns the latest version directly, without a redirect: read the version from the page and report it with the result.
+- Convert with `base_url` set to the final URL of the page actually fetched, so relative image links resolve.
+- Set a timeout on every request and send a descriptive User-Agent. No automatic retry loops; callers that fetch many papers space out their own requests.
+- Tests pass a fake transport; no test ever reaches the network.
+
+## The svg extra
+
+- PyMuPDF is imported only inside the function that rasterises. Without it, the package still imports and converts; asking for SVG rendering raises an error that names `paper-parser[svg]`.
+- Test the missing-extra path by making the import fail (`monkeypatch.setitem(sys.modules, "pymupdf", None)`), not with a second environment.
+
+## Output contract
+
+- The "Output contract" section of `README.md` is the source of truth. Any change to the documented output is an output change.
+- No caller-specific text, URLs or language in the output. A marker for something not rendered is a fixed English string documented in the README; callers translate or rewrite it themselves.
+- Until the first release tag, `[Unreleased]` describes the package as it stands. Revising behaviour that was never released updates those entries; it adds no Changed, Fixed or Breaking entry.
+- After the first release, pick the version bump with the table in `python-library-conventions`. While on 0.y, a structural change is a minor bump flagged **Breaking** in the CHANGELOG.
+- After the first release, every output change gets a CHANGELOG entry with a short before -> after example.
+
+## Release
+
+1. In one commit `chore(release): vX.Y.Z`: rename `[Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD`, bump `project.version`, run `uv lock`.
+2. Tag `vX.Y.Z` on that commit. Tagging and pushing need the user's confirmation.

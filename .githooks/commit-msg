@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Reject Claude/AI attribution in commit messages: history carries only the author's own name.
+# Enable once per clone:  git config core.hooksPath .githooks
+set -euo pipefail
+
+if grep -inE '^co-authored-by:.*(claude|anthropic)|generated with \[claude code\]' "$1" >&2; then
+  echo "commit-msg: remove the Claude attribution line(s) above and commit again" >&2
+  exit 1
+fi

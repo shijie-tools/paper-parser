@@ -1,0 +1,4 @@
+* text=auto eol=lf
+
+# Snapshot inputs and outputs are compared byte for byte: never convert line endings.
+tests/snapshots/** -text
