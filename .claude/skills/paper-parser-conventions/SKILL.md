@@ -59,12 +59,13 @@ The converter is planned as private modules that import one way: `_dom.py` (clas
 ## The arXiv layer
 
 - Standard library only (`urllib.request`): no HTTP client dependency. It is the only module that may use the network.
-- Accept the usual id forms (new-style `2305.18290`, with or without `vN`, the `arXiv:` prefix, old-style `hep-th/9711200`, abs/html/pdf links) and reject anything else with an error that names the input.
-- Try `https://arxiv.org/html/<id>[vN]`, then `https://ar5iv.labs.arxiv.org/html/<id>[vN]`. Never fall back to PDF. When neither has the paper, raise one specific error that names the id and the URLs tried.
-- A request without a version returns the latest version directly, without a redirect: read the version from the page and report it with the result.
+- Accept exactly two id forms, matched on the string as given: new-style `2305.18290` and `2305.18290v3`. Reject anything else (the `arXiv:` prefix, old-style ids, links, surrounding whitespace, `v0`) with `InvalidArxivId` naming the input, before any request.
+- Try `https://arxiv.org/html/<id>` first. A request without a version returns the latest version directly, without a redirect: read the version from the page's watermark stamp and report it with the result; without a stamp, report the id as requested.
+- Fall back to `https://ar5iv.labs.arxiv.org/html/<id>` only when arxiv.org answers 404 and the id has no version. ar5iv ignores the version in its URL (every version, even a nonexistent one, gets the same page) and states none on the page, so it cannot answer for a particular version. ar5iv lacks a paper when it answers 404, redirects away from its `/html/` path, or shows its "No content available" page.
+- Never fall back to PDF. When neither site has the paper, raise `ArxivHtmlNotFound` naming the id and every URL tried. Any other failure (timeout, network error, another HTTP status, an undecodable body) raises `ArxivError` naming the URL, chained to the cause, and does not fall back.
 - Convert with `base_url` set to the final URL of the page actually fetched, so relative image links resolve.
-- Set a timeout on every request and send a descriptive User-Agent. No automatic retry loops; callers that fetch many papers space out their own requests.
-- Tests pass a fake transport; no test ever reaches the network.
+- Set a timeout on every request and send `User-Agent: paper-parser/<version>`. No retries, no rate limiting; callers that fetch many papers space out their own requests.
+- All network access goes through one private function, `_fetch`. Tests patch it with a fake that records its calls, and test `_fetch` itself by patching `urllib.request.urlopen`; no test ever reaches the network.
 
 ## The svg extra
 

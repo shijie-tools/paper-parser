@@ -4,7 +4,7 @@ Convert LaTeXML-generated paper HTML (arXiv HTML, ar5iv) into clean Markdown: he
 
 Give it either an HTML string or an arXiv id. For an id, it downloads the paper's HTML from arxiv.org/html, falling back to ar5iv; the converter itself never touches the network. It does not read PDFs or store files: it returns text (and figure bytes when asked).
 
-**Status:** 0.1.0 is in development. The converter lands first, then the arXiv id input. The public API and the output contract below are filled in as they land.
+**Status:** 0.1.0 is in development; nothing is released yet.
 
 ## Install
 
@@ -49,6 +49,51 @@ A frozen dataclass:
 
 - `markdown: str`: the Markdown described in "Output contract" below.
 - `figures: Mapping[str, bytes]`: the PNG bytes of each rasterised inline SVG figure, keyed by the filename its link uses. Empty unless `render_svg=True`.
+
+### `convert_arxiv(paper, *, render_svg=False, figure_prefix="", timeout=30.0) -> ArxivConversion`
+
+Downloads one paper's HTML by arXiv id and converts it with `convert`. This is the only part of the package that uses the network.
+
+```python
+from paper_parser import convert_arxiv
+
+result = convert_arxiv("2305.18290")
+result.arxiv_id  # "2305.18290v3": the version the page states
+result.url  # "https://arxiv.org/html/2305.18290": the page fetched
+result.markdown
+```
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `paper` | | A new-style arXiv id, `2305.18290` or `2305.18290v3`, matched exactly as given. Anything else raises `InvalidArxivId` before any request: the `arXiv:` prefix, old-style ids such as `hep-th/9711200`, links, surrounding whitespace, `v0`. |
+| `render_svg` | `False` | As for `convert`. With `True` and PyMuPDF not installed, `ImportError` is raised before any request. |
+| `figure_prefix` | `""` | As for `convert`. |
+| `timeout` | `30.0` | Seconds to wait on each request. |
+
+Where it looks, in order:
+
+1. `https://arxiv.org/html/<paper>`. Without a version, arXiv serves the latest one; `arxiv_id` is then read from the version stamp on the page (`arXiv:2305.18290v3 [cs.LG] ...`), or is the id as given when the page has no stamp for that paper.
+2. `https://ar5iv.labs.arxiv.org/html/<paper>`, only when arxiv.org answers 404 and `paper` has no version. ar5iv ignores the version in its URL and states none on its pages, so it cannot answer for a particular version: a versioned id is looked up on arxiv.org only. A page from ar5iv gives `arxiv_id` without a version. ar5iv has no paper when it answers 404, redirects away from its `/html/` pages (to the abstract page), or shows its "No content available" page.
+
+It never falls back to the PDF. The page is converted with `base_url` set to its final URL after redirects, which is also `ArxivConversion.url`, so relative image links resolve against it.
+
+Each request sends `User-Agent: paper-parser/<version>` and nothing about the caller. There are no retries and no rate limiting: a caller that fetches many papers should space its requests at least 3 seconds apart.
+
+### `ArxivConversion`
+
+A frozen dataclass:
+
+- `markdown: str` and `figures: Mapping[str, bytes]`: as in `Conversion`.
+- `arxiv_id: str`: the id of the paper converted, with its version when known (see above).
+- `url: str`: the final URL of the page fetched, after redirects.
+
+### Errors
+
+- `ArxivError(Exception)`: the base class. Raised as such for any failure other than the two below: a timeout, a network error, an HTTP error other than 404 (5xx, 403 and so on), or a body that cannot be decoded. It names the URL and the cause, and chains the original exception (`__cause__`). Such a failure on arxiv.org is raised at once; it does not fall back to ar5iv.
+- `InvalidArxivId(ArxivError, ValueError)`: `paper` is not one of the two accepted id forms. The message names the input.
+- `ArxivHtmlNotFound(ArxivError)`: neither site has HTML for the paper. The message names the id and every URL tried.
+
+Pages are decoded with the charset their `Content-Type` names, else as UTF-8.
 
 ## Output contract
 
