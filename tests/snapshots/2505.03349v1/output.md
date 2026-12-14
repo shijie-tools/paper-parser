@@ -165,6 +165,8 @@ In this phase, we insert idle intervals that will be filled with a number of typ
 
 Stochastic schedule $\mbox{${\mathcal{S}}$}^{1}$: For $J$, let $S_{J}^{1}=S_{J}$ if $S_{J}<p_{1}$, and $S_{J}^{1}=S_{J}+3(1+\varepsilon)\varepsilon p_{1}$ otherwise. Every job is started on the same machine as in ${\mathcal{S}}$.
 
+*[Inline SVG figure not rendered]*
+
 **Figure 1:** A specific machine under schedules ${\mathcal{S}}$ and $\mbox{${\mathcal{S}}$}^{1}$ respectively. Blue jobs have length $p_{1}$, red jobs have length $p_{2}$, and the little circles denote zero length jobs. Note that the order of circles does not matter because we are depicting a schedule, not a policy. In our figures, $\varepsilon=1/8$, and $p_{2}=p_{1}/80$.
 
 For a particular machine, $\mbox{${\mathcal{S}}$}^{1}$ is shown in Figure 1. Note that $\mbox{${\mathcal{S}}$}^{1}$ has an idle-time interval on every machine $i$, from the first completion time at or after time $p_{1}$ on that machine, called $C_{i}^{+}$ in the following, until time $S_{i}^{+}:=C_{i}^{+}+3(1+\varepsilon)\varepsilon p_{1}$. If on some machine $i$ no job ends after time $p_{1}$, there is no reserved idle interval necessary, and one may think of $C_{i}^{+}=\infty$. The following lemma is straightforward.
@@ -178,6 +180,8 @@ Stochastic schedule $S^{1}$ is feasible, there exists a policy $\Pi^{1}$ such th
 In this phase, we transform $\mbox{${\mathcal{S}}$}^{1}$ into $\mbox{${\mathcal{S}}$}^{2}$ by partially filling the newly created idle intervals $[C_{i}^{+},S_{i}^{+})$ with jobs of type $2$ of a specific total volume. This results in a policy that, after some specific time point, has an information surplus regarding the realizations of such jobs, which in turn will allow us to “rearrange” some jobs later.
 
 Stochastic schedule $\mbox{${\mathcal{S}}$}^{2}$: For each machine $i$, copy $\mbox{${\mathcal{S}}$}^{1}$ up to time $C_{i}^{+}$. If $C_{i}^{+}<\infty$, reserve $(\lfloor\frac{\varepsilon p_{1}}{p_{2}}\rfloor+1)$ consecutive *type $2$-spaces* in the interval $[C_{i}^{+}+(1+\varepsilon)\varepsilon p_{1},C_{i}^{+}+(1+\varepsilon)\varepsilon p_{1}+(\lfloor\frac{\varepsilon p_{1}}{p_{2}}\rfloor+1)p_{2})$ on machine $i$. Now suppose $\Pi^{1}$ starts job $J$ on machine $i$ at time $t\geq S_{i}^{+}$. There are three cases: • If $J$ is of type $1$, then in $\mbox{${\mathcal{S}}$}^{2}$, job $J$ is also started on machine $i$ at time $t$. • If $J$ is of type $2$ and long, then in $\mbox{${\mathcal{S}}$}^{2}$, reserve a type-$2$ space $[t,t+p_{2})$ on machine $i$. • If $J$ is of type $2$ and short, then we ignore it (for now). The stochastic schedule $\mbox{${\mathcal{S}}$}^{2}$ is then obtained by filling the type-$2$ spaces with the unscheduled type-$2$ jobs according to Definition 2.3, plus one additional dummy job of type $2$ that is always long. This dummy job is the last job to be filled and its completion time does not contribute to the objective function.
+
+*[Inline SVG figure not rendered]*
 
 **Figure 2:** A specific machine with respect to $\mbox{${\mathcal{S}}$}^{1}$ and $\mbox{${\mathcal{S}}$}^{2}$. Note the filling of type 2-spaces.
 
@@ -229,6 +233,8 @@ Clearly, all of these functions are non-decreasing.
 
 Stochastic schedule $\mbox{${\mathcal{S}}$}^{3}$: Every job started in $\mbox{${\mathcal{S}}$}^{2}$ at time $t$ is started in $\mbox{${\mathcal{S}}$}^{3}$ at time $f^{2\to 3}(t)$ on the same machine.
 
+*[Inline SVG figure not rendered]*
+
 **Figure 3:** Schedule $\mbox{${\mathcal{S}}$}^{3}$. Note how the interval size has increased and how each job starts at the same distance from the left endpoints in the corresponding intervals under $\mbox{${\mathcal{S}}$}^{2}$ and $\mbox{${\mathcal{S}}$}^{3}$.
 
 Figure 3 depicts $\mbox{${\mathcal{S}}$}^{3}$.
@@ -262,6 +268,8 @@ The volume of type-2 jobs started on machine $i$ within an interval $I_{k}^{\pri
 Define $f^{3\to 4}=f^{4\to 3}$ as the identity. To obtain $\mbox{${\mathcal{S}}$}^{4}$ from $\mbox{${\mathcal{S}}$}^{3}$, we reorder jobs so that every type-$1$ job $J$ with $S^{3}_{J}\in I^{\prime}_{k}$, $k\geq 1$, is started at the left endpoint of $I^{\prime}_{k}$, i.e., $S^{4}_{J}=l_{k}^{\prime}$, and type-2 jobs, if any, follow it.
 
 Stochastic schedule $\mbox{${\mathcal{S}}$}^{4}$: Stochastic schedule $\mbox{${\mathcal{S}}$}^{4}$ starts jobs in the same way as $\mbox{${\mathcal{S}}$}^{3}$ in $I_{0}^{\prime}$. Consider any other interval $I^{\prime}_{k}$ with $k\geq 1$. For all machines $i$, let $\mathcal{J}_{k}^{1}(i)$ and $\mathcal{J}_{k}^{2}(i)$ be the sets of jobs of type $1$ and $2$, respectively, that are started on machine $i$ under $\mbox{${\mathcal{S}}$}^{3}$ with $S^{3}_{J}\in I_{k}^{\prime}$. Then $\mbox{${\mathcal{S}}$}^{4}$ starts all jobs of $\mathcal{J}_{k}^{1}(i)$ on machine $i$ at $l_{k}^{\prime}$, the left endpoint of $I_{k}^{\prime}$. Let $n(\mathcal{J}_{k}^{2}(i))$ be the number of long type-$2$ jobs contained in $\mathcal{J}_{k}^{2}(i)$. There are two cases for handling $\mathcal{J}_{k}^{2}(i)$: (i) If $\mathcal{J}_{k}^{1}(i)$ contains no long job, then, in $\mbox{${\mathcal{S}}$}^{4}$, we create $n(\mathcal{J}_{k}^{2}(i))$ type-$2$-spaces on machine $i$ as early as possible in the interval $I_{k}^{\prime}$, namely during $[l_{k}^{\prime},l_{k}^{\prime}+n(\mathcal{J}_{k}^{2}(i))p_{2})$. (ii) Otherwise, let $J^{*}$ be the (only) long type-1 job in $\mathcal{J}^{1}_{k}(i)$. Note that this is the last job that $\mbox{${\mathcal{S}}$}^{3}$ starts in $I^{\prime}_{k}$ on machine $i$. Let $\ell$ be such that $C_{J^{*}}^{4}\in I_{\ell}^{\prime}$. In $\mbox{${\mathcal{S}}$}^{4}$, we create $n(\mathcal{J}_{k}^{2}(i))$ type-$2$-spaces on machine $i$ as early as possible in the interval *after* $I_{\ell}^{\prime}$, namely during $[l_{\ell+1}^{\prime},l_{\ell+1}^{\prime}+n(\mathcal{J}_{k}^{2}(i))p_{2})$. Finally, $\mbox{${\mathcal{S}}$}^{4}$ is obtained by filling the type-2 spaces, as per Definition 2.3.
+
+*[Inline SVG figure not rendered]*
 
 **Figure 4:** Schedule $\mbox{${\mathcal{S}}$}^{4}$. The first block of type-2 jobs corresponds to spaces created due to type-2 jobs scheduled earlier under $\mbox{${\mathcal{S}}$}^{3}$. The second block of type-2 jobs is moved as early as possible in the interval. (Note that job identities may change, because that happens simultaneously on all machines.) Also note that the relative order of type-1 jobs remains the same, and that such jobs only start on left-endpoints of intervals.
 

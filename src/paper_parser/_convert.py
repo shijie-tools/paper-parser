@@ -6,7 +6,7 @@ from bs4 import BeautifulSoup, Tag
 from bs4.builder._htmlparser import HTMLParserTreeBuilder
 
 from paper_parser._blocks import _render_block
-from paper_parser._dom import _STRIP_CLASSES_LIST, _STRIP_TAGS, _resolve_html_base_url
+from paper_parser._dom import _STRIP_CLASSES_LIST, _STRIP_TAGS, _resolve_html_base_url, _tag_classes
 from paper_parser._text import normalize_markdown
 
 
@@ -30,6 +30,8 @@ def _html_to_markdown(html: str, *, base_url: str | None = None) -> str:
 
     for tag in list(root.find_all(_STRIP_TAGS)):
         if tag.attrs is None:
+            continue
+        if (tag.name or "").lower() == "svg" and "ltx_picture" in _tag_classes(tag):
             continue
         tag.decompose()
 

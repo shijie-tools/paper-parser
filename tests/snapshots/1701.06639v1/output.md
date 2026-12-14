@@ -360,7 +360,7 @@ $$
 
 Equation (2) provides a polynomial time reduction from the coefficients of $\chi(G;X)$ to the coefficients of $\chi_{harm}(S(G);X)$, and vice versa. In particular, determining $\chi_{harm}(S(G);X)$ is $\#{\mathbf{P}}$-hard. We also see from Equation (2) that for $a\in{\mathbf{F}}-\mathbb{N}$, the graph parameter $\chi(G;a-e(G))$ is polynomial time equivalent to the evaluation $\chi_{harm}(S(G);a)$.
 
-$G$ $G_{1}$
+*[Inline SVG figure not rendered]* $G$ *[Inline SVG figure not rendered]* $G_{1}$
 
 **Figure 1:** Constructing $S(G)$ from $G$
 

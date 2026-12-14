@@ -9,6 +9,7 @@ from paper_parser._equations import render_math
 from paper_parser._images import _render_image, _render_image_object
 from paper_parser._inline import _render_caption, _render_inline, _render_ltx_note
 from paper_parser._listings import _render_listing
+from paper_parser._svg import render_inline_svg
 from paper_parser._tables import _render_table
 from paper_parser._text import dynamic_fence, normalize_inline_ws
 
@@ -141,6 +142,8 @@ def _render_block(node: PageElement, *, base_url: str | None = None) -> str:
 
     name = (node.name or "").lower()
     classes = _tag_classes(node)
+    if name == "svg":
+        return render_inline_svg(node, classes=classes)
     if name in _STRIP_TAGS or (classes & _STRIP_CLASSES):
         return ""
     if "ltx_note" in classes:

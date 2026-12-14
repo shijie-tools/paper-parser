@@ -56,6 +56,8 @@ The licenses we consider permissive are listed in Appendix A.4. This list was co
 
 We consider three types of files: permissively licensed, non-permissively licensed (e.g., copyleft), and unlicensed files. The main difference between the Stack v2 and the Stack v1 is that we include both permissively licensed and unlicensed files. We exclude commercial licenses since their creators do not intend their code to be used for commercial purposes. We also exclude copyleft-licensed code due to uncertainty regarding the community’s stance on using such data for LLM training and its relatively low volume.
 
+*[Inline SVG figure not rendered]*
+
 **Figure 1:** File-level license assignment logic.
 
 ##### Language detection

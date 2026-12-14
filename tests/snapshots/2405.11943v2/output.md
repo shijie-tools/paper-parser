@@ -8,6 +8,8 @@ We compute the rational Chow ring of the moduli stacks of planar smooth and at w
 
 Let $\mathsf{PNC}_{d}$ (resp. $\mathsf{PSC}_{d}$) be the the moduli stack over the big étale site $\mathrm{Sch}_{\text{ét}}$ of $\mathbb{C}$-schemes whose objects over a $\mathbb{C}$-scheme $S$ are families of planar nodal (resp. smooth) curves.
 
+*[Inline SVG figure not rendered]*
+
 Specifically:
 
 1. $(i)$ $C\to S$ is a flat and proper morphisms such that every geometric fiber is a connected nodal (resp. smooth) curve;
@@ -15,6 +17,8 @@ Specifically:
 3. $(iii)$ $C\to\mathsf{P}$ is a closed embedding such that for every $s\in S$ the fiber $C_{s}\subseteq\mathbb{P}^{2}$ has degree $d$.
 
 A morphism $(C\to\mathsf{P}\to S)\to(C^{\prime}\to\mathsf{P}^{\prime}\to S^{\prime})$ is the data of maps $S\to S^{\prime}$,$C\to C^{\prime}$ and $\mathsf{P}\to\mathsf{P}^{\prime}$ such that both squares in the diagram
+
+*[Inline SVG figure not rendered]*
 
 are cartesian.
 
@@ -213,7 +217,11 @@ with $c_{i}$ being the $i$-th Chern class of the tautological rank-$3$ bundle ov
 
 We consider the incidence variety
 
+*[Inline SVG figure not rendered]*
+
 where $p_{1}$ and $q_{1}$ are respectively the restrictions of the two projections below.
+
+*[Inline SVG figure not rendered]*
 
 All maps that appear are $\mathrm{GL}_{3}$-equivariant.
 
@@ -359,6 +367,8 @@ The first map in the sequence is the pushforward $i_{*}$ along the inclusion $i:
 
 Let $\widetilde{X}_{\mathrm{node}}$ be the incidence variety
 
+*[Inline SVG figure not rendered]*
+
 where for $F\in\operatorname{Sym}^{d}(V^{\vee})$, $V(F)^{\mathrm{>node}}\subset\mathbb{P}^{2}$ is the set of singular points of $V(F)$ where the singularity is worse than nodal. The maps $p_{2}$ and $q_{2}$ are respectively the restriction of $p_{1}$ and $q_{1}$ (see §4) to $\widetilde{X}_{\mathrm{node}}$, and are both proper. Same as before, $q_{2}$ admits a factorization into
 
 $$
@@ -460,7 +470,7 @@ The following proposition provides a nice geometric description of $\widetilde{X
 
 The diagram below of $\mathrm{GL}_{3}$-equivariant maps commutes, where:
 
-(9)
+*[Inline SVG figure not rendered]* (9)
 
 1. $\gamma_{2}$ as defined above gives $\widetilde{X}_{\mathrm{node}}$ the structure of a vector bundle over $\mathbb{V}$.
 2. $b$ is surjective and an isomorphism outside of the zero zection $0:\mathbb{P}^{2}\to\mathbb{V}\subseteq\mathsf{Tot}(\mathcal{K}_{d})$. It is defined given by $$ \ b(\ell,[B_{\ell}];\lambda B_{\ell})=(\ell;\lambda B_{\ell}) $$ for $(\ell,[B_{\ell}],\lambda B_{\ell})\in\mathsf{Tot}(\mathcal{O}_{\mathbb{P}(\mathcal{K}_{d})}(-1)_{|\overline{\mathbb{V}}})$, where $\ell\in\mathbb{P}^{2}$, $B_{\ell}\in\mathsf{Tot}(\mathcal{K}_{d})$ a degenerate bilinear form on $T_{\ell}\mathbb{P}^{2}$, and $\lambda\in\mathbb{C}$.
@@ -556,7 +566,7 @@ $$
 
 by the projection formula, where $p_{2}:\widetilde{X}_{\mathrm{node}}\rightarrow\mathbb{P}^{2}$ and $q_{2}:\widetilde{X}_{\mathrm{node}}\rightarrow\operatorname{Sym}^{d}(V^{\vee})$ are the maps defined at the beginning of this section. For computational purposes, we expand the right half of Diagram (9) into the commutative diagram below, where all morphisms are $\mathrm{GL}_{3}$-equivariant.
 
-(11)
+*[Inline SVG figure not rendered]* (11)
 
 In this diagram, $i$, $p_{2}$, and $q_{2}$ arise respectively as $i=i_{1}\circ i_{2}$, $p_{2}=P\circ j_{1}\circ j_{2}$, and $q_{2}=i\circ\widetilde{q}_{2}=i_{1}\circ i_{2}\circ\widetilde{q}_{2}=Q\circ j_{1}\circ j_{2}$. Applying further the projection formula, we have
 
@@ -672,11 +682,15 @@ The lemma below shows that it gives indeed the universal curve.
 
 We have a cartesian diagram of stacks:
 
+*[Inline SVG figure not rendered]*
+
 where $\mathcal{C}_{g}$ is the universal curve over $\mathfrak{M}_{g}$.
 
 ###### Proof.
 
 Consider the following commutative diagram:
+
+*[Inline SVG figure not rendered]*
 
 where $Z$ is by definition the cartesian product. Since the outer square is cartesian it follows that the left square is cartesian. It follows that $\beta$ is a $\mathrm{GL}_{3}$-torsor. One can check that the induced $\mathrm{GL}_{3}$ action on $\mathcal{C}_{d}$ coincides with (15). Then it follows just as in proof of Proposition 4 that $Z$ is the quotient stack $\Big[\frac{\mathcal{C}_{d}}{\mathrm{GL}_{3}}\Big]$. ∎
 

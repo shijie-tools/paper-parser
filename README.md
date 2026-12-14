@@ -90,6 +90,13 @@ The output format is part of the public API: every change to it is recorded in `
 - Absolute http(s) URLs are kept; relative ones are resolved as described under `base_url`. `\`, `(` and `)` in URLs are percent-encoded. Images with any other scheme (`data:`, `javascript:`, `file:` and so on), protocol-relative URLs (`//host/...`) or unresolvable relative URLs are left out, as are objects that are not images.
 - A caption (`<figcaption>`, `ltx_caption`) is a paragraph that starts with its bold label: `**Figure 1:** Overview.`, `**Table 2:** Results.`, `**(a)** Subset.`. Without a LaTeXML label, a leading `Figure`, `Fig.`, `Table`, `Algorithm` or `Listing` label is bolded the same way; a caption with no label at all is bold as a whole. Captions stay where LaTeXML puts them: after a figure's images, before or after a table.
 
+### Inline SVG figures
+
+LaTeXML draws TikZ and pgfplots figures as inline `<svg class="ltx_picture">`.
+
+- Each becomes exactly `*[Inline SVG figure not rendered]*`.
+- Other `<svg>` elements are left out.
+
 ### Code and algorithms
 
 - A listing or algorithm (`ltx_listing`, `ltx_lstlisting`, `ltx_algorithm`) becomes its caption paragraph, if any, then a fenced code block.
@@ -119,7 +126,6 @@ The output format is part of the public API: every change to it is recorded in `
 
 - Page chrome: `<script>`, `<style>`, `<noscript>`, `<nav>`, `<footer>`, `<button>`, and LaTeXML's page header, navigation bar and footer.
 - Front matter other than the title and abstract: authors, affiliations and author notes (`ltx_authors`), dates, subject classification, `\thanks` notes and affiliation notes.
-- Inline `<svg>` elements, LaTeXML's TikZ and pgfplots figures (`<svg class="ltx_picture">`) included.
 - Empty headings, paragraphs, quotes and code blocks.
 
 ## Development

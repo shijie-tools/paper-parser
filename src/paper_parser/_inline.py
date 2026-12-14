@@ -1,4 +1,4 @@
-"""Render inline content as Markdown: emphasis, code, links, math, notes and captions."""
+"""Render inline content as Markdown: emphasis, code, links, math, SVG, notes and captions."""
 
 import re
 
@@ -7,6 +7,7 @@ from bs4 import NavigableString, PageElement, Tag
 from paper_parser._dom import _STRIP_CLASSES, _STRIP_TAGS, _tag_classes
 from paper_parser._equations import render_math
 from paper_parser._images import _render_image, _render_image_object
+from paper_parser._svg import render_inline_svg
 from paper_parser._text import inline_code_ticks, normalize_inline_ws
 
 _LTX_NOTE_META_CLASSES = frozenset({"ltx_note_mark", "ltx_note_type"})
@@ -39,6 +40,8 @@ def _render_special_inline(
     node: Tag, name: str, classes: set[str], *, base_url: str | None
 ) -> str | None:
     """Render inline elements with dedicated handling; None means render children as text."""
+    if name == "svg":
+        return render_inline_svg(node, classes=classes)
     if name in _STRIP_TAGS or (classes & _STRIP_CLASSES):
         return ""
     if "ltx_note" in classes:

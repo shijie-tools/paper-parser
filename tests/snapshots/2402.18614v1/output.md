@@ -69,6 +69,8 @@ Since the properties of NC are summarized in terms of features covariance, we de
 
 According to Property $i)$ of NC, ${\bf C}_{a}^{\circ}\to 0$ (as ${\bf C}^{\circ}=\sum_{a=1}^{K}\frac{n_{a}}{n}{\bf C}_{a}\to{\bf 0}$). Consequently, we want $d_{2}=0$ to achieve Property $i).$ Regarding Property $2,$ as long as the features are extracted from a stronger feature extractor, $d_{1}{\bf X}^{T}{\bf X}$ will be closer to ${\bf M}^{T}{\bf M}$. In other words, a stronger feature extractor will have a lower energy for the matrix ${\bf Z}$ compared to the signal matrix ${\bf M}$. For a linear activation function $\sigma(t)=t,$ $d_{1}=1$ and $d_{2}=0$ implying that training a strong feature extractor along with a fixed linear random projector, results in maximal class separation. Note that ${\bf Z}$ contains random Gaussian columns with zero mean and covariance ${\bf C}_{a}$. The use of a linear random classifier to train the feature extractor forces ${\bf C}_{a}$ to be negligible.
 
+*[Inline SVG figure not rendered]*
+
 **Figure 2:** Test MSE. Random feature regression with activation function $\sigma(t)=a_{2}t^{2}+t$. Features extracted from the STL dataset using RN50 model pretrained on Imagenet.
 
 ![Refer to caption](https://arxiv.org/html/2402.18614v1/images/merged.png)

@@ -12,7 +12,11 @@ Machine Learning, ICML, Abstract Reasoning, Benchmarking, Large Language Models
 
 Abstract reasoning, a cornerstone of human-level intelligence (Holyoak & Morrison, 2012; Penn et al., 2008; Holyoak, 2012; Chollet, 2019; Bober-Irizar & Banerjee, 2024; Xiong et al., 2024), remains a critical yet elusive capability for large language models (LLMs). As philosophically defined, abstract reasoning involves two core processes: abstraction, the extraction of common features from concrete entities (Murphy, 2004), and reasoning, the derivation of new knowledge from existing information (Holyoak & Morrison, 2012). Abstraction provides the fundamental units and organizational structure for cognition, while reasoning operates and infers relationships between these abstractions. Their synergy empowers systems to understand the world and solve problems.
 
+*[Inline SVG figure not rendered]*
+
 **Figure 1:** Models often excel on GSM8K (blue line) but show significantly lower performance on our abstract reasoning benchmark (red line), suggesting that domain-specific math tasks may not probe deeper abstract skills.
+
+*[Inline SVG figure not rendered]*
 
 **Figure 2:** Memory Dependence vs. Average Score (Small Scale). The corresponding full-size version is available in Fig.6 of the Appendix.
 
@@ -239,6 +243,8 @@ In this study, we assessed the abstract reasoning abilities of Large Language Mo
 
 Through systematic evaluation focusing on rule-inductive reasoning and generalization beyond memorized patterns, our analysis uncovered several fundamental limitations in current LLMs: (1) widespread failure in non-decimal arithmetic reasoning, with even 70B-scale models showing near-zero performance on number base tasks; (2) strong dependence on specific operand symbols rather than abstract patterns, as quantified by our Memory Dependence Score $\Delta$; and (3) a complex trade-off in Chain-of-Thought prompting, where improved task performance often comes at the cost of increased memory dependence. These findings suggest fundamental limitations in LLMs’ ability to perform genuine abstract reasoning, particularly when faced with novel symbolic representations.
 
+*[Inline SVG figure not rendered]*
+
 **Figure 3:** Abstract Reasoning Performance across Tasks, Model Types, and Prompting (Normal/CoT).
 
 ### 5.1 Quantitative Results and Analysis
@@ -281,6 +287,8 @@ Math Application (MA) tasks show substantial gains with Chain-of-Thought (CoT) p
 | agentchat(autogen) | 0.25 | 0.50 | 0.56 |
 | react | 0.41 | 0.59 | 0.70 |
 | llm debate | 0.21 | 0.40 | 0.41 |
+
+*[Inline SVG figure not rendered]*
 
 **Figure 4:** Memory Dependence Score ($\Delta$) across Model Types and Prompting Strategies. Operand memory dependence is consistently higher.
 
@@ -568,6 +576,8 @@ Therefore, $\mathcal{F}$ provides a valid mapping from scores to abstract reason
 ![Refer to caption](https://arxiv.org/html/2505.23833v1/map.png)
 
 **Figure 5:** Illustration of the symbolic mapping process for operands and operators.
+
+*[Inline SVG figure not rendered]*
 
 **Figure 6:** Memory Dependence vs. Average Score(Large Scale)
 
