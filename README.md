@@ -6,7 +6,7 @@ Give it either an HTML string or an arXiv id. For an id, it downloads the paper'
 
 ## Install
 
-This is a private package. Pin a release tag in the consuming project's `pyproject.toml`:
+The package is not on PyPI. Pin a release tag in the consuming project's `pyproject.toml`:
 
 ```toml
 [project]

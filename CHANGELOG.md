@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/). The output format is part of the public API, so every output change gets an entry.
 
+## [Unreleased]
+
+### Changed
+
+- The package is licensed under the MIT License (`LICENSE`); it was marked proprietary before.
+
 ## [0.1.0] - 2026-12-14
 
 ### Added

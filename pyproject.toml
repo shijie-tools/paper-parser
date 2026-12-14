@@ -4,7 +4,8 @@ version = "0.1.0"
 description = "Convert LaTeXML-generated paper HTML into Markdown."
 readme = "README.md"
 requires-python = ">=3.13"
-license = "LicenseRef-Proprietary"
+license = "MIT"
+license-files = ["LICENSE"]
 classifiers = ["Private :: Do Not Upload", "Typing :: Typed"]
 dependencies = [
     "beautifulsoup4>=4.15",
