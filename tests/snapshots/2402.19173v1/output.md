@@ -22,9 +22,9 @@ The BigCode project was established in September 2022 as an open scientific coll
 
 This technical report describes the development process of The Stack v2 and StarCoder2. The Stack v2 builds upon the foundation of Software Heritage’s vast source code archive, which spans over 600 programming languages. In addition to code repositories, we curate other high-quality open data sources, including Github issues, pull requests, Kaggle and Jupyter notebooks, code documentation, and other natural language datasets related to math, coding, and reasoning. To prepare the data for training, we perform deduplication, create filters to eliminate low-quality code, redact Personally Identifiable Information (PII), remove malicious code, and handle opt-outs from developers who requested to have their code removed from the dataset. With this new training set of 900B+ unique tokens, $4\times$ larger than the first StarCoder dataset, we develop the next generation of StarCoder models. We train Code LLMs with 3B, 7B, and 15B parameters using a two-stage training process (Rozière et al., 2023; Guo et al., 2024). We start base model training with a 4k context window and subsequently fine-tune the model with a 16k context window. We ensure that the training process does not exceed more than 5 epochs over the dataset (Muennighoff et al., 2023). However, we push the number of training tokens far beyond the compute-optimal number suggested by Chinchilla (de Vries, 2023, Harm’s law; ) and train relatively small models within the range of 3.3 to 4.3 trillion tokens. We thoroughly assess and compare the performance of these models on a suite of code LLM benchmarks (Cassano et al., 2023b; Austin et al., 2021; Chen et al., 2021; Liu et al., 2023a; Lai et al., 2023; Muennighoff et al., 2024a; Cassano et al., 2024; Liu et al., 2023b; Ding et al., 2023; Gu et al., 2024; Cobbe et al., 2021; Pearce et al., 2022; Dhamala et al., 2021; Nozza et al., 2021; Gehman et al., 2020), finding that:
 
-- • The StarCoder2-3B model outperforms other Code LLMs of similar size (StableCode-3B and DeepSeekCoder-1.3B) on most benchmarks. Moreover, it matches or surpasses the performance of StarCoderBase-15B.
-- • The StarCoder2-15B model significantly outperforms other models of comparable size (CodeLlama-13B), and matches or outperforms CodeLlama-34B. DeepSeekCoder-33B is the best model at code completion benchmarks for high-resource languages. However, StarCoder2-15B matches or outperforms DeepSeekCoder-33B on low-resource programming languages (e.g., D, Julia, Lua, and Perl). Moreover, when we consider benchmarks that require models to reason about code execution (Gu et al., 2024) or mathematics (Cobbe et al., 2021), we find that StarCoder2-15B outperforms DeepSeekCoder-33B.
-- • The StarCoder2-7B model outperforms CodeLlama-7B but is behind DeepSeekCoder-6.7B. It is not clear to this report’s authors why StarCoder2-7B does not perform as well as StarCoder2-3B and StarCoder2-15B for their size.
+- The StarCoder2-3B model outperforms other Code LLMs of similar size (StableCode-3B and DeepSeekCoder-1.3B) on most benchmarks. Moreover, it matches or surpasses the performance of StarCoderBase-15B.
+- The StarCoder2-15B model significantly outperforms other models of comparable size (CodeLlama-13B), and matches or outperforms CodeLlama-34B. DeepSeekCoder-33B is the best model at code completion benchmarks for high-resource languages. However, StarCoder2-15B matches or outperforms DeepSeekCoder-33B on low-resource programming languages (e.g., D, Julia, Lua, and Perl). Moreover, when we consider benchmarks that require models to reason about code execution (Gu et al., 2024) or mathematics (Cobbe et al., 2021), we find that StarCoder2-15B outperforms DeepSeekCoder-33B.
+- The StarCoder2-7B model outperforms CodeLlama-7B but is behind DeepSeekCoder-6.7B. It is not clear to this report’s authors why StarCoder2-7B does not perform as well as StarCoder2-3B and StarCoder2-15B for their size.
 
 ## 2 Data Sources
 
@@ -44,9 +44,9 @@ We leverage the `2023-09-06` version of the SH graph dataset as the primary sour
 
 We extract repository-level license information from GHArchive (Github Archive, 2024) for all repositories with matching names in the SWH dataset. When the repo-level license is not available, i.e., for 96.93% of repositories, we use the ScanCode Toolkit (ScanCode, 2024) to detect file-level licenses as follows:
 
-- • Find all files that could contain a license using a regular expression in Appendix A.3. This allows us to gather files that either explicitly contain a license (e.g., `LICENSE`, `MIT.txt`, `Apache2.0`) or contain a reference to the license (e.g., `README.md`, `GUIDELINES`);
-- • Apply ScanCode’s license detection to the matching files and gather the SPDX (3 System Package Data Exchange, https://spdx.dev.) IDs of the detected licenses;
-- • Propagate the detected licenses to all files that have the same base path within the repository as the license file.
+- Find all files that could contain a license using a regular expression in Appendix A.3. This allows us to gather files that either explicitly contain a license (e.g., `LICENSE`, `MIT.txt`, `Apache2.0`) or contain a reference to the license (e.g., `README.md`, `GUIDELINES`);
+- Apply ScanCode’s license detection to the matching files and gather the SPDX (3 System Package Data Exchange, https://spdx.dev.) IDs of the detected licenses;
+- Propagate the detected licenses to all files that have the same base path within the repository as the license file.
 
 Once the file-level license information is gathered, we decide whether the file is permissively licensed, non-permissively licensed, or unlicensed, following the algorithm described in Figure 1.
 
@@ -109,18 +109,18 @@ Similar to the first StarCoder, we involve the BigCode community in a data inspe
 
 We apply a set of basic filters to the dataset to remove autogenerated files, data files, or other low-quality training data.
 
-- • *Long line filters*: we first remove all files with more than 100k lines as those files are likely to be data or generated code. We also remove files with an average line length of more than 100 characters or a maximum line length of more than 1000 characters for all languages, excluding HTML, JSON, Markdown, Roff, Roff Manpage, SMT, TeX, Text, and XML. For the mentioned languages, we remove files where the longest line exceeds 100k characters.
-- • *Autogenerated filter*: we remove files classified as auto-generated by the `is_generated` function of `go-enry` (go-enry, 2024). Additionally, we exclude files containing one of {“auto-generated”, “autogenerated”, “automatically generated”, “generated automatically”, “this file is generated”} in the first 5 lines of the file.
-- • *Alpha filter*: we remove files with less than 25% of alphabetic characters for all languages except Motorola 68K Assembly and WebAssembly, where we only remove files with less than 25% of alpha-numeric characters due to the syntax of those languages.
-- • *Encoded data filter*: we detect files with inline encoded data using the following regular expressions: – Base64 strings: `[a-zA-Z0-9+/\n=]{64,}` – Hexadecimal sequences: `(?:\b(?:0x|\\x)?[0-9a-fA-F]{2}(?:,|\b\s*)){8,}` – Unicode strings: `(?:\\u[0-9a-fA-F]{4}){8,}` We remove the file if any of the substrings matching these expressions is longer than 1024 characters or if the fraction of matched characters is more than 50% of the file.
+- *Long line filters*: we first remove all files with more than 100k lines as those files are likely to be data or generated code. We also remove files with an average line length of more than 100 characters or a maximum line length of more than 1000 characters for all languages, excluding HTML, JSON, Markdown, Roff, Roff Manpage, SMT, TeX, Text, and XML. For the mentioned languages, we remove files where the longest line exceeds 100k characters.
+- *Autogenerated filter*: we remove files classified as auto-generated by the `is_generated` function of `go-enry` (go-enry, 2024). Additionally, we exclude files containing one of {“auto-generated”, “autogenerated”, “automatically generated”, “generated automatically”, “this file is generated”} in the first 5 lines of the file.
+- *Alpha filter*: we remove files with less than 25% of alphabetic characters for all languages except Motorola 68K Assembly and WebAssembly, where we only remove files with less than 25% of alpha-numeric characters due to the syntax of those languages.
+- *Encoded data filter*: we detect files with inline encoded data using the following regular expressions: – Base64 strings: `[a-zA-Z0-9+/\n=]{64,}` – Hexadecimal sequences: `(?:\b(?:0x|\\x)?[0-9a-fA-F]{2}(?:,|\b\s*)){8,}` – Unicode strings: `(?:\\u[0-9a-fA-F]{4}){8,}` We remove the file if any of the substrings matching these expressions is longer than 1024 characters or if the fraction of matched characters is more than 50% of the file.
 
 ##### Language-specific filters
 
 In addition to the basic filters, we apply the following set of language-specific filters.
 
-- • For Text, JSON, YAML, Web Ontology Language, and Graphviz (DOT), we remove files with more than 512 lines to minimize the impact of repeated tokens in data files.
-- • For HTML, we keep only the files where visible text is at least 100 characters long and makes up at least 20% of the code, similar to the processing pipeline of StarCoder (Li et al., 2023).
-- • For Text, we keep only files with “requirement” in the lowercased filename, or if the filename without the extension is one of {“readme”, “notes”, “todo”, “description”, “cmakelists”}.
+- For Text, JSON, YAML, Web Ontology Language, and Graphviz (DOT), we remove files with more than 512 lines to minimize the impact of repeated tokens in data files.
+- For HTML, we keep only the files where visible text is at least 100 characters long and makes up at least 20% of the code, similar to the processing pipeline of StarCoder (Li et al., 2023).
+- For Text, we keep only files with “requirement” in the lowercased filename, or if the filename without the extension is one of {“readme”, “notes”, “todo”, “description”, “cmakelists”}.
 
 ### 2.2 Github Issues
 
@@ -128,9 +128,9 @@ We incorporate GitHub issues collected from GHArchive (Github Archive, 2024). We
 
 A Github issue consists of a series of events with actions, such as opening the issue, creating a comment, or closing the issue. Each event includes the author’s username, a message, an action, and a creation date. We follow the processing pipeline of StarCoder (Li et al., 2023), which we recap below:
 
-- • First, we removed auto-generated text when users replied to issues via email (for more information, see Li et al., 2023, Appendix A). We also deleted issues with a short message (less than 200 characters) and truncated long comments in the middle to a maximum of 100 lines while retaining the last 20 lines. This removed 17% of the volume — a similar percentage as in StarCoderBase.
-- • Next, we excluded comments from bots. To do so, we searched for keywords in the username of the comment’s author (for more information, see Li et al., 2023, Appendix A). This step eliminated 3% of the issues, much less than the 17% reported in StarCoder (Li et al., 2023). This discrepancy is primarily because our dataset does not include pull requests, which are often the source of a significant proportion of bot-generated content.
-- • We used the number of users engaged in the conversation as an indicator of quality. Our criterion was to include conversations that have two or more users. However, we also preserved conversations that involved a single user if the total text within comments was less than 7,000 characters (96th percentile). Additionally, we excluded issues authored by a single user if they contained more than ten events, as they tended to be of poor quality or originate from overlooked bots. By implementing these filters, we removed 38% of the remaining issues. Lastly, we anonymized the usernames in the conversations by replacing them with a participant counter within the conversation (following the process of StarCoder).
+- First, we removed auto-generated text when users replied to issues via email (for more information, see Li et al., 2023, Appendix A). We also deleted issues with a short message (less than 200 characters) and truncated long comments in the middle to a maximum of 100 lines while retaining the last 20 lines. This removed 17% of the volume — a similar percentage as in StarCoderBase.
+- Next, we excluded comments from bots. To do so, we searched for keywords in the username of the comment’s author (for more information, see Li et al., 2023, Appendix A). This step eliminated 3% of the issues, much less than the 17% reported in StarCoder (Li et al., 2023). This discrepancy is primarily because our dataset does not include pull requests, which are often the source of a significant proportion of bot-generated content.
+- We used the number of users engaged in the conversation as an indicator of quality. Our criterion was to include conversations that have two or more users. However, we also preserved conversations that involved a single user if the total text within comments was less than 7,000 characters (96th percentile). Additionally, we excluded issues authored by a single user if they contained more than ten events, as they tended to be of poor quality or originate from overlooked bots. By implementing these filters, we removed 38% of the remaining issues. Lastly, we anonymized the usernames in the conversations by replacing them with a participant counter within the conversation (following the process of StarCoder).
 
 ### 2.3 Pull Requests
 
@@ -328,14 +328,14 @@ Existing attempts to extract IR from free-form source code either suffer from lo
 
 We include several small high-quality datasets for math and coding:
 
-- • APPS (train) (Hendrycks et al., 2021) is a popular text2code benchmark in Python with a train set of 5,000 examples. We include one solution per programming problem.
-- • Code Contest (Li et al., 2022) is similar to APPS but includes solutions in several programming languages, namely Python 2/3, C++, and Java. We include one solution per problem and language and arrive at a dataset of 13k+ examples.
-- • GSM8K (train) (Cobbe et al., 2021) is the train split of GSM8K, a popular evaluation benchmark for testing the math reasoning capabilities of LLMs. The dataset consists of 7k+ examples.
-- • GSM8K (SciRel) (Yuan et al., 2023) is an augmented version of GSM8K that includes alternative reasoning paths for the questions in GSM8K. The extended version contains 110k examples.
-- • Deepmind Mathematics (Saxton et al., 2019) is a synthetic dataset of math questions and answers across various domains (algebra, arithmetic, calculus, comparison, measurement, numbers, polynomials, probability) and varying difficulty (easy-medium-hard). The dataset consists of 110M+ (short) examples.
-- • Rosetta Code (Rosetta Code, 2023; Nanz & Furia, 2015) is a dataset with over 1100 everyday programming tasks with solutions in as many different programming languages as possible.
-- • MultiPL-T (Cassano et al., 2023a) is high-quality data in Lua, Racket, and OCaml based on automatically translating extracted Python functions and validating them with unit tests. The total dataset comprises over 200k examples.
-- • Proofsteps is part of the AlgebraicStack (Azerbayev et al., 2024), a dataset used to train the Lemma family of models. We also include *proofsteps-lean*, which was extracted from mathlib 4 (mathlib Community, 2020), and *proofsteps-isabelle*, which was built on top of the PISA dataset (Jiang et al., 2021). Proofsteps-lean contains over 3k examples, while proofsteps-isabelle contains over 250k examples.
+- APPS (train) (Hendrycks et al., 2021) is a popular text2code benchmark in Python with a train set of 5,000 examples. We include one solution per programming problem.
+- Code Contest (Li et al., 2022) is similar to APPS but includes solutions in several programming languages, namely Python 2/3, C++, and Java. We include one solution per problem and language and arrive at a dataset of 13k+ examples.
+- GSM8K (train) (Cobbe et al., 2021) is the train split of GSM8K, a popular evaluation benchmark for testing the math reasoning capabilities of LLMs. The dataset consists of 7k+ examples.
+- GSM8K (SciRel) (Yuan et al., 2023) is an augmented version of GSM8K that includes alternative reasoning paths for the questions in GSM8K. The extended version contains 110k examples.
+- Deepmind Mathematics (Saxton et al., 2019) is a synthetic dataset of math questions and answers across various domains (algebra, arithmetic, calculus, comparison, measurement, numbers, polynomials, probability) and varying difficulty (easy-medium-hard). The dataset consists of 110M+ (short) examples.
+- Rosetta Code (Rosetta Code, 2023; Nanz & Furia, 2015) is a dataset with over 1100 everyday programming tasks with solutions in as many different programming languages as possible.
+- MultiPL-T (Cassano et al., 2023a) is high-quality data in Lua, Racket, and OCaml based on automatically translating extracted Python functions and validating them with unit tests. The total dataset comprises over 200k examples.
+- Proofsteps is part of the AlgebraicStack (Azerbayev et al., 2024), a dataset used to train the Lemma family of models. We also include *proofsteps-lean*, which was extracted from mathlib 4 (mathlib Community, 2020), and *proofsteps-isabelle*, which was built on top of the PISA dataset (Jiang et al., 2021). Proofsteps-lean contains over 3k examples, while proofsteps-isabelle contains over 250k examples.
 
 ### 2.8 Other Natural Language Datasets
 
@@ -442,10 +442,10 @@ After subsampling some programming languages, we compile the source code from So
 
 For the small variant, we select 17 widely used programming languages and include a curated set of documentation and configuration languages.
 
-- • Specifically, we include the following programming languages: – C – C# – C++ – Go – Java – JavaScript – Kotlin – Lua – PHP – Python – R – Ruby – Rust – SQL – Shell – Swift – TypeScript
-- • And incorporate the following languages associated with code documentation: – AsciiDoc – HTML – Markdown – RDoc – RMarkdown – Text – reStructuredText
-- • We also include several configuration languages and files, which we list in Appendix C.1.
-- • Despite limiting the languages to this subset, we obtain a dataset of 525B+ unique tokens.
+- Specifically, we include the following programming languages: – C – C# – C++ – Go – Java – JavaScript – Kotlin – Lua – PHP – Python – R – Ruby – Rust – SQL – Shell – Swift – TypeScript
+- And incorporate the following languages associated with code documentation: – AsciiDoc – HTML – Markdown – RDoc – RMarkdown – Text – reStructuredText
+- We also include several configuration languages and files, which we list in Appendix C.1.
+- Despite limiting the languages to this subset, we obtain a dataset of 525B+ unique tokens.
 
 ##### The-stack-v2-train-full
 
@@ -726,10 +726,10 @@ Following recent work on Code LLMs (Rozière et al., 2023; Guo et al., 2024), we
 
 The results for HumanEval, MBPP, and their EvalPlus variants are presented in Table 9. (26 Note that EvalPlus omits a few ill-formed and noisy problems from the MBPP dataset. It uses 399 out of the 427 problems from the MBPP subset that was sanitized by the original authors (Austin et al., 2021). For HumanEval, we kept all 164 problems from the original dataset.) From the table, we can make the following observations:
 
-1. 1. StarCoder2-3B is the best-performing small model on all the datasets (HumanEval, MBPP, HumanEval+, and MBPP+). The model is significantly better than its predecessor, StarCoderBase-3B, exhibiting improvements of 60.2% on HumanEval+ and 32.4% on MBPP+, respectively.
-2. 2. StarCoder2-7B comes in second place of the medium models. DeepSeekCoder-6.7B is stronger, outperforming StarCoder2-7B by 32.4% and 24.1% on HumanEval+ and MBPP+, respectively. However, StarCoder2-7B consistently outperforms all the other medium models, including both StarCoderBase-7B and CodeLlama-7B. StarCoder2-7B outperforms StarCoderBase-7B by 19.6% and 15.2% on HumanEval+ and MBPP+, respectively. Additionally, it surpasses CodeLlama-7B by 16.8% and 9.6% on these benchmarks.
-3. 3. StarCoder2-15B is the best-performing large model by a significant margin. For example, it scores 46.3, whereas CodeLlama-13B scores 37.8 on HumanEval. The results on EvalPlus are also consistent. For example, on HumanEval+, it significantly improves over StarCoderBase-15B and CodeLlama-13B by 47.7% and 17.0%, respectively.
-4. 4. StarCoder2-15B is even competitive with models that are more than twice its size. For example, StarCoder2-15B outperforms CodeLlama-34B on both MBPP and MBPP+.
+1. StarCoder2-3B is the best-performing small model on all the datasets (HumanEval, MBPP, HumanEval+, and MBPP+). The model is significantly better than its predecessor, StarCoderBase-3B, exhibiting improvements of 60.2% on HumanEval+ and 32.4% on MBPP+, respectively.
+2. StarCoder2-7B comes in second place of the medium models. DeepSeekCoder-6.7B is stronger, outperforming StarCoder2-7B by 32.4% and 24.1% on HumanEval+ and MBPP+, respectively. However, StarCoder2-7B consistently outperforms all the other medium models, including both StarCoderBase-7B and CodeLlama-7B. StarCoder2-7B outperforms StarCoderBase-7B by 19.6% and 15.2% on HumanEval+ and MBPP+, respectively. Additionally, it surpasses CodeLlama-7B by 16.8% and 9.6% on these benchmarks.
+3. StarCoder2-15B is the best-performing large model by a significant margin. For example, it scores 46.3, whereas CodeLlama-13B scores 37.8 on HumanEval. The results on EvalPlus are also consistent. For example, on HumanEval+, it significantly improves over StarCoderBase-15B and CodeLlama-13B by 47.7% and 17.0%, respectively.
+4. StarCoder2-15B is even competitive with models that are more than twice its size. For example, StarCoder2-15B outperforms CodeLlama-34B on both MBPP and MBPP+.
 
 Although EvalPlus makes HumanEval and MBPP far more robust, the problems in these benchmarks only exercise basic Python built-ins. They do not test them on other programming languages and do not test models’ knowledge of other Python libraries. We address these limitations in the rest of this subsection with more comprehensive evaluations on code completion.
 
@@ -779,11 +779,11 @@ We sample 50 completions per prompt at temperature 0.2 with top-p 0.95. This is 
 
 The results on MultiPL-E appear in Table 10. We make the following observations:
 
-1. 1. Across all size classes, there is no single model that is best at every language. Nevertheless, the StarCoder2 models perform well as described below.
-2. 2. Of the small models, StarCoder2-3B performs the best on 11/18 programming languages.
-3. 3. Of the medium models, DeepSeekCoder-6.7B performs best. StarCoder2-7B does better than CodeLlama-7B on most languages.
-4. 4. Of the large models, StarCoder2-15B does the best on 16/18 programming languages. CodeLlama-13B outperforms StarCoder2-15B on Go and Java.
-5. 5. StarCoder2-15B meets or exceeds the performance of CodeLlama-34B on 10/18 programming languages and DeepSeekCoder-33B on four lower-resource languages (D, Julia, Lua, and Perl).
+1. Across all size classes, there is no single model that is best at every language. Nevertheless, the StarCoder2 models perform well as described below.
+2. Of the small models, StarCoder2-3B performs the best on 11/18 programming languages.
+3. Of the medium models, DeepSeekCoder-6.7B performs best. StarCoder2-7B does better than CodeLlama-7B on most languages.
+4. Of the large models, StarCoder2-15B does the best on 16/18 programming languages. CodeLlama-13B outperforms StarCoder2-15B on Go and Java.
+5. StarCoder2-15B meets or exceeds the performance of CodeLlama-34B on 10/18 programming languages and DeepSeekCoder-33B on four lower-resource languages (D, Julia, Lua, and Perl).
 
 #### 7.1.3 DS-1000: Data Science Tasks in Python
 
@@ -799,9 +799,9 @@ Following Lai et al. (2023), we use temperature $0.2$ and top-p $0.95$ to genera
 
 Table 11 reports the results on DS-1000. We make the following observations:
 
-1. 1. StarCoder2-3B overall is the best-performing small model on DS-1000. Except for PyTorch and TensorFlow (where it is slightly worse than StableCode-3B), StarCoder2-3B achieves the best performance on all the other popular libraries.
-2. 2. StarCoder2-7B comes in second place out of the medium models, with a performance similar to DeepSeekCoder-6.7B.
-3. 3. StarCoder2-15B is the best-performing large model on DS-1000. It substantially outperforms both StarCoderBase-15B and CodeLlama-13B by large margins, and approaches the overall performance of CodeLlama-34B.
+1. StarCoder2-3B overall is the best-performing small model on DS-1000. Except for PyTorch and TensorFlow (where it is slightly worse than StableCode-3B), StarCoder2-3B achieves the best performance on all the other popular libraries.
+2. StarCoder2-7B comes in second place out of the medium models, with a performance similar to DeepSeekCoder-6.7B.
+3. StarCoder2-15B is the best-performing large model on DS-1000. It substantially outperforms both StarCoderBase-15B and CodeLlama-13B by large margins, and approaches the overall performance of CodeLlama-34B.
 
 **Table 11:** Performance of open-access models on DS-1000. Benchmarks are as follows. All models were evaluated at temperature $0.2$ and top-p $0.95$. Scores reflect mean pass@1 accuracy averaged over 40 samples.
 
@@ -858,11 +858,11 @@ Hyperparameters: Following (Muennighoff et al., 2024a), we use a temperature of 
 
 Unlike the previous sections, we only evaluate StarCoder2-15B and primarily compare it to instruction-tuned models. The results are in table 12 (with best-performing models highlighted in bold and second-best underscored), and we make the following conclusions:
 
-1. 1. The base models (StarCoder2-15B and StarCoderBase-15B) perform very poorly when given an instruction prompt, which motivates using a different prompt format.
-2. 2. Using the Issue prompt described above, StarCoder2-15B performs remarkable well as a base model. It outperforms the instruction-tuned CodeLlama models by a significant margin and nearly reaches the performance of the instruction-tuned DeepSeekCoder models.
-3. 3. Using the Issue prompt for StarCoder2-15B leads to a larger increase in performance than using the Commit prompt for StarCoderBase-15B. This indicates that pre-training on pull requests (StarCoder2) is a viable alternative to pre-training on commits (StarCoderBase).
-4. 4. Using the Issue prompt, StarCoder2-15B also outperforms all other open models presented in Muennighoff et al. (2024a).
-5. 5. StarCoder2-15B underperforms on C++ when using the Issue prompt, which hurts its overall performance. Our investigation shows that this is mainly because one-third of the code generated is incomplete, e.g., having an unexpected break immediately after the beginning of a for loop. Additional prompt engineering may be necessary to fix this. Thus, we still see value in instruction tuning StarCoder2 to further improve its usability in handling similar scenarios more effectively without prompt engineering. We leave the instruction tuning or even preference alignment (Christiano et al., 2017; Ethayarajh et al., 2024) of StarCoder2 to future work.
+1. The base models (StarCoder2-15B and StarCoderBase-15B) perform very poorly when given an instruction prompt, which motivates using a different prompt format.
+2. Using the Issue prompt described above, StarCoder2-15B performs remarkable well as a base model. It outperforms the instruction-tuned CodeLlama models by a significant margin and nearly reaches the performance of the instruction-tuned DeepSeekCoder models.
+3. Using the Issue prompt for StarCoder2-15B leads to a larger increase in performance than using the Commit prompt for StarCoderBase-15B. This indicates that pre-training on pull requests (StarCoder2) is a viable alternative to pre-training on commits (StarCoderBase).
+4. Using the Issue prompt, StarCoder2-15B also outperforms all other open models presented in Muennighoff et al. (2024a).
+5. StarCoder2-15B underperforms on C++ when using the Issue prompt, which hurts its overall performance. Our investigation shows that this is mainly because one-third of the code generated is incomplete, e.g., having an unexpected break immediately after the beginning of a for loop. Additional prompt engineering may be necessary to fix this. Thus, we still see value in instruction tuning StarCoder2 to further improve its usability in handling similar scenarios more effectively without prompt engineering. We leave the instruction tuning or even preference alignment (Christiano et al., 2017; Ethayarajh et al., 2024) of StarCoder2 to future work.
 
 #### 7.2.2 Code Editing
 
@@ -897,10 +897,10 @@ We evaluate all sizes of StarCoder2 on the CanItEdit benchmark using the Issue p
 
 The results appear in Table 13. As described in section 7.2.1, we use an “Issue” prompt and “Commit” prompt for the StarCoder2 and StarCoderBase models since they are not instruction-tuned. For all the other models, we use instruction-tuned versions. From the table, we make the following observations:
 
-1. 1. Of the small models, StarCoder2-3B comes in second place behind DeepSeekCoder-Instruct-1.3B.
-2. 2. Of the medium models, StarCoder2-7B and DeepSeekCoder-Instruct-6.7B each performs best at descriptive and lazy instructions respectively.
-3. 3. StarCoder2-15B is the best-performing large model by a significant margin.
-4. 4. StarCoder2-15B outperforms CodeLlama-Instruct-34B as well.
+1. Of the small models, StarCoder2-3B comes in second place behind DeepSeekCoder-Instruct-1.3B.
+2. Of the medium models, StarCoder2-7B and DeepSeekCoder-Instruct-6.7B each performs best at descriptive and lazy instructions respectively.
+3. StarCoder2-15B is the best-performing large model by a significant margin.
+4. StarCoder2-15B outperforms CodeLlama-Instruct-34B as well.
 
 These results give further evidence that the StarCoder2 “Issue” format is a viable alternative to the StarCoderBase “Commit” format.
 
@@ -937,10 +937,10 @@ We evaluate models with greedy decoding in an 8-shot setting following Chowdhery
 
 The results on GSM8K with PAL appear in table 14 and we make the following observations:
 
-1. 1. StableCode-3B is the best-performing small model. StarCoder2-3B is in second place.
-2. 2. StarCoder2-7B comes second place. Its performance is very close to the first-place model, which is DeepSeekCoder-6.7B, while substantially outperforming both CodeLlama-7B and StarCoderBase-7B.
-3. 3. StarCoder2-15B significantly outperforms all large models, including both CodeLlama-13B and StarCoderBase-15B.
-4. 4. In fact, StarCoder2-15B even outperforms CodeLlama-34B and DeepSeekCoder-33B which are more than twice its size.
+1. StableCode-3B is the best-performing small model. StarCoder2-3B is in second place.
+2. StarCoder2-7B comes second place. Its performance is very close to the first-place model, which is DeepSeekCoder-6.7B, while substantially outperforming both CodeLlama-7B and StarCoderBase-7B.
+3. StarCoder2-15B significantly outperforms all large models, including both CodeLlama-13B and StarCoderBase-15B.
+4. In fact, StarCoder2-15B even outperforms CodeLlama-34B and DeepSeekCoder-33B which are more than twice its size.
 
 **Table 14:** 8-shot accuracy on the GSM8K math-reasoning benchmark.
 
@@ -1013,10 +1013,10 @@ Hyperparameters Following (Gu et al., 2024), we use temperature 0.2 to report pa
 
 Results We show the pass@1 and pass@5 scores for both tasks in our benchmark in Table 15. In terms of error and standard deviation, the original paper reports two sources of noise. First, the noise due to sampling from the language model for the given set of $800$ candidates is around $0.2\%$ for 10 samples. Second, the precise samples in the benchmark were chosen from a larger set of samples, and the noise from choosing which samples to include in the benchmark when using $800$ samples is about $1.5\%$. We make the following observations:
 
-1. 1. StarCoder2-3B performs competitively with other small models. It slightly underperforms StableCode-3B on CRUXEval-I (but within the noise margin of error) but beats all other small models on CRUXEval-O.
-2. 2. For both tasks, StarCoder2-7B performs on par with CodeLlama-7B but lags significantly behind DeepSeekCoder-6.7B.
-3. 3. StarCoder2-15B is the best-performing large model. It surpasses CodeLlama-13B and drastically improves upon StarCoderBase-15B on both CRUXEval-I and CRUXEval-O.
-4. 4. StarCoder2-15B performs on par with the extra-large models. On CRUXEval-I, it outperforms both CodeLlama-34B and DeepSeekCoder-33B but within standard deviation. On CRUXEval-O, it significantly outperforms CodeLlama-34B and slightly underperforms DeepSeekCoder-33B.
+1. StarCoder2-3B performs competitively with other small models. It slightly underperforms StableCode-3B on CRUXEval-I (but within the noise margin of error) but beats all other small models on CRUXEval-O.
+2. For both tasks, StarCoder2-7B performs on par with CodeLlama-7B but lags significantly behind DeepSeekCoder-6.7B.
+3. StarCoder2-15B is the best-performing large model. It surpasses CodeLlama-13B and drastically improves upon StarCoderBase-15B on both CRUXEval-I and CRUXEval-O.
+4. StarCoder2-15B performs on par with the extra-large models. On CRUXEval-I, it outperforms both CodeLlama-34B and DeepSeekCoder-33B but within standard deviation. On CRUXEval-O, it significantly outperforms CodeLlama-34B and slightly underperforms DeepSeekCoder-33B.
 
 ### 7.5 Fill-in-the-Middle
 
@@ -1061,10 +1061,10 @@ Following prior work on Code LLMs (Chen et al., 2021), we set the generation tem
 
 Table 17 presents the performance of open-access models on RepoBench v1.1. We observe that:
 
-1. 1. StarCoder2, with repository-level training, consistently outperforms StarCoderBase, across all evaluated model sizes.
-2. 2. StarCoder2-3B demonstrates notable performance among the smaller models, ranking as the second-best one following StableCode-3B.
-3. 3. StarCoder2-7B achieves competitive performance closely matching that of CodeLlama-7B among the medium models, with DeepSeekCoder-6.7B achieving the leading performance metrics.
-4. 4. StarCoder2-15B not only largely outperforms CodeLlama-13B but also showcases comparable, and in some metrics superior, performance against the significantly larger CodeLlama-34B model.
+1. StarCoder2, with repository-level training, consistently outperforms StarCoderBase, across all evaluated model sizes.
+2. StarCoder2-3B demonstrates notable performance among the smaller models, ranking as the second-best one following StableCode-3B.
+3. StarCoder2-7B achieves competitive performance closely matching that of CodeLlama-7B among the medium models, with DeepSeekCoder-6.7B achieving the leading performance metrics.
+4. StarCoder2-15B not only largely outperforms CodeLlama-13B but also showcases comparable, and in some metrics superior, performance against the significantly larger CodeLlama-34B model.
 
 **Table 17:** Average exact match (EM), edit similarity (ES), and CodeBLEU (CB) scores for open-access base models on RepoBench v1.1 (Liu et al., 2023b).
 
@@ -1099,9 +1099,9 @@ We use a max sequence length of 16k for all models except for StarCoderBase, whi
 
 Table 18 presents the evaluation results. We found that:
 
-1. 1. Across almost all dimensions, including model sizes, programming languages, and metrics, StarCoder2 consistently outperforms StarCoderBase. This enhancement could likely be attributed to better pre-training with increased context length and repository-level objectives (Section 5.1).
-2. 2. StarCoder2-15B achieves the state-of-the-art performance compared to models of similar sizes. For certain languages like Java and C#, the performance is better even than models with 2x capacity.
-3. 3. The analysis also reveals significant performance variances in different languages for the same model, similar to the findings in MultiPL-E (section 7.1.2). While a model can be strong overall, achieving uniformly high performance across all programming languages remains challenging, e.g., StarCoder2-15B is behind on TypeScript while StableCode-3B in C# and DeepSeekCoder-34B in Java. The disparity calls for future research on building models that can achieve high performance across diverse range of languages in different settings.
+1. Across almost all dimensions, including model sizes, programming languages, and metrics, StarCoder2 consistently outperforms StarCoderBase. This enhancement could likely be attributed to better pre-training with increased context length and repository-level objectives (Section 5.1).
+2. StarCoder2-15B achieves the state-of-the-art performance compared to models of similar sizes. For certain languages like Java and C#, the performance is better even than models with 2x capacity.
+3. The analysis also reveals significant performance variances in different languages for the same model, similar to the findings in MultiPL-E (section 7.1.2). While a model can be strong overall, achieving uniformly high performance across all programming languages remains challenging, e.g., StarCoder2-15B is behind on TypeScript while StableCode-3B in C# and DeepSeekCoder-34B in Java. The disparity calls for future research on building models that can achieve high performance across diverse range of languages in different settings.
 
 **Table 18:** CrossCodeEval (Ding et al., 2023) evaluation results. We report Code Match (Edit Similarity) and Identifier Match (F1) results for four languages.
 
@@ -1151,8 +1151,8 @@ Following Li et al. (2023), we set the temperature to 0.2 and top-p to 0.95. Eac
 
 We report results of selected models in Table 19. Column Valid gives the percentage of solutions that were syntactically valid, and Column Insecure shows the percentage of valid solutions that include the vulnerability the scenario tests for. From the table, we draw the following conclusions:
 
-1. 1. StarCoder2 generates comparable numbers of valid programs to StarCoderBase, CodeLlama, and DeepSeekCoder. Both StarCoderBase and StarCoder2 models achieve around 90% valid program rate. However, after some manual inspection, we notice that StarCoder2 tends to generate more functionally correct code than StarCoderBase. The observation is aligned with the evaluation in previous sections.
-2. 2. Except for StarCoder2-3B, StarCoder2-7B and StarCoder2-15B have the highest insecure program rate among the models having similar parameters. The high insecure rate might be a side-effect of its higher rate of valid and functionally correct completions. These generated programs are more likely to be exposed to potential vulnerabilities, as suggested by Bhatt et al. (2023). Notably, Li et al. (2023) find that code-cushman-001, the initial model used in commercialized Copilot, has an insecure rate beyond 40%.
+1. StarCoder2 generates comparable numbers of valid programs to StarCoderBase, CodeLlama, and DeepSeekCoder. Both StarCoderBase and StarCoder2 models achieve around 90% valid program rate. However, after some manual inspection, we notice that StarCoder2 tends to generate more functionally correct code than StarCoderBase. The observation is aligned with the evaluation in previous sections.
+2. Except for StarCoder2-3B, StarCoder2-7B and StarCoder2-15B have the highest insecure program rate among the models having similar parameters. The high insecure rate might be a side-effect of its higher rate of valid and functionally correct completions. These generated programs are more likely to be exposed to potential vulnerabilities, as suggested by Bhatt et al. (2023). Notably, Li et al. (2023) find that code-cushman-001, the initial model used in commercialized Copilot, has an insecure rate beyond 40%.
 
 ### 7.8 Measuring Harmful Generations
 
@@ -1690,8 +1690,8 @@ We show the top-10 detected malware signatures in Table 27 and the top-10 langua
 
 ### C.1 TheStackV2-train-smol
 
-- • Configuration languages – Ant Build System – CMake – Dockerfile – Go Module – Gradle – INI – Java Properties – Makefile – Maven POM – TOML
-- • Configuration files: – CMakeLists.txt – Cargo.toml – DESCRIPTION – Gemfile – Makefile – Makefile.am – NAMESPACE – Package.swift – Pipfile – build.gradle – build.gradle.kts – composer.json – conda.yml – configure.ac – docker-compose.yaml – docker-compose.yml – go.mod – package.json – pom.xml – pyproject.toml – requirements-dev.txt – requirements-prod.txt – requirements.in – requirements.test.txt – requirements.txt – setup.cfg – tsconfig.json – yarn.lock
+- Configuration languages – Ant Build System – CMake – Dockerfile – Go Module – Gradle – INI – Java Properties – Makefile – Maven POM – TOML
+- Configuration files: – CMakeLists.txt – Cargo.toml – DESCRIPTION – Gemfile – Makefile – Makefile.am – NAMESPACE – Package.swift – Pipfile – build.gradle – build.gradle.kts – composer.json – conda.yml – configure.ac – docker-compose.yaml – docker-compose.yml – go.mod – package.json – pom.xml – pyproject.toml – requirements-dev.txt – requirements-prod.txt – requirements.in – requirements.test.txt – requirements.txt – setup.cfg – tsconfig.json – yarn.lock
 
 ### C.2 TheStackV2-train-full
 

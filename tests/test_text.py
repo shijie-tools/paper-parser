@@ -56,6 +56,37 @@ def test_convert_strips_noise_and_formats_captions_lists_blockquotes_and_pre() -
     assert "**Figure 1:** System Architecture" in md
 
 
+def test_convert_deduplicates_list_markers() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <h2>1 Introduction</h2>
+      <ul class="ltx_itemize">
+        <li class="ltx_item" style="list-style-type:none;">
+          <span class="ltx_tag ltx_tag_item">•</span>
+          <div class="ltx_para"><p class="ltx_p">First bullet item.</p></div>
+        </li>
+        <li class="ltx_item" style="list-style-type:none;">
+          <span class="ltx_tag ltx_tag_item">Note:</span>
+          <div class="ltx_para"><p class="ltx_p">Keep custom label.</p></div>
+        </li>
+      </ul>
+      <ol class="ltx_enumerate">
+        <li class="ltx_item" style="list-style-type:none;">
+          <span class="ltx_tag ltx_tag_item">1.</span>
+          <div class="ltx_para"><p class="ltx_p">First numbered item.</p></div>
+        </li>
+      </ol>
+    </article></body></html>
+    """
+    md = convert(html).markdown
+
+    assert "- First bullet item." in md
+    assert "- •" not in md
+    assert "- Note: Keep custom label." in md
+    assert "1. First numbered item." in md
+    assert "1. 1." not in md
+
+
 def test_convert_drops_empty_blocks_and_renders_block_level_notes() -> None:
     html = """
     <html><body><article class="ltx_document">

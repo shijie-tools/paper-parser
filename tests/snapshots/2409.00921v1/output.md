@@ -89,9 +89,9 @@ The most commonly reported LLM code completion benchmarks are HumanEval (Chen et
 
 *Repository-level* benchmarks like RepoEval (Zhang et al., 2023a), RepoBench (Liu et al., 2024d), CrossCodeEval (Ding et al., 2023), the CoCoMIC dataset (Ding et al., 2024a), and defects4j (Just et al., 2014) are more suitable because they are high-context, i.e. they require completing code that depends on definitions in different files. However, these benchmarks also present difficulties:
 
-1. (1) Data Contamination: LLMs are known to be able to memorize code that they have seen during training, and evidence suggests that this data contamination issue has indeed caused public models to be overfitted to publicly available code (Jain et al., 2024; Sainz et al., 2023). All of these benchmarks source examples from GitHub or PyPI. Based on reported cut-off dates, the projects in these benchmarks will have by now likely been incorporated into the training of contemporary models (noting that with few exceptions discussed below, training data is not disclosed).
-2. (2) Language Exclusivity: None of these include Hazel code, nor is it easy to manually port arbitrary projects taken from GitHub or PyPI that depend on various complex libraries to Hazel or any other low resource language of interest to the community. Existing porting techniques have only generated low-context datasets (Cassano et al., 2024). In addition, RepoEval and CoCoMIC exclusively feature Python code, which is difficult to statically analyze.
-3. (3) Missing Tests: None of the tasks in these benchmarks include unit tests, which means that we can only evaluate correctness based on brittle textual similarity metrics. We observe that models often produce correct output with substantial syntactic variation, similar to human programmers (Glassman et al., 2015).
+1. Data Contamination: LLMs are known to be able to memorize code that they have seen during training, and evidence suggests that this data contamination issue has indeed caused public models to be overfitted to publicly available code (Jain et al., 2024; Sainz et al., 2023). All of these benchmarks source examples from GitHub or PyPI. Based on reported cut-off dates, the projects in these benchmarks will have by now likely been incorporated into the training of contemporary models (noting that with few exceptions discussed below, training data is not disclosed).
+2. Language Exclusivity: None of these include Hazel code, nor is it easy to manually port arbitrary projects taken from GitHub or PyPI that depend on various complex libraries to Hazel or any other low resource language of interest to the community. Existing porting techniques have only generated low-context datasets (Cassano et al., 2024). In addition, RepoEval and CoCoMIC exclusively feature Python code, which is difficult to statically analyze.
+3. Missing Tests: None of the tasks in these benchmarks include unit tests, which means that we can only evaluate correctness based on brittle textual similarity metrics. We observe that models often produce correct output with substantial syntactic variation, similar to human programmers (Glassman et al., 2015).
 
 For these reasons, we construct a repository-level benchmark suite, MVUBench, in subsubsection 2.8.1, that consists of various MVU web applications. Web application development is an important and under-studied application domain. Many visions for the future imagine LLMs generating complete application logic, not just solving code competition problems (Vaithilingam et al., 2022b). MVU applications are high-context in that they typically define a number of different datatypes which by convention are often located in separate files. Some of these datatypes have generic names, like Model and Action, and a single application might have multiple such types, one for each GUI component, presenting a significant challenge to language-agnostic techniques that do not understand binding structure. Indeed, it is easy to construct particularly challenging yet realistic examples simply by combining multiple components of MVUBench, as we demonstrate in subsubsection 2.8.5.
 
@@ -143,11 +143,11 @@ To request an LLM completion from the Hazel Assistant, the developer can fill an
 
 Our generative hole filling process consists of the following steps, construed here as a ‘trialogue’ between programmer, the Hazel Language Server, and a language model. This is depicted in Figure 1 as a series of chat messages. In our setup, the primary interaction is between the language model and the Hazel Language Server, which acts on behalf of the user in response to a request for LLM hole filling, kicking off the following exchange. Here we use the messaging terminology from the OpenAI Chat API (OpenAI, 2024b), which distinguishes System, User, and Model messages:
 
-1. (1) *System Message*: Hazel Crash Course and few-shot examples
-2. (2) *User Message*: Program sketch augmented by static retrieval (i.e. relevant semantic context from the language server)
-3. (3) *Model Message*: Suggested hole filling
-4. (4) *User Message*: Syntax and type errors in the completion, if any
-5. (5) *Model Message*: A corrected completion, if necessary
+1. *System Message*: Hazel Crash Course and few-shot examples
+2. *User Message*: Program sketch augmented by static retrieval (i.e. relevant semantic context from the language server)
+3. *Model Message*: Suggested hole filling
+4. *User Message*: Syntax and type errors in the completion, if any
+5. *Model Message*: A corrected completion, if necessary
 
 We repeat steps 4-5, i.e. we perform syntactic and static error correction when needed, stopping after at most two iterations to limit latency.
 
@@ -157,18 +157,18 @@ The system message is generic, common to each prompt. For an instruction-tuned m
 
 First, we provide a list of instructions delineating the task. In particular, we instruct the model to provide a code fragment to replace a sentinel value representing the target hole in the program sketch. For example, the model is given the instructions:
 
-- • "Reply only with code"
-- • "DO NOT include the program sketch in your reply"
+- "Reply only with code"
+- "DO NOT include the program sketch in your reply"
 
 Second, an informal specification of Hazel syntax with emphasis on ‘negative characterization’, listing differences from syntactically-similar higher-resource languages. As this kind of ‘prompt engineering’ is as-yet a task-sensitive and inexact process, this section, along with the one above, was constructed though an ad-hoc process of discovering repeated syntactic errors in model output. For example:
 
-- • "No ’rec’ keyword is necessary for ’let’ to define a recursive function"
-- • "There is no dot accessor notation for tuples; use pattern matching"
+- "No ’rec’ keyword is necessary for ’let’ to define a recursive function"
+- "There is no dot accessor notation for tuples; use pattern matching"
 
 Finally, we positively characterise hazel syntax via a fixed list of input/output pairs of sketches and program completions (few-shot prompting). We show one example below:
 
-- • Sketch ⬇ let List.length: [(String, Bool)] -> Int = fun xs -> ?? end in
-- • Completion ⬇ case xs | [] => 0 | _::xs => 1 + List.length(xs) end
+- Sketch ⬇ let List.length: [(String, Bool)] -> Int = fun xs -> ?? end in
+- Completion ⬇ case xs | [] => 0 | _::xs => 1 + List.length(xs) end
 
 For the smaller completion model (StarCoder2-15B) discussed below, which has a longer context window (16k versus 8k for GPT-4-0613) but is not instruction-tuned, we omit the first two sections, in lieu of providing a longer list of syntax examples, which are provided simply as a list of definitions rather than input-output pairs.
 
@@ -187,8 +187,8 @@ let update: (Model, Action) -> Model = ?? in
 
 We augment this sketch with additional static information obtained via the Hazel Language Server, serialized into text, displayed as a kind of projected view of the codebase – a static program slice contextualized to the relevant program hole. Specifically, we retrieve the following static information (diagrammed in Figure 6):
 
-- • *Type Retrieval*: The expected type at the cursor, along with the definitions of any types aliases occurring in that type, and the definitions of aliases occurring in that definition, and so on recursively until we arrive at base types.
-- • *Header Retrieval*: A selection of values, annotated with their types, filtered from the typing context based on a type-directed metric of relatedness to the expected type described below.
+- *Type Retrieval*: The expected type at the cursor, along with the definitions of any types aliases occurring in that type, and the definitions of aliases occurring in that definition, and so on recursively until we arrive at base types.
+- *Header Retrieval*: A selection of values, annotated with their types, filtered from the typing context based on a type-directed metric of relatedness to the expected type described below.
 
 While we use Hazel to illustrate our approach, our goal is to outline an approximate API which could be implemented by any language server for a typed language which could drive a similar system in another language. We’ll define the approximate methods for such an API as we go, and later collect them in section 5.
 
@@ -204,34 +204,34 @@ Absent this sort of context, this type is elucidatory on its own. Based on the p
 
 Hence we do automatically what a programmer in an unfamiliar codebase might do manually: recursively pursue type definitions to unwind the local semantic context hinted at by the type expectation. Providing this list to a language model is analogous to a human using the IDE to hover over types and jump iteratively to their definitions. First, we extract relevant type aliases:
 
-- • Model
-- • Action
+- Model
+- Action
 
 Then, we retrieve their definitions:
 
-- • type Model = (Grid, Emoji, [Emoji])
-- • type Action = SelectEmoji(Emoji) + StampEmoji(Row, Col) + ...
+- type Model = (Grid, Emoji, [Emoji])
+- type Action = SelectEmoji(Emoji) + StampEmoji(Row, Col) + ...
 
 And finally, we transitively complete this process, retrieving any additional aliases which occur in those definitions: the aliases Grid and Emoji from the Model definition and the aliases Row, and Col from the Action definition:
 
-- • type Emoji = String
-- • type Row = Int
-- • type Col = Int
-- • type Grid = [[Emoji]]
+- type Emoji = String
+- type Row = Int
+- type Col = Int
+- type Grid = [[Emoji]]
 
 Note that even though these type definitions are, from the point of view of the Language Server, abstract entries in the typing context, we are specifically electing to reproduce them in format resembling their original lexical concrete syntax. We have noticed that attempting this kind of naturalistic reproduction increases that chance that language model generations stay on-task, generating code in the relevant concrete syntax without reverting to prose or ill-formed syntax.
 
 To support the above method, a language server could implement the following methods, which may be implementable as thin glosses on top of existing methods such as ’Go to type definition’:
 
-- • getExpectedType: (Program, LexicalLocation) -> Type
-- • extractAliases: Type -> [Type]
-- • getTypeDefinition: TypeAlias -> Type
+- getExpectedType: (Program, LexicalLocation) -> Type
+- extractAliases: Type -> [Type]
+- getTypeDefinition: TypeAlias -> Type
 
 To briefly contrast this process to embedding-vector-based retrieval augmented generation:
 
-- • While vector retrieval might flag these definitions as *possibly* relevant, note that they are *necessarily* relevant. Our knowledge of the language semantics means we know that any completion *must* respect these types, an assurance which allows us to offload burden from the more expensive and imprecise associative lookup.
-- • This necessary relevance also increases the chance that subsequent recursive retrievals will be relevant, addressing the issue of reliable *multi-hop lookups* noted by industry implementers (Anysphere, 2024)
-- • Static retrieval necessarily respects scope. Vector retrieval may return related-seeming definitions, but without exact knowledge of the language semantics, there is no guarantee that these will be *the* definitions relevant to this lexical context.
+- While vector retrieval might flag these definitions as *possibly* relevant, note that they are *necessarily* relevant. Our knowledge of the language semantics means we know that any completion *must* respect these types, an assurance which allows us to offload burden from the more expensive and imprecise associative lookup.
+- This necessary relevance also increases the chance that subsequent recursive retrievals will be relevant, addressing the issue of reliable *multi-hop lookups* noted by industry implementers (Anysphere, 2024)
+- Static retrieval necessarily respects scope. Vector retrieval may return related-seeming definitions, but without exact knowledge of the language semantics, there is no guarantee that these will be *the* definitions relevant to this lexical context.
 
 ### 2.6. Relevant Headers from the Typing Context
 
@@ -239,9 +239,9 @@ In addition to relevant type definitions, we augment the prompt with the names a
 
 Our extraction method divides into three stages:
 
-1. (1) Use the expected type to identify a list of target types
-2. (2) Filter the typing context for values with types related in a certain way to these target types
-3. (3) Assign scores to each element of the resulting list, and return the prefix of that list truncated at some scoring and length thresholds (here, score > 0.0 and 10 items respectively)
+1. Use the expected type to identify a list of target types
+2. Filter the typing context for values with types related in a certain way to these target types
+3. Assign scores to each element of the resulting list, and return the prefix of that list truncated at some scoring and length thresholds (here, score > 0.0 and 10 items respectively)
 
 The resulting context entries are formatted as code sketches, again to facilitate language model ingestion. For example the pair (string_of_int, Int -> String) is formatted as:
 
@@ -279,9 +279,9 @@ This is essentially similar to target type extraction. In particular, we return 
 
 Target type Grid yields
 
-- • updateGrid: (Grid, Row, Col, Emoji) -> Grid
-- • clearGrid: Grid -> Grid
-- • fillRowInGrid: (Grid, Row, Emoji) -> Grid
+- updateGrid: (Grid, Row, Col, Emoji) -> Grid
+- clearGrid: Grid -> Grid
+- fillRowInGrid: (Grid, Row, Emoji) -> Grid
 
 #### 2.6.3. Sorting and scoring the filtered context
 
@@ -303,9 +303,9 @@ let updateGrid: ((Grid, Row, Col, Emoji) -> Grid) =  in
 
 In order to implement relevant header extraction in an arbitrarily language server, one could provide the following methods:
 
-- • getTargetTypes: Type -> [Type]
-- • filterContext: Context, Type -> [(Name, Type)]
-- • scoreEntry: (Name, Type) -> Float
+- getTargetTypes: Type -> [Type]
+- filterContext: Context, Type -> [(Name, Type)]
+- scoreEntry: (Name, Type) -> Float
 
 ### 2.7. Syntactic and Semantic Error Correction
 
@@ -317,7 +317,7 @@ In order to maintain model context, we append the errors to a growing log of mes
 
 To support this in another language, its language server must be able to localize static errors, reporting locations and error messages. Ideally, it would produce a list of errors, rather than just the first error encountered, as is supported by Hazel’s total type error localization and recovery system (Zhao et al., 2024). This could be achieved by implementing the following method:
 
-- • getStaticErrors: Program -> [StaticError]
+- getStaticErrors: Program -> [StaticError]
 
 ### 2.8. Experimental Evaluation
 
@@ -327,11 +327,11 @@ We now evaluate the effectiveness of this method of proactive static contextuali
 
 Hazel is a low-resource language, so we are unable to conduct an at-scale evaluation in this context. Instead, as previously motivated, we construct a benchmark suite of five MVU applications including the EmojiPainter example from the previous sections:
 
-- • Todo (*TO*): Maintains a list of tasks
-- • Room Booking (*BO*): Manages a room booking schedule
-- • Emoji Painter (*EM*): Paints emoji stamps on a small canvas
-- • Playlist Manager (*PL*): Manages a music playlist
-- • Password Strength Checker (*PA*): Rates a password via a dynamic set of properties
+- Todo (*TO*): Maintains a list of tasks
+- Room Booking (*BO*): Manages a room booking schedule
+- Emoji Painter (*EM*): Paints emoji stamps on a small canvas
+- Playlist Manager (*PL*): Manages a music playlist
+- Password Strength Checker (*PA*): Rates a password via a dynamic set of properties
 
 The baseline program sketch provided to the language model for each of these programs is simply the type-annotated function header for its corresponding update function, along with a single-line comment describing that function’s purpose, including the name of the application, in line with the running example.
 
@@ -345,9 +345,9 @@ In such a situation, a naive language model completion would be informed only by
 
 Our main experiment consisted of 320 completions trials, each of which makes between one and three calls to the language model. These 320 trials divide as follows:
 
-- • 8 feature ablation configurations – *Type Retrieval*: Whether to include expected type and type definitions – *Header Retrieval*: Whether to include relevant headers from the typing context – *Error Rounds*: Whether to perform up to 2 static error correction
-- • 5 program sketches (TO, BO, EM, PL, PA)
-- • 20 completion trials per combination (to account for model non-determinism (Ouyang et al., 2023)). We ran these experiments at temperature 0.6 (a hyperparameter effecting the stochasticity of token sampling), selected based on trial experiments as a balance between noisy variance and producing a range of interestingly distinct completions
+- 8 feature ablation configurations – *Type Retrieval*: Whether to include expected type and type definitions – *Header Retrieval*: Whether to include relevant headers from the typing context – *Error Rounds*: Whether to perform up to 2 static error correction
+- 5 program sketches (TO, BO, EM, PL, PA)
+- 20 completion trials per combination (to account for model non-determinism (Ouyang et al., 2023)). We ran these experiments at temperature 0.6 (a hyperparameter effecting the stochasticity of token sampling), selected based on trial experiments as a balance between noisy variance and producing a range of interestingly distinct completions
 
 #### 2.8.3. Comparison Baseline 1: No Context
 
@@ -501,29 +501,29 @@ Immediately following, we will sketch how one might implement this *ChatLSP* API
 
 ### 5.1. ChatLSP API Methods
 
-1. (1) aiTutorial: A constant (lexical-context-independent) method for low resource languages (like Hazel) to specify a textual tutorial intended for LLMs having robust support for in-context learning. For high resource languages, the default implementation will simply return a string stating which language is in use.
-2. (2) expectedType: Returns a string specifying the expected type at the cursor, if available
-3. (3) retrieveRelevantTypes: Returns a string containing type definitions that may be relevant at the cursor location
-4. (4) retrieveRelevantHeaders: Returns a string containing headers that may be relevant at the cursor location
-5. (5) errorReport: Returns an error report that can be used to determine if an error round is needed, and if so, how the feedback should be presented to the LLM.
+1. aiTutorial: A constant (lexical-context-independent) method for low resource languages (like Hazel) to specify a textual tutorial intended for LLMs having robust support for in-context learning. For high resource languages, the default implementation will simply return a string stating which language is in use.
+2. expectedType: Returns a string specifying the expected type at the cursor, if available
+3. retrieveRelevantTypes: Returns a string containing type definitions that may be relevant at the cursor location
+4. retrieveRelevantHeaders: Returns a string containing headers that may be relevant at the cursor location
+5. errorReport: Returns an error report that can be used to determine if an error round is needed, and if so, how the feedback should be presented to the LLM.
 
 This API gives leeway to the language server to decide how to implement these commands. For a language with a rich static analyzer, e.g. GHC (Haskell) with its support for hole-oriented programming and existing functionality to retrieve relevant headers (e.g. see the work of Gissurarson(Gissurarson, 2022)), it should be very straightforward to implement these five ChatLSP-specific commands.
 
 To sketch the language server side of this interface, we collect the section 2 static contextualization API below. First, we define the following types aliases:
 
-- • type Header = (Name, Type)
-- • type Context = [Header]
+- type Header = (Name, Type)
+- type Context = [Header]
 
 ### 5.2. Static Contextualization Language Server API
 
-- • getExpectedType: (Program, LexicalLocation) -> Type
-- • getTypingContext: (Program, LexicalLocation) -> Context
-- • extractAliases: Type -> [TypeAlias]
-- • getTypeDefinition: TypeAlias -> Type
-- • getTargetTypes: Type -> [Type]
-- • filterContext: Context, Type -> Context
-- • scoreEntry: Header -> Float
-- • getStaticErrors: Program -> [StaticError]
+- getExpectedType: (Program, LexicalLocation) -> Type
+- getTypingContext: (Program, LexicalLocation) -> Context
+- extractAliases: Type -> [TypeAlias]
+- getTypeDefinition: TypeAlias -> Type
+- getTargetTypes: Type -> [Type]
+- filterContext: Context, Type -> Context
+- scoreEntry: Header -> Float
+- getStaticErrors: Program -> [StaticError]
 
 ChatLSP API methods (2) and (5) correspond directly to getExpectedType and getStaticErrors. The following pseudocode outlines how methods (3) and (4) could be implemented using the Static Contextualization Language Server API:
 

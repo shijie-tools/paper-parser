@@ -1,5 +1,7 @@
 """Render block elements as Markdown: paragraphs, lists, quotes, headings, figures."""
 
+import re
+
 from bs4 import NavigableString, PageElement, Tag
 
 from paper_parser._dom import _STRIP_CLASSES, _STRIP_TAGS, _tag_classes
@@ -12,6 +14,20 @@ from paper_parser._text import dynamic_fence, normalize_inline_ws
 
 _LISTING_CLASSES = frozenset({"ltx_listing", "ltx_lstlisting", "ltx_algorithm"})
 
+_UNORDERED_ITEM_MARKER_RE = re.compile(r"^[•◦▪▫●○■□·\-–—*]+$")
+_ORDERED_ITEM_MARKER_RE = re.compile(r"^\(?[0-9A-Za-zivxlcdmIVXLCDM]{1,6}[.)]?$")
+
+
+def _is_redundant_list_marker(tag: Tag, *, ordered: bool) -> bool:
+    if "ltx_tag_item" not in _tag_classes(tag):
+        return False
+    marker = normalize_inline_ws(tag.get_text(" ", strip=True))
+    if not marker:
+        return True
+    if ordered:
+        return bool(_ORDERED_ITEM_MARKER_RE.fullmatch(marker))
+    return bool(_UNORDERED_ITEM_MARKER_RE.fullmatch(marker))
+
 
 def _render_list(tag: Tag, *, ordered: bool, base_url: str | None = None) -> str:
     items: list[str] = []
@@ -19,7 +35,12 @@ def _render_list(tag: Tag, *, ordered: bool, base_url: str | None = None) -> str
     for child in tag.children:
         if not isinstance(child, Tag) or (child.name or "").lower() != "li":
             continue
-        text = normalize_inline_ws(_render_inline(child, base_url=base_url))
+        parts = [
+            _render_inline(sub, base_url=base_url)
+            for sub in child.children
+            if not (isinstance(sub, Tag) and _is_redundant_list_marker(sub, ordered=ordered))
+        ]
+        text = normalize_inline_ws("".join(parts))
         if not text:
             continue
         prefix = f"{idx}. " if ordered else "- "

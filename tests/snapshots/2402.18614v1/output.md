@@ -20,9 +20,9 @@ Deep neural networks (DNNs) have revolutionized machine learning and pattern rec
 
 In this paper, we explore the transferability of training DNN models with fixed classifiers following an ETF geometry. The ETF structure implicitly enforces negligible within-class variability of features, thus enhancing cluster separability which in turn, significantly improves transfer performance. Our experiments focus on evaluating these models on various fine-grained image classification datasets, and especially on out-of-domain scenarios. Our contributions can be summarized as follows:
 
-1. 1. Through the use of existing results in Random Matrix Theory (RMT), we establish that the utilization of a linear random projector adheres to ETF classifiers properties, leading to a feature kernel with minimal class covariance.
-2. 2. We then empirically show that DNNs trained with fixed ETF classifiers lead to enhanced transfer performance on a range of fine-grained image classification datasets, especially on those with important domain shifts with respect to the source dataset (see Figure 1).
-3. 3. We compare and show superior performance of our approach with baseline methods that train the linear classifier from scratch (*no covariance minimization*), as well as methods such as SW (Switchable Whitening) [6], that explicitly perform features covariance whitening during training.
+1. Through the use of existing results in Random Matrix Theory (RMT), we establish that the utilization of a linear random projector adheres to ETF classifiers properties, leading to a feature kernel with minimal class covariance.
+2. We then empirically show that DNNs trained with fixed ETF classifiers lead to enhanced transfer performance on a range of fine-grained image classification datasets, especially on those with important domain shifts with respect to the source dataset (see Figure 1).
+3. We compare and show superior performance of our approach with baseline methods that train the linear classifier from scratch (*no covariance minimization*), as well as methods such as SW (Switchable Whitening) [6], that explicitly perform features covariance whitening during training.
 
 Notations. Vectors (matrices) are denoted by lowercase (uppercase) boldface letters. $\left\{{\bf v}_{a}\right\}_{a=1}^{n}$ is the column vector ${\bf v}$ with (scalar or vector) entries ${\bf v}_{a}$ and $\left\{{\bf V}_{ab}\right\}_{a,b=1}^{n}$ is the matrix ${\bf V}$ with (scalar or matrix) entries ${\bf V}_{ab}$. The vector ${\bf 1}\in\mathbb{R}^{n}$ stands for the column vector filled with ones. The vector ${\bf j}_{a}$ is the canonical vector of class $\mathcal{C}_{a}$ defined by $({\bf j}_{a})_{i}=\delta_{{\bf x}_{i}\in\mathcal{C}_{a}}$ and ${\bf J}=[{\bf j}_{1},\ldots,{\bf j}_{K}]\in\{0,1\}^{N\times K}$.
 
@@ -52,9 +52,9 @@ where ${\bf z}_{i}\in\mathbb{R}^{p}$ is uniformly distributed at random on the $
 
 The Neural Collapse (NC) phenomenon [4] occurs when several conditions are met for features extracted using a DNN model $f$. These conditions are: $i)$ The within-class variability of features obtained before the last layer of $f$ converges to zero. $ii)$ The features extracted from samples of each class converge to their class means, forming an ETF. $iii)$ The normalized weight vector corresponding to each class features extracted at the last linear layer of $f$ converges to the corresponding class mean of the features. Now, let ${\bf X}=[{\bf x}_{i}]_{i=1}^{n}\in\mathbb{R}^{p\times n}$, ${\bf M}=[{\bm{\mu}}_{i}]_{i=1}^{K}\in\mathbb{R}^{p\times K}$, and ${\bf C}^{\circ}=\sum_{a=1}^{K}\frac{n_{a}}{n}{\bf C}_{a}$. We can associate the NC properties as follows:
 
-1. 1. Property $i)$ is equivalent to ${\bf C}^{\circ}\to{\bf 0}$.
-2. 2. Property $ii)$ is equivalent to ${\bf X}^{T}{\bf X}\to{\bf M}^{T}{\bf M}$.
-3. 3. Property $iii)$ states that the weight matrix of the classifier is ${\bf W}=\sqrt{\frac{K}{K-1}}{\bf PQ}$ where ${\bf P}={\bf I}_{K}-\frac{1}{K}{\bf 1}_{K}{\bf 1}_{K}^{T}$ and ${\bf Q}\in\mathbb{R}^{K\times p}$ is a random orthogonal matrix.
+1. Property $i)$ is equivalent to ${\bf C}^{\circ}\to{\bf 0}$.
+2. Property $ii)$ is equivalent to ${\bf X}^{T}{\bf X}\to{\bf M}^{T}{\bf M}$.
+3. Property $iii)$ states that the weight matrix of the classifier is ${\bf W}=\sqrt{\frac{K}{K-1}}{\bf PQ}$ where ${\bf P}={\bf I}_{K}-\frac{1}{K}{\bf 1}_{K}{\bf 1}_{K}^{T}$ and ${\bf Q}\in\mathbb{R}^{K\times p}$ is a random orthogonal matrix.
 
 A linear classifier with the weights ${\bf W}$ is called a fixed ETF classifier.
 
@@ -64,8 +64,8 @@ We make use of existing RMT results in this context. While various RMT algorithm
 
 Since the properties of NC are summarized in terms of features covariance, we define the kernel (random feature covariance) by ${\bf K}=\frac{1}{p}\mathbb{E}_{{\bf W}}\sigma({\bf WX})^{T}\sigma({\bf WX}),$ where the expectation is over the set of orthogonal random matrices. Under specific growth rates (with respect to the dimension of features) assumptions on class mean and class covariance functionals, [10] provides a random equivalent of ${\bf K}$ as a function of class means and covariances, for a broad class of activation functions that satisfy boundedness of their first and second derivatives. Theorem $1$ in [10] states that the kernel corresponding to random features can be decomposed into two terms:
 
-1. 1. $d_{1}{\bf X}^{T}{\bf X}=d_{1}\cdot\left({\bf Z}+{\bf M}\frac{{\bf J}^{\sf T}}{\sqrt{p}}\right)^{\sf T}\left({\bf Z}+{\bf M}\frac{{\bf J}^{\sf T}}{\sqrt{p}}\right)$ which is essentially the kernel of the features when no random projection is applied. This means that the kernel term $d_{1}{\bf X}^{T}{\bf X}$ retains the inherent structure of the features ${\bf X}$.
-2. 2. $d_{2}\cdot\left({\bm{\phi}}+{\bf VAV}^{\sf T}\right)$ only containing information about the class covariances (${\rm tr}{\bf C}_{a}^{\circ},{\rm tr}{\bf C}_{a}^{\circ}{\bf C}_{b}^{\circ}$). This means that the kernel term responsible for class covariances vanishes.
+1. $d_{1}{\bf X}^{T}{\bf X}=d_{1}\cdot\left({\bf Z}+{\bf M}\frac{{\bf J}^{\sf T}}{\sqrt{p}}\right)^{\sf T}\left({\bf Z}+{\bf M}\frac{{\bf J}^{\sf T}}{\sqrt{p}}\right)$ which is essentially the kernel of the features when no random projection is applied. This means that the kernel term $d_{1}{\bf X}^{T}{\bf X}$ retains the inherent structure of the features ${\bf X}$.
+2. $d_{2}\cdot\left({\bm{\phi}}+{\bf VAV}^{\sf T}\right)$ only containing information about the class covariances (${\rm tr}{\bf C}_{a}^{\circ},{\rm tr}{\bf C}_{a}^{\circ}{\bf C}_{b}^{\circ}$). This means that the kernel term responsible for class covariances vanishes.
 
 According to Property $i)$ of NC, ${\bf C}_{a}^{\circ}\to 0$ (as ${\bf C}^{\circ}=\sum_{a=1}^{K}\frac{n_{a}}{n}{\bf C}_{a}\to{\bf 0}$). Consequently, we want $d_{2}=0$ to achieve Property $i).$ Regarding Property $2,$ as long as the features are extracted from a stronger feature extractor, $d_{1}{\bf X}^{T}{\bf X}$ will be closer to ${\bf M}^{T}{\bf M}$. In other words, a stronger feature extractor will have a lower energy for the matrix ${\bf Z}$ compared to the signal matrix ${\bf M}$. For a linear activation function $\sigma(t)=t,$ $d_{1}=1$ and $d_{2}=0$ implying that training a strong feature extractor along with a fixed linear random projector, results in maximal class separation. Note that ${\bf Z}$ contains random Gaussian columns with zero mean and covariance ${\bf C}_{a}$. The use of a linear random classifier to train the feature extractor forces ${\bf C}_{a}$ to be negligible.
 
@@ -85,9 +85,9 @@ We employed two DNN architectures: ResNet50 and ResNet101, and pretrained them o
 
 We pretrained both ResNet50 and ResNet101 [22] backbones using three different strategies:
 
-1. 1. Trainable Model: Training with a trainable linear classifier.
-2. 2. SW: Training with the Switchable Whitening [6] method that explicitly whiten class covariances during pretraining.
-3. 3. Fixed Model (Ours): Training with a fixed ETF classifier, enforcing class separation through implicit minimization of class covariances.
+1. Trainable Model: Training with a trainable linear classifier.
+2. SW: Training with the Switchable Whitening [6] method that explicitly whiten class covariances during pretraining.
+3. Fixed Model (Ours): Training with a fixed ETF classifier, enforcing class separation through implicit minimization of class covariances.
 
 RN50 models were trained for $180$ epochs and RN101 were pretrained for $100$ epochs with an initial learning rate of 0.01, a batch size of 128, momentum of 0.9, and weight decay of $2\times 10^{-4}$. We applied standard data augmentation and normalization for each corresponding dataset.
 

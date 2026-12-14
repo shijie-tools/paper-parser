@@ -102,7 +102,7 @@ The output format is part of the public API: every change to it is recorded in `
 ### Lists and quotes
 
 - `<ul>` items become `- item`; `<ol>` items become `1. item`, `2. item`, numbered from 1.
-- LaTeXML's own item labels (`ltx_tag_item`) stay at the start of the item, after the Markdown marker: `- • item`, `1. 1. item`.
+- LaTeXML's own item labels are dropped when they repeat the Markdown marker: bullet characters (`•`, `◦`, `-`, `*` and the like) in `<ul>`; up to six letters or digits, optionally in parentheses or followed by `.` or `)` (`1.`, `(a)`, `iv)`), in `<ol>`. Any other label (`Note:`) stays at the start of the item.
 - Each item is one line: its content, nested blocks included, is flattened into it. Empty items are skipped.
 - `<blockquote>` lines start with `> `; blank lines inside it become `>`.
 
