@@ -63,11 +63,11 @@ $$
 where the deformation obeys
 
 $$
-\displaystyle h_{\mu\lambda}h^{\lambda\nu}=0
+h_{\mu\lambda}h^{\lambda\nu}=0
 $$
 
 $$
-\displaystyle h^{\lambda}_{\lambda}=0 \tag{8}
+h^{\lambda}_{\lambda}=0 \tag{8}
 $$
 
 these equations imply that
@@ -85,15 +85,15 @@ $$
 where
 
 $$
-\displaystyle R_{\mu\nu}^{\text{\tiny{(1)}}}=\frac{\kappa}{2}\left[\bar{\nabla}_{\lambda}\bar{\nabla}_{\mu}h_{\nu}^{\penalty\ \lambda}+\bar{\nabla}_{\lambda}\bar{\nabla}_{\nu}h_{\mu}^{\penalty\ \lambda}-\bar{\Box}h_{\mu\nu}\right]
+R_{\mu\nu}^{\text{\tiny{(1)}}}=\frac{\kappa}{2}\left[\bar{\nabla}_{\lambda}\bar{\nabla}_{\mu}h_{\nu}^{\penalty\ \lambda}+\bar{\nabla}_{\lambda}\bar{\nabla}_{\nu}h_{\mu}^{\penalty\ \lambda}-\bar{\Box}h_{\mu\nu}\right]
 $$
 
 $$
-\displaystyle R_{\mu\nu}^{\text{\tiny{(2)}}}=\frac{\kappa^{2}}{2}\Big[\bar{\nabla}_{\sigma}\left[h^{\sigma\rho}\bar{\nabla}_{\rho}h_{\mu\nu}\right]-\bar{\nabla}_{\sigma}h_{\mu}^{\penalty\ \rho}\bar{\nabla}_{\rho}h_{\nu}^{\penalty\ \sigma}+\bar{\nabla}^{\rho}h_{\mu}^{\penalty\ \sigma}\bar{\nabla}_{\rho}h_{\nu\sigma}-\frac{1}{2}\bar{\nabla}_{\mu}h_{\rho\sigma}\bar{\nabla}_{\nu}h^{\rho\sigma}\Big]
+R_{\mu\nu}^{\text{\tiny{(2)}}}=\frac{\kappa^{2}}{2}\Big[\bar{\nabla}_{\sigma}\left[h^{\sigma\rho}\bar{\nabla}_{\rho}h_{\mu\nu}\right]-\bar{\nabla}_{\sigma}h_{\mu}^{\penalty\ \rho}\bar{\nabla}_{\rho}h_{\nu}^{\penalty\ \sigma}+\bar{\nabla}^{\rho}h_{\mu}^{\penalty\ \sigma}\bar{\nabla}_{\rho}h_{\nu\sigma}-\frac{1}{2}\bar{\nabla}_{\mu}h_{\rho\sigma}\bar{\nabla}_{\nu}h^{\rho\sigma}\Big]
 $$
 
 $$
-\displaystyle R_{\mu\nu}^{\text{\tiny{(3)}}}=-\frac{\kappa^{3}}{2}h^{\rho\sigma}\bar{\nabla}_{\rho}h_{\mu\lambda}\bar{\nabla}_{\sigma}h_{\nu}^{\penalty\ \lambda} \tag{11}
+R_{\mu\nu}^{\text{\tiny{(3)}}}=-\frac{\kappa^{3}}{2}h^{\rho\sigma}\bar{\nabla}_{\rho}h_{\mu\lambda}\bar{\nabla}_{\sigma}h_{\nu}^{\penalty\ \lambda} \tag{11}
 $$
 
 The first term is essentially the Fierz-Pauli [5] equation for traceless spin 2 particles in flat space. Hereinafter we will use
@@ -133,11 +133,11 @@ $$
 where $\xi$ is an arbitrary constant. In fact we will be able to get $g_{\mu\lambda}g^{\nu\lambda}=\delta_{\mu}^{\nu}$ provided
 
 $$
-\displaystyle\kappa h_{\mu\alpha}\bar{g}^{\alpha\beta}h_{\beta\nu}=-\left(1+\frac{1}{\xi}\right)h_{\mu\nu}
+\kappa h_{\mu\alpha}\bar{g}^{\alpha\beta}h_{\beta\nu}=-\left(1+\frac{1}{\xi}\right)h_{\mu\nu}
 $$
 
 $$
-\displaystyle\kappa\bar{g}^{\alpha\beta}h_{\alpha\beta}=-\left(1+\frac{1}{\xi}\right) \tag{17}
+\kappa\bar{g}^{\alpha\beta}h_{\alpha\beta}=-\left(1+\frac{1}{\xi}\right) \tag{17}
 $$
 
 this idea was initially proposed in the paper [Gurses:2018ckx].
@@ -223,7 +223,7 @@ $$
 where
 
 $$
-\displaystyle C^{\lambda}_{\mu\nu}=\frac{\kappa^{2}}{2}\left[A_{\mu}\bar{\nabla}_{\nu}A^{\lambda}-\xi A^{\lambda}\bar{\nabla}_{\nu}A_{\mu}+A_{\nu}\bar{\nabla}_{\mu}A^{\lambda}-\xi A^{\lambda}\bar{\nabla}_{\mu}A_{\nu}-\bar{\nabla}^{\lambda}(A_{\mu}A_{\nu})-\xi\kappa^{2}A^{\lambda}A^{\tau}\bar{\nabla}_{\tau}(A_{\mu}A_{\nu})\right]
+C^{\lambda}_{\mu\nu}=\frac{\kappa^{2}}{2}\left[A_{\mu}\bar{\nabla}_{\nu}A^{\lambda}-\xi A^{\lambda}\bar{\nabla}_{\nu}A_{\mu}+A_{\nu}\bar{\nabla}_{\mu}A^{\lambda}-\xi A^{\lambda}\bar{\nabla}_{\mu}A_{\nu}-\bar{\nabla}^{\lambda}(A_{\mu}A_{\nu})-\xi\kappa^{2}A^{\lambda}A^{\tau}\bar{\nabla}_{\tau}(A_{\mu}A_{\nu})\right]
 $$
 
 with $C^{\lambda}_{\lambda\mu}=0$ The Ricci tensor of the deformed metric is
@@ -235,19 +235,19 @@ $$
 where to be specific,
 
 $$
-\displaystyle R_{\mu\nu}^{\text{\tiny{(1)}}} \displaystyle=\frac{\kappa^{2}}{2}\Big[FP_{\mu\nu}-(1+\xi)\left[\bar{\nabla}_{\lambda}[A^{\lambda}\bar{\nabla}_{\mu}A_{\nu}]+\bar{\nabla}_{\lambda}[A^{\lambda}\bar{\nabla}_{\nu}A_{\mu}]-\bar{\nabla}_{\lambda}A_{\mu}\bar{\nabla}^{\lambda}A_{\nu}+\bar{\nabla}_{\mu}A^{\lambda}\bar{\nabla}_{\nu}A_{\lambda}\right]\Big]
+R_{\mu\nu}^{\text{\tiny{(1)}}} =\frac{\kappa^{2}}{2}\Big[FP_{\mu\nu}-(1+\xi)\left[\bar{\nabla}_{\lambda}[A^{\lambda}\bar{\nabla}_{\mu}A_{\nu}]+\bar{\nabla}_{\lambda}[A^{\lambda}\bar{\nabla}_{\nu}A_{\mu}]-\bar{\nabla}_{\lambda}A_{\mu}\bar{\nabla}^{\lambda}A_{\nu}+\bar{\nabla}_{\mu}A^{\lambda}\bar{\nabla}_{\nu}A_{\lambda}\right]\Big]
 $$
 
 $$
-\displaystyle R_{\mu\nu}^{\text{\tiny{(2)}}} \displaystyle=\frac{\kappa^{4}}{2}\Big[A_{\mu}A_{\nu}\left(\bar{\nabla}_{\alpha}A_{\beta}\bar{\nabla}^{\alpha}A^{\beta}-\bar{\nabla}_{\alpha}A_{\beta}\bar{\nabla}^{\beta}A^{\alpha}\right)-\xi A^{\alpha}\bar{\nabla}_{\alpha}(A_{\mu}A_{\nu})\bar{\nabla}_{\beta}A^{\beta}-
+R_{\mu\nu}^{\text{\tiny{(2)}}} =\frac{\kappa^{4}}{2}\Big[A_{\mu}A_{\nu}\left(\bar{\nabla}_{\alpha}A_{\beta}\bar{\nabla}^{\alpha}A^{\beta}-\bar{\nabla}_{\alpha}A_{\beta}\bar{\nabla}^{\beta}A^{\alpha}\right)-\xi A^{\alpha}\bar{\nabla}_{\alpha}(A_{\mu}A_{\nu})\bar{\nabla}_{\beta}A^{\beta}-
 $$
 
 $$
-\displaystyle-\xi A^{\alpha}A^{\beta}\left(A_{\mu}\bar{\nabla}_{\alpha}\bar{\nabla}_{\beta}A_{\nu}+A_{\nu}\bar{\nabla}_{\alpha}\bar{\nabla}_{\beta}A_{\mu}+\bar{\nabla}_{\alpha}A_{\mu}\bar{\nabla}_{\beta}A_{\nu}\right)\Big]
+-\xi A^{\alpha}A^{\beta}\left(A_{\mu}\bar{\nabla}_{\alpha}\bar{\nabla}_{\beta}A_{\nu}+A_{\nu}\bar{\nabla}_{\alpha}\bar{\nabla}_{\beta}A_{\mu}+\bar{\nabla}_{\alpha}A_{\mu}\bar{\nabla}_{\beta}A_{\nu}\right)\Big]
 $$
 
 $$
-\displaystyle R_{\mu\nu}^{\text{\tiny{(3)}}} \displaystyle=\xi\frac{\kappa^{6}}{2}A_{\mu}A_{\nu}A^{\alpha}A^{\beta}\bar{\nabla}_{\alpha}A^{\lambda}\bar{\nabla}_{\beta}A_{\lambda} \tag{32}
+R_{\mu\nu}^{\text{\tiny{(3)}}} =\xi\frac{\kappa^{6}}{2}A_{\mu}A_{\nu}A^{\alpha}A^{\beta}\bar{\nabla}_{\alpha}A^{\lambda}\bar{\nabla}_{\beta}A_{\lambda} \tag{32}
 $$
 
 It is easy to see that now, as opposed to what happens in the null case, FP is not enough to map Ricci flat spaces into Ricci flat spaces.
@@ -286,7 +286,7 @@ $$
 The total metric, with signature $g=1-\chi$
 
 $$
-\displaystyle\text{d}s^{2}=-2\text{d}t\text{d}z-2\text{d}x\text{d}y+\left[\frac{\chi-2C_{1}h_{2}[t]}{2C_{3}}\text{d}t+C_{1}\text{d}x+h_{2}[t]\text{d}y+C_{3}\text{d}z\right]^{2} \tag{38}
+\text{d}s^{2}=-2\text{d}t\text{d}z-2\text{d}x\text{d}y+\left[\frac{\chi-2C_{1}h_{2}[t]}{2C_{3}}\text{d}t+C_{1}\text{d}x+h_{2}[t]\text{d}y+C_{3}\text{d}z\right]^{2} \tag{38}
 $$
 
 is not Ricci flat , however
@@ -311,11 +311,11 @@ We will answer this question in the next section.
 In this section we want to obtain the necessary conditions that a deformation must fulfill in order for it to map vacuum solutions into vacuum solutions. Let us start with the necessary but not sufficient condition that the scalar curvature be invariant $R=\bar{R}$. In fact,
 
 $$
-\displaystyle R=\bar{R}-\kappa^{2}\xi\left[\bar{\nabla}_{\alpha}A^{\alpha}\bar{\nabla}_{\beta}A^{\beta}+A^{\alpha}\bar{\nabla}_{\alpha}\bar{\nabla}_{\beta}A^{\beta}+A^{\alpha}\bar{\nabla}_{\beta}\bar{\nabla}_{\alpha}A^{\beta}-A^{\alpha}\bar{\nabla}_{\beta}\bar{\nabla}^{\beta}A^{\alpha}\right]+
+R=\bar{R}-\kappa^{2}\xi\left[\bar{\nabla}_{\alpha}A^{\alpha}\bar{\nabla}_{\beta}A^{\beta}+A^{\alpha}\bar{\nabla}_{\alpha}\bar{\nabla}_{\beta}A^{\beta}+A^{\alpha}\bar{\nabla}_{\beta}\bar{\nabla}_{\alpha}A^{\beta}-A^{\alpha}\bar{\nabla}_{\beta}\bar{\nabla}^{\beta}A^{\alpha}\right]+
 $$
 
 $$
-\displaystyle+\frac{\kappa^{2}}{2}(-1+\xi)\left[\bar{\nabla}_{\alpha}A_{\beta}\bar{\nabla}^{\alpha}A^{\beta}-\bar{\nabla}_{\alpha}A_{\beta}\bar{\nabla}^{\beta}A^{\alpha}\right]-\xi\frac{\kappa^{4}}{2}A^{\mu}A^{\nu}\bar{\nabla}_{\mu}A_{\lambda}\bar{\nabla}_{\nu}A^{\lambda} \tag{41}
++\frac{\kappa^{2}}{2}(-1+\xi)\left[\bar{\nabla}_{\alpha}A_{\beta}\bar{\nabla}^{\alpha}A^{\beta}-\bar{\nabla}_{\alpha}A_{\beta}\bar{\nabla}^{\beta}A^{\alpha}\right]-\xi\frac{\kappa^{4}}{2}A^{\mu}A^{\nu}\bar{\nabla}_{\mu}A_{\lambda}\bar{\nabla}_{\nu}A^{\lambda} \tag{41}
 $$
 
 Assume that the perturbation satisfies the Fierz-Pauli equation
@@ -442,15 +442,15 @@ $$
 Its curvature invariants are
 
 $$
-\displaystyle R=0
+R=0
 $$
 
 $$
-\displaystyle R_{\mu\nu}R^{\mu\nu}=0
+R_{\mu\nu}R^{\mu\nu}=0
 $$
 
 $$
-\displaystyle R_{\mu\nu\rho\sigma}R^{\mu\nu\rho\sigma}=\xi^{2}\frac{12r_{s}^{2}}{r^{6}} \tag{59}
+R_{\mu\nu\rho\sigma}R^{\mu\nu\rho\sigma}=\xi^{2}\frac{12r_{s}^{2}}{r^{6}} \tag{59}
 $$
 
 The asymptotic limit of $r\rightarrow\infty$, we have $g_{\mu\nu}=\left(-\frac{1}{\xi},-1,-1,-1\right)$. Note that the value $\xi=-1$ corresponds to lightlike vectors already considered in [1].

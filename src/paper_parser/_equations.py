@@ -14,6 +14,7 @@ _EQUATION_PAD_CLASSES = frozenset(
 _EQUATION_TAG_CLASSES = frozenset({"ltx_tag", "ltx_tag_equation"})
 
 _TEX_ENCODING_RE = re.compile(r"tex", re.IGNORECASE)
+_LEADING_DISPLAYSTYLE_RE = re.compile(r"^(?:\\displaystyle\b\s*)+")
 _EXISTING_LATEX_TAG_RE = re.compile(r"\\tag\*?\s*\{")
 _UNSAFE_TAG_CHARS_RE = re.compile(r"[{}\\$]+")
 _DOUBLE_DOLLAR_RE = re.compile(r"\$\$")
@@ -166,9 +167,10 @@ def _collect_equation_cell_tokens(
     if classes & hooks.strip_classes:
         return
     if name == "math":
-        latex = extract_math_latex(node)
-        if latex:
-            out.append(("math", latex))
+        raw_latex = extract_math_latex(node)
+        cleaned_latex = _LEADING_DISPLAYSTYLE_RE.sub("", raw_latex).strip()
+        if cleaned_latex:
+            out.append(("math", cleaned_latex))
         return
     if "ltx_note" in classes:
         note = hooks.render_ltx_note(node, base_url=base_url).strip()

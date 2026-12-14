@@ -103,19 +103,19 @@ We note that the exercise in this letter, with its resolution, does not appear a
 > étant:
 >
 > $$
-> \displaystyle\frac{1}{(n+1).(n+2)\ldots(2n+1)} \displaystyle+ \displaystyle\frac{1}{(n+2).(n+3).\ldots.(2n+2)}\,\frac{x}{1}
+> \frac{1}{(n+1).(n+2)\ldots(2n+1)} + \frac{1}{(n+2).(n+3).\ldots.(2n+2)}\,\frac{x}{1}
 > $$
 >
 > $$
-> \displaystyle+ \displaystyle\frac{1}{(n+3)(n+4)\ldots(2n+3)}\,\frac{x^{2}}{1.2}
+> + \frac{1}{(n+3)(n+4)\ldots(2n+3)}\,\frac{x^{2}}{1.2}
 > $$
 >
 > $$
-> \displaystyle+ \displaystyle\frac{1}{(n+4)(n+5)\ldots(2n+4)}\,\frac{x^{3}}{1.2.3}
+> + \frac{1}{(n+4)(n+5)\ldots(2n+4)}\,\frac{x^{3}}{1.2.3}
 > $$
 >
 > $$
-> \displaystyle+ \displaystyle\cdots
+> + \cdots
 > $$
 >
 > on a pour la quantité:
@@ -157,29 +157,29 @@ This is letter 142 in the archive, and contains the paper [H2], which can also b
 > Ce m’est un grand regret que sur le petit nombre de 20 exemplaires de tirage à part de mon [article?] sur l’article concernant l’interpolation, il ne m’en reste plus un seul que je puisse vous offrir pour répondre à votre désir. Permettez moi de me dédommager un tant soit peu en vous envoyant avec cette lettre toutes celles de mes publications dont je puis disposer et aussi en vous donnant en quelques mots le principe de ma formule. La question étant de déterminer un polynôme $F(x)$ de degré $n-1$ satisfaisant aux conditions:
 >
 > $$
-> \displaystyle F(a)=f(a),F(b)=f(b),\ldots F(l)=f(l)
+> F(a)=f(a),F(b)=f(b),\ldots F(l)=f(l)
 > $$
 >
 > $$
-> \displaystyle F^{\prime}(a)=f^{\prime}(a),F^{\prime}(b)=f^{\prime}(b),\ldots F^{\prime}(l)=f^{\prime}(l)
+> F^{\prime}(a)=f^{\prime}(a),F^{\prime}(b)=f^{\prime}(b),\ldots F^{\prime}(l)=f^{\prime}(l)
 > $$
 >
 > $$
-> \displaystyle\ \ \vdots
+> \ \ \vdots
 > $$
 >
 > $$
-> \displaystyle F^{\alpha-1}(a)=f^{\alpha-1}(a),F^{\beta-1}(b)=f^{\beta-1}(b),\ldots F^{\lambda-1}(l)=f^{\lambda-1}(l)
+> F^{\alpha-1}(a)=f^{\alpha-1}(a),F^{\beta-1}(b)=f^{\beta-1}(b),\ldots F^{\lambda-1}(l)=f^{\lambda-1}(l)
 > $$
 >
 > ou $f(x)$ est une fonction donnée; en supposant $\alpha+\beta+\ldots+\lambda=n$, je considère une aire $S$, comprenant d’une part, $a$, $b$, …, $l$, et de l’autre la quantité variable $x$, j’admets qu’à son intérieur la fonction $f(x)$ soit uniforme et n’ait aucun pôle; cela étant, on a:
 >
 > $$
-> \displaystyle F(x)-f(x)=
+> F(x)-f(x)=
 > $$
 >
 > $$
-> \displaystyle\quad=\frac{1}{2i\pi} \int\frac{f(z).(x-a)^{\alpha}(x-b)^{\beta}\ldots(x-l)^{\lambda}}{(x-z).(z-a)^{\alpha}(z-b)^{\beta}\ldots(z-l)^{\lambda}}dz
+> \quad=\frac{1}{2i\pi} \int\frac{f(z).(x-a)^{\alpha}(x-b)^{\beta}\ldots(x-l)^{\lambda}}{(x-z).(z-a)^{\alpha}(z-b)^{\beta}\ldots(z-l)^{\lambda}}dz
 > $$
 >
 > l’intégrale du second membre se rapportant au contour de $S$. L’utilité principale de cette relation est moins de déterminer le polynôme cherché $F(x)$ par le calcul de l’intégrale, et au moyen d’une somme de résidus, que de montrer que la différence $F(x)-f(x)$, diminue sans limite, lorsque le nombre des quantités, $a$, $b$, …, $l$, ou bien les exposants $\alpha$, $\beta$, …, $\lambda$ vont en augmentant.
@@ -307,21 +307,21 @@ There are two figures illustrating the text, we include the original ones along 
 > En lisant avec attention la seconde des deux lettres que vous m’avez fait l’honneur de m’adresser et dans laquelle vous parvenez a cette relation:
 >
 > $$
-> \displaystyle\int_{a}^{b}\varphi^{2}(x)dx.\!\int_{a}^{b}\psi^{2}(x)dx-\left[\int_{a}^{b}\varphi(x)\psi(x)dx\right]^{2}
+> \int_{a}^{b}\varphi^{2}(x)dx.\!\int_{a}^{b}\psi^{2}(x)dx-\left[\int_{a}^{b}\varphi(x)\psi(x)dx\right]^{2}
 > $$
 >
 > $$
-> \displaystyle\qquad=\int_{a}^{b}dx\int_{x}^{b}[\varphi(x)\psi(y)-\varphi(y)\psi(x)]^{2}dy
+> \qquad=\int_{a}^{b}dx\int_{x}^{b}[\varphi(x)\psi(y)-\varphi(y)\psi(x)]^{2}dy
 > $$
 >
 > ou bien, dans une forme un peu plus générale,
 >
 > $$
-> \displaystyle\int_{a}^{b}\varphi(x)\varphi_{1}(x)dx.\!\int_{a}^{b}\psi(x)\psi_{1}(x)dx-\int_{a}^{b}\varphi(x)\psi_{1}(x)dx.\int_{a}^{b}\varphi_{1}(x)\psi(x)dx
+> \int_{a}^{b}\varphi(x)\varphi_{1}(x)dx.\!\int_{a}^{b}\psi(x)\psi_{1}(x)dx-\int_{a}^{b}\varphi(x)\psi_{1}(x)dx.\int_{a}^{b}\varphi_{1}(x)\psi(x)dx
 > $$
 >
 > $$
-> \displaystyle\qquad=\int_{a}^{b}dx\int_{x}^{b}[\varphi(x)\psi(y)-\varphi(y)\psi(x)][\varphi_{1}(x)\psi_{1}(y)-\varphi_{1}(y)\psi_{1}(x)]dy,
+> \qquad=\int_{a}^{b}dx\int_{x}^{b}[\varphi(x)\psi(y)-\varphi(y)\psi(x)][\varphi_{1}(x)\psi_{1}(y)-\varphi_{1}(y)\psi_{1}(x)]dy,
 > $$
 >
 > j’ai reconnu que cette relation est identique comme vous allez le voir.

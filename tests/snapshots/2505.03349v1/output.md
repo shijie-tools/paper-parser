@@ -136,7 +136,7 @@ The basic idea is to ensure that jobs of type $p_{i}$ are only started at multip
 A first assumption that we make is that the two size parameters $p_{1},p_{2}$ are sufficiently separated, parametrized by $\varepsilon$, that is,
 
 $$
-\displaystyle p_{2}\leq\varepsilon^{2}p_{1}\,.
+p_{2}\leq\varepsilon^{2}p_{1}\,.
 $$
 
 If this assumption is not true, it means that the two size parameters have a constant ratio. This case is much simpler, essentially because, when restricting to start times that are multiples of $\varepsilon p_{2}$ for *both* types of jobs, we only lose a $1+\mbox{$\textup{O}(\,\varepsilon\,)$}$ factor in the objective function and obtain a polynomial number of possible machine load profiles to keep track of in the dynamic program. An additional assumption that is w.l.o.g. and will be helpful is that $1/\varepsilon$ is an integer.
@@ -214,15 +214,15 @@ Observe that in $\mbox{${\mathcal{S}}$}^{2}$ it is possible that a single type-$
 To keep track of how time points in different schedules correspond, for any two phases (3 Our functions do not refer to the original schedule because the transformation is machine-dependent between ${\mathcal{S}}$ and $\mbox{${\mathcal{S}}$}^{1}$.) $i,j\in\{1,2,3\}$ we define the function $f^{i\to j}:\mathbb{R}_{\geq 0}\to\mathbb{R}_{\geq 0}$ to map any time in $\mbox{${\mathcal{S}}$}^{i}$ to a corresponding time in schedule $\mbox{${\mathcal{S}}$}^{j}$. So for $i,j\in\{1,2,3\}$ and some time $t$, the function $f^{i\to j}$ keeps the distance from the left endpoint of the ambient interval fixed, where we use $I_{0},I_{1},\dots$ for $\mbox{${\mathcal{S}}$}^{1},\mbox{${\mathcal{S}}$}^{2}$ and $I_{0}^{\prime},I_{1}^{\prime},\dots$ for $\mbox{${\mathcal{S}}$}^{3}$. It is sufficient to give a formal definition for consecutive phases; the other functions can be obtained by composition:
 
 $$
-\displaystyle f^{1\to 2} \displaystyle=f^{2\to 1}\text{ is the identity,}
+f^{1\to 2} =f^{2\to 1}\text{ is the identity,}
 $$
 
 $$
-\displaystyle f^{2\to 3}(t) \displaystyle=l^{\prime}_{k}+(t-l_{k})\text{ where $k=\max\{k^{\prime}\mid l_{k^{\prime}}\leq t\}$,}
+f^{2\to 3}(t) =l^{\prime}_{k}+(t-l_{k})\text{ where $k=\max\{k^{\prime}\mid l_{k^{\prime}}\leq t\}$,}
 $$
 
 $$
-\displaystyle f^{3\to 2}(t) \displaystyle=\inf\{t^{\prime}\mid f^{2\to 3}(t^{\prime})\geq t\}=\min\{l_{k}+(t-l^{\prime}_{k}),l_{k+1}\}\text{ where $k=\max\{k^{\prime}\mid l^{\prime}_{k^{\prime}}\leq t\}$.}
+f^{3\to 2}(t) =\inf\{t^{\prime}\mid f^{2\to 3}(t^{\prime})\geq t\}=\min\{l_{k}+(t-l^{\prime}_{k}),l_{k+1}\}\text{ where $k=\max\{k^{\prime}\mid l^{\prime}_{k^{\prime}}\leq t\}$.}
 $$
 
 Clearly, all of these functions are non-decreasing.
@@ -346,7 +346,7 @@ We are now ready to define the time points $Q_{1},Q_{2}$, which are the time poi
 Let $Q_{2}:=\bigcup_{k\geq 0}Q_{2}^{k}$ where, for all $k\geq 0$,
 
 $$
-\displaystyle Q_{2}^{k} \displaystyle:=\{l_{k}^{\prime}+i\varepsilon\cdot p_{2}\mid(i\in\mathbb{N}_{0})\wedge(l_{k}^{\prime}+i\varepsilon\cdot p_{2}\leq l_{k+1}^{\prime}-p_{2})\}.
+Q_{2}^{k} :=\{l_{k}^{\prime}+i\varepsilon\cdot p_{2}\mid(i\in\mathbb{N}_{0})\wedge(l_{k}^{\prime}+i\varepsilon\cdot p_{2}\leq l_{k+1}^{\prime}-p_{2})\}.
 $$
 
 Moreover,
@@ -382,7 +382,7 @@ The main theorem of this section now follows by combining Lemma 3.2, and Lemma 3
 Let $\varepsilon\leq 3/10$. Consider an input where jobs come from two distinct types with size parameters $p_{1}>p_{2}$ and $p_{2}\leq\varepsilon^{2}p_{1}$. Then for any non-anticipatory and non-idling policy $\Pi$, there exists a corresponding non-anticipatory (possibly idling) stratified policy $\Pi^{\prime}$ such that for each realization on which the policies produce respective schedules $\mbox{${\mathcal{S}}$}=\mbox{${\mathcal{S}}$}(\Pi)$ and $\mbox{${\mathcal{S}}$}^{\prime}=\mbox{${\mathcal{S}}$}(\Pi^{\prime})$, for each job $J$ holds that
 
 $$
-\displaystyle S_{J}^{\prime}\leq(1+3(1+\varepsilon)\varepsilon)(1+5\varepsilon)S_{J}=(1+O(\varepsilon))S_{J}\,.
+S_{J}^{\prime}\leq(1+3(1+\varepsilon)\varepsilon)(1+5\varepsilon)S_{J}=(1+O(\varepsilon))S_{J}\,.
 $$
 
 ## 4 Structural Theorem for $n$ Job Types
@@ -499,15 +499,15 @@ Observe that in $\mbox{${\mathcal{S}}$}^{2}$ it is possible that a single ahead 
 To keep track of how time points in different schedules correspond to each other, for any two phases $i$ and $j$, we define the function $f^{i\to j}:\mathbb{R}_{\geq 0}\to\mathbb{R}_{\geq 0}$ that maps any time in $\mbox{${\mathcal{S}}$}^{i}$ to a corresponding time point in $\mbox{${\mathcal{S}}$}^{j}$. In particular, for $i,j\in\{1,2,3\}$ and some time $t$, the function $f^{i\to j}$ keeps the distance from the left endpoint of the ambient interval fixed (where we use $I_{0},I_{1},\dots$ for $\mbox{${\mathcal{S}}$}^{1},\mbox{${\mathcal{S}}$}^{2}$ and $I_{0}^{\prime},I_{1}^{\prime},\dots$ for $\mbox{${\mathcal{S}}$}^{3}$). It is sufficient to give a formal definition for consecutive phases; the other functions can be obtained by composition:
 
 $$
-\displaystyle f^{1\to 2} \displaystyle=f^{2\to 1}\text{ is the identity,}
+f^{1\to 2} =f^{2\to 1}\text{ is the identity,}
 $$
 
 $$
-\displaystyle f^{2\to 3}(t) \displaystyle=l^{\prime}_{k}+(t-l_{k})\text{ where $k=\max\{k^{\prime}\mid l_{k^{\prime}}\leq t\}$,}
+f^{2\to 3}(t) =l^{\prime}_{k}+(t-l_{k})\text{ where $k=\max\{k^{\prime}\mid l_{k^{\prime}}\leq t\}$,}
 $$
 
 $$
-\displaystyle f^{3\to 2}(t) \displaystyle=\inf\{t^{\prime}\mid f^{2\to 3}(t^{\prime})\geq t\}=\min\{l_{k}+(t-l^{\prime}_{k}),l_{k+1}\}\text{ where $k=\max\{k^{\prime}\mid l^{\prime}_{k^{\prime}}\leq t\}$.}
+f^{3\to 2}(t) =\inf\{t^{\prime}\mid f^{2\to 3}(t^{\prime})\geq t\}=\min\{l_{k}+(t-l^{\prime}_{k}),l_{k+1}\}\text{ where $k=\max\{k^{\prime}\mid l^{\prime}_{k^{\prime}}\leq t\}$.}
 $$
 
 Clearly, all of these functions are non-decreasing. We now generalize Definition 4.4, such that it works in the next phases.
@@ -697,17 +697,17 @@ $$
 and
 
 $$
-\displaystyle Q_{n}^{\prime} \displaystyle=\{0\}\cup\left\{l_{k}^{\prime}\in[p_{n}^{\circ},p_{n-1}^{\circ})\,\middle|\,k\in\mathbb{N}_{0}\right\}
+Q_{n}^{\prime} =\{0\}\cup\left\{l_{k}^{\prime}\in[p_{n}^{\circ},p_{n-1}^{\circ})\,\middle|\,k\in\mathbb{N}_{0}\right\}
 $$
 
 $$
-\displaystyle\qquad\cup\left\{l_{k}^{\prime}+i\varepsilon p_{n}\,\middle|\,(k,i\in\mathbb{N}_{0})\wedge(l_{k}^{\prime}\geq p_{n-1}^{\circ})\wedge(l_{k}^{\prime}+i\varepsilon p_{n}<l_{k+1}^{\prime}-p_{j})\right\}\,.
+\qquad\cup\left\{l_{k}^{\prime}+i\varepsilon p_{n}\,\middle|\,(k,i\in\mathbb{N}_{0})\wedge(l_{k}^{\prime}\geq p_{n-1}^{\circ})\wedge(l_{k}^{\prime}+i\varepsilon p_{n}<l_{k+1}^{\prime}-p_{j})\right\}\,.
 $$
 
 We are now ready to define the sets $Q_{j}$ recursively. Let
 
 $$
-\displaystyle Q_{j}=\begin{cases}Q_{j}^{\prime}&\text{for $j=n$,}\\
+Q_{j}=\begin{cases}Q_{j}^{\prime}&\text{for $j=n$,}\\
 Q_{j}^{\prime}\cup(Q_{j+1}\cap[0,p_{j}^{\circ}))&\text{for $j\in\{1,\dots,n-1\}$}\,.\end{cases}
 $$
 
@@ -736,7 +736,7 @@ Combining the transformations described in the four phases (Lemmas 4.3 and Lemma
 Let $\varepsilon\leq 1/13$. Consider an input where jobs come from $n$ distinct types with size parameters $p_{1}>\dots>p_{n}$ and $p_{j+1}\leq\varepsilon^{2}p_{j}$ for all $j\in\{1,\dots,n-1\}$. For any non-anticipatory and non-idling policy $\Pi$ there exists a corresponding non-anticipatory stratified policy $\Pi^{\prime}$ such that for each realization on which the policies produce respective schedules $\mbox{${\mathcal{S}}$},\mbox{${\mathcal{S}}$}^{\prime}$, for each job $J$, we have
 
 $$
-\displaystyle S_{J}^{\prime}\leq(1+(2n+4)(1+\varepsilon)\varepsilon)(1+5\varepsilon)S_{J}=(1+O(\varepsilon))S_{J}\,.
+S_{J}^{\prime}\leq(1+(2n+4)(1+\varepsilon)\varepsilon)(1+5\varepsilon)S_{J}=(1+O(\varepsilon))S_{J}\,.
 $$
 
 ## 5 Grouping Types with Comparable Sizes
@@ -744,7 +744,7 @@ $$
 Now, we argue how to get rid of assumption (2) which separates the size parameters of the different job types. Given an arbitrary instance with constantly many size parameters $p_{1}>\dots>p_{n}$, we define “size groups” $G_{1},\dots,G_{\gamma}$ as follows. The largest size group $G_{1}$ contains types with large sizes, namely the largest type $p_{1}$, and recursively all types of size $p_{\ell}$, for $\ell\in\{2,3,\dots\}$, as long as $p_{\ell}>{\varepsilon^{2}}p_{\ell-1}$. Suppose this process ends with putting type $p_{k}$ into $G_{1}$, so that $p_{k+1}\leq{\varepsilon^{2}}p_{k}$. Then we put type $p_{k+1}$ into the next largest size group $G_{2}$, and again fill $G_{2}$ recursively in the same fashion. This results in $\gamma\leq n$ many size groups $G_{1},\dots,G_{\gamma}$, so that the size parameters of any two jobs in consecutive groups are separated by a factor at least $\varepsilon^{-2}$. Note that $n=|G_{1}|+\dots+|G_{\gamma}|$. Also note that the size parameters of all types within a group are within a constant factor of each other, since we still assume the total number of different sizes is bounded by a constant. In particular, $\gamma=1$ is possible, in which case the size parameters of all $N$ jobs are within a factor $\varepsilon^{-2(n-1)}$. We will subsequently refer to the fact that the size parameters within groups are within a constant factor of each other, and that they are sufficiently separated across groups, as follows.
 
 $$
-j,j^{\prime}\in G_{h} j<j^{\prime} \displaystyle p_{j}\leq \displaystyle\ \varepsilon^{-2(|G_{h}|-1)}p_{j^{\prime}} \tag{3}
+j,j^{\prime}\in G_{h} j<j^{\prime} p_{j}\leq \ \varepsilon^{-2(|G_{h}|-1)}p_{j^{\prime}} \tag{3}
 $$
 
 For any two types
@@ -754,7 +754,7 @@ For any two types
 :
 
 $$
-j\in G_{h},j^{\prime}\in G_{h^{\prime}} h<h^{\prime} \displaystyle p_{j}\geq \displaystyle\ \varepsilon^{-2}p_{j^{\prime}} \tag{4}
+j\in G_{h},j^{\prime}\in G_{h^{\prime}} h<h^{\prime} p_{j}\geq \ \varepsilon^{-2}p_{j^{\prime}} \tag{4}
 $$
 
 For any two types
@@ -802,27 +802,27 @@ $$
 For all $h\in\{2,\dots,\gamma-1\}$, let
 
 $$
-\displaystyle Q_{G_{h}}^{\prime} \displaystyle=\left\{l_{k}^{\prime}\in[p_{G_{h}}^{\circ},p_{G_{h-1}}^{\circ})\,\middle|\,k\in\mathbb{N}_{0}\right\}
+Q_{G_{h}}^{\prime} =\left\{l_{k}^{\prime}\in[p_{G_{h}}^{\circ},p_{G_{h-1}}^{\circ})\,\middle|\,k\in\mathbb{N}_{0}\right\}
 $$
 
 $$
-\displaystyle\qquad\cup\left\{l_{k}^{\prime}+i\varepsilon p_{G_{h}}\,\middle|\,(k,i\in\mathbb{N}_{0})\wedge(l_{k}^{\prime}\geq p_{G_{h-1}}^{\circ})\wedge(l_{k}^{\prime}+i\varepsilon p_{G_{h}}<l_{k+1}^{\prime}-p^{\text{max}}_{G_{h}})\right\}\,,
+\qquad\cup\left\{l_{k}^{\prime}+i\varepsilon p_{G_{h}}\,\middle|\,(k,i\in\mathbb{N}_{0})\wedge(l_{k}^{\prime}\geq p_{G_{h-1}}^{\circ})\wedge(l_{k}^{\prime}+i\varepsilon p_{G_{h}}<l_{k+1}^{\prime}-p^{\text{max}}_{G_{h}})\right\}\,,
 $$
 
 and
 
 $$
-\displaystyle Q_{G_{\gamma}}^{\prime} \displaystyle=\{0\}\cup\left\{l_{k}^{\prime}\in[p_{G_{\gamma}}^{\circ},p_{G_{\gamma-1}}^{\circ})\,\middle|\,k\in\mathbb{N}_{0}\right\}
+Q_{G_{\gamma}}^{\prime} =\{0\}\cup\left\{l_{k}^{\prime}\in[p_{G_{\gamma}}^{\circ},p_{G_{\gamma-1}}^{\circ})\,\middle|\,k\in\mathbb{N}_{0}\right\}
 $$
 
 $$
-\displaystyle\qquad\cup\left\{l_{k}^{\prime}+i\varepsilon p_{G_{\gamma}}\,\middle|\,(k,i\in\mathbb{N}_{0})\wedge(l_{k}^{\prime}\geq p_{G_{\gamma-1}}^{\circ})\wedge(l_{k}^{\prime}+i\varepsilon p_{G_{\gamma}}<l_{k+1}^{\prime}-p^{\text{max}}_{G_{\gamma}})\right\}\,.
+\qquad\cup\left\{l_{k}^{\prime}+i\varepsilon p_{G_{\gamma}}\,\middle|\,(k,i\in\mathbb{N}_{0})\wedge(l_{k}^{\prime}\geq p_{G_{\gamma-1}}^{\circ})\wedge(l_{k}^{\prime}+i\varepsilon p_{G_{\gamma}}<l_{k+1}^{\prime}-p^{\text{max}}_{G_{\gamma}})\right\}\,.
 $$
 
 We again define the sets $Q_{G_{h}}$ recursively. Let
 
 $$
-\displaystyle Q_{G_{h}}=\begin{cases}Q_{G_{h}}^{\prime}&\text{for $h=\gamma$,}\\
+Q_{G_{h}}=\begin{cases}Q_{G_{h}}^{\prime}&\text{for $h=\gamma$,}\\
 Q_{G_{h}}^{\prime}\cup(Q_{G_{h+1}}\cap[0,p_{G_{h}}^{\circ}))&\text{for $h\in\{\gamma-1,\dots,1\}$}\,.\end{cases}
 $$
 
@@ -833,7 +833,7 @@ The grouping of types results in the equivalent of Theorem 4.23, but now without
 Let $\varepsilon\leq 1/13$. Consider an input where jobs come from $n$ distinct types with size parameters $p_{1}>\dots>p_{n}$. For any non-anticipatory and non-idling policy $\Pi$ there exists a corresponding non-anticipatory stratified policy $\Pi^{\prime}$ such that for each realization on which the policies produce respective schedules $\mbox{${\mathcal{S}}$},\mbox{${\mathcal{S}}$}^{\prime}$, for each job $J$, we have
 
 $$
-\displaystyle S_{J}^{\prime}\leq(1+(2n+4)(1+\varepsilon)\varepsilon)(1+5\varepsilon)S_{J}=(1+O(\varepsilon))S_{J}\,.
+S_{J}^{\prime}\leq(1+(2n+4)(1+\varepsilon)\varepsilon)(1+5\varepsilon)S_{J}=(1+O(\varepsilon))S_{J}\,.
 $$
 
 ## 6 Dynamic Programming Algorithm
@@ -1030,7 +1030,7 @@ To show the claim, distinguish two cases:
 It remains to argue about the increase in start time. Consider an arbitrary job $J$. If $S_{J}<p_{1}$, then $S_{J}^{1}=S_{J}<(1+\varepsilon_{1})S_{J}$ for any $\varepsilon_{1}\geq 0$. Otherwise,
 
 $$
-\displaystyle S_{J}^{1}=S_{J}+3(1+\varepsilon)\varepsilon p_{1}\leq(1+3(1+\varepsilon)\varepsilon)S_{J},
+S_{J}^{1}=S_{J}+3(1+\varepsilon)\varepsilon p_{1}\leq(1+3(1+\varepsilon)\varepsilon)S_{J},
 $$
 
 using that $S_{J}\geq p_{j}$, and the statement holds for $\varepsilon_{1}=3(1+\varepsilon)\varepsilon\in\mbox{$\textup{O}(\,\varepsilon\,)$}$. ∎
@@ -1048,7 +1048,7 @@ See 3.4
 Fix any machine $i$, and focus on that machine. Part (i) directly follows because $\mbox{${\mathcal{S}}$}^{1}$ and $\mbox{${\mathcal{S}}$}^{2}$ schedule type-$1$ jobs identically. Part (ii) holds because by time $S_{i}^{+}$ the schedule $\mbox{${\mathcal{S}}$}^{2}$, if it has not started all type-$2$ jobs and compared to $\mbox{${\mathcal{S}}$}^{1}$, has processed an additional amount of type-$2$ volume of exactly
 
 $$
-\displaystyle p_{2}\Big(\lfloor\frac{\varepsilon p_{1}}{p_{2}}\rfloor+1\Big)>\varepsilon p_{1}
+p_{2}\Big(\lfloor\frac{\varepsilon p_{1}}{p_{2}}\rfloor+1\Big)>\varepsilon p_{1}
 $$
 
 on machine $i$, and, for any $t\geq S_{i}^{+}$ at which $\mbox{${\mathcal{S}}$}^{1}$ schedules a type-2 job on machine $i$, $\mbox{${\mathcal{S}}$}^{2}$ also schedules a type-2 job on machine $i$, unless it has started all type-2 jobs already. Finally, for Part (iii) notice that $(\lfloor\frac{\varepsilon p_{1}}{p_{2}}\rfloor+1)p_{2}=\lfloor\frac{\varepsilon p_{1}}{p_{2}}\rfloor p_{2}+p_{2}\leq\varepsilon p_{1}+\varepsilon^{2}p_{1}=(1+\varepsilon)\varepsilon p_{1}$. So by construction of $\mbox{${\mathcal{S}}$}^{2}$, no job is started on machine $i$ at or after $C_{i}^{+}+(1+\varepsilon)\varepsilon p_{1}+(\lfloor\frac{\varepsilon p_{1}}{p_{2}}\rfloor+1)p_{2}\leq C_{i}^{+}+2(1+\varepsilon)\varepsilon p_{1}$ and before $S_{i}^{+}$. ∎
@@ -1072,13 +1072,13 @@ See 3.7
 By construction, if $S^{2}_{J}\in I_{b}$ for some index $b$, then $S^{3}_{J}\in I_{b}^{\prime}$, and furthermore, if $S^{2}_{J}=l_{b}+x$ for $x<\varepsilon p_{1}$, then $S^{3}_{J}=l_{b}^{\prime}+x$. We have $C^{2}_{J}=l_{b}+x+p_{1}$ and $C^{3}_{J}=l^{\prime}_{b}+x+p_{1}$. Therefore,
 
 $$
-\displaystyle k-b=\left\lceil\frac{x+p_{1}}{\varepsilon p_{1}}\right\rceil,\text{ and }\ell-b=\left\lceil\frac{x+p_{1}}{(1+5\varepsilon)\varepsilon p_{1}}\right\rceil.
+k-b=\left\lceil\frac{x+p_{1}}{\varepsilon p_{1}}\right\rceil,\text{ and }\ell-b=\left\lceil\frac{x+p_{1}}{(1+5\varepsilon)\varepsilon p_{1}}\right\rceil.
 $$
 
 To see that $\ell<k-1$, it therefore suffices to show that
 
 $$
-\displaystyle\frac{x+p_{1}}{\varepsilon p_{1}}\geq\frac{x+p_{1}}{(1+5\varepsilon)\varepsilon p_{1}}+2,
+\frac{x+p_{1}}{\varepsilon p_{1}}\geq\frac{x+p_{1}}{(1+5\varepsilon)\varepsilon p_{1}}+2,
 $$
 
 which can be verified to hold for $\varepsilon\leq{3}/{10}$. The idleness property follows simply by construction and feasibility of $\mbox{${\mathcal{S}}$}^{2}$ (Lemma 3.3). ∎
@@ -1095,7 +1095,7 @@ For parts (i) and (ii), it suffices, by Lemma 3.4 and the fact that $f^{i\to j}$
 The first point directly follows because $f^{3\rightarrow 2}$ is monotone and, for any job $J$,
 
 $$
-\displaystyle S_{J}^{2}=f^{3\rightarrow 2}(S_{J}^{3}).
+S_{J}^{2}=f^{3\rightarrow 2}(S_{J}^{3}).
 $$
 
 The second point follows directly because $f^{3\rightarrow 2}$ is $1$-Lipschitz.
@@ -1149,7 +1149,7 @@ To show the claim, note from the definition that $S^{1}_{J}-S_{J}$ is non-decrea
 It remains to argue about the increase in start time. Consider an arbitrary job $J$. Let $j\in\{1,\dots,n\}$ be such that we have
 
 $$
-\displaystyle S_{J}^{1} \displaystyle=S_{J}+(1+\varepsilon)\varepsilon\sum_{j^{\prime}=j}^{n-1}(n-j^{\prime}+3)p_{j^{\prime}}\,.
+S_{J}^{1} =S_{J}+(1+\varepsilon)\varepsilon\sum_{j^{\prime}=j}^{n-1}(n-j^{\prime}+3)p_{j^{\prime}}\,.
 $$
 
 $$
@@ -1161,19 +1161,19 @@ Then, because the types are
 -separated,
 
 $$
-\displaystyle S_{J}^{1} \displaystyle\leq S_{J}+(1+\varepsilon)\varepsilon\sum_{j^{\prime}=j}^{n-1}(n-j^{\prime}+3)\varepsilon^{2(j^{\prime}-j)}p_{j}
+S_{J}^{1} \leq S_{J}+(1+\varepsilon)\varepsilon\sum_{j^{\prime}=j}^{n-1}(n-j^{\prime}+3)\varepsilon^{2(j^{\prime}-j)}p_{j}
 $$
 
 $$
-\displaystyle\leq S_{J}+(n+2)(1+\varepsilon)\varepsilon\sum_{j^{\prime}=0}^{n-1-j}\varepsilon^{2j^{\prime}}p_{j}
+\leq S_{J}+(n+2)(1+\varepsilon)\varepsilon\sum_{j^{\prime}=0}^{n-1-j}\varepsilon^{2j^{\prime}}p_{j}
 $$
 
 $$
-\displaystyle\leq S_{J}+(n+2)(1+\varepsilon)\varepsilon\frac{1-\varepsilon^{2(n-j)}}{1-\varepsilon^{2}}p_{j}
+\leq S_{J}+(n+2)(1+\varepsilon)\varepsilon\frac{1-\varepsilon^{2(n-j)}}{1-\varepsilon^{2}}p_{j}
 $$
 
 $$
-\displaystyle\leq S_{J}+2(n+2)(1+\varepsilon)\varepsilon p_{j}\ \leq\ (1+2(n+2)(1+\varepsilon)\varepsilon)S_{J}\,.
+\leq S_{J}+2(n+2)(1+\varepsilon)\varepsilon p_{j}\ \leq\ (1+2(n+2)(1+\varepsilon)\varepsilon)S_{J}\,.
 $$
 
 The last inequality holds because $p_{j}\leq S_{J}$, and the second-to-last inequality holds for $\varepsilon\leq 1/\sqrt{2}$. ∎
@@ -1193,7 +1193,7 @@ Fix any machine $i$, and focus on that machine. Parts (i) directly follows becau
 To prove Part (ii), we consider $t$ such that $\mbox{${\mathcal{S}}$}^{2}$ has not started all type-$j$ jobs by time $t$. Note that, during any time interval before $t$, $\mbox{${\mathcal{S}}$}^{2}$ processes at least as much type-$j$ volume as $\mbox{${\mathcal{S}}$}^{1}$. Additionally, in an interval $[C^{+}_{i}(k),S^{+}_{i}(k))$ before $t$ during which $j$ is an ahead type, $\mbox{${\mathcal{S}}$}^{2}$ processes an additional amount of type-$j$ volume of at least
 
 $$
-\displaystyle\left\lfloor\frac{\varepsilon p_{k}}{p_{j}}+1\right\rfloor p_{j}>\varepsilon p_{k}
+\left\lfloor\frac{\varepsilon p_{k}}{p_{j}}+1\right\rfloor p_{j}>\varepsilon p_{k}
 $$
 
 on machine $i$.
@@ -1242,7 +1242,7 @@ For parts (i) and (ii), it suffices, by Lemma 4.6 and the fact that $f^{i\to j}$
 The first point directly follows because $f^{3\rightarrow 2}$ is monotone and, for any job $J$,
 
 $$
-\displaystyle S_{J}^{2}=f^{3\rightarrow 2}(S_{J}^{3}).
+S_{J}^{2}=f^{3\rightarrow 2}(S_{J}^{3}).
 $$
 
 The second point directly follows because $f^{3\rightarrow 2}$ is $1$-Lipschitz.
@@ -1364,7 +1364,7 @@ $$
 and
 
 $$
-\displaystyle S^{+}_{i}(h):=\begin{cases}C^{+}_{i}(h^{\prime})+(1+\varepsilon)\varepsilon\left(\sum\limits_{i=k+1}^{\gamma}|G_{i}|+3\right)p_{G_{h^{\prime}}}&\begin{tabular}[]{l}\text{if $h^{\prime}\in\{2,\dots,\gamma-1\}$,}\\
+S^{+}_{i}(h):=\begin{cases}C^{+}_{i}(h^{\prime})+(1+\varepsilon)\varepsilon\left(\sum\limits_{i=k+1}^{\gamma}|G_{i}|+3\right)p_{G_{h^{\prime}}}&\begin{tabular}[]{l}\text{if $h^{\prime}\in\{2,\dots,\gamma-1\}$,}\\
 \text{s.t.\ $p_{G_{h^{\prime}}}\leq C^{+}_{i}(h)<p_{G_{h^{\prime}-1}}$}\end{tabular}\\
 C^{+}_{i}(1)+(1+\varepsilon)\varepsilon\left(\sum\limits_{i=2}^{\gamma}|G_{i}|+3\right)p_{G_{1}}&\text{if $p_{G_{1}}\leq C^{+}_{i}(h)$}\end{cases}\,.
 $$

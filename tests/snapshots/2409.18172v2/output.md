@@ -38,15 +38,15 @@ $$
 Here the lowest-weight state satisfies
 
 $$
-\displaystyle L_{0}\ket{h,c} \displaystyle=h\ket{h,c}, \tag{3}
+L_{0}\ket{h,c} =h\ket{h,c}, \tag{3}
 $$
 
 $$
-\displaystyle\hat{c}\ket{h,c} \displaystyle=c\ket{h,c},
+\hat{c}\ket{h,c} =c\ket{h,c},
 $$
 
 $$
-\displaystyle L_{n>0}\ket{h,c} \displaystyle=0,
+L_{n>0}\ket{h,c} =0,
 $$
 
 and descendants are characterized by $\mathrm{i}\mkern 1.0mu=(i_{1},\cdots,i_{l_{\mathrm{i}}\mkern 1.0mu})$ which is an ordered partition of level $|\mathrm{i}\mkern 1.0mu|=\sum_{j=1}^{l_{\mathrm{i}}\mkern 1.0mu}i_{j}$ and length (or number of parts) $l_{\mathrm{i}}\mkern 1.0mu$. Ordered partitions of level $\ell$ are thus elements of
@@ -64,11 +64,11 @@ $$
 where $\mu=(\mu_{1},\cdots,\mu_{l_{\mu}})$ is an element of
 
 $$
-\displaystyle\mathbb{P}_{\ell} \displaystyle=\biggl\{\mu=(\mu_{1},\cdots,\mu_{l_{\mu}})\in\mathbb{Z}_{+}^{l_{\mu}}\,\bigg|\,|\mu|=\ell \tag{6}
+\mathbb{P}_{\ell} =\biggl\{\mu=(\mu_{1},\cdots,\mu_{l_{\mu}})\in\mathbb{Z}_{+}^{l_{\mu}}\,\bigg|\,|\mu|=\ell \tag{6}
 $$
 
 $$
-\displaystyle\And 1\leq\mu_{1}\leq\cdots\leq\mu_{l_{\mu}}\biggr\}.
+\And 1\leq\mu_{1}\leq\cdots\leq\mu_{l_{\mu}}\biggr\}.
 $$
 
 Hence, in the following we use Latin letters $\mathrm{i}\mkern 1.0mu,\ldots$, typeset in roman, for ordered partitions and Greek letters $\mu,\ldots$ for standard partitions. Moreover, the central charge $c$ will be parametrized by the more useful quantity $t$ through
@@ -154,11 +154,11 @@ $$
 where the sums have support for $\{\pm 1,0\}$, leading to
 
 $$
-\displaystyle\mathcal{Q} \displaystyle=2g^{nm}L_{n}L_{m}=L_{0}^{2}-\frac{1}{2}L_{-1}L_{1}-\frac{1}{2}L_{1}L_{-1} \tag{16}
+\mathcal{Q} =2g^{nm}L_{n}L_{m}=L_{0}^{2}-\frac{1}{2}L_{-1}L_{1}-\frac{1}{2}L_{1}L_{-1} \tag{16}
 $$
 
 $$
-\displaystyle=\mathcal{C}(L_{0}(L_{0}-1)),
+=\mathcal{C}(L_{0}(L_{0}-1)),
 $$
 
 in the notation of (14). Hence $M_{0}(L_{0})=L_{0}(L_{0}-1)$, $M_{1}(L_{0})=-1$ and the series truncates. Having only one independent Casimir, all other Casimirs constructed from generalized Killing forms are dependent on $\mathcal{Q}$.
@@ -168,11 +168,11 @@ in the notation of (14). Hence $M_{0}(L_{0})=L_{0}(L_{0}-1)$, $M_{1}(L_{0})=-1$ 
 Perhaps surprisingly, the quadratic Killing form for the Virasoro algebra vanishes. Indeed, using $\zeta$-function regularization it is given by
 
 $$
-\displaystyle g_{nm} \displaystyle={f}_{ni}^{\phantom{ni}j}{f}_{mj}^{\phantom{mj}i}=-\sum_{j\in\mathbb{Z}}(2n-j)(n+j)\delta_{n+m,0} \tag{17}
+g_{nm} ={f}_{ni}^{\phantom{ni}j}{f}_{mj}^{\phantom{mj}i}=-\sum_{j\in\mathbb{Z}}(2n-j)(n+j)\delta_{n+m,0} \tag{17}
 $$
 
 $$
-\displaystyle=[2\zeta(-2)-2n^{2}(1+2\zeta(0))]\delta_{n+m,0},
+=[2\zeta(-2)-2n^{2}(1+2\zeta(0))]\delta_{n+m,0},
 $$
 
 which is zero after evaluating the $\zeta$-functions. This degeneracy translates to all Killing forms, hence it is impossible to construct Casimirs for the Virasoro algebra from the Killing procedure. This fact is in agreement with Cartan’s criterion, as stated above.
@@ -182,25 +182,25 @@ which is zero after evaluating the $\zeta$-functions. This degeneracy translates
 Nevertheless, it is possible to study generic Casimirs $\mathcal{C}(M_{0})$ as represented in (14) through their commutation properties. Indeed, for any partition $\lambda$, commutativity leads to
 
 $$
-\displaystyle 0 \displaystyle=[\mathcal{C}(M_{0}),L_{-\lambda}] \tag{18}
+0 =[\mathcal{C}(M_{0}),L_{-\lambda}] \tag{18}
 $$
 
 $$
-\displaystyle=\sum_{\ell\geq 0}L_{-\alpha}\left\{{R}_{\mu\rho}^{\phantom{\mu\rho}\alpha}[M_{\ell}(L_{0}+|\rho|,\hat{c})]^{\mu\nu}{S}_{\nu\lambda}^{\phantom{\nu\lambda}\rho\beta}(L_{0},\hat{c})\right.
+=\sum_{\ell\geq 0}L_{-\alpha}\left\{{R}_{\mu\rho}^{\phantom{\mu\rho}\alpha}[M_{\ell}(L_{0}+|\rho|,\hat{c})]^{\mu\nu}{S}_{\nu\lambda}^{\phantom{\nu\lambda}\rho\beta}(L_{0},\hat{c})\right.
 $$
 
 $$
-\displaystyle\left.-{R}_{\lambda\mu}^{\phantom{\lambda\mu}\alpha}[M_{\ell}(L_{0},\hat{c})]^{\mu\beta}\right\}L_{\beta},
+\left.-{R}_{\lambda\mu}^{\phantom{\lambda\mu}\alpha}[M_{\ell}(L_{0},\hat{c})]^{\mu\beta}\right\}L_{\beta},
 $$
 
 where we performed a normal ordering in the two terms of the commutator through the use of (13). This implies
 
 $$
-\displaystyle{\displaystyle R}_{\lambda\mu}^{\phantom{\lambda\mu}\alpha}[M_{\ell}(L_{0},\hat{c})]^{\mu\beta} \tag{19}
+{\displaystyle R}_{\lambda\mu}^{\phantom{\lambda\mu}\alpha}[M_{\ell}(L_{0},\hat{c})]^{\mu\beta} \tag{19}
 $$
 
 $$
-\displaystyle={R}_{\mu\rho}^{\phantom{\mu\rho}\alpha}[M_{\ell}(L_{0}+|\rho|,\hat{c})]^{\mu\nu}{S}_{\nu\lambda}^{\phantom{\nu\lambda}\rho\beta}(L_{0},\hat{c}),
+={R}_{\mu\rho}^{\phantom{\mu\rho}\alpha}[M_{\ell}(L_{0}+|\rho|,\hat{c})]^{\mu\nu}{S}_{\nu\lambda}^{\phantom{\nu\lambda}\rho\beta}(L_{0},\hat{c}),
 $$
 
 for all partitions $\alpha$, $\beta$ and $\lambda$. Since ${R}_{\lambda()}^{\phantom{\lambda()}\alpha}=\delta_{\lambda}^{\alpha}$, setting $\beta$ as the empty partition in (19) leads to
@@ -214,11 +214,11 @@ where now $|\alpha|=|\lambda|=\ell$, which can be recast as a recurrence relatio
 To proceed, it is convenient to reintroduce explicit sums in (20) to extract the empty partition from the sum over $\rho$ with $|\rho|=\ell-|\nu|$,
 
 $$
-\displaystyle M_{0}(L_{0},\hat{c})\delta_{\lambda}^{\alpha}=\sum_{\nu}[M_{\ell}(L_{0},\hat{c})]^{\alpha\nu}[S_{\ell}(L_{0},\hat{c})]_{\nu\lambda} \tag{21}
+M_{0}(L_{0},\hat{c})\delta_{\lambda}^{\alpha}=\sum_{\nu}[M_{\ell}(L_{0},\hat{c})]^{\alpha\nu}[S_{\ell}(L_{0},\hat{c})]_{\nu\lambda} \tag{21}
 $$
 
 $$
-\displaystyle+\sum_{\begin{subarray}{c}\mu,\nu,\rho\\
++\sum_{\begin{subarray}{c}\mu,\nu,\rho\\
 0\leq|\mu|=|\nu|<\ell\end{subarray}}{R}_{\mu\rho}^{\phantom{\mu\rho}\alpha}[M_{|\mu|}(L_{0}+|\rho|,\hat{c})]^{\mu\nu}{S}_{\nu\lambda}^{\phantom{\nu\lambda}\rho()}(L_{0},\hat{c}),
 $$
 
@@ -231,11 +231,11 @@ $$
 with the explicit definition of the $A$-matrix being
 
 $$
-\displaystyle{\displaystyle[A_{\ell}(L_{0},\hat{c})]}^{\alpha}_{\phantom{\alpha}\lambda} \tag{23}
+{\displaystyle[A_{\ell}(L_{0},\hat{c})]}^{\alpha}_{\phantom{\alpha}\lambda} \tag{23}
 $$
 
 $$
-\displaystyle=\sum_{\begin{subarray}{c}\mu,\nu,\rho\\
+=\sum_{\begin{subarray}{c}\mu,\nu,\rho\\
 0\leq|\mu|=|\nu|<\ell\end{subarray}}{R}_{\mu\rho}^{\phantom{\mu\rho}\alpha}[M_{|\mu|}(L_{0}+|\rho|,\hat{c})]^{\mu\nu}{S}_{\nu\lambda}^{\phantom{\nu\lambda}\rho()}(L_{0},\hat{c}).
 $$
 
@@ -244,11 +244,11 @@ Equation (22) is the recurrence relation we were looking for, determining $M_{\e
 It is desirable to express (23) solely in terms of the Shapovalov form and its inverse by computing the following quantity in two different ways:
 
 $$
-\displaystyle\bra{h}L_{\mu}L_{\nu}L_{-\lambda}\ket{h} \displaystyle=[S_{|\mu|}(h,c)]_{\mu\rho}{S}_{\nu\lambda}^{\phantom{\nu\lambda}\rho()}(h,c), \tag{24}
+\bra{h}L_{\mu}L_{\nu}L_{-\lambda}\ket{h} =[S_{|\mu|}(h,c)]_{\mu\rho}{S}_{\nu\lambda}^{\phantom{\nu\lambda}\rho()}(h,c), \tag{24}
 $$
 
 $$
-\displaystyle\bra{h}L_{\mu}L_{\nu}L_{-\lambda}\ket{h} \displaystyle={R}_{\nu\mu}^{\phantom{\nu\mu}\beta}[S_{|\mu|+|\nu|}(h,c)]_{\beta\lambda},
+\bra{h}L_{\mu}L_{\nu}L_{-\lambda}\ket{h} ={R}_{\nu\mu}^{\phantom{\nu\mu}\beta}[S_{|\mu|+|\nu|}(h,c)]_{\beta\lambda},
 $$
 
 where both identities originate from (13) used in different orders. As a consequence,
@@ -260,48 +260,48 @@ $$
 and (23) becomes
 
 $$
-\displaystyle{\displaystyle[A_{\ell}(L_{0},\hat{c})]}^{\alpha}_{\phantom{\alpha}\lambda}=\sum_{\begin{subarray}{c}\mu,\nu,\rho,\beta,\gamma\\
+{\displaystyle[A_{\ell}(L_{0},\hat{c})]}^{\alpha}_{\phantom{\alpha}\lambda}=\sum_{\begin{subarray}{c}\mu,\nu,\rho,\beta,\gamma\\
 0\leq|\mu|=|\nu|=i<\ell\end{subarray}}\!\!\!{R}_{\mu\rho}^{\phantom{\mu\rho}\alpha}[M_{i}(L_{0}+\ell-i,\hat{c})]^{\mu\nu} \tag{26}
 $$
 
 $$
-\displaystyle\times[S_{\ell-i}^{-1}(L_{0},\hat{c})]^{\rho\gamma}{R}_{\nu\gamma}^{\phantom{\nu\gamma}\beta}[S_{\ell}(L_{0},\hat{c})]_{\beta\lambda}.
+\times[S_{\ell-i}^{-1}(L_{0},\hat{c})]^{\rho\gamma}{R}_{\nu\gamma}^{\phantom{\nu\gamma}\beta}[S_{\ell}(L_{0},\hat{c})]_{\beta\lambda}.
 $$
 
 Going back to the recurrence relation (22) with the $A$-matrix expressed in terms of the inverse Shapovalov form, contributions to generic Casimirs at level $\ell$ must satisfy
 
 $$
-\displaystyle L_{-\mu}[M_{\ell}(L_{0},\hat{c})]^{\mu\nu}L_{\nu} \tag{27}
+L_{-\mu}[M_{\ell}(L_{0},\hat{c})]^{\mu\nu}L_{\nu} \tag{27}
 $$
 
 $$
-\displaystyle=L_{-\mu}M_{0}(L_{0},\hat{c})[S_{\ell}^{-1}(L_{0},\hat{c})]^{\mu\nu}L_{\nu}
+=L_{-\mu}M_{0}(L_{0},\hat{c})[S_{\ell}^{-1}(L_{0},\hat{c})]^{\mu\nu}L_{\nu}
 $$
 
 $$
-\displaystyle-\sum_{i<\ell}L_{-\alpha}L_{-\mu}[M_{i}(L_{0}+\ell-i,\hat{c})]^{\alpha\beta}
+-\sum_{i<\ell}L_{-\alpha}L_{-\mu}[M_{i}(L_{0}+\ell-i,\hat{c})]^{\alpha\beta}
 $$
 
 $$
-\displaystyle\times[S_{\ell-i}^{-1}(L_{0},\hat{c})]^{\mu\nu}L_{\nu}L_{\beta}.
+\times[S_{\ell-i}^{-1}(L_{0},\hat{c})]^{\mu\nu}L_{\nu}L_{\beta}.
 $$
 
 At this point, the recursive use of the improved recurrence relation (27) results in the generic Casimirs
 
 $$
-\displaystyle\mathcal{C}(M_{0})=M_{0}(L_{0},\hat{c})+\sum_{\ell\geq 1}\sum_{\mathrm{i}}\mkern 1.0mu(-1)^{l_{\mathrm{i}}\mkern 1.0mu-1}L_{-\mu_{l_{\mathrm{i}}\mkern 1.0mu}}\cdots L_{-\mu_{1}} \tag{28}
+\mathcal{C}(M_{0})=M_{0}(L_{0},\hat{c})+\sum_{\ell\geq 1}\sum_{\mathrm{i}}\mkern 1.0mu(-1)^{l_{\mathrm{i}}\mkern 1.0mu-1}L_{-\mu_{l_{\mathrm{i}}\mkern 1.0mu}}\cdots L_{-\mu_{1}} \tag{28}
 $$
 
 $$
-\displaystyle\times\{M_{0}(L_{0}+\xi_{l_{\mathrm{i}}\mkern 1.0mu},\hat{c})-M_{0}(L_{0}+\ell,\hat{c})\}
+\times\{M_{0}(L_{0}+\xi_{l_{\mathrm{i}}\mkern 1.0mu},\hat{c})-M_{0}(L_{0}+\ell,\hat{c})\}
 $$
 
 $$
-\displaystyle\times[S_{i_{l_{\mathrm{i}}\mkern 1.0mu}}^{-1}(L_{0}+\xi_{l_{\mathrm{i}}\mkern 1.0mu},\hat{c})]^{\mu_{l_{\mathrm{i}}\mkern 1.0mu}\nu_{l_{\mathrm{i}}\mkern 1.0mu}}\cdots[S_{i_{1}}^{-1}(L_{0}+\xi_{1},\hat{c})]^{\mu_{1}\nu_{1}}
+\times[S_{i_{l_{\mathrm{i}}\mkern 1.0mu}}^{-1}(L_{0}+\xi_{l_{\mathrm{i}}\mkern 1.0mu},\hat{c})]^{\mu_{l_{\mathrm{i}}\mkern 1.0mu}\nu_{l_{\mathrm{i}}\mkern 1.0mu}}\cdots[S_{i_{1}}^{-1}(L_{0}+\xi_{1},\hat{c})]^{\mu_{1}\nu_{1}}
 $$
 
 $$
-\displaystyle\times L_{\nu_{1}}\cdots L_{\nu_{l_{\mathrm{i}}\mkern 1.0mu}},
+\times L_{\nu_{1}}\cdots L_{\nu_{l_{\mathrm{i}}\mkern 1.0mu}},
 $$
 
 where $\mathrm{i}\mkern 1.0mu=(i_{1},\cdots,i_{l_{i}})\in\mathbb{O}_{\ell}$ are ordered partitions of length $l_{\mathrm{i}}\mkern 1.0mu$ such that $|\mathrm{i}\mkern 1.0mu|=\ell$. Here the $\mu$’s and $\nu$’s are standard partitions (not parts thereof) such that $|\mu_{k}|=|\nu_{k}|=i_{k}$, thus $\mu_{k}=(\mu_{k1},\cdots,\mu_{kl_{\mu_{k}}})\in\mathbb{P}_{i_{k}}$ and similarly for $\nu$’s. The remaining quantity appearing in (28) is defined for an ordered partition $\mathrm{i}\mkern 1.0mu$ as
@@ -325,12 +325,12 @@ $$
 with
 
 $$
-\displaystyle M_{\ell}(L_{0}) \displaystyle=\sum_{\begin{subarray}{c}\mathrm{i}\mkern 1.0mu\\
+M_{\ell}(L_{0}) =\sum_{\begin{subarray}{c}\mathrm{i}\mkern 1.0mu\\
 |\mathrm{i}\mkern 1.0mu|=\ell\end{subarray}}\frac{(-1)^{l_{\mathrm{i}}\mkern 1.0mu-1}\{M_{0}(L_{0}+\xi_{l_{\mathrm{i}}\mkern 1.0mu})-M_{0}(L_{0}+\ell)\}}{i_{l_{\mathrm{i}}\mkern 1.0mu}!(2L_{0}+2\xi_{l_{\mathrm{i}}\mkern 1.0mu})_{i_{l_{\mathrm{i}}\mkern 1.0mu}}\cdots i_{1}!(2L_{0}+2\xi_{1})_{i_{1}}} \tag{31}
 $$
 
 $$
-\displaystyle=\sum_{k\geq 0}\frac{(-\ell)_{k}(2L_{0}+2k-1)}{(2L_{0}+k-1)_{\ell+1}\ell!k!}M_{0}(L_{0}+k),
+=\sum_{k\geq 0}\frac{(-\ell)_{k}(2L_{0}+2k-1)}{(2L_{0}+k-1)_{\ell+1}\ell!k!}M_{0}(L_{0}+k),
 $$
 
 for any function $M_{0}(L_{0})$.
@@ -338,11 +338,11 @@ for any function $M_{0}(L_{0})$.
 As a check of our formula, setting $M_{0}(L_{0})=L_{0}(L_{0}-1)$ in (31) leads to
 
 $$
-\displaystyle M_{\ell}(L_{0}) \displaystyle=-\frac{2(-\ell+2)_{\ell}(L_{0}+\ell)}{(2L_{0}+\ell)_{\ell+1}(\ell!)^{2}} \tag{32}
+M_{\ell}(L_{0}) =-\frac{2(-\ell+2)_{\ell}(L_{0}+\ell)}{(2L_{0}+\ell)_{\ell+1}(\ell!)^{2}} \tag{32}
 $$
 
 $$
-\displaystyle\times[(\ell-1)L_{0}(L_{0}-1)+\ell^{2}(2L_{0}+\ell)],
+\times[(\ell-1)L_{0}(L_{0}-1)+\ell^{2}(2L_{0}+\ell)],
 $$
 
 which reproduces the quadratic Casimir $\mathcal{Q}$ (16).
@@ -352,21 +352,21 @@ which reproduces the quadratic Casimir $\mathcal{Q}$ (16).
 It was shown in [23] that the inverse Shapovalov form for the Virasoro algebra can be expressed in terms of products of singular vectors as
 
 $$
-\displaystyle L_{-\mu}[S_{\ell}^{-1}(L_{0},\hat{c})]^{\mu\nu}L_{\nu}=\sum_{\boldsymbol{r}\cdot\boldsymbol{s}=\ell}L_{\expectationvalue{r_m,s_m}}\cdots L_{\expectationvalue{r_1,s_1}} \tag{33}
+L_{-\mu}[S_{\ell}^{-1}(L_{0},\hat{c})]^{\mu\nu}L_{\nu}=\sum_{\boldsymbol{r}\cdot\boldsymbol{s}=\ell}L_{\expectationvalue{r_m,s_m}}\cdots L_{\expectationvalue{r_1,s_1}} \tag{33}
 $$
 
 $$
-\displaystyle\times\frac{q_{\expectationvalue{r_1,s_1},\cdots,\expectationvalue{r_m,s_m}}}{L_{0}-h_{\expectationvalue{r_1,s_1}}}L_{\expectationvalue{r_1,s_1}}^{\dagger}\cdots L_{\expectationvalue{r_m,s_m}}^{\dagger},
+\times\frac{q_{\expectationvalue{r_1,s_1},\cdots,\expectationvalue{r_m,s_m}}}{L_{0}-h_{\expectationvalue{r_1,s_1}}}L_{\expectationvalue{r_1,s_1}}^{\dagger}\cdots L_{\expectationvalue{r_m,s_m}}^{\dagger},
 $$
 
 where the coefficients are given by
 
 $$
-\displaystyle q_{\expectationvalue{r_1,s_1},\cdots,\expectationvalue{r_m,s_m}} \tag{34}
+q_{\expectationvalue{r_1,s_1},\cdots,\expectationvalue{r_m,s_m}} \tag{34}
 $$
 
 $$
-\displaystyle=\frac{\prod_{i=1}^{m}q_{\expectationvalue{r_i,s_i}}}{\prod_{j=2}^{m}\left(h_{\expectationvalue{r_{j-1},s_{j-1}}}+r_{j-1}s_{j-1}-h_{\expectationvalue{r_j,s_j}}\right)},
+=\frac{\prod_{i=1}^{m}q_{\expectationvalue{r_i,s_i}}}{\prod_{j=2}^{m}\left(h_{\expectationvalue{r_{j-1},s_{j-1}}}+r_{j-1}s_{j-1}-h_{\expectationvalue{r_j,s_j}}\right)},
 $$
 
 and
@@ -378,11 +378,11 @@ $$
 Plugging (33) into (28) we obtain an explicit form for generic Virasoro Casimirs in terms of the singular vectors and their conformal dimensions. Indeed,
 
 $$
-\displaystyle\mathcal{C}(M_{0}) \displaystyle=M_{0}(L_{0},\hat{c})+\sum_{\ell\geq 1}\sum_{\mathrm{i}}\mkern 1.0mu(-1)^{l_{\mathrm{i}}\mkern 1.0mu-1}\sum_{\boldsymbol{r}^{j}\cdot\boldsymbol{s}^{j}=i_{j}}\left[\prod_{j=l_{\mathrm{i}}\mkern 1.0mu}^{1}L_{\expectationvalue{r_{m_j}^j,s_{m_j}^j}}\cdots L_{\expectationvalue{r_1^j,s_1^j}}\right] \tag{36}
+\mathcal{C}(M_{0}) =M_{0}(L_{0},\hat{c})+\sum_{\ell\geq 1}\sum_{\mathrm{i}}\mkern 1.0mu(-1)^{l_{\mathrm{i}}\mkern 1.0mu-1}\sum_{\boldsymbol{r}^{j}\cdot\boldsymbol{s}^{j}=i_{j}}\left[\prod_{j=l_{\mathrm{i}}\mkern 1.0mu}^{1}L_{\expectationvalue{r_{m_j}^j,s_{m_j}^j}}\cdots L_{\expectationvalue{r_1^j,s_1^j}}\right] \tag{36}
 $$
 
 $$
-\displaystyle\times\{M_{0}(L_{0}+\xi_{l_{\mathrm{i}}\mkern 1.0mu},\hat{c})-M_{0}(L_{0}+\ell,\hat{c})\}\left[\prod_{j=l_{\mathrm{i}}\mkern 1.0mu}^{1}\frac{q_{\expectationvalue{r_1^j,s_1^j},\cdots,\expectationvalue{r_{m_j}^j,s_{m_j}^j}}}{L_{0}+\xi_{j}-h_{\expectationvalue{r_1^j,s_1^j}}}\right]\left[\prod_{j=1}^{l_{\mathrm{i}}\mkern 1.0mu}L_{\expectationvalue{r_1^j,s_1^j}}^{\dagger}\cdots L_{\expectationvalue{r_{m_j}^j,s_{m_j}^j}}^{\dagger}\right],
+\times\{M_{0}(L_{0}+\xi_{l_{\mathrm{i}}\mkern 1.0mu},\hat{c})-M_{0}(L_{0}+\ell,\hat{c})\}\left[\prod_{j=l_{\mathrm{i}}\mkern 1.0mu}^{1}\frac{q_{\expectationvalue{r_1^j,s_1^j},\cdots,\expectationvalue{r_{m_j}^j,s_{m_j}^j}}}{L_{0}+\xi_{j}-h_{\expectationvalue{r_1^j,s_1^j}}}\right]\left[\prod_{j=1}^{l_{\mathrm{i}}\mkern 1.0mu}L_{\expectationvalue{r_1^j,s_1^j}}^{\dagger}\cdots L_{\expectationvalue{r_{m_j}^j,s_{m_j}^j}}^{\dagger}\right],
 $$
 
 which is our last main result. Here it is understood that $\prod_{j=l_{\mathrm{i}}\mkern 1.0mu}^{1}a_{j}\equiv a_{l_{\mathrm{i}}\mkern 1.0mu}\cdots a_{1}$, contrary to $\prod_{j=1}^{l_{\mathrm{i}}\mkern 1.0mu}a_{j}\equiv a_{1}\cdots a_{l_{\mathrm{i}}\mkern 1.0mu}$.
@@ -404,11 +404,11 @@ $$
 Indeed, (37) can be easily understood by formally expanding the square root in terms of powers of the quadratic global Casimir according to
 
 $$
-\displaystyle\frac{1}{2}\left(1-\sqrt{1+4\mathcal{Q}}\right) \displaystyle=-\sum_{k\geq 1}2^{2k-1}\genfrac{(}{)}{0.0pt}{}{1/2}{k}\mathcal{Q}^{k} \tag{38}
+\frac{1}{2}\left(1-\sqrt{1+4\mathcal{Q}}\right) =-\sum_{k\geq 1}2^{2k-1}\genfrac{(}{)}{0.0pt}{}{1/2}{k}\mathcal{Q}^{k} \tag{38}
 $$
 
 $$
-\displaystyle=L_{0}+\text{terms with $L_{n\neq 0}$},
+=L_{0}+\text{terms with $L_{n\neq 0}$},
 $$
 
 which generates $L_{0}$, followed by a second formal expansion of $M_{0}$ around $L_{0}$ resulting in $\mathcal{C}^{g}(M_{0})=M_{0}(L_{0})+\cdots$, in agreement with (14).
@@ -445,11 +445,11 @@ and ultimately implies the Virasoro algebra (1) with central charge correspondin
 By direct translation of (14), local Casimirs in Fock space take the form $\mathcal{C}^{F}(m_{0})=\sum_{\ell\geq 0}a_{-\mu}[m_{\ell}(a_{0},\hat{c})]^{\mu\nu}a_{\nu}$ with the commutativity conditions $[\mathcal{C}^{F}(m_{0}),a_{n}]=0$ for all $n\in\mathbb{Z}$. However, the Heisenberg algebra (39) implies that local Casimirs are functions of $a_{0}$ only. Hence, following the global case, local Casimirs (14) are given by
 
 $$
-\displaystyle\mathcal{C}(M_{0}) \displaystyle=M_{0}\left(\frac{1}{2}a_{0}^{2}-\frac{1}{\sqrt{2}}\left(\sqrt{t}-\frac{1}{\sqrt{t}}\right)a_{0},\hat{c}\right) \tag{43}
+\mathcal{C}(M_{0}) =M_{0}\left(\frac{1}{2}a_{0}^{2}-\frac{1}{\sqrt{2}}\left(\sqrt{t}-\frac{1}{\sqrt{t}}\right)a_{0},\hat{c}\right) \tag{43}
 $$
 
 $$
-\displaystyle=m_{0}(a_{0},\hat{c})=\mathcal{C}^{F}(m_{0}),
+=m_{0}(a_{0},\hat{c})=\mathcal{C}^{F}(m_{0}),
 $$
 
 since formally expanding $a_{0}$ in the Virasoro generators gives
@@ -529,19 +529,19 @@ $$
 where we stress that $|A|$ is a vector. As a consequence, (28) becomes
 
 $$
-\displaystyle\mathcal{C}(M_{0}) \displaystyle=M_{0}(H)+\sum_{i\geq 1}\sum_{\{A,B\}}(-1)^{i-1}E^{-A_{i}}\cdots E^{-A_{1}} \tag{51}
+\mathcal{C}(M_{0}) =M_{0}(H)+\sum_{i\geq 1}\sum_{\{A,B\}}(-1)^{i-1}E^{-A_{i}}\cdots E^{-A_{1}} \tag{51}
 $$
 
 $$
-\displaystyle\times\{M_{0}(H-\xi_{i})-M_{0}(H-\xi_{i+1})\}
+\times\{M_{0}(H-\xi_{i})-M_{0}(H-\xi_{i+1})\}
 $$
 
 $$
-\displaystyle\times[S_{|A_{i}|}^{-1}(H-\xi_{i})]_{A_{i}B_{i}}\cdots[S_{|A_{1}|}^{-1}(H-\xi_{1})]_{A_{1}B_{1}}
+\times[S_{|A_{i}|}^{-1}(H-\xi_{i})]_{A_{i}B_{i}}\cdots[S_{|A_{1}|}^{-1}(H-\xi_{1})]_{A_{1}B_{1}}
 $$
 
 $$
-\displaystyle\times E^{B_{1}}\cdots E^{B_{i}},
+\times E^{B_{1}}\cdots E^{B_{i}},
 $$
 
 with

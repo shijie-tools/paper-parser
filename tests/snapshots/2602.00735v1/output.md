@@ -125,7 +125,7 @@ As shown in (Galkowski et al., 2024, §8), this is a restricted additive Schwarz
 Theoretical results. Suppose the PoU $\{\chi_{j}\}$ is $C^{\infty}$ and the Helmholtz problem is non-trapping, which means that all rays of geometric optics escape the domain in a finite time, avoiding closed cycles or infinite reflections (see (Galkowski et al., 2024, §1.7)). Then results from (Galkowski et al., 2024, Theorems 1.1-1.4 and 1.6) establish conditions, for which, given any $M>0$ and integer $s\geq 1$, there exist constants $\mathcal{N}\in\mathbb{N}$ and $k_{0}>0$ (both independent of $f$) such that
 
 $$
-\displaystyle\|u-u^{{(\mathcal{N})}}\|_{H_{k}^{s}(\Omega)}\leq k^{-M}\|u-u^{(0)}\|_{H_{k}^{1}(\Omega)},\ \text{for}\ k>k_{0}. \tag{8}
+\|u-u^{{(\mathcal{N})}}\|_{H_{k}^{s}(\Omega)}\leq k^{-M}\|u-u^{(0)}\|_{H_{k}^{1}(\Omega)},\ \text{for}\ k>k_{0}. \tag{8}
 $$
 
 Here the weighted Sobolev norm is defined as $||v||^{2}_{H^{s}_{k}(\Omega)}:=\sum_{|\alpha|\leq s}||(k^{-1}\partial)^{\alpha}v||^{2}_{L^{2}(\Omega)}.$ In particular, (8) implies that the fixed-point iterations converge super-algebraically fast in the number of iterations for sufficiently-large $k$, and that the rate of convergence improves as $k$ increases. These theoretical results apply on arbitrary overlap $\delta$ and PML width $\kappa$, but these have to remain fixed as $k$ increases.

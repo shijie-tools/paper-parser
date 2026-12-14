@@ -105,22 +105,22 @@ In the end, we study in §6 how the tautological classes on $\mathfrak{M}_{g}$ a
 For the morphism $\epsilon_{d}:\mathsf{PNC}_{d}\to\mathfrak{M}_{g}$, we have
 
 $$
-\displaystyle\epsilon_{d}^{*}(\delta)\ \displaystyle=-d(d-1)^{2}c_{1}.
+\epsilon_{d}^{*}(\delta)\ =-d(d-1)^{2}c_{1}.
 $$
 
 $$
-\displaystyle\epsilon_{d}^{*}(\lambda_{1}) \displaystyle=\begin{cases}-{{d}\choose{3}}c_{1}&d\geq 3,\\
+\epsilon_{d}^{*}(\lambda_{1}) =\begin{cases}-{{d}\choose{3}}c_{1}&d\geq 3,\\
 0&d<3.\\
 \end{cases}
 $$
 
 $$
-\displaystyle\epsilon_{d}^{*}(\lambda_{2}) \displaystyle=\begin{cases}\frac{1}{2}{{d}\choose{3}}^{2}c_{1}^{2}&d\geq 4,\\
+\epsilon_{d}^{*}(\lambda_{2}) =\begin{cases}\frac{1}{2}{{d}\choose{3}}^{2}c_{1}^{2}&d\geq 4,\\
 0&d<4.\end{cases}
 $$
 
 $$
-\displaystyle\epsilon_{d}^{*}(\lambda_{3}) \displaystyle=\begin{cases}-\frac{d^{2}(d-1)(d-2)(5d^{8}-60d^{7}+305d^{6}-855d^{5}+1430d^{4}-1425d^{3}+816d^{2}-288d+216)}{6480(d-3)(d^{2}-3d+3)}c_{1}^{3}&d\geq 4,\\
+\epsilon_{d}^{*}(\lambda_{3}) =\begin{cases}-\frac{d^{2}(d-1)(d-2)(5d^{8}-60d^{7}+305d^{6}-855d^{5}+1430d^{4}-1425d^{3}+816d^{2}-288d+216)}{6480(d-3)(d^{2}-3d+3)}c_{1}^{3}&d\geq 4,\\
 0&d<4.\end{cases}
 $$
 
@@ -176,11 +176,11 @@ $$
 induce isomorphisms on the rational Chow rings
 
 $$
-\displaystyle\varphi_{d}^{*}: \displaystyle\quad\mathrm{CH}^{*}(\mathsf{PNC}_{d})\to\mathrm{CH}^{*}(\widetilde{\mathsf{PNC}}_{d}),
+\varphi_{d}^{*}: \quad\mathrm{CH}^{*}(\mathsf{PNC}_{d})\to\mathrm{CH}^{*}(\widetilde{\mathsf{PNC}}_{d}),
 $$
 
 $$
-\displaystyle\psi_{d}^{*}: \displaystyle\quad\mathrm{CH}^{*}(\mathsf{PSC}_{d})\to\mathrm{CH}^{*}(\widetilde{\mathsf{PSC}}_{d}).
+\psi_{d}^{*}: \quad\mathrm{CH}^{*}(\mathsf{PSC}_{d})\to\mathrm{CH}^{*}(\widetilde{\mathsf{PSC}}_{d}).
 $$
 
 ###### Proof.
@@ -256,15 +256,15 @@ $$
 defined by composing $p_{1}^{*}$ and $(q_{1})_{*}=(i_{1})_{*}\circ(\widetilde{q}_{1})_{*}$, satisfies
 
 $$
-\displaystyle r(1) \displaystyle=-d(d-1)^{2}\cdot c_{1},
+r(1) =-d(d-1)^{2}\cdot c_{1},
 $$
 
 $$
-\displaystyle r(h) \displaystyle=-d(d-1)(d-2)\cdot c_{2}+d(d-1)^{2}\cdot c_{1}^{2},
+r(h) =-d(d-1)(d-2)\cdot c_{2}+d(d-1)^{2}\cdot c_{1}^{2},
 $$
 
 $$
-\displaystyle r(h^{2}) \displaystyle=-d(d^{2}-3d+3)\cdot c_{3}+d(d-1)(2d-3)\cdot c_{1}c_{2}-d(d-1)^{2}\cdot c_{1}^{3}.
+r(h^{2}) =-d(d^{2}-3d+3)\cdot c_{3}+d(d-1)(2d-3)\cdot c_{1}c_{2}-d(d-1)^{2}\cdot c_{1}^{3}.
 $$
 
 ###### Proof.
@@ -278,11 +278,11 @@ $$
 (see Diagram (11) for a dictionary of all maps that have appeared so far). Moreover, $\widetilde{X}_{\mathrm{sm}}=(S_{1})^{-1}(0)\subset\mathbb{P}^{2}\times\operatorname{Sym}^{d}(V^{\vee})$ is, by definition, the zero locus of the $\mathrm{GL}_{3}$-equivariant section
 
 $$
-\displaystyle S_{1}:\quad\mathbb{P}^{2}\times\operatorname{Sym}^{d}(V^{\vee}) \displaystyle\longrightarrow\quad\quad\quad\quad P^{*}\ \mathcal{P}^{1}(\mathcal{O}(d))
+S_{1}:\quad\mathbb{P}^{2}\times\operatorname{Sym}^{d}(V^{\vee}) \longrightarrow\quad\quad\quad\quad P^{*}\ \mathcal{P}^{1}(\mathcal{O}(d))
 $$
 
 $$
-\displaystyle(\ell,F)\quad\quad \displaystyle\longmapsto\ [\text{the order-1 germ of $F$ at $\ell$}]
+(\ell,F)\quad\quad \longmapsto\ [\text{the order-1 germ of $F$ at $\ell$}]
 $$
 
 where $\mathcal{P}^{1}(\mathcal{O}(d))$ is the bundle of first order principal parts of $\mathcal{O}(d)$ over $\mathbb{P}^{2}$ (see [EH16, Section 7.2]). Indeed, we have that
@@ -320,11 +320,11 @@ Here we compute the push-forward $Q_{*}$ by first re-writing the expression in (
 Similarly, we have
 
 $$
-\displaystyle r(h) \displaystyle=q_{*}([\widetilde{X}_{\mathrm{sm}}]\cdot p_{1}^{*}h)=Q_{*}((c_{3}^{\mathrm{GL}_{3}}(P^{*}\mathcal{O}(d-1)\otimes V^{\vee})\cdot P^{*}h)),
+r(h) =q_{*}([\widetilde{X}_{\mathrm{sm}}]\cdot p_{1}^{*}h)=Q_{*}((c_{3}^{\mathrm{GL}_{3}}(P^{*}\mathcal{O}(d-1)\otimes V^{\vee})\cdot P^{*}h)),
 $$
 
 $$
-\displaystyle r(h^{2}) \displaystyle=q_{*}([\widetilde{X}_{\mathrm{sm}}]\cdot p_{1}^{*}h^{2})=Q_{*}((c_{3}^{\mathrm{GL}_{3}}(P^{*}\mathcal{O}(d-1)\otimes V^{\vee})\cdot P^{*}h^{2})),
+r(h^{2}) =q_{*}([\widetilde{X}_{\mathrm{sm}}]\cdot p_{1}^{*}h^{2})=Q_{*}((c_{3}^{\mathrm{GL}_{3}}(P^{*}\mathcal{O}(d-1)\otimes V^{\vee})\cdot P^{*}h^{2})),
 $$
 
 and we obtain the second and the third formulae in the lemma again by re-writing into degree-$2$ polynomial of $h$ and extracting the coefficient of $h^{2}$. ∎
@@ -413,11 +413,11 @@ $$
 Here $T_{\mathbb{P}^{2}}$ and $\Omega_{\mathbb{P}^{2}}(d)$ are both pulled back from $\mathbb{P}^{2}$, and $\mathcal{O}_{\mathbb{P}(\mathcal{K}_{d})}(-1)$ is the tautological bundle whose fiber over $(\ell,[B_{\ell}])\in\mathbb{P}(\mathcal{K}_{d})$ is $\mathbb{C}\langle B_{\ell}\rangle$. Namely, consider the homomorphism of vector bundles over $\mathbb{P}(\mathcal{K}_{d})$
 
 $$
-\displaystyle s:\mathcal{O}_{\mathbb{P}(\mathcal{K}_{d})}(-1)\otimes T_{\mathbb{P}^{2}} \displaystyle\to\Omega_{\mathbb{P}^{2}}(d)
+s:\mathcal{O}_{\mathbb{P}(\mathcal{K}_{d})}(-1)\otimes T_{\mathbb{P}^{2}} \to\Omega_{\mathbb{P}^{2}}(d)
 $$
 
 $$
-\displaystyle\lambda B_{\ell}\otimes v \displaystyle\mapsto\lambda B_{\ell}(v,-)
+\lambda B_{\ell}\otimes v \mapsto\lambda B_{\ell}(v,-)
 $$
 
 where $B_{\ell}(-,-)$ is regarded as a bilinear form on $T_{\mathbb{P}^{2}}$ with values in $\mathcal{O}(d)$. Then $\wedge^{2}s$ gives a section of the aforementioned line bundle, and $\overline{\mathbb{V}}=V(\wedge^{2}s)\subseteq\mathbb{P}(\mathcal{K}_{d})$ is exactly the Cartier divisor that it cuts out, because $B_{\ell}$ is degenerate if and only if $\wedge^{2}s=0$. In particular, $\overline{\mathbb{V}}$ is Cohen-Macaulay [Vak22, Proposition 26.2.6]. Moreover, the fibers of $\pi:\overline{\mathbb{V}}\rightarrow\mathbb{P}^{2}$ are all isomorphic to $\mathbb{P}^{1}$, so $\pi$ is flat by miracle flatness and thus also smooth. ∎
@@ -425,11 +425,11 @@ where $B_{\ell}(-,-)$ is regarded as a bilinear form on $T_{\mathbb{P}^{2}}$ wit
 The map $f$ in the sequence (8) is compatible with the surjective homomorphisms of vector bundles over $\mathbb{P}^{2}$
 
 $$
-\displaystyle S_{m}\ (m=1,2):\quad\mathbb{P}^{2}\times\operatorname{Sym}^{d}(V^{\vee}) \displaystyle\longrightarrow\mathcal{P}^{m}(\mathcal{O}(d))
+S_{m}\ (m=1,2):\quad\mathbb{P}^{2}\times\operatorname{Sym}^{d}(V^{\vee}) \longrightarrow\mathcal{P}^{m}(\mathcal{O}(d))
 $$
 
 $$
-\displaystyle(\ell,F)\quad\quad \displaystyle\longmapsto(\ell,[\text{the $m$-th order germ of $F$ at $\ell$}])
+(\ell,F)\quad\quad \longmapsto(\ell,[\text{the $m$-th order germ of $F$ at $\ell$}])
 $$
 
 in the sense that $S_{1}=f\circ S_{2}$. By construction of the previous section, $\widetilde{X}_{\mathrm{sm}}\subseteq\mathbb{P}^{2}\times\operatorname{Sym}^{d}(V^{\vee})$ is exactly (the total space of) $\ker(S_{1})$, so $S_{2}|_{\widetilde{X}_{\mathrm{sm}}}$ factors through $\ker(f)=\mathcal{K}_{d}$. We denote the restricted map by
@@ -507,23 +507,23 @@ r(\beta_{10})=r(\beta_{11})=r(\beta_{12})=0.
 $$
 
 $$
-\displaystyle r(\beta_{00})= \displaystyle-2d(d-1)(d-2)(d-3)\cdot c_{2}+2d(d-1)^{2}(d-2)\cdot c_{1}^{2}.
+r(\beta_{00})= -2d(d-1)(d-2)(d-3)\cdot c_{2}+2d(d-1)^{2}(d-2)\cdot c_{1}^{2}.
 $$
 
 $$
-\displaystyle r(\beta_{01})= \displaystyle-2d(d-3)(d^{2}-3d+3)\cdot c_{3}+2d(d-1)(2d^{2}-8d+7)\cdot c_{1}c_{2}
+r(\beta_{01})= -2d(d-3)(d^{2}-3d+3)\cdot c_{3}+2d(d-1)(2d^{2}-8d+7)\cdot c_{1}c_{2}
 $$
 
 $$
-\displaystyle-2d(d-1)^{2}(d-2)\cdot c_{1}^{3}.
+-2d(d-1)^{2}(d-2)\cdot c_{1}^{3}.
 $$
 
 $$
-\displaystyle r(\beta_{02})= \displaystyle\ 2d(2d^{3}-10d^{2}+16d-9)\cdot c_{1}c_{3}+2d(d-1)^{2}(d-2)\cdot c_{1}^{4}
+r(\beta_{02})= \ 2d(2d^{3}-10d^{2}+16d-9)\cdot c_{1}c_{3}+2d(d-1)^{2}(d-2)\cdot c_{1}^{4}
 $$
 
 $$
-\displaystyle+2d(d-1)(d-2)(d-3)\cdot c_{2}^{2}-2d(d-1)(3d^{2}-11d+9)\cdot c_{1}^{2}c_{2}.
++2d(d-1)(d-2)(d-3)\cdot c_{2}^{2}-2d(d-1)(3d^{2}-11d+9)\cdot c_{1}^{2}c_{2}.
 $$
 
 ###### Proof.
@@ -573,11 +573,11 @@ $$
 and thus a vector bundle homomorphism
 
 $$
-\displaystyle\gamma_{1}:\ (P\circ j_{1})^{*}(T_{\mathbb{P}^{2}}) \displaystyle\longrightarrow\quad(P\circ j_{1})^{*}(\Omega_{\mathbb{P}^{2}}(d))
+\gamma_{1}:\ (P\circ j_{1})^{*}(T_{\mathbb{P}^{2}}) \longrightarrow\quad(P\circ j_{1})^{*}(\Omega_{\mathbb{P}^{2}}(d))
 $$
 
 $$
-\displaystyle\left(l,F;v\right)\quad \displaystyle\longmapsto\ \left(l,F;\mathrm{Hess}_{\ell}(F)(v,-)\right)
+\left(l,F;v\right)\quad \longmapsto\ \left(l,F;\mathrm{Hess}_{\ell}(F)(v,-)\right)
 $$
 
 over $\widetilde{X}_{\mathrm{sm}}$. Note that all maps above are $\mathrm{GL}_{3}$-equivariant.
@@ -603,7 +603,7 @@ $$
 Combining the above formula with our computation of $(j_{1})_{*}[\widetilde{X}_{\mathrm{sm}}]$ in Equation (5), and plugging it back into $r(\beta_{0y})$, we obtain
 
 $$
-\displaystyle\begin{split}r(\beta_{0y})=&Q_{*}\left(P^{*}(h^{y})\cdot P^{*}((2d-6)\cdot h-2\cdot c_{1})\cdot(j_{1})_{*}[\widetilde{X}_{\mathrm{sm}}]\right)\\
+\begin{split}r(\beta_{0y})=&Q_{*}\left(P^{*}(h^{y})\cdot P^{*}((2d-6)\cdot h-2\cdot c_{1})\cdot(j_{1})_{*}[\widetilde{X}_{\mathrm{sm}}]\right)\\
 =&Q_{*}P^{*}\bigg((h^{y})\cdot((2d-6)\cdot h-2\cdot c_{1})\cdot((d-1)^{3}\cdot h^{3}-(d-1)^{2}\cdot c_{1}h^{2}\\
 &+(d-1)\cdot c_{2}h-c_{3})\bigg).\end{split} \tag{12}
 $$
@@ -621,13 +621,13 @@ $$
 by arguments above, we prove the theorem through direct computation. More precisely, for $d\geq 4$, $r(\beta_{00})=0$ gives rise to
 
 $$
-\displaystyle(d-3)\cdot c_{2}=(d-1)\cdot c_{1}^{2}. \tag{13}
+(d-3)\cdot c_{2}=(d-1)\cdot c_{1}^{2}. \tag{13}
 $$
 
 Comparing it with $r(\beta_{01})=0$, we obtain
 
 $$
-\displaystyle(d-3)^{2}(d^{2}-3d+3)\cdot c_{3}=(d-1)^{2}(d^{2}-3d+1)\cdot c_{1}^{3}. \tag{14}
+(d-3)^{2}(d^{2}-3d+3)\cdot c_{3}=(d-1)^{2}(d^{2}-3d+1)\cdot c_{1}^{3}. \tag{14}
 $$
 
 Eventually, noticing that $r(\beta_{02})=-c_{1}\cdot r(\beta_{01})-c_{2}\cdot r(\beta_{00})+2d^{2}(d-2)^{2}\cdot c_{1}c_{3}$, we obtain
@@ -801,11 +801,11 @@ $$
 When we twist with $P^{*}\mathcal{O}_{\mathbb{P}^{2}}(d-3)$ and pushforward via $Q$ we get the exact sequence
 
 $$
-\displaystyle 0\to Q_{*}P^{*}\mathcal{O}_{\mathbb{P}^{2}}(-3)\to Q_{*}P^{*}\mathcal{O}_{\mathbb{P}^{2}}(d-3)\to Q_{*}(P^{*}\mathcal{O}_{\mathbb{P}^{2}}(d-3)\otimes i_{*}\mathcal{O}_{\mathcal{C}_{d}})
+0\to Q_{*}P^{*}\mathcal{O}_{\mathbb{P}^{2}}(-3)\to Q_{*}P^{*}\mathcal{O}_{\mathbb{P}^{2}}(d-3)\to Q_{*}(P^{*}\mathcal{O}_{\mathbb{P}^{2}}(d-3)\otimes i_{*}\mathcal{O}_{\mathcal{C}_{d}})
 $$
 
 $$
-\displaystyle\to(R^{1}Q)_{*}(P^{*}\mathcal{O}_{\mathbb{P}^{2}}(-3)).
+\to(R^{1}Q)_{*}(P^{*}\mathcal{O}_{\mathbb{P}^{2}}(-3)).
 $$
 
 For every $F\in\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}}$ the long exact sequence associated to the exact sequence of sheaves on $\mathbb{P}^{2}$
@@ -839,18 +839,18 @@ $$
 We have the following equations:
 
 $$
-\displaystyle\epsilon_{d}^{*}(\lambda_{1}) \displaystyle=\begin{cases}-{{d}\choose{3}}c_{1}\quad\quad&d\geq 3,\\
+\epsilon_{d}^{*}(\lambda_{1}) =\begin{cases}-{{d}\choose{3}}c_{1}\quad\quad&d\geq 3,\\
 0\quad\quad&d<3.\\
 \end{cases} \tag{16}
 $$
 
 $$
-\displaystyle\epsilon_{d}^{*}(\lambda_{2}) \displaystyle=\begin{cases}\frac{1}{2}{{d}\choose{3}}^{2}c_{1}^{2}\quad\quad&d\geq 4,\\
+\epsilon_{d}^{*}(\lambda_{2}) =\begin{cases}\frac{1}{2}{{d}\choose{3}}^{2}c_{1}^{2}\quad\quad&d\geq 4,\\
 0\quad\quad&d<4.\end{cases} \tag{17}
 $$
 
 $$
-\displaystyle\epsilon_{d}^{*}(\lambda_{3}) \displaystyle=\begin{cases}-\frac{d^{2}(d-1)(d-2)(5d^{8}-60d^{7}+305d^{6}-855d^{5}+1430d^{4}-1425d^{3}+816d^{2}-288d+216)}{6480(d-3)(d^{2}-3d+3)}c_{1}^{3}\quad&d\geq 4,\\
+\epsilon_{d}^{*}(\lambda_{3}) =\begin{cases}-\frac{d^{2}(d-1)(d-2)(5d^{8}-60d^{7}+305d^{6}-855d^{5}+1430d^{4}-1425d^{3}+816d^{2}-288d+216)}{6480(d-3)(d^{2}-3d+3)}c_{1}^{3}\quad&d\geq 4,\\
 0&d<4.\end{cases} \tag{18}
 $$
 
@@ -865,7 +865,7 @@ $$
 for $i=1,2,3$. Recall the identification of Chow groups of quotient stacks with equivariant Chow groups. The class $c_{i}(\pi_{*}\omega_{\pi})$ gets identified with $c^{\mathrm{GL}_{3}}_{i}((\pi_{2})_{*}\omega_{\pi_{2}})$ for $i=1,2,3$. Let $t_{1},t_{2},t_{3}$ be the Chern roots of $V$. Then by splitting principle and Lemma 14, we get
 
 $$
-\displaystyle c^{\mathrm{GL}_{3}}((\pi_{2})_{*}\omega_{\pi_{2}})=\prod_{\begin{subarray}{c}x,y,z\geq 1\\
+c^{\mathrm{GL}_{3}}((\pi_{2})_{*}\omega_{\pi_{2}})=\prod_{\begin{subarray}{c}x,y,z\geq 1\\
 x+y+z=d\end{subarray}}(1-xt_{1}-yt_{2}-zt_{3}). \tag{19}
 $$
 
@@ -882,11 +882,11 @@ It implies $\lambda_{1}^{2}=2\lambda_{2}$ and, in turn, equation (17).
 Equation (18) is slightly more difficult to obtain. Indeed, $\tilde{\epsilon}_{d}^{*}(\lambda_{3})$ is the degree-$3$ part in (19), and thus takes the form
 
 $$
-\displaystyle\tilde{\epsilon}_{d}^{*}(\lambda_{3})= \displaystyle A(d)\cdot(t_{1}^{3}+t_{2}^{3}+t_{3}^{3})+B(d)\cdot t_{1}t_{2}t_{3}\ +
+\tilde{\epsilon}_{d}^{*}(\lambda_{3})= A(d)\cdot(t_{1}^{3}+t_{2}^{3}+t_{3}^{3})+B(d)\cdot t_{1}t_{2}t_{3}\ +
 $$
 
 $$
-\displaystyle C(d)\cdot(t_{1}^{2}t_{2}+t_{1}t_{2}^{2}+t_{2}^{2}t_{3}+t_{2}t_{3}^{2}+t_{3}^{2}t_{1}+t_{1}t_{3}^{2}).
+C(d)\cdot(t_{1}^{2}t_{2}+t_{1}t_{2}^{2}+t_{2}^{2}t_{3}+t_{2}t_{3}^{2}+t_{3}^{2}t_{1}+t_{1}t_{3}^{2}).
 $$
 
 One can prove by direct computation (omitted here since irrelevant to the main topic) that for $d\geq 4$, $A(d),B(d),C(d)$ are all polynomials in $d$ of degree not exceeding $9$. Therefore, in order to solve for coefficients of these polynomials, it suffices to compute their values at $10$ different points. We give special values for all $d\leq 20$ as below, computed by Python (codes available upon request).
@@ -914,29 +914,29 @@ One can prove by direct computation (omitted here since irrelevant to the main t
 Using Wolfram Alpha, we obtain
 
 $$
-\displaystyle A(d) \displaystyle=-\frac{(d+1)d(d-1)(d-2)(d-3)(5d^{4}-20d^{3}-5d^{2}+50d-12)}{6480},
+A(d) =-\frac{(d+1)d(d-1)(d-2)(d-3)(5d^{4}-20d^{3}-5d^{2}+50d-12)}{6480},
 $$
 
 $$
-\displaystyle B(d) \displaystyle=-\frac{d(d-1)(d-2)(d-3)(10d^{5}-30d^{4}-5d^{3}-45d^{2}-14d-24)}{2160},
+B(d) =-\frac{d(d-1)(d-2)(d-3)(10d^{5}-30d^{4}-5d^{3}-45d^{2}-14d-24)}{2160},
 $$
 
 $$
-\displaystyle C(d) \displaystyle=-\frac{(d+1)d(d-1)(d-2)(d-3)(5d^{4}-20d^{3}+10d^{2}-10d+6)}{2160}.
+C(d) =-\frac{(d+1)d(d-1)(d-2)(d-3)(5d^{4}-20d^{3}+10d^{2}-10d+6)}{2160}.
 $$
 
 Equation (18) follows then from substituting
 
 $$
-\displaystyle t_{1}^{3}+t_{2}^{3}+t_{3}^{3}\ = \displaystyle\ c_{1}^{3}-3c_{1}c_{2}+3c_{3},
+t_{1}^{3}+t_{2}^{3}+t_{3}^{3}\ = \ c_{1}^{3}-3c_{1}c_{2}+3c_{3},
 $$
 
 $$
-\displaystyle t_{1}t_{2}t_{3}\ = \displaystyle\ c_{3},
+t_{1}t_{2}t_{3}\ = \ c_{3},
 $$
 
 $$
-\displaystyle t_{1}^{2}t_{2}+t_{1}t_{2}^{2}+t_{2}^{2}t_{3}+t_{2}t_{3}^{2}+t_{3}^{2}t_{1}+t_{1}t_{3}^{2}\ = \displaystyle\ c_{1}c_{2}-3c_{3},
+t_{1}^{2}t_{2}+t_{1}t_{2}^{2}+t_{2}^{2}t_{3}+t_{2}t_{3}^{2}+t_{3}^{2}t_{1}+t_{1}t_{3}^{2}\ = \ c_{1}c_{2}-3c_{3},
 $$
 
 and applying the relations (13) and (14).
@@ -1053,11 +1053,11 @@ The proposition then follows from Lemma 16 applied to $f_{G}$. ∎
 Using the notation of Sections 3.2 and 4, the cycle class maps are the natural morphisms of rings
 
 $$
-\displaystyle\mathrm{CH}^{*}(\mathsf{PNC}_{d})\cong\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}}) \displaystyle\to H^{*}_{\mathrm{GL}_{3}}(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}}),
+\mathrm{CH}^{*}(\mathsf{PNC}_{d})\cong\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}}) \to H^{*}_{\mathrm{GL}_{3}}(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}}),
 $$
 
 $$
-\displaystyle\mathrm{CH}^{*}(\mathsf{PSC}_{d})\cong\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{sm}}) \displaystyle\to H^{*}_{\mathrm{GL}_{3}}(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{sm}})
+\mathrm{CH}^{*}(\mathsf{PSC}_{d})\cong\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{sm}}) \to H^{*}_{\mathrm{GL}_{3}}(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{sm}})
 $$
 
 from equivariant Chow groups to (Borel) equivariant cohomology. In this appendix, we explain how to apply the results of [Aum21] to compute the cohomology groups appearing in the codomains, though only in a range of degrees growing linearly with $d$, and show that the cycle maps are isomorphisms in that range.

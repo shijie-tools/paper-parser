@@ -176,7 +176,7 @@ Let $G=(V(G),E(G))$ be a finite graph and $k\in{\mathbb{N}}^{+}$ a positive inte
 Let $\chi(G;k)$ ($\chi_{edge}(G;k)$) denote the number of proper vertex (edge) colorings of $G$ with $k$ colors. In 1912 G. Birkhoff [Bir12] noticed that $\chi(G;k)$ and $\chi_{edge}(G;k)$ are polynomials in ${\mathbb{Z}}[k]$, and therefore can be extended to polynomials in ${\mathbb{C}}[X]$, denoted, by abuse of notation, by $\chi(G;X)$ and $\chi_{edge}(G;X)$. Birkhoff’s proof for $\chi(G;X)$ was based on a recurrence relation involving deletion and contraction of edges, which was generalized and led, in its most general form, to the Tutte polynomial. For $\chi_{edge}(G;X)$ one simply observes that
 
 $$
-\displaystyle\chi(L(G);X)=\chi_{edge}(G;X), \tag{*}
+\chi(L(G);X)=\chi_{edge}(G;X), \tag{*}
 $$
 
 where $L(G)$ is the line graph of $G$. Although proper edge colorings have been studied in the literature, the polynomial $\chi_{edge}(G;X)$ has not received wide attention, probably because of (* ‣ 2).
@@ -248,13 +248,13 @@ If $\Phi$ is a $\mathbf{CP}$-property, the counting function $\chi_{\Phi}(G;k)$ 
 Two graph polynomials may be compared via their distinctive power. Two graphs $G_{1}$ and $G_{2}$ are similar if they have the same number of vertices, edges and connected components. A graph polynomial $Q(G;X)$ is less distinctive than $P(G;Y)$, written $Q\preceq P$, if for every two similar graphs $G_{1}$ and $G_{2}$
 
 $$
-\displaystyle P(G_{1};X)=P(G_{2};X)\mbox{ implies }Q(G_{1};Y)=Q(G_{2};Y).
+P(G_{1};X)=P(G_{2};X)\mbox{ implies }Q(G_{1};Y)=Q(G_{2};Y).
 $$
 
 We also say that $P(G;X)$ determines $Q(G;X)$ if $Q\preceq P$. Two graph polynomials $P(G;X)$ and $Q(G;Y)$ are equivalent in distinctive power (d.p.-equivalent) if for every two similar graphs $G_{1}$ and $G_{2}$
 
 $$
-\displaystyle P(G_{1};X)=P(G_{2};X)\mbox{ iff }Q(G_{1};Y)=Q(G_{2};Y).
+P(G_{1};X)=P(G_{2};X)\mbox{ iff }Q(G_{1};Y)=Q(G_{2};Y).
 $$
 
 Here we show how to obtain infinitely many graph polynomials that are mutually incomparable in distinctive power.
@@ -270,11 +270,11 @@ There are infinitely many graph polynomials of the form $\chi_{\mathcal{P}}(G;k)
 We can generalize this further. Let $\mathcal{P}_{1}$ and $\mathcal{P}_{2}$ be two graph properties. The $\mathcal{P}_{1}$-colorings such that the union of any two color classes induces a graph in $\mathcal{P}_{2}$ form also a $\mathbf{CP}$-property. Let
 
 $$
-\displaystyle\chi_{\mathcal{P}_{1},\mathcal{P}_{2}}(G;k)=
+\chi_{\mathcal{P}_{1},\mathcal{P}_{2}}(G;k)=
 $$
 
 $$
-\displaystyle|\{f:V(G)\to[k]:\forall_{i\in[k]}G[f^{-1}(\{i\})]\in\mathcal{P}_{1},\forall_{i,j\in[k],i\neq j}G[f^{-1}(\{i,j\})]\in\mathcal{P}_{2}\}|
+|\{f:V(G)\to[k]:\forall_{i\in[k]}G[f^{-1}(\{i\})]\in\mathcal{P}_{1},\forall_{i,j\in[k],i\neq j}G[f^{-1}(\{i,j\})]\in\mathcal{P}_{2}\}|
 $$
 
 denote the number of such colorings. Then, for $k\in\mathbb{N}$ and a graph $G$, the graph invariant $\chi_{\mathcal{P}_{1},\mathcal{P}_{2}}(G;k)$ is a polynomial in $k$.

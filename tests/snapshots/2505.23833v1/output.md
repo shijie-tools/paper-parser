@@ -458,7 +458,7 @@ $$
 Step 3: Given $\Gamma\geq\gamma$, we have:
 
 $$
-\displaystyle P(\hat{H}(c,r)=q) \displaystyle\geq\gamma\ P(\hat{H}(M(c),r)=M(q)) \displaystyle\geq\gamma-\delta \tag{15}
+P(\hat{H}(c,r)=q) \geq\gamma\ P(\hat{H}(M(c),r)=M(q)) \geq\gamma-\delta \tag{15}
 $$
 
 Step 4: Let $f$ be the abstraction mapping. For small $\delta$:

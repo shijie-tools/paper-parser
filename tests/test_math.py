@@ -40,6 +40,8 @@ def test_convert_single_equation_tables_tags_edge_cases_and_regular_table() -> N
     html = read_fixture("arxiv_single_equation_tables.html")
     md = convert(html).markdown
 
+    # Unnumbered single equation
+    assert "$$\na^2 + b^2 = c^2\n$$" in md
     # Already-present \tag{A.1} is NOT double-tagged with \tag{3}
     assert "$$\nE = mc^2 \\tag{A.1}\n$$" in md
     assert r"\tag{3}" not in md

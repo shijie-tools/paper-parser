@@ -71,6 +71,7 @@ The output format is part of the public API: every change to it is recorded in `
 - `<math display="block">` is a display block: `$$`, the LaTeX, `$$`, each on its own line. Inside a paragraph, it splits the paragraph around it, but the `$$` fences are lost and the LaTeX stands as a plain paragraph (a known bug).
 - Equation tables (`ltx_equation`, `ltx_equationgroup`, `ltx_eqn_table`) give one display block per row:
   - the equation number becomes `\tag{<n>}`, without its parentheses and with LaTeX special characters escaped. LaTeX that already has a `\tag` gets none; after a `%` comment on the last line, the tag goes on a new line;
+  - a leading `\displaystyle` is removed;
   - other text in the row follows the block as separate paragraphs;
   - a row without math stays one line of text: `Subject to: x >= 0 (6)`.
 

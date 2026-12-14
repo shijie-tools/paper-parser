@@ -45,13 +45,13 @@ IZI is a Bayesian analysis tool for emission lines from H ii regions and star-fo
 To obtain the estimates of $12+\text{log\,(O/H)}$, $\text{log}\,q$ and $E(B-V)$, IZI performs Bayesian parameter estimation based on Bayes’ theorem (Sivia & Skilling, 2006; von Toussaint, 2011; Sharma, 2017), given as
 
 $$
-\displaystyle p(H|D,I) \displaystyle= \displaystyle\frac{p(D|H,I)\,p(H|I)}{p(D|I)} \tag{1}
+p(H|D,I) = \frac{p(D|H,I)\,p(H|I)}{p(D|I)} \tag{1}
 $$
 
 or
 
 $$
-\displaystyle= \displaystyle\frac{\text{Likelihood}\times\text{Prior}}{\text{Evidence}}, \tag{2}
+= \frac{\text{Likelihood}\times\text{Prior}}{\text{Evidence}}, \tag{2}
 $$
 
 Posterior
@@ -61,7 +61,7 @@ where $p(\cdot|\cdot)$, $H$, $D$, and $I$ denote the conditional probability, hy
 The likelihood is calculated in IZI by comparing the emission line fluxes from the observation and photoionisation model grid, assuming a Gaussian distribution of each emission line flux (Blanc et al., 2015; Mingozzi et al., 2020). The likelihood has the same form in both IZI versions of Blanc et al. (2015) and Mingozzi et al. (2020) and is given as
 
 $$
-\displaystyle p(D|H,I)=\prod_{i=1}^{n}\frac{1}{\sqrt{2\pi\left(e_{i}^{2}+\epsilon^{2}\,f_{i}^{\prime 2}\right)}}\,\mathrm{exp}\left[-\frac{\left(f_{i}-f_{i}^{\prime}\right)^{2}}{2\left(e_{i}^{2}+\epsilon^{2}\,f_{i}^{\prime 2}\right)}\right], \tag{3}
+p(D|H,I)=\prod_{i=1}^{n}\frac{1}{\sqrt{2\pi\left(e_{i}^{2}+\epsilon^{2}\,f_{i}^{\prime 2}\right)}}\,\mathrm{exp}\left[-\frac{\left(f_{i}-f_{i}^{\prime}\right)^{2}}{2\left(e_{i}^{2}+\epsilon^{2}\,f_{i}^{\prime 2}\right)}\right], \tag{3}
 $$
 
 where $f_{i}$, $e_{i}$, $f_{i}^{\prime}$, $i$, and $n$ indicate the observed line flux, observed line flux error (1 Although ‘uncertainty’ may be more accurate than the term ‘error,’ we use ‘error’ in this paper for consistency with earlier descriptions of IZI.), reddened model line flux, index for each emission line, and total number of emission lines, respectively. The parameter $\epsilon$ is a systematic fractional error term that represents the uncertainty of the emission line flux from the photoionisation model grid; this stems from the fact that the metallicities estimated using the photoionisation models differ from those estimated using empirical diagnostics (Kewley & Ellison, 2008; Dopita et al., 2013; Blanc et al., 2015). Taking into account this metallicity discrepancy, Blanc et al. (2015) adopted 0.1 dex for $\epsilon$, and Mingozzi et al. (2020) modified $\epsilon$ for H ${\alpha}$ as 0.01 dex to give H ${\alpha}$ more weight than the other lines when estimating the model parameters. When calculating the likelihood, IZI uses the normalised line fluxes from the observation and photoionisation model grid instead of the line fluxes, because it requires an additional scaling model parameter. The observed emission line fluxes are normalised by the H ${\beta}$ flux or the strongest line flux when H ${\beta}$ is not available. The reddened model emission line fluxes are correspondingly normalised. IZI provides diverse photoionisation model grids, including the model calculations of Levesque et al. (2010); Dopita et al. (2013); Pérez-Montero (2014); Byler et al. (2017). These model grids provide normalised, intrinsic emission line flux for given $12+\text{log\,(O/H)}$ and $\text{log}\,q$. The reddened model emission line fluxes are calculated from these intrinsic line fluxes for a given $E(B-V)$ using the Calzetti attenuation law (Calzetti et al., 2000).
