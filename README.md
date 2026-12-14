@@ -82,7 +82,7 @@ The output format is part of the public API: every change to it is recorded in `
   - short text between formula parts becomes `\text{...}`, joined with `\;`: `a = b\;\text{for all}\;i \in \mathcal{I}. \tag{8}`;
   - text over 48 characters, cells that are mostly prose, and footnotes follow the block as separate paragraphs;
   - a row without math stays one line of text: `Subject to: x >= 0 (6)`.
-- An aligned group (`ltx_eqn_align`) of two or more rows of plain math becomes one block; unnumbered rows carry no tag:
+- An aligned group (`ltx_eqn_align`) of two or more rows of plain math becomes one block, and so does an equation group whose rows share one equation number (a number cell spanning every row). Each cell becomes a column joined by `&`; a number goes on the last row its cell spans, and unnumbered rows carry no tag:
 
   ```text
   $$

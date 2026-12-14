@@ -98,6 +98,38 @@ def test_convert_align_group_keeps_unnumbered_rows_and_falls_back_on_prose() -> 
     assert long_prose in md
 
 
+def test_convert_rows_sharing_one_equation_number_render_as_one_aligned_block() -> None:
+    # One equation written over two rows: an ltx_equationgroup without ltx_eqn_align whose
+    # number cell spans every row. The math is invented; the structure follows arXiv 2404.19245v2
+    # (#S3.E2).
+    html = """
+    <html><body><article class="ltx_document">
+<table class="ltx_equationgroup ltx_eqn_table" id="S2.E7">
+<tbody>
+<tr class="ltx_equation ltx_eqn_row ltx_align_baseline" id="S2.E7X">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_td ltx_align_right ltx_eqn_cell"><math alttext="\\displaystyle f(x)"
+class="ltx_Math" display="inline">f(x)</math></td>
+<td class="ltx_td ltx_align_left ltx_eqn_cell"><math alttext="\\displaystyle=(x+1)^{2}"
+class="ltx_Math" display="inline">=(x+1)2</math></td>
+<td class="ltx_eqn_cell ltx_eqn_center_padright"></td>
+<td class="ltx_eqn_cell ltx_eqn_eqno ltx_align_middle ltx_align_right" rowspan="2"><span
+class="ltx_tag ltx_tag_equationgroup ltx_align_right">(7)</span></td></tr>
+<tr class="ltx_equation ltx_eqn_row ltx_align_baseline" id="S2.E7Xa">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_td ltx_eqn_cell"></td>
+<td class="ltx_td ltx_align_left ltx_eqn_cell"><math alttext="\\displaystyle=x^{2}+2x+1"
+class="ltx_Math" display="inline">=x2+2x+1</math></td>
+<td class="ltx_eqn_cell ltx_eqn_center_padright"></td></tr></tbody>
+</table>
+    </article></body></html>
+    """
+    # The number goes on the last row it spans.
+    assert convert(html).markdown == (
+        "$$\n\\begin{align*}\nf(x) & =(x+1)^{2} \\\\\n & =x^{2}+2x+1 \\tag{7}\n\\end{align*}\n$$"
+    )
+
+
 def test_convert_single_equation_tables_tags_edge_cases_and_regular_table() -> None:
     html = read_fixture("arxiv_single_equation_tables.html")
     md = convert(html).markdown

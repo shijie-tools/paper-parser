@@ -1,7 +1,7 @@
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, NamedTuple
 
 from bs4 import NavigableString, PageElement, Tag
 
@@ -395,15 +395,41 @@ def _render_align_cell(cell: Tag, *, base_url: str | None, hooks: EquationHtmlHo
     return _join_equation_tokens(tokens)
 
 
-def _render_align_row(tr: Tag, *, base_url: str | None, hooks: EquationHtmlHooks) -> str | None:
-    """One `col & col \\tag{n}` line of an align group; None if the row is not plain math."""
+def _row_cells(tr: Tag) -> list[Tag]:
+    return [
+        cell
+        for cell in tr.children
+        if isinstance(cell, Tag) and (cell.name or "").lower() in ("th", "td")
+    ]
+
+
+def _rowspan(cell: Tag) -> int:
+    try:
+        return max(1, int(str(cell.get("rowspan", "1")).strip()))
+    except ValueError:
+        return 1
+
+
+class _AlignRow(NamedTuple):
+    """One align row: its `col & col` line, its equation number and how many rows that spans."""
+
+    line: str
+    eqno_label: str | None
+    eqno_rows: int
+
+
+def _render_align_row(
+    tr: Tag, *, base_url: str | None, hooks: EquationHtmlHooks
+) -> _AlignRow | None:
+    """One row of an align group, without its tag; None if the row is not plain math."""
     eqno_label: str | None = None
+    eqno_rows = 1
     columns: list[str] = []
-    for cell in tr.children:
-        if not isinstance(cell, Tag) or (cell.name or "").lower() not in ("th", "td"):
-            continue
+    for cell in _row_cells(tr):
         if _is_equation_number_cell(cell, hooks=hooks):
-            eqno_label = eqno_label or _extract_equation_tag(cell)
+            if eqno_label is None:
+                eqno_label = _extract_equation_tag(cell)
+                eqno_rows = _rowspan(cell)
             continue
         if _is_empty_equation_pad_cell(cell, hooks=hooks, require_no_math=True):
             continue
@@ -413,8 +439,20 @@ def _render_align_row(tr: Tag, *, base_url: str | None, hooks: EquationHtmlHooks
         columns.append(column)
     if not any(columns):
         return None
-    line = " & ".join(columns)
-    return _append_equation_tag(line, eqno_label) if eqno_label else line
+    return _AlignRow(" & ".join(columns), eqno_label, eqno_rows)
+
+
+def _number_spans_all_rows(rows: list[Tag], *, hooks: EquationHtmlHooks) -> bool:
+    """True when the first row's equation-number cell spans every row of the group.
+
+    That is one equation written over several rows, which LaTeXML marks as an
+    `ltx_equationgroup` without `ltx_eqn_align` (arXiv 2404.19245v2, #S3.E2): the rows carry the
+    same right and left aligned cells as an align group, and one number cell with a rowspan.
+    """
+    for cell in _row_cells(rows[0]):
+        if _is_equation_number_cell(cell, hooks=hooks):
+            return _rowspan(cell) >= len(rows)
+    return False
 
 
 def _render_align_group(
@@ -426,17 +464,30 @@ def _render_align_group(
 ) -> str | None:
     """Keep a multi-row LaTeX align group as one aligned block instead of one block per row.
 
-    `align*` (not `align`) so renderers never auto-number rows; numbered rows keep `\\tag`.
-    Returns None to fall back to per-row rendering when any row is not plain math.
+    `align*` (not `align`) so renderers never auto-number rows; numbered rows keep `\\tag`, on the
+    last row their number cell spans. Returns None to fall back to per-row rendering when any row
+    is not plain math.
     """
-    if len(rows) < 2 or "ltx_eqn_align" not in hooks.tag_classes(table):
+    if len(rows) < 2:
         return None
-    lines: list[str] = []
+    if "ltx_eqn_align" not in hooks.tag_classes(table) and not _number_spans_all_rows(
+        rows, hooks=hooks
+    ):
+        return None
+    aligned: list[_AlignRow] = []
     for tr in rows:
-        line = _render_align_row(tr, base_url=base_url, hooks=hooks)
-        if line is None:
+        row = _render_align_row(tr, base_url=base_url, hooks=hooks)
+        if row is None:
             return None
-        lines.append(line)
+        aligned.append(row)
+    tags: dict[int, str] = {}
+    for idx, row in enumerate(aligned):
+        if row.eqno_label:
+            tags.setdefault(min(idx + row.eqno_rows, len(aligned)) - 1, row.eqno_label)
+    lines = [
+        _append_equation_tag(row.line, tags[idx]) if idx in tags else row.line
+        for idx, row in enumerate(aligned)
+    ]
     body = " \\\\\n".join(lines)
     return f"$$\n\\begin{{align*}}\n{body}\n\\end{{align*}}\n$$"
 
