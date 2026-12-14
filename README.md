@@ -4,8 +4,6 @@ Convert LaTeXML-generated paper HTML (arXiv HTML, ar5iv) into clean Markdown: he
 
 Give it either an HTML string or an arXiv id. For an id, it downloads the paper's HTML from arxiv.org/html, falling back to ar5iv; the converter itself never touches the network. It does not read PDFs or store files: it returns text (and figure bytes when asked).
 
-**Status:** 0.1.0 is in development; nothing is released yet.
-
 ## Install
 
 This is a private package. Pin a release tag in the consuming project's `pyproject.toml`:
