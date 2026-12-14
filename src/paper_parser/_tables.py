@@ -12,8 +12,8 @@ from paper_parser._text import normalize_inline_ws
 
 _MAX_TABLE_SPAN = 100
 
-# A table cell holding one number ("52.3", "-0.5", "12%"), emphasis markers aside.
-_NUMERIC_CELL_RE = re.compile(r"^[-+±−]?\d[\d.,]*%?$")
+# LaTeXML marks a horizontal rule above a cell (\midrule, \hline, \toprule) with these classes.
+_RULE_ABOVE_CLASSES = frozenset({"ltx_border_t", "ltx_border_tt"})
 # The two halves of a number a table splits on its decimal point to align it: "12" | ".5".
 _INTEGER_PART_RE = re.compile(r"^[-+±−]?\d+$")
 _FRACTION_PART_RE = re.compile(r"^[.,]\d")
@@ -59,14 +59,14 @@ _EQUATION_HOOKS = EquationHtmlHooks(
 
 class _TableSlot(NamedTuple):
     """One grid position: the text of the cell covering it, the row that cell starts in, whether
-    the position is a later column of that cell's colspan, whether LaTeXML marked the cell a
-    column header, and whether the cell has no padding on its left or right (a column joined to
-    its neighbour with no space between them, `@{}` in the LaTeX column spec)."""
+    the position is a later column of that cell's colspan, whether a rule runs above the cell,
+    and whether the cell has no padding on its left or right (a column joined to its neighbour
+    with no space between them, `@{}` in the LaTeX column spec)."""
 
     text: str
     origin_row: int
     spanned_column: bool
-    column_header: bool
+    rule_above: bool
     nopad_left: bool = False
     nopad_right: bool = False
 
@@ -95,7 +95,7 @@ def _table_grid(rows: list[Tag], *, base_url: str | None) -> list[list[_TableSlo
                 raw_text,
                 row_idx,
                 False,
-                "ltx_th_column" in classes,
+                bool(classes & _RULE_ABOVE_CLASSES),
                 "ltx_nopad_l" in classes,
                 "ltx_nopad_r" in classes,
             )
@@ -170,27 +170,52 @@ def _join_split_numbers(
     return joined
 
 
-def _header_row_count(grid: list[list[_TableSlot | None]]) -> int:
-    """How many leading rows form the header: the first, then each next row while the row above
-    groups columns under one label (a colspan) and the row itself holds labels: column headers to
-    LaTeXML, or no numbers at all.
+def _groups_columns(row: list[_TableSlot | None], row_idx: int, max_cols: int) -> bool:
+    """True when a cell starting in this row spans some of the columns but not all of them.
 
-    That is a two-level header ("HumanEval" over "pass@1 | pass@10"), which a Markdown table,
-    having a single header row, can only show merged.
+    A label over every column ("Model details" in the model card of arXiv 2308.12950v3) titles
+    the rows below it instead of grouping the columns.
+    """
+    spans = any(
+        slot is not None and slot.spanned_column and slot.origin_row == row_idx for slot in row
+    )
+    full_width = (
+        len(row) == max_cols
+        and row[0] is not None
+        and row[0].origin_row == row_idx
+        and all(
+            slot is not None and slot.spanned_column and slot.origin_row == row_idx
+            for slot in row[1:]
+        )
+    )
+    return spans and not full_width
+
+
+def _is_below_full_rule(row: list[_TableSlot | None], row_idx: int, max_cols: int) -> bool:
+    """True when a rule runs above the row across every column: the rule under the header.
+
+    A rule under one group label only (`\\cmidrule`) leaves the columns outside the group bare.
+    """
+    return len(row) == max_cols and all(
+        slot is not None and slot.origin_row == row_idx and slot.rule_above for slot in row
+    )
+
+
+def _header_row_count(grid: list[list[_TableSlot | None]], max_cols: int) -> int:
+    """How many leading rows form the header: the first, then each next row while the row above
+    groups columns under one label (a colspan narrower than the table) and no rule across the
+    table separates the two rows.
+
+    That is a header of several levels ("HumanEval" over "pass@1 | pass@10"), which a Markdown
+    table, having a single header row, can only show merged. The rules come from LaTeXML's
+    `ltx_border_t` classes (arXiv 2308.12950v3, #A7.T17.3: two rows of numeric sub-labels above
+    the rule).
     """
     count = 1
     while count < len(grid) - 1:
-        groups_columns = any(
-            slot is not None and slot.spanned_column and slot.origin_row == count - 1
-            for slot in grid[count - 1]
-        )
-        own_cells = [
-            slot for slot in grid[count] if slot and slot.origin_row == count and slot.text
-        ]
-        labels = all(slot.column_header for slot in own_cells) or not any(
-            _NUMERIC_CELL_RE.match(slot.text.replace("*", "").strip()) for slot in own_cells
-        )
-        if not groups_columns or not labels:
+        if not _groups_columns(grid[count - 1], count - 1, max_cols):
+            break
+        if _is_below_full_rule(grid[count], count, max_cols):
             break
         count += 1
     return count
@@ -233,7 +258,7 @@ def _render_table(table: Tag, *, base_url: str | None = None) -> str:
         grid = _join_split_numbers(grid, boundaries)
         max_cols -= len(boundaries)
 
-    header_count = _header_row_count(grid)
+    header_count = _header_row_count(grid, max_cols)
     body_rows: list[list[str]] = []
     for row in grid[header_count:]:
         cells: list[str] = []

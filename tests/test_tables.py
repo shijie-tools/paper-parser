@@ -41,6 +41,7 @@ def test_convert_expands_colspan_rowspan_escapes_pipes_and_pads_ragged_rows() ->
 
 
 def test_convert_merges_grouped_header_rows_and_repeats_row_labels() -> None:
+    # The rule under the header is LaTeXML's ltx_border_t on every cell of the first body row.
     html = """
     <html><body><article class="ltx_document">
       <table class="ltx_tabular"><tbody>
@@ -50,7 +51,8 @@ def test_convert_merges_grouped_header_rows_and_repeats_row_labels() -> None:
       </tbody></table>
       <table class="ltx_tabular"><tbody>
         <tr><th colspan="2">Measures</th><td>Old</td><td>New</td></tr>
-        <tr><th rowspan="2">Accuracy</th><th>Small</th><td>52.3</td><td>57.9</td></tr>
+        <tr><th rowspan="2" class="ltx_border_t">Accuracy</th><th class="ltx_border_t">Small</th><td
+          class="ltx_border_t">52.3</td><td class="ltx_border_t">57.9</td></tr>
         <tr><th>Large</th><td>60.2</td><td>63.8</td></tr>
         <tr><th colspan="2">Updates</th><td>2/4</td><td>3/9</td></tr>
       </tbody></table>
@@ -60,14 +62,15 @@ def test_convert_merges_grouped_header_rows_and_repeats_row_labels() -> None:
         <tr><th class="ltx_th ltx_th_column">Model</th><th class="ltx_th ltx_th_column">25</th><th
           class="ltx_th ltx_th_column">50</th><th class="ltx_th ltx_th_column" colspan="2"
           >Score</th></tr>
-        <tr><th class="ltx_th ltx_th_row">ViT-S</th><td>38.3</td><td>39.3</td><td>44</td><td
-          >.2</td></tr>
+        <tr><th class="ltx_th ltx_th_row ltx_border_t">ViT-S</th><td class="ltx_border_t">38.3</td
+          ><td class="ltx_border_t">39.3</td><td class="ltx_border_t">44</td><td
+          class="ltx_border_t">.2</td></tr>
       </tbody></table>
     </article></body></html>
     """
     md = convert(html).markdown
 
-    # A group label over sub-labels joins each of them; a row of numbers is never header.
+    # A group label over sub-labels joins each of them; a row below the header rule never does.
     assert (
         "| Method | Suite A Top-1 | Suite A Top-5 | Recall |\n"
         "| --- | --- | --- | --- |\n"
@@ -81,13 +84,84 @@ def test_convert_merges_grouped_header_rows_and_repeats_row_labels() -> None:
         "| Accuracy | Large | 60.2 | 63.8 |\n"
         "| Updates |  | 2/4 | 3/9 |"
     ) in md
-    # Sub-labels LaTeXML marks as column headers merge even when numeric; a column the last
-    # header row spans into (a number split over two cells) stays blank.
+    # Numeric sub-labels merge too; a column the last header row spans into (a number split over
+    # two cells) stays blank.
     assert (
         "| Model | 0-shot 25 | 0-shot 50 | Set B Score |  |\n"
         "| --- | --- | --- | --- | --- |\n"
         "| ViT-S | 38.3 | 39.3 | 44 | .2 |"
     ) in md
+
+
+def test_convert_joins_numeric_sub_header_rows_above_the_header_rule() -> None:
+    # Trimmed from arXiv 2308.12950v3 (#A7.T17.3): two rows of numeric sub-labels under a group
+    # label; the rule under the header (ltx_border_t on every cell) opens the body.
+    html = """
+    <html><body><article class="ltx_document">
+<table class="ltx_tabular ltx_centering ltx_align_middle" id="A7.T17.3">
+<tr class="ltx_tr">
+<td class="ltx_td ltx_align_left ltx_border_tt">Model</td>
+<td class="ltx_td ltx_align_left ltx_border_r ltx_border_tt">Size</td>
+<td class="ltx_td ltx_align_center ltx_border_tt" colspan="4"
+>Context Length / Key Position</td></tr>
+<tr class="ltx_tr">
+<td class="ltx_td"></td>
+<td class="ltx_td ltx_border_r"></td>
+<td class="ltx_td ltx_align_center" colspan="2">8,000</td>
+<td class="ltx_td ltx_align_center" colspan="2">16,000</td></tr>
+<tr class="ltx_tr">
+<td class="ltx_td"></td>
+<td class="ltx_td ltx_border_r"></td>
+<td class="ltx_td ltx_align_center">0</td>
+<td class="ltx_td ltx_align_center ltx_border_r">0.2</td>
+<td class="ltx_td ltx_align_center">0</td>
+<td class="ltx_td ltx_align_center">0.2</td></tr>
+<tr class="ltx_tr">
+<td class="ltx_td ltx_align_left ltx_border_t">Code Llama</td>
+<td class="ltx_td ltx_align_left ltx_border_r ltx_border_t">7B</td>
+<td class="ltx_td ltx_align_center ltx_border_t">100.0</td>
+<td class="ltx_td ltx_align_center ltx_border_r ltx_border_t">95.3</td>
+<td class="ltx_td ltx_align_center ltx_border_t">54.7</td>
+<td class="ltx_td ltx_align_center ltx_border_t">100.0</td></tr>
+</table>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "| Model | Size | Context Length / Key Position 8,000 0 "
+        "| Context Length / Key Position 8,000 0.2 | Context Length / Key Position 16,000 0 "
+        "| Context Length / Key Position 16,000 0.2 |\n"
+        "| --- | --- | --- | --- | --- | --- |\n"
+        "| Code Llama | 7B | 100.0 | 95.3 | 54.7 | 100.0 |"
+    )
+
+
+def test_convert_keeps_a_full_width_first_row_as_the_only_header_row() -> None:
+    # Trimmed from arXiv 2308.12950v3 (#A11.T26.3), a model card: each section opens with a label
+    # spanning every column, which titles the rows below it rather than grouping columns.
+    html = """
+    <html><body><article class="ltx_document">
+<table class="ltx_tabular ltx_centering ltx_align_middle" id="A11.T26.3">
+<tr class="ltx_tr">
+<td class="ltx_td ltx_align_left ltx_align_top" colspan="2"><span class="ltx_text"><span
+class="ltx_text ltx_font_bold">Model details</span></span></td></tr>
+<tr class="ltx_tr">
+<td class="ltx_td ltx_align_left ltx_align_top ltx_border_r"><span class="ltx_text"
+>Model Developers</span></td>
+<td class="ltx_td ltx_align_left"><span class="ltx_text">Meta AI</span></td></tr>
+<tr class="ltx_tr">
+<td class="ltx_td ltx_align_left ltx_align_top ltx_border_r ltx_border_t"><span class="ltx_text"
+>Input</span></td>
+<td class="ltx_td ltx_align_left ltx_border_t"><span class="ltx_text"
+>Models input text only.</span></td></tr>
+</table>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "| **Model details** |  |\n"
+        "| --- | --- |\n"
+        "| Model Developers | Meta AI |\n"
+        "| Input | Models input text only. |"
+    )
 
 
 def test_convert_joins_numbers_split_on_the_decimal_point() -> None:
