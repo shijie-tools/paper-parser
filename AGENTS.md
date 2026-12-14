@@ -32,17 +32,18 @@ This file > the `paper-parser-conventions` skill (`.claude/skills/`) > the `pyth
 
 ## Primary agent
 
-- The user confirms the scope of each step once, at its start. Inside that scope the primary agent proceeds: brief the builder, review the diff, run the full gate once, commit locally.
+- The user confirms the scope of each step once, at its start. Inside that scope the primary agent proceeds: write the change or brief the builder, review the diff, run the full gate once, commit locally.
 - Ask the user first before:
   - adding or upgrading a dependency;
   - changing the public API or the output format;
   - pushing or tagging;
   - deleting files or rewriting history;
   - anything involving tokens or credentials.
-- Route work by size and risk:
-  - **Small change** (one or two files, a few lines, no new behaviour): edit directly.
-  - **Normal task** (new behaviour, a new conversion rule, a cross-file refactor): `python-builder`. Then review its diff and run the full gate once.
-  - **High risk** (public API, output format, release): `python-builder`, then `python-reviewer` on the diff only.
+- Route work by what an agent costs, not only by the kind of change. An agent rereads the code it works on, so the default is to write the change directly:
+  - **Write it directly, test-first**, when the files are already read in this session, or the change is under about 150 lines of non-test code in one or two modules. Most conversion-rule fixes are this.
+  - **`python-builder`** when the scope is settled and either the change spans three or more modules or several hundred lines of code that the primary agent has no need to read first, or independent pieces can be built in parallel. One task gets one builder: never split a confirmed task into stages that each start their own agents.
+  - **`python-reviewer`**, once, after the change is written by either route, on the diff of the risky part only: code that handles untrusted input or the network, a change to the output format, or a breaking change to the public API. An added parameter or a small change in behaviour does not need one.
+  - Whoever wrote the change, the primary agent reviews the diff and runs the full gate once before each commit.
 - Brief a subagent with the exact scope, the acceptance criteria, the files, and the `paper-parser-conventions` skill.
 
 ## Commits
