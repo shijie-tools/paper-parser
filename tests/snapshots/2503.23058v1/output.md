@@ -40,7 +40,14 @@ The literature proposes multiple methods for calculating a value corresponding t
 
 \@tabular
 
-@cccccc@ Method Calculable Agreed methods Information Structure Context independent Kolmogorov complexity - - + + - Effective complexity + - - + - Shannon entropy + + + - + Statistical complexity + + + + -/+ Network theory based complexity + + - + -/+ Graph theory based complexity +/- + - + -/+
+@cccccc@\
+Method Calculable Agreed methods Information Structure Context independent\
+Kolmogorov complexity - - + + -\
+Effective complexity + - - + -\
+Shannon entropy + + + - +\
+Statistical complexity + + + + -/+\
+Network theory based complexity + + - + -/+\
+Graph theory based complexity +/- + - + -/+
 
 Several methods proposed by literature for calculation of system complexity were discussed in this section. A suitable method for calculating the complexity of software systems requires the following properties: i) Must be calculable, ii) must provide low complexity values for fully ordered as well as for disordered systems, and if possible, iii) should be context-independent.
 
@@ -180,7 +187,16 @@ The model and system configurations were implemented using *OMNeT++*. The system
 
 \@tabular
 
-@ccc@ Configuration Dimension Abbreviation Ordered 1 ($2^{0}$) Or 64 Layers 2 ($2^{1}$) L64 32 Layers 4 ($2^{2}$) L32 16 Layers 8 ($2^{3}$) L16 8 Layers 16 ($2^{4}$) L8 4 Layers 32 ($2^{5}$) L4 2 Layers 64 ($2^{6}$) L2 Chaotic 128 ($2^{7}$) Ch
+@ccc@\
+Configuration Dimension Abbreviation\
+Ordered 1 ($2^{0}$) Or\
+64 Layers 2 ($2^{1}$) L64\
+32 Layers 4 ($2^{2}$) L32\
+16 Layers 8 ($2^{3}$) L16\
+8 Layers 16 ($2^{4}$) L8\
+4 Layers 32 ($2^{5}$) L4\
+2 Layers 64 ($2^{6}$) L2\
+Chaotic 128 ($2^{7}$) Ch
 
 ### 3.3 Results
 
@@ -198,7 +214,17 @@ The simulated software system model was designed to scale with the number of com
 
 \@tabular
 
-@crrrrrrrrrrrrr@ 128 256 512 1024 $\overline{H}$ $\overline{Q}$ $\overline{SCM}$ $\overline{H}$ $\overline{Q}$ $\overline{SCM}$ $\overline{H}$ $\overline{Q}$ $\overline{SCM}$ $\overline{H}$ $\overline{Q}$ $\overline{SCM}$ Or 0.000 1.000 0.000 0.000 1.000 0.000 0.000 1.000 0.000 0.000 1.000 0.000 L64 0.072 0.987 0.170 0.206 0.969 0.439 0.309 0.957 0.610 0.391 0.950 0.727 L32 0.235 0.946 0.534 0.346 0.925 0.705 0.431 0.913 0.812 0.498 0.907 0.884 L16 0.395 0.873 0.829 0.483 0.853 0.907 0.550 0.842 0.954 0.603 0.836 0.987 L8 0.552 0.755 1.000 0.616 0.738 1.000 0.665 0.728 1.000 0.706 0.724 1.000 L4 0.703 0.578 0.976 0.746 0.565 0.928 0.778 0.559 0.898 0.805 0.558 0.879 L2 0.852 0.329 0.674 0.872 0.324 0.622 0.887 0.324 0.593 0.902 0.329 0.580 Ch 1.000 0.005 0.012 1.000 0.010 0.021 1.000 0.019 0.040 1.000 0.041 0.080
+@crrrrrrrrrrrrr@\
+128 256 512 1024\
+$\overline{H}$ $\overline{Q}$ $\overline{SCM}$ $\overline{H}$ $\overline{Q}$ $\overline{SCM}$ $\overline{H}$ $\overline{Q}$ $\overline{SCM}$ $\overline{H}$ $\overline{Q}$ $\overline{SCM}$\
+Or 0.000 1.000 0.000 0.000 1.000 0.000 0.000 1.000 0.000 0.000 1.000 0.000\
+L64 0.072 0.987 0.170 0.206 0.969 0.439 0.309 0.957 0.610 0.391 0.950 0.727\
+L32 0.235 0.946 0.534 0.346 0.925 0.705 0.431 0.913 0.812 0.498 0.907 0.884\
+L16 0.395 0.873 0.829 0.483 0.853 0.907 0.550 0.842 0.954 0.603 0.836 0.987\
+L8 0.552 0.755 1.000 0.616 0.738 1.000 0.665 0.728 1.000 0.706 0.724 1.000\
+L4 0.703 0.578 0.976 0.746 0.565 0.928 0.778 0.559 0.898 0.805 0.558 0.879\
+L2 0.852 0.329 0.674 0.872 0.324 0.622 0.887 0.324 0.593 0.902 0.329 0.580\
+Ch 1.000 0.005 0.012 1.000 0.010 0.021 1.000 0.019 0.040 1.000 0.041 0.080
 
 ## 4 Limitations
 

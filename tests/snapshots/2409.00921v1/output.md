@@ -144,7 +144,8 @@ To request an LLM completion from the Hazel Assistant, the developer can fill an
 Our generative hole filling process consists of the following steps, construed here as a ‘trialogue’ between programmer, the Hazel Language Server, and a language model. This is depicted in Figure 1 as a series of chat messages. In our setup, the primary interaction is between the language model and the Hazel Language Server, which acts on behalf of the user in response to a request for LLM hole filling, kicking off the following exchange. Here we use the messaging terminology from the OpenAI Chat API (OpenAI, 2024b), which distinguishes System, User, and Model messages:
 
 1. *System Message*: Hazel Crash Course and few-shot examples
-2. *User Message*: Program sketch augmented by static retrieval (i.e. relevant semantic context from the language server)
+2. *User Message*: Program sketch augmented by static retrieval\
+   (i.e. relevant semantic context from the language server)
 3. *Model Message*: Suggested hole filling
 4. *User Message*: Syntax and type errors in the completion, if any
 5. *Model Message*: A corrected completion, if necessary

@@ -58,7 +58,8 @@ The output format is part of the public API: every change to it is recorded in `
 
 - The content is the `<article class="ltx_document">` (else `<div class="ltx_page_content">`, `<article>`, `<main>` or `<body>`), in document order.
 - Blocks are separated by exactly one blank line. Lines end in `\n`, carry no trailing whitespace, and the text has no leading or trailing blank lines and no final newline. This holds for the whole text, code blocks included.
-- Inside a heading, paragraph, list item, table cell or caption, whitespace collapses to single spaces, so a `<br>` becomes a space.
+- Inside a heading, paragraph, list item, table cell or caption, whitespace collapses to single spaces.
+- A `<br>` in a paragraph, list item or caption is a CommonMark hard line break: the line ends with `\` and the text goes on on the next line, indented to the item's content in a list item. Breaks in a row count as one; a break at the start or end of the block is dropped. A line after a break that would otherwise start a new block has its marker escaped: `\* item`, `\- item`, `1\. step`, `\# title`, `\> quote`, and so does a line that opens with markup, `<` then a letter, `/`, `!` or `?`: `\<div>`, `\<!-- note -->`. The `<sup>` and `<sub>` written for scripts stay as they are. In a heading or table cell a `<br>` is a space. In inline code or typewriter text it joins the two parts: the break goes, with the newline LaTeXML writes before it and any whitespace after it, while a space before it stays, so `pip install <br>numpy` gives `` `pip install numpy` ``.
 
 ### Headings
 

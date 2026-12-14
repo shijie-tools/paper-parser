@@ -10,7 +10,7 @@ from paper_parser._dom import _STRIP_CLASSES, _STRIP_TAGS, _tag_classes
 from paper_parser._equations import render_math
 from paper_parser._images import _render_image, _render_image_object
 from paper_parser._svg import FigureCollector, render_inline_svg
-from paper_parser._text import inline_code_ticks, normalize_inline_ws
+from paper_parser._text import LINE_BREAK, inline_code_ticks, normalize_inline_ws, normalize_lines
 
 _LTX_NOTE_META_CLASSES = frozenset({"ltx_note_mark", "ltx_note_type"})
 # LaTeXML's \textsuperscript and \textsubscript in running text: <sup class="ltx_sup">,
@@ -21,6 +21,12 @@ _SCRIPT_CLASSES = frozenset({"ltx_sup", "ltx_sub"})
 _EMPHASIS_CHAR_RE = re.compile(r"[*_]")
 
 _LTX_TAG_CLASS_RE = re.compile(r"^ltx_tag")
+# Whitespace and line breaks at either end of emphasised text, which stay outside the markers.
+_EMPHASIS_EDGES_RE = re.compile(rf"^([\s{LINE_BREAK}]*)(.*?)([\s{LINE_BREAK}]*)$", re.DOTALL)
+# A line break in code, with the newline LaTeXML writes before it in the source and any
+# whitespace after it ("benbatten/\n<br>TightVerification", arXiv 2401.11627v2, #footnotex2.2).
+# A space before the break with no newline is the code's own.
+_CODE_BREAK_RE = re.compile(rf"(?:[\r\n]\s*)?{LINE_BREAK}\s*")
 _CAPTION_LABEL_RE = re.compile(
     r"^(?P<label>(?:Figure|Fig\.|Table|Algorithm|Listing)\s+[A-Za-z0-9.]+)\s*(?P<sep>[:.])?\s*(?P<rest>.*)$",
     re.IGNORECASE | re.DOTALL,
@@ -70,7 +76,7 @@ def _render_special_inline(
     if name == "object":
         return _render_image_object(node, base_url=base_url)
     if name == "br":
-        return "\n"
+        return LINE_BREAK
     return None
 
 
@@ -121,21 +127,22 @@ def _render_script(
 
 
 def _wrap_emphasis(inner: str, marker: str) -> str:
-    """Wrap inner in a Markdown emphasis marker, leaving its outer whitespace outside.
+    """Wrap inner in a Markdown emphasis marker, leaving its outer whitespace and breaks outside.
 
     Emphasis nested in emphasis stays: `***x***` is bold italic, `***a** b*` is italic with a bold
     start.
     """
-    core = inner.strip()
-    if not core:
+    edges = _EMPHASIS_EDGES_RE.match(inner)
+    if edges is None or not edges.group(2):
         return inner
-    lead = inner[: len(inner) - len(inner.lstrip())]
-    trail = inner[len(inner.rstrip()) :]
+    lead, core, trail = edges.groups()
     return f"{lead}{marker}{core}{marker}{trail}"
 
 
 def _inline_code(inner: str) -> str:
-    cleaned = inner.strip()
+    # A break in code splits a long token over two lines ("https://github.com/benbatten/
+    # <br>TightVerification...", arXiv 2401.11627v2), so the two halves join.
+    cleaned = _CODE_BREAK_RE.sub("", inner).strip()
     if not cleaned:
         return ""
     ticks = inline_code_ticks(cleaned)
@@ -312,11 +319,11 @@ def _render_caption(tag: Tag, *, base_url: str | None = None) -> str:
             for child in tag.children
             if child is not tag_span
         ]
-        rest = normalize_inline_ws("".join(rest_parts))
+        rest = normalize_lines("".join(rest_parts))
         if label:
             return f"**{label}** {rest}".strip() if rest else f"**{label}**"
 
-    text = normalize_inline_ws(_render_inline(tag, base_url=base_url, font_spans=False))
+    text = normalize_lines(_render_inline(tag, base_url=base_url, font_spans=False))
     if not text:
         return ""
     match = _CAPTION_LABEL_RE.match(text)

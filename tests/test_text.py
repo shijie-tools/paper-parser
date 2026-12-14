@@ -61,7 +61,7 @@ def test_convert_keeps_spaces_outside_emphasis() -> None:
     </article></body></html>
     """
     assert convert(html).markdown == (
-        "We tune with **rank 8** adapters.\n\n**Introduction** Thank you for being here."
+        "We tune with **rank 8** adapters.\n\n**Introduction**\\\nThank you for being here."
     )
 
 
@@ -180,6 +180,170 @@ def test_convert_superscript_inside_html_emphasis_stays_inside_the_markers() -> 
     </article></body></html>
     """
     assert convert(html).markdown == "We scale with *Qv<sup>2</sup>* steps."
+
+
+def test_convert_line_breaks_in_a_paragraph_become_hard_breaks() -> None:
+    # Trimmed from arXiv 2308.12950v3 (#S1.F1.6, #A9.F15.4): LaTeXML puts a source newline before
+    # each break; two breaks in a row stand for an empty line.
+    html = """
+    <html><body><article class="ltx_document">
+<p class="ltx_p ltx_figure_panel" id="S1.F1.6"><span class="ltx_text" id="S1.F1.6.1" \
+style="font-size:80%;">The command uses these options:
+<br class="ltx_break"/>* ‘.‘ specifies the current directory.
+<br class="ltx_break"/>- ‘-type f‘ tells ‘find‘ to only search for files.
+<br class="ltx_break"/>
+<br class="ltx_break"/>1. Check the task manager.
+<br class="ltx_break"/># and ‘kill 1234‘ ends it.</span></p>
+    </article></body></html>
+    """
+    # A line that would open a list, heading or quote is escaped, so the paragraph goes on.
+    assert convert(html).markdown == (
+        "The command uses these options:\\\n"
+        "\\* ‘.‘ specifies the current directory.\\\n"
+        "\\- ‘-type f‘ tells ‘find‘ to only search for files.\\\n"
+        "1\\. Check the task manager.\\\n"
+        "\\# and ‘kill 1234‘ ends it."
+    )
+
+
+def test_convert_line_after_a_break_that_opens_html_is_escaped() -> None:
+    # Lines of markup in a prompt, broken the way arXiv 2308.12950v3 (#A9.F15.4) breaks its
+    # transcripts; the text is invented. The <sup> the converter writes is no HTML block and stays.
+    html = """
+    <html><body><article class="ltx_document">
+<p class="ltx_p"><span class="ltx_text">The page holds:
+<br class="ltx_break"/>&lt;div class="note"&gt;
+<br class="ltx_break"/>&lt;!-- hidden --&gt;
+<br class="ltx_break"/>&lt;/div&gt;
+<br class="ltx_break"/>&lt;?php echo 1; ?&gt;
+<br class="ltx_break"/><sup class="ltx_sup">2</sup> marks the end.</span></p>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "The page holds:\\\n"
+        '\\<div class="note">\\\n'
+        "\\<!-- hidden -->\\\n"
+        "\\</div>\\\n"
+        "\\<?php echo 1; ?>\\\n"
+        "<sup>2</sup> marks the end."
+    )
+
+
+def test_convert_line_breaks_at_the_edges_of_a_paragraph_are_dropped() -> None:
+    # Trimmed from arXiv 2308.12950v3 (#A12.F19.18), with a break added at its start: the break
+    # before a horizontal rule ends the paragraph. From 2305.18290v3 (#A3.SS2.p1.1): a break before
+    # a bold run.
+    html = """
+    <html><body><article class="ltx_document">
+<p class="ltx_p ltx_figure_panel" id="A12.F19.18"><span class="ltx_text" id="A12.F19.18.1" \
+style="font-size:90%;">
+<br class="ltx_break"/>It’s important to note that the reverb level is a value between 0 and 100.
+<br class="ltx_break"/><span class="ltx_rule" style="width:469.8pt;height:1.0pt;\
+--ltx-bg-color:black;display:inline-block;">\xa0</span></span></p>
+<p class="ltx_p" id="A3.SS2.p1.1">The order of summaries or responses are randomly chosen for \
+every evaluation.
+<br class="ltx_break" style="--ltx-break-space:5.7pt;"/>
+<span class="ltx_text ltx_font_bold" id="A3.SS2.p1.1.2">Summarization GPT-4 win rate prompt \
+(S).</span></p>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "It’s important to note that the reverb level is a value between 0 and 100.\n\n"
+        "The order of summaries or responses are randomly chosen for every evaluation.\\\n"
+        "**Summarization GPT-4 win rate prompt (S).**"
+    )
+
+
+def test_convert_line_break_inside_emphasis_keeps_the_emphasis_around_both_lines() -> None:
+    # Trimmed from arXiv 2401.11627v2 (#p1.1.1): the title, set in bold, breaks over two lines.
+    html = """
+    <html><body><article class="ltx_document">
+<p class="ltx_p" id="p1.1"><span class="ltx_text ltx_font_bold" id="p1.1.1">Tight Verification \
+of Probabilistic Robustness
+<br class="ltx_break"/>in Bayesian Neural Networks</span></p>
+<p class="ltx_p"><em>Ends on a break
+<br class="ltx_break"/></em>and goes on.</p>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "**Tight Verification of Probabilistic Robustness\\\nin Bayesian Neural Networks**\n\n"
+        "*Ends on a break*\\\nand goes on."
+    )
+
+
+def test_convert_line_break_inside_typewriter_text_joins_with_nothing() -> None:
+    # Trimmed from arXiv 2401.11627v2 (#footnotex2.2): a long URL broken over two lines.
+    html = """
+    <html><body><article class="ltx_document">
+<p class="ltx_p">The code is available at <span class="ltx_text ltx_font_typewriter" \
+id="footnotex2.2">https://github.com/benbatten/
+<br class="ltx_break"/>TightVerificationOfProbabilisticRobustnessInBNNs</span>.</p>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "The code is available at "
+        "`https://github.com/benbatten/TightVerificationOfProbabilisticRobustnessInBNNs`."
+    )
+
+
+def test_convert_line_break_inside_typewriter_text_keeps_the_space_before_it() -> None:
+    # A break between two words of a command, with spaces around it; the text is invented.
+    html = """
+    <html><body><article class="ltx_document">
+<p class="ltx_p">Run <span class="ltx_text ltx_font_typewriter">pip install <br \
+class="ltx_break"/> numpy</span> first.</p>
+    </article></body></html>
+    """
+    assert convert(html).markdown == "Run `pip install numpy` first."
+
+
+def test_convert_line_breaks_in_headings_and_table_cells_stay_spaces() -> None:
+    # Trimmed from arXiv 2305.18290v3: the title (h1) and a table cell (#A3.T3.2.2.1) break lines.
+    html = """
+    <html><body><article class="ltx_document">
+<h1 class="ltx_title ltx_title_document">Direct Preference Optimization:
+<br class="ltx_break"/>Your Language Model is Secretly a Reward Model</h1>
+<table class="ltx_tabular"><tbody>
+<tr><td class="ltx_td">Post</td></tr>
+<tr><td class="ltx_td ltx_align_left ltx_align_top ltx_border_t" id="A3.T3.2.2.1">
+<span class="ltx_inline-block ltx_align_top" id="A3.T3.2.2.1.1" style="width:184.9pt;">
+<span class="ltx_p" id="A3.T3.2.2.1.1.1">SUBREDDIT: r/relationships
+<br class="ltx_break"/>TITLE: The girl [26 F] I [22 M] have been seeing for a month</span>
+</span></td></tr>
+</tbody></table>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "# Direct Preference Optimization: Your Language Model is Secretly a Reward Model\n\n"
+        "| Post |\n"
+        "| --- |\n"
+        "| SUBREDDIT: r/relationships TITLE: The girl [26 F] I [22 M] have been seeing for a "
+        "month |"
+    )
+
+
+def test_convert_line_breaks_in_captions_and_list_items_become_hard_breaks() -> None:
+    # A caption with a break after its first sentence; the structure follows arXiv 2205.07459v1
+    # (#alg1.5), the text is invented. List items break the same way, the next line indented.
+    html = """
+    <html><body><article class="ltx_document">
+<figure class="ltx_figure"><img src="https://example.org/a.png" alt="A">
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_figure"><span class="ltx_text \
+ltx_font_bold">Figure 2</span>: </span> <span class="ltx_text" style="font-size:80%;">Sorting \
+by halves.<br class="ltx_break"/><span class="ltx_text">Bins</span> are filled left first.</span>\
+</figcaption></figure>
+<ul class="ltx_itemize">
+<li class="ltx_item"><span class="ltx_tag ltx_tag_item">•</span>
+<div class="ltx_para"><p class="ltx_p">First line,<br class="ltx_break"/>second line.</p></div>
+</li>
+</ul>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "![A](https://example.org/a.png)\n\n"
+        "**Figure 2:** Sorting by halves.\\\nBins are filled left first.\n\n"
+        "- First line,\\\n  second line."
+    )
 
 
 def test_convert_strips_noise_and_formats_captions_lists_blockquotes_and_pre() -> None:
@@ -366,7 +530,7 @@ def test_convert_renders_inline_breaks_objects_pictures_and_drops_noise() -> Non
     </article></body></html>
     """
     prose = (
-        "First line second line with empty code, a hidden button, a stray label, an note, "
+        "First line\\\nsecond line with empty code, a hidden button, a stray label, an note, "
         "an embedded ![Loss curve](https://arxiv.org/html/figs/plot.png) plot, "
         "a skipped object and an inline {picture} picture plus decorative art."
     )

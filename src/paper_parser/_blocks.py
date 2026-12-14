@@ -11,7 +11,7 @@ from paper_parser._inline import _render_caption, _render_inline, _render_ltx_no
 from paper_parser._listings import _render_listing
 from paper_parser._svg import FigureCollector, render_inline_svg
 from paper_parser._tables import _render_table
-from paper_parser._text import dynamic_fence, normalize_inline_ws
+from paper_parser._text import dynamic_fence, normalize_inline_ws, normalize_lines
 
 _LISTING_CLASSES = frozenset({"ltx_listing", "ltx_lstlisting", "ltx_algorithm"})
 
@@ -44,11 +44,12 @@ def _render_list(tag: Tag, *, ordered: bool, base_url: str | None = None) -> str
             for sub in child.children
             if not (isinstance(sub, Tag) and _is_redundant_list_marker(sub, ordered=ordered))
         ]
-        text = normalize_inline_ws("".join(parts))
+        text = normalize_lines("".join(parts))
         if not text:
             continue
         prefix = f"{idx}. " if ordered else "- "
-        items.append(f"{prefix}{text}")
+        # Lines after a hard break stay in the item, indented to its content.
+        items.append(prefix + text.replace("\n", "\n" + " " * len(prefix)))
         idx += 1
     return "\n".join(items)
 
@@ -80,7 +81,7 @@ def _render_paragraph(
     for idx, part in enumerate(parts):
         if idx % 2:
             blocks.append(f"$$\n{part}\n$$")
-        elif text := normalize_inline_ws(part):
+        elif text := normalize_lines(part):
             blocks.append(text)
     return "\n\n".join(blocks)
 

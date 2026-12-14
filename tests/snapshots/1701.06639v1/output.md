@@ -37,9 +37,13 @@ Let ${\mathbf{F}}$ be a fixed field that contains ${\mathbb{Q}}$, the rational n
 
 Given a graph polynomial $P(G;X)\in{\mathbf{F}}[X]$ and an element $a\in{\mathbf{F}}$, we view $P_{a}(G)=P(G;a)$ as a graph parameter. We will look at the complexity of the problem of evaluating $P(G;a)$ for a fixed $a\in{\mathbf{F}}$ and at the problem of computing all the coefficients of $P(G;X)$.
 
-- **Problem:** $P(G;a)$ **Input:** Graph $G$. **Output:** The value of $P(G;X)$ for $X=a$.
+- **Problem:** $P(G;a)$\
+  **Input:** Graph $G$.\
+  **Output:** The value of $P(G;X)$ for $X=a$.
 
-- **Problem:** $P(G;X)$ **Input:** Graph $G$. **Output:** All the coefficients of $P(G;X)$ as a vector over ${\mathbf{F}}$.
+- **Problem:** $P(G;X)$\
+  **Input:** Graph $G$.\
+  **Output:** All the coefficients of $P(G;X)$ as a vector over ${\mathbf{F}}$.
 
 We denote by $T_{P_{a}}(n)$ the time needed to compute $P(G;a)$ on graphs with $n$ vertices in the Turing model of computation. Similarly $T_{P_{X}}(n)$ denotes the time needed to compute all the coefficients of $P(G;X)$. Clearly, for every $a\in{\mathbf{F}}$ the problem $P(G;a)$ is reducible to computing the coefficients of $P(G;X)$. The converse is not true in general, but we shall see cases where for certain $a_{0}\in{\mathbf{F}}$ computing the coefficients of $P(G;X)$ is reducible to $P(G;a_{0})$. When we speak informally of the *complexity spectrum of $P(G;X)$* we have in mind the variability of $T_{P_{a}}(n)$ where $a\in{\mathbf{F}}$, without giving the term a precise definition. For a graph polynomial $P(G;X)$, we are interested in describing the complexity of $P_{a}(G)$ for all $a\in{\mathbf{F}}$. A more modest task would be to describe it only for $a\in{\mathbb{N}}$. In the case of $a\in{\mathbb{N}}$ we speak of the *discrete complexity spectrum*, in the case of $a\in{\mathbf{F}}$ we speak of the *full complexity spectrum*, if the context requires it.
 
@@ -94,7 +98,8 @@ To show this N. Linial observed the following:
 
 1. *A function* $f:V(G\bowtie K_{1})\rightarrow[k]$ *is a proper coloring with* $k$ *colors if and only if there is a function* $g:V(G)\rightarrow\{1,\ldots,i-1,i+1,\ldots,k\}$ *which is a proper coloring of* $G$ *with* $k-1$ *colors and* $f|_{V(G)}=g$*, i.e.,* $g$ *is the restriction of* $f$ *to* $V(G)$*, and* $f(u)=i$*.*
 2. $\chi(G\bowtie K_{1};k)=k\cdot\chi(G;k-1)$
-3. $\chi(G\bowtie K_{n};k)=k_{(n)}\cdot\chi(G;k-n)$ *where* $k_{(n)}$ *is the falling factorial:* $k_{(n)}=k(k-1)(k-2)\ldots(k-(n-1))=\frac{k!}{(n-k)!}$*.*
+3. $\chi(G\bowtie K_{n};k)=k_{(n)}\cdot\chi(G;k-n)$ *where* $k_{(n)}$ *is the falling factorial:*\
+   $k_{(n)}=k(k-1)(k-2)\ldots(k-(n-1))=\frac{k!}{(n-k)!}$*.*
 
 This allows one for $a\not\in{\mathbb{N}}$ to evaluate $\chi(G,a-n)$ by computing $\chi(G\bowtie K_{n},a)$. It also shows that evaluating $\chi(G;k)$ is reducible to evaluating $\chi(G;k+1)$ for $k\geq 3$.
 
@@ -344,7 +349,9 @@ It follows that $T(k)$ runs in time $O(n^{2})$ where the constants depend on $k$
 
 ###### Proof.
 
-Let $G$ be a graph. We form $S(G)$ in the following way (see Figure 1). We first form $G_{1}$ using $G$ by adding a new vertex $v_{e}$ for each edge $e=(u,v)$ of $G$. Then replace the edge $e$ by two new edges $(u,v_{e})$ and $(v_{e},v)$. Using $G_{1}$ we now form $S(G)$: We connect all the new vertices $v_{e}:e\in E(G)$ of $G_{1}$ such that they form a complete graph on $|E(G)|$ vertices.
+Let $G$ be a graph. We form $S(G)$ in the following way (see Figure 1).\
+We first form $G_{1}$ using $G$ by adding a new vertex $v_{e}$ for each edge $e=(u,v)$ of $G$. Then replace the edge $e$ by two new edges $(u,v_{e})$ and $(v_{e},v)$.\
+Using $G_{1}$ we now form $S(G)$: We connect all the new vertices $v_{e}:e\in E(G)$ of $G_{1}$ such that they form a complete graph on $|E(G)|$ vertices.
 
 For a graph $G$ and $k\in\mathbb{N}$,
 
@@ -382,7 +389,8 @@ Hence we have shown:
 
 ###### Theorem 3.3.
 
-*The Difficult Point Dichotomy is true for $\chi_{harm}(G;X)$ with $\mathrm{EASY}(\chi_{harm})={\mathbb{N}}$ non-uniformly, and $\mathrm{\#PHARD}(\chi_{harm})={\mathbf{F}}-{\mathbb{N}}$.*
+*The Difficult Point Dichotomy is true for $\chi_{harm}(G;X)$\
+with $\mathrm{EASY}(\chi_{harm})={\mathbb{N}}$ non-uniformly, and $\mathrm{\#PHARD}(\chi_{harm})={\mathbf{F}}-{\mathbb{N}}$.*
 
 ### 3.2 Convex colorings
 
@@ -435,15 +443,21 @@ The proof is the same as in [Lin86]. For the convenience of the reader we sketch
 
 ###### Proof.
 
-(i) All the vertices of $V(H)$ have to be colored by the same color but differently from the vertices in $V(G)$. (ii) Apply (i) $b-a$ many times. (iii) Let $G_{0}=G$, $G_{i+1}=\Box_{H,v}(G_{i})$. Using $\chi_{DU(H)}(-;a_{0})$ we can compute $\chi_{DU(H)}(G_{i};a_{0})$ for sufficiently many $i$’s and then use Lagrange Interpolation to compute the coefficients of $\chi_{DU(H)}(G;X)$. ∎
+(i) All the vertices of $V(H)$ have to be colored by the same color but differently from the vertices in $V(G)$.\
+(ii) Apply (i) $b-a$ many times.\
+(iii) Let $G_{0}=G$, $G_{i+1}=\Box_{H,v}(G_{i})$. Using $\chi_{DU(H)}(-;a_{0})$ we can compute $\chi_{DU(H)}(G_{i};a_{0})$ for sufficiently many $i$’s and then use Lagrange Interpolation to compute the coefficients of $\chi_{DU(H)}(G;X)$. ∎
 
 Related decision and counting problems have been considered in the literature.
 
 In the following $\alpha$ is a nonnegative integer.
 
-- **Problem:** $\mathrm{CliqueCover_{\alpha}}$ **Input:** Graph $G$. If $\alpha\geq 1$ then $n(G)={\alpha}\cdot m$. **Question:** Can we partition $V(G)$ into sets $V_{i}$ such that each $V_{i}$ induces a clique (for $\alpha=0$) or induces a copy of $K_{\alpha}$ (for $\alpha\geq 1$)?
+- **Problem:** $\mathrm{CliqueCover_{\alpha}}$\
+  **Input:** Graph $G$. If $\alpha\geq 1$ then $n(G)={\alpha}\cdot m$.\
+  **Question:** Can we partition $V(G)$ into sets $V_{i}$ such that each $V_{i}$ induces a clique (for $\alpha=0$) or induces a copy of $K_{\alpha}$ (for $\alpha\geq 1$)?
 
-- **Problem:** $\#\mathrm{CliqueCover_{\alpha}}$ **Input:** Graph $G$. If $\alpha\geq 1$ then $n(G)={\alpha}\cdot m$. **Output:** The number of partitions of $V(G)$ into sets $V_{i}$ such that each $V_{i}$ induces a clique (for $\alpha=0$) or induces a copy of $K_{\alpha}$ (for $\alpha\geq 1$).
+- **Problem:** $\#\mathrm{CliqueCover_{\alpha}}$\
+  **Input:** Graph $G$. If $\alpha\geq 1$ then $n(G)={\alpha}\cdot m$.\
+  **Output:** The number of partitions of $V(G)$ into sets $V_{i}$ such that each $V_{i}$ induces a clique (for $\alpha=0$) or induces a copy of $K_{\alpha}$ (for $\alpha\geq 1$).
 
 We note for $\alpha=0$ this is the classical clique cover decision problem of Richard Karp’s original 21 problems, see [GJ79].
 
@@ -473,7 +487,9 @@ If $n=n(G)$ is divisible by $\alpha$, the maximal value $k$ such that $\hat{\chi
 
 We will prove that $\chi_{DU(K_{\alpha})}(G;2)$ is $\#{\mathbf{P}}$-hard for every $\alpha\geq 2$ in Theorem 3.14 below by describing a polynomial time reduction from the $\#{\mathbf{P}}$-hard problem $\#\alpha\mbox{-}\mathrm{of}\mbox{-}2\alpha\mbox{-}\mathrm{SAT}$. From [CH96] we know that $\#\alpha\mbox{-}\mathrm{of}\mbox{-}2\alpha\mbox{-}\mathrm{SAT}$ is $\#{\mathbf{P}}$-complete.
 
-- **Problem:** $\#\alpha\mbox{-}\mathrm{of}\mbox{-}2\alpha\mbox{-}\mathrm{SAT}$ **Input:** $2\alpha$CNF formula $\Theta$. **Output:** The number of truth assignments such that, in each clause, $\alpha$ literals are true and the other $\alpha$ are false.
+- **Problem:** $\#\alpha\mbox{-}\mathrm{of}\mbox{-}2\alpha\mbox{-}\mathrm{SAT}$\
+  **Input:** $2\alpha$CNF formula $\Theta$.\
+  **Output:** The number of truth assignments such that, in each clause, $\alpha$ literals are true and the other $\alpha$ are false.
 
 Now we proceed to describe the construction of a graph $\overline{G}_{\Theta}$ for every input $\Theta$ to $\#\alpha\mbox{-}\mathrm{of}\mbox{-}2\alpha\mbox{-}\mathrm{SAT}$. We will prove that $\#\alpha\mbox{-}\mathrm{of}\mbox{-}2\alpha\mbox{-}\mathrm{SAT}(\Theta)=\chi_{DU(K_{\alpha})}(\overline{G}_{\Theta};2)$.
 
@@ -534,7 +550,9 @@ for $\alpha\geq 2$. Recall that $\chi_{DU(K_{1})}(G;X)=\chi(G;X)$ is the chromat
 
 ###### Theorem 3.16.
 
-*For all $\alpha\geq 2$, we have $\mathrm{EASY}(\chi_{DU(K_{\alpha})})=\{0,1\}$ and $\mathrm{\#PHARD}(\chi_{DU(K_{\alpha})})={\mathbf{F}}-\{0,1\}$. Moreover, for $\alpha\geq 1$ the Difficult Point Dichotomy is true for $\chi_{DU(K_{\alpha})}(G;X)$, as for $\alpha=1$ it includes the chromatic polynomial.*
+*For all $\alpha\geq 2$, we have $\mathrm{EASY}(\chi_{DU(K_{\alpha})})=\{0,1\}$ and\
+$\mathrm{\#PHARD}(\chi_{DU(K_{\alpha})})={\mathbf{F}}-\{0,1\}$.\
+Moreover, for $\alpha\geq 1$ the Difficult Point Dichotomy is true for $\chi_{DU(K_{\alpha})}(G;X)$, as for $\alpha=1$ it includes the chromatic polynomial.*
 
 ## 4 Counting convex colorings is $\#{\mathbf{P}}$-complete: the proof
 
@@ -556,13 +574,21 @@ Note that our terminology is slightly at odds with standard usage in the sense t
 
 We prove Theorem 3.5 by a sequence of reductions involving the following problems:
 
-- **Problem:** $\#$Cocircuits **Input:** Connected graph $G$. **Output:** The number of cocircuits of $G$.
+- **Problem:** $\#$Cocircuits\
+  **Input:** Connected graph $G$.\
+  **Output:** The number of cocircuits of $G$.
 
-- **Problem:** $\#$Required Size Cocircuits **Input:** Connected graph $G$, strictly positive integer $k$. **Output:** The number of cocircuits of $G$ of size $k$.
+- **Problem:** $\#$Required Size Cocircuits\
+  **Input:** Connected graph $G$, strictly positive integer $k$.\
+  **Output:** The number of cocircuits of $G$ of size $k$.
 
-- **Problem:** $\#$Max Cut **Input:** Connected graph $G$, strictly positive integer $k$. **Output:** The number of cuts of $G$ of size $k$.
+- **Problem:** $\#$Max Cut\
+  **Input:** Connected graph $G$, strictly positive integer $k$.\
+  **Output:** The number of cuts of $G$ of size $k$.
 
-- **Problem:** $\#$Monotone 2-SAT **Input:** A Boolean formula in conjuctive normal form in which each clause contains two variables and there are no negated literals. **Output:** The number of satisfying assignments.
+- **Problem:** $\#$Monotone 2-SAT\
+  **Input:** A Boolean formula in conjuctive normal form in which each clause contains two variables and there are no negated literals.\
+  **Output:** The number of satisfying assignments.
 
 It is easy to see that each of these problems is a member of $\#$P.
 
@@ -574,7 +600,8 @@ $\#$Monotone 2-SAT *is $\#P$-complete.*
 
 We will establish the following reductions.
 
-- $\#$Monotone 2-SAT $\propto\#$Max Cut $\propto\#$Required Size Cocircuits $\propto\#$Cocircuits $\propto$ $\chi_{convex}(-;2)$
+- $\#$Monotone 2-SAT $\propto\#$Max Cut $\propto\#$Required Size Cocircuits\
+  $\propto\#$Cocircuits $\propto$ $\chi_{convex}(-;2)$
 
 Combining Theorem 4.2 with these reductions shows that each of the five problems that we have discussed is $\#$P-complete. As far as we are aware, each of these reductions is new. We have not been able to find a reference showing that $\#$Max Cut is $\#P$ complete. Perhaps it is correct to describe this result as ‘folklore’. In any case we provide a proof below. Some similar problems, but not exactly what we consider here, are shown to be $\#P$ complete in [PB83].
 
