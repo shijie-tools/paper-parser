@@ -3,6 +3,40 @@ import base64
 from paper_parser import convert
 
 
+def test_convert_listing_uses_source_embedded_in_listing_data_link() -> None:
+    # Trimmed from arXiv 2308.12950v3 (#A12.F20.5): the base64 source sits on an <a> inside
+    # div.ltx_listing_data; the listing lines show the quotes typeset as curly quotes.
+    source = (
+        "    if re.match(r'^(\\\\d+)$', host) is not None:\n        return (\"0.0.0.0\", int(host))"
+    )
+    encoded = base64.b64encode(source.encode("utf-8")).decode("ascii")
+    html = f"""
+    <html><body><article class="ltx_document">
+<div class="ltx_listing ltx_figure_panel ltx_lst_language_python ltx_lstlisting ltx_listing" \
+id="A12.F20.5"><div class="ltx_listing_data"><a download="" \
+href="data:text/plain;base64,{encoded}">⬇</a></div>
+<div class="ltx_listingline" id="lstnumberx88"><span class="ltx_text ltx_lst_space"> </span><span \
+class="ltx_text ltx_lst_keyword ltx_font_bold">if</span><span class="ltx_text ltx_lst_space"> \
+</span><span class="ltx_text ltx_lst_identifier">re</span>.<span class="ltx_text \
+ltx_lst_identifier">match</span>(<span class="ltx_text ltx_lst_string">r’^(\\\\d+)$’</span>,<span \
+class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_identifier">host</span>)<span \
+class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_keyword ltx_font_bold">is\
+</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_keyword \
+ltx_font_bold">not</span><span class="ltx_text ltx_lst_space"> </span><span class="ltx_text \
+ltx_lst_identifier">None</span>:
+</div>
+<div class="ltx_listingline" id="lstnumberx89"><span class="ltx_text ltx_lst_space"> </span><span \
+class="ltx_text ltx_lst_keyword ltx_font_bold">return</span><span class="ltx_text \
+ltx_lst_space"> </span>(<span class="ltx_text ltx_lst_string">"0.0.0.0"</span>,<span \
+class="ltx_text ltx_lst_space"> </span><span class="ltx_text ltx_lst_keyword ltx_lst_keywords2 \
+ltx_font_bold">int</span>(<span class="ltx_text ltx_lst_identifier">host</span>))
+</div>
+</div>
+    </article></body></html>
+    """
+    assert convert(html).markdown == f"```python\n{source}\n```"
+
+
 def test_convert_listings_base64_fallback_algorithms_and_dynamic_fences() -> None:
     py_code = "def forward(x):\n    # contains ``` triple backticks\n    return x * 2\n"
     encoded_py = base64.b64encode(py_code.encode("utf-8")).decode("ascii")

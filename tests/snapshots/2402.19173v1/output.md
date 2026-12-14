@@ -697,7 +697,7 @@ def common(l1: list, l2: list) -> list:
 
 assert common([4,3,2,8], []) == []
 assert common([5,3,2,8], [3,2]) == [2,3]
-…
+...
 
 # [Explanation] This solution is wrong as applying set
 # to the sorted common_elems does not preserve the
@@ -874,10 +874,10 @@ Unlike the previous sections, we only evaluate StarCoder2-15B and primarily comp
 CanItEdit (Cassano et al., 2024) is a hand-crafted benchmark designed to evaluate model performance in Python code editing tasks. Each problem consists of a code snippet accompanied by an instruction of two types: *descriptive* or *lazy*. Descriptive instructions are systematic and provide detailed information, whereas lazy instructions are brief, direct, and mimic the typical instructions humans provide to code completion models. The goal is to modify the code according to the instruction; both lazy and descriptive instructions should lead to the same edit. The accuracy of each modification is assessed using a hidden test suite, and pass@1 is reported. The benchmark encompasses a variety of problems, from simple single-function, single-line edits to intricate multi-class problems requiring multiple-line edits in separate locations. Some tasks demand domain-specific knowledge like mathematics, and successful completion of a problem often requires the model to understand the connections between the components of the program. Listing shows an abbreviated (28 The original problem includes additional methods to edit in the C4 class and a descriptive instruction.) sample problem from CanItEdit with its lazy instruction.
 
 ```python
--class C4(nn.Module):
-+class C8(nn.Module):
--   """Represents the C4 class of group theory,
-+   """Represents the C8 class of group theory,
+~\diffremove{class C4(nn.Module):}~
+~\diffadd{class C8(nn.Module):}~
+~\diffremove{\hspace*{0.45cm}"""Represents the C4 class of group theory,}~
+~\diffadd{\hspace*{0.45cm}"""Represents the C8 class of group theory,}~
         where each element represents a discrete rotation."""
 
      def __init__(self):
@@ -885,9 +885,9 @@ CanItEdit (Cassano et al., 2024) is a hand-crafted benchmark designed to evaluat
 
      def elements(self):
          """Returns all the elements of this group"""
-- return torch.tensor([0., np.pi/2, np.pi, 3*np.pi/2])
-+ d = np.pi / 4
-+ return torch.tensor([0., d, d*2, d*3, d*4, d*5, d*6, d*7])
+~\diffremove{\hspace*{1cm}return torch.tensor([0., np.pi/2, np.pi, 3*np.pi/2])}~
+~\diffadd{\hspace*{1cm}d = np.pi / 4}~
+~\diffadd{\hspace*{1cm}return torch.tensor([0., d, d*2, d*3, d*4, d*5, d*6, d*7])}~
 ```
 
 **Code Editing Instruction:** Edit the C4 class and its methods to represent the C8 group.

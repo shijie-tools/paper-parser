@@ -528,12 +528,12 @@ To sketch the language server side of this interface, we collect the section 2 s
 ChatLSP API methods (2) and (5) correspond directly to `getExpectedType` and `getStaticErrors`. The following pseudocode outlines how methods (3) and (4) could be implemented using the Static Contextualization Language Server API:
 
 ```
-retrieveRelevantTypes $:$ Type $\rightarrow$ [Type]
-retrieveRelevantTypes t = concatMap (\alias $\rightarrow$
+retrieveRelevantTypes :: Type -> [Type]
+retrieveRelevantTypes t = concatMap (\alias ->
   let def = getTypeDefinition alias
   in def : getRelevantTypes def) (extractAliases t)
 
-retrieveRelevantHeaders $:$ Type $\rightarrow$ Context $\rightarrow$ [Header]
+retrieveRelevantHeaders :: Type -> Context -> [Header]
 retrieveRelevantHeaders t context =
   let relevantTypes = retrieveRelevantTypes t
       filteredHeaders = concatMap (filterContext context) relevantTypes

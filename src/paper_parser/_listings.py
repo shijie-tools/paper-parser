@@ -34,8 +34,11 @@ def _decode_listing_data(tag: Tag) -> str | None:
     if data_elem is None:
         return None
 
+    # LaTeXML puts the source on a download link inside the data element (arXiv 2308.12950v3):
+    # <div class="ltx_listing_data"><a download="" href="data:text/plain;base64,…">⬇</a></div>.
+    link = data_elem if data_elem.has_attr("href") else data_elem.find("a", href=True)
     candidates: list[str] = []
-    href = data_elem.get("href")
+    href = link.get("href") if isinstance(link, Tag) else None
     if isinstance(href, str) and href.strip():
         match = _DATA_BASE64_RE.match(href.strip())
         if match is not None:
