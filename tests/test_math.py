@@ -130,6 +130,17 @@ class="ltx_Math" display="inline">=x2+2x+1</math></td>
     )
 
 
+def test_convert_display_math_inside_a_paragraph_keeps_its_fences() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+<p class="ltx_p" id="S1.p1.1">before <math alttext="x=1" class="ltx_Math" display="block"
+id="S1.p1.1.m1"><semantics><mrow><mi>x</mi><mo>=</mo><mn>1</mn></mrow><annotation
+encoding="application/x-tex">x=1</annotation></semantics></math> after</p>
+    </article></body></html>
+    """
+    assert convert(html).markdown == "before\n\n$$\nx=1\n$$\n\nafter"
+
+
 def test_convert_single_equation_tables_tags_edge_cases_and_regular_table() -> None:
     html = read_fixture("arxiv_single_equation_tables.html")
     md = convert(html).markdown

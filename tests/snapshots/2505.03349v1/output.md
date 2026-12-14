@@ -425,9 +425,11 @@ Consider job $J$ of type $j$ and let $S_{J}$ be its stochastic start time in ${\
 
 **Stochastic schedule $\mbox{${\mathcal{S}}$}^{1}$:** Start job $J$ at time
 
+$$
 S_{J}^{1}=\begin{cases}S_{J}&\text{if $S_{J}<p_{n-1}$}\\
 S_{J}+(1+\varepsilon)\varepsilon\sum_{j^{\prime}=j}^{n-1}(n-j^{\prime}+3)p_{j^{\prime}}&\text{if $j\in\{2,\dots,n-1\}$, s.t.\ $p_{j}\leq S_{J}<p_{j-1}$}\\
 S_{J}+(1+\varepsilon)\varepsilon\sum_{j^{\prime}=1}^{n-1}(n-j^{\prime}+3)p_{j^{\prime}}&\text{if $p_{1}\leq S_{J}$}\end{cases}
+$$
 
 on the same machine as in ${\mathcal{S}}$.
 
@@ -1316,9 +1318,11 @@ The first modification is necessary in Phase 1 when generating enough idle time 
 
 **Stochastic schedule $\mbox{${\mathcal{S}}$}^{1}$:** Start job $J$ at time
 
+$$
 S_{J}^{1}=\begin{cases}S_{J}&\text{if $S_{J}<p_{G_{\gamma-1}}$}\\
 S_{J}+(1+\varepsilon)\varepsilon\sum\limits_{k=h}^{\gamma-1}\left(\sum\limits_{i=k+1}^{\gamma}|G_{i}|+3\right)p_{G_{k}}&\text{if $h\in\{2,\dots,\gamma-1\}$, s.t.\ $p_{G_{h}}\leq S_{J}<p_{G_{h-1}}$}\\
 S_{J}+(1+\varepsilon)\varepsilon\sum\limits_{k=1}^{\gamma-1}\left(\sum\limits_{i=k+1}^{\gamma}|G_{i}|+3\right)p_{G_{k}}&\text{if $p_{G_{1}}\leq S_{J}$}\end{cases}
+$$
 
 on the same machine as in ${\mathcal{S}}$.
 

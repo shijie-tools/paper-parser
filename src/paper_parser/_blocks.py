@@ -18,6 +18,8 @@ _LISTING_CLASSES = frozenset({"ltx_listing", "ltx_lstlisting", "ltx_algorithm"})
 _UNORDERED_ITEM_MARKER_RE = re.compile(r"^[•◦▪▫●○■□·\-–—*]+$")
 _ORDERED_ITEM_MARKER_RE = re.compile(r"^\(?[0-9A-Za-zivxlcdmIVXLCDM]{1,6}[.)]?$")
 _IMAGE_LINK_RE = re.compile(r"!\[(?:\\.|[^\\\]])*\]\([^\s()]+\)")
+# A display formula as render_math writes it into inline text: "\n$$\nx=1\n$$\n".
+_DISPLAY_MATH_RE = re.compile(r"\n\$\$\n(.*?)\n\$\$\n", re.DOTALL)
 
 
 def _is_redundant_list_marker(tag: Tag, *, ordered: bool) -> bool:
@@ -72,28 +74,15 @@ def _render_paragraph(
     if _is_citation_only(node):
         return ""
     rendered = _render_inline(node, base_url=base_url, figure_collector=figure_collector)
-    if "$$" not in rendered:
-        return normalize_inline_ws(rendered)
-
-    # Preserve display math line breaks inside paragraphs
-    chunks = [chunk.strip() for chunk in rendered.split("\n$$\n")]
-    rebuilt: list[str] = []
-    for idx, chunk in enumerate(chunks):
-        if idx == 0:
-            if chunk:
-                rebuilt.append(normalize_inline_ws(chunk))
-            continue
-        # chunk starts with math formula up to closing \n$$
-        math_end = chunk.find("\n$$")
-        if math_end != -1:
-            formula = chunk[:math_end].strip()
-            tail = normalize_inline_ws(chunk[math_end + 3 :])
-            rebuilt.append(f"$$\n{formula}\n$$")
-            if tail:
-                rebuilt.append(tail)
-        else:
-            rebuilt.append(chunk)
-    return "\n\n".join(part for part in rebuilt if part)
+    # The split alternates paragraph text and the LaTeX of each display formula between them.
+    parts = _DISPLAY_MATH_RE.split(rendered)
+    blocks: list[str] = []
+    for idx, part in enumerate(parts):
+        if idx % 2:
+            blocks.append(f"$$\n{part}\n$$")
+        elif text := normalize_inline_ws(part):
+            blocks.append(text)
+    return "\n\n".join(blocks)
 
 
 def _render_heading(node: Tag, name: str, classes: set[str], *, base_url: str | None = None) -> str:
