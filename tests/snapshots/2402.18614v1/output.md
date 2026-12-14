@@ -8,19 +8,7 @@ The recently discovered Neural collapse (NC) phenomenon states that the last-lay
 
 Transfer learning, Neural Collapse, Random Projections, Deep Learning Models.
 
-†
-
-†
-
-address:
-
-1
-
-Samsung Research UK,
-
-2
-
-Samsung Research Korea
+(1 Samsung Research UK, 2 Samsung Research Korea)
 
 ## 1 Introduction
 
@@ -89,7 +77,7 @@ According to Property $i)$ of NC, ${\bf C}_{a}^{\circ}\to 0$ (as ${\bf C}^{\circ
 
 ### 3.2 Practical implications for transfer learning
 
-We first illustrate the observations in the previous section in a transfer regression setup. The goal is to show that, in that scenario, linear random features (i.e., $\sigma(t)=t$) transfer better than non-linear random features (i.e., $\sigma(t)\neq t$). We train the ResNet50 (RN50) model on the source domain dataset $S$ (ImageNet) [15]. We then extract features from images of the target domain $T$ (STL dataset) [16]. We then apply a regression model on $\sigma({\bf WX})$ with polynomial activation function $\sigma(t)=a_{2}t^{2}+t$ to the target features. Figure 2 shows the test Mean Squared Error (MSE) as a function of $a_{2}$ 11 1 Note that for a polynomial activation function $\sigma(t)=a_{2}t^{2}+a_{1}t,$ $d_{1}=a_{1}^{2}$ and $d_{2}=2a_{2}^{2}$.. We can see from Figure 2 that the linear activation is optimal when using the *expressive* feature extractor RN50.
+We first illustrate the observations in the previous section in a transfer regression setup. The goal is to show that, in that scenario, linear random features (i.e., $\sigma(t)=t$) transfer better than non-linear random features (i.e., $\sigma(t)\neq t$). We train the ResNet50 (RN50) model on the source domain dataset $S$ (ImageNet) [15]. We then extract features from images of the target domain $T$ (STL dataset) [16]. We then apply a regression model on $\sigma({\bf WX})$ with polynomial activation function $\sigma(t)=a_{2}t^{2}+t$ to the target features. Figure 2 shows the test Mean Squared Error (MSE) as a function of $a_{2}$ (1 Note that for a polynomial activation function $\sigma(t)=a_{2}t^{2}+a_{1}t,$ $d_{1}=a_{1}^{2}$ and $d_{2}=2a_{2}^{2}$.). We can see from Figure 2 that the linear activation is optimal when using the *expressive* feature extractor RN50.
 
 Next, we consider transfer learning experiments on DNN models. Our transfer learning framework follows the illustration in Figure 1. A DNN model was pretrained on a source dataset $S$ using two strategies: $i)$ classical pretraining where a linear classifier is trained along the DNN’s backbone; $ii)$ only the backbone is trained with the classifier fixed as a linear random layer following ETF geometry. We then finetune the pretrained model on a target dataset $T.$ We conducted a series of experiments to evaluate the transferability of DNNs trained with fixed ETF classifiers. Our main objective is to demonstrate the superior performance of these models when transferring to new domains, especially when dealing with out-of-distribution datasets.
 

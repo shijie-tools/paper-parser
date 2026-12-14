@@ -6,7 +6,7 @@ from bs4 import Tag
 
 from paper_parser._dom import _STRIP_CLASSES, _STRIP_TAGS, _tag_classes
 from paper_parser._equations import EQUATION_TABLE_CLASSES, EquationHtmlHooks, render_equation_table
-from paper_parser._inline import _render_inline
+from paper_parser._inline import _render_inline, _render_ltx_note
 from paper_parser._text import normalize_inline_ws
 
 _MAX_TABLE_SPAN = 100
@@ -42,6 +42,7 @@ def _collect_table_rows(table: Tag) -> list[Tag]:
 
 _EQUATION_HOOKS = EquationHtmlHooks(
     render_inline=_render_inline,
+    render_ltx_note=_render_ltx_note,
     tag_classes=_tag_classes,
     collect_table_rows=_collect_table_rows,
     strip_tags=_STRIP_TAGS,

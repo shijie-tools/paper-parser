@@ -5,7 +5,7 @@ from bs4 import NavigableString, PageElement, Tag
 from paper_parser._dom import _STRIP_CLASSES, _STRIP_TAGS, _tag_classes
 from paper_parser._equations import render_math
 from paper_parser._images import _render_image
-from paper_parser._inline import _render_caption, _render_inline
+from paper_parser._inline import _render_caption, _render_inline, _render_ltx_note
 from paper_parser._listings import _render_listing
 from paper_parser._tables import _render_table
 from paper_parser._text import dynamic_fence, normalize_inline_ws
@@ -120,6 +120,8 @@ def _render_block(node: PageElement, *, base_url: str | None = None) -> str:
     classes = _tag_classes(node)
     if name in _STRIP_TAGS or (classes & _STRIP_CLASSES):
         return ""
+    if "ltx_note" in classes:
+        return _render_ltx_note(node, base_url=base_url).strip()
     if classes & _LISTING_CLASSES:
         return _render_listing(node)
     return _render_element_by_name(node, name, classes, base_url=base_url)

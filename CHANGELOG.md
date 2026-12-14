@@ -6,5 +6,5 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
-- `convert(html, *, base_url=None)`: converts one LaTeXML-generated HTML document (arXiv HTML, ar5iv) into Markdown: headings, paragraphs and inline formatting, inline and display math as LaTeX, tables with merged cells expanded, images with captions, code and algorithms, and references. The README's "Output contract" documents every structure.
+- `convert(html, *, base_url=None)`: converts one LaTeXML-generated HTML document (arXiv HTML, ar5iv) into Markdown: headings, paragraphs and inline formatting, inline and display math as LaTeX, tables with merged cells expanded, images with captions, code and algorithms, footnotes and references. The README's "Output contract" documents every structure.
 - `Conversion`, the result of `convert`: `markdown`.

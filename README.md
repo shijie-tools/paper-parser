@@ -105,7 +105,8 @@ The output format is part of the public API: every change to it is recorded in `
 
 ### Footnotes
 
-- A LaTeXML footnote (`ltx_note`) has no rule of its own: its marks, its label and its text stay inline, as plain text, where its mark was.
+- A LaTeXML footnote (`ltx_note`) becomes its text in parentheses where its mark was. Current arXiv HTML prints the note number inside the note, and it stays: `a modified (1 The initial 7$\times$7 conv is ...)`. In older markup (`ltx_note_type`), the mark and the `footnote:` label are dropped: `zero-shot transfer (See Appendix A.) across 30 datasets.`
+- A footnote standing alone between blocks becomes a paragraph `(Note text.)`. In a display equation, footnotes follow the block as paragraphs.
 
 ### References
 

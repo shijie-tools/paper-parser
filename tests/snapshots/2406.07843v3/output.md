@@ -1,18 +1,4 @@
-1
-
-1
-
-footnotetext:
-
-Corresponding authors: Isaac Lin
-
-(isaacl@cs.cmu.edu)
-
-, Tai Sing Lee
-
-(taislee@cmu.edu)
-
-.
+(Corresponding authors: Isaac Lin (isaacl@cs.cmu.edu), Tai Sing Lee (taislee@cmu.edu).)
 
 # Self-Attention-Based Contextual Modulation Improves Neural System Identification
 

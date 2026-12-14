@@ -75,7 +75,7 @@ $$
 
 (4)
 
-In the context of data compression as implemented in Printer.cpp11 1 The source code is available from: https://github.com/sheafdynamics/mrpods of MRPODS using the bzip2 algorithm, the compression ratio (CR) is a crucial metric. This ratio is defined as:
+In the context of data compression as implemented in Printer.cpp (1 The source code is available from: https://github.com/sheafdynamics/mrpods) of MRPODS using the bzip2 algorithm, the compression ratio (CR) is a crucial metric. This ratio is defined as:
 
 $$
 CR=\frac{ODS}{CDS}
@@ -95,7 +95,7 @@ This mathematical representation displays the efficiency of using bzip2 in the M
 
 ![Refer to caption](https://arxiv.org/html/2312.10275v2/figure2.png)
 
-**Figure 2:** How data density affects page output22 2 This chart serves as an analytical tool, offering insights into the relationship between data volume and the economic aspects of MRPODS and the trade-offs involved.
+**Figure 2:** How data density affects page output (2 This chart serves as an analytical tool, offering insights into the relationship between data volume and the economic aspects of MRPODS and the trade-offs involved.)
 
 For comparison, when the same eBook was formatted for printing via Microsoft Word, utilizing a standard Times New Roman font at a 12-point size and narrow margins, the document spanned 748 pages. This stark contrast in page count between the two methods highlights the significant efficiency and space-saving potential of MRPODS for the storage of substantial textual data, provided the data does not exceed 4MB.
 
@@ -103,7 +103,7 @@ For comparison, when the same eBook was formatted for printing via Microsoft Wor
 
 ![Refer to caption](https://arxiv.org/html/2312.10275v2/figure3.png)
 
-**Figure 3:** Traditional storage vs. Data sheets cost33 3 Visualized is the long-term fiscal and environmental sustainability of data management practices.
+**Figure 3:** Traditional storage vs. Data sheets cost (3 Visualized is the long-term fiscal and environmental sustainability of data management practices.)
 
 ## 6 Conclusion
 

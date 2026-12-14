@@ -18,7 +18,7 @@ A morphism $(C\to\mathsf{P}\to S)\to(C^{\prime}\to\mathsf{P}^{\prime}\to S^{\pri
 
 are cartesian.
 
-In this paper, we compute the rational Chow rings 11 1 In this paper, we work always with rational Chow groups/rings, i.e. with $\mathbb{Q}$-coefficients. $\mathrm{CH}^{*}(\mathsf{PNC}_{d})$ and $\mathrm{CH}^{*}(\mathsf{PSC}_{d})$ for every $d\in\mathbb{Z}_{\geq 1}$. Moreover, note that there exists natural morphism
+In this paper, we compute the rational Chow rings (1 In this paper, we work always with rational Chow groups/rings, i.e. with $\mathbb{Q}$-coefficients.) $\mathrm{CH}^{*}(\mathsf{PNC}_{d})$ and $\mathrm{CH}^{*}(\mathsf{PSC}_{d})$ for every $d\in\mathbb{Z}_{\geq 1}$. Moreover, note that there exists natural morphism
 
 $$
 \epsilon_{d}:\mathsf{PNC}_{d}\to\mathfrak{M}_{g}
@@ -762,7 +762,7 @@ $$
 
 With respect to this basis, the map $d\pi_{2}$ at $p$ is given by the following ${{d+2}\choose{2}}\times\left({{d+2}\choose{2}}+1\right)$ matrix
 
-††nicematrix-placeholder: pNiceArray (nicematrix)
+(pNiceArray (nicematrix))
 
 The degeneracy scheme of $d\pi_{2}$ is given by the zero locus of all ${{d+2}\choose{2}}$-minors of this matrix. But this is the same as
 

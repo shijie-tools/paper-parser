@@ -19,6 +19,7 @@ _DOUBLE_DOLLAR_RE = re.compile(r"\$\$")
 @dataclass(frozen=True, slots=True)
 class EquationHtmlHooks:
     render_inline: Callable[..., str]
+    render_ltx_note: Callable[..., str]
     tag_classes: Callable[[Tag], set[str]]
     collect_table_rows: Callable[[Tag], list[Tag]]
     strip_tags: frozenset[str]
@@ -89,7 +90,9 @@ def render_math(tag: Tag) -> str:
 def _collect_equation_cell_tokens(
     node: PageElement,
     out: list[tuple[Literal["math", "text"], str]],
+    notes: list[str],
     *,
+    base_url: str | None = None,
     hooks: EquationHtmlHooks,
 ) -> None:
     if isinstance(node, NavigableString):
@@ -108,8 +111,13 @@ def _collect_equation_cell_tokens(
         if latex:
             out.append(("math", latex))
         return
+    if "ltx_note" in classes:
+        note = hooks.render_ltx_note(node, base_url=base_url).strip()
+        if note:
+            notes.append(note)
+        return
     for child in node.children:
-        _collect_equation_cell_tokens(child, out, hooks=hooks)
+        _collect_equation_cell_tokens(child, out, notes, base_url=base_url, hooks=hooks)
 
 
 def _merge_equation_cell_tokens(
@@ -158,17 +166,22 @@ def _is_empty_equation_pad_cell(
 def _append_equation_cell(
     cell: Tag,
     row_tokens: list[tuple[Literal["math", "text"], str]],
+    note_fallbacks: list[str],
     *,
+    base_url: str | None,
     hooks: EquationHtmlHooks,
 ) -> bool:
-    """Append one formula cell's tokens; return True if it adds math."""
+    """Append one formula cell's tokens (or its fallbacks); return True if it adds math."""
     raw_tokens: list[tuple[Literal["math", "text"], str]] = []
-    _collect_equation_cell_tokens(cell, raw_tokens, hooks=hooks)
+    cell_notes: list[str] = []
+    _collect_equation_cell_tokens(cell, raw_tokens, cell_notes, base_url=base_url, hooks=hooks)
     merged = _merge_equation_cell_tokens(raw_tokens)
     if not merged:
+        note_fallbacks.extend(cell_notes)
         return False
 
     cell_has_math = any(kind == "math" for kind, _ in merged)
+    note_fallbacks.extend(cell_notes)
     row_tokens.extend(merged)
     return cell_has_math
 
@@ -191,6 +204,7 @@ def _render_equation_row_inline(
 
 def _render_display_equation_blocks(
     row_tokens: list[tuple[Literal["math", "text"], str]],
+    note_fallbacks: list[str],
 ) -> list[str]:
     formula_tokens: list[tuple[Literal["math", "text"], str]] = []
     text_fallbacks: list[str] = []
@@ -205,6 +219,7 @@ def _render_display_equation_blocks(
     if combined_latex:
         blocks.append(f"$$\n{combined_latex}\n$$")
     blocks.extend(text_fallbacks)
+    blocks.extend(note_fallbacks)
     return blocks
 
 
@@ -223,16 +238,17 @@ def _render_equation_row(
         return []
 
     row_tokens: list[tuple[Literal["math", "text"], str]] = []
+    note_fallbacks: list[str] = []
     has_math = False
     for cell in cells:
         if _is_empty_equation_pad_cell(cell, hooks=hooks, require_no_math=True):
             continue
-        if _append_equation_cell(cell, row_tokens, hooks=hooks):
+        if _append_equation_cell(cell, row_tokens, note_fallbacks, base_url=base_url, hooks=hooks):
             has_math = True
 
     if not has_math:
         return _render_equation_row_inline(cells, base_url=base_url, hooks=hooks)
-    return _render_display_equation_blocks(row_tokens)
+    return _render_display_equation_blocks(row_tokens, note_fallbacks)
 
 
 def render_equation_table(

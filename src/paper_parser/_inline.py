@@ -1,4 +1,4 @@
-"""Render inline content as Markdown: emphasis, code, links, math, and captions."""
+"""Render inline content as Markdown: emphasis, code, links, math, notes and captions."""
 
 import re
 
@@ -9,6 +9,8 @@ from paper_parser._equations import render_math
 from paper_parser._images import _render_image
 from paper_parser._text import inline_code_ticks, normalize_inline_ws
 
+_LTX_NOTE_META_CLASSES = frozenset({"ltx_note_mark", "ltx_note_type"})
+
 _LTX_TAG_CLASS_RE = re.compile(r"^ltx_tag")
 _CAPTION_LABEL_RE = re.compile(
     r"^(?P<label>(?:Figure|Fig\.|Table|Algorithm|Listing)\s+[A-Za-z0-9.]+)\s*(?P<sep>[:.])?\s*(?P<rest>.*)$",
@@ -16,11 +18,32 @@ _CAPTION_LABEL_RE = re.compile(
 )
 
 
+def _render_ltx_note(tag: Tag, *, base_url: str | None = None) -> str:
+    if _tag_classes(tag) & _STRIP_CLASSES:
+        return ""
+    content = tag.find(class_="ltx_note_content") or tag.find(class_="ltx_note_outer") or tag
+    parts: list[str] = []
+    for child in content.children:
+        if isinstance(child, Tag):
+            child_classes = _tag_classes(child)
+            if child_classes & _STRIP_CLASSES or child_classes & _LTX_NOTE_META_CLASSES:
+                continue
+            parts.append(_render_inline(child, base_url=base_url))
+        elif isinstance(child, NavigableString):
+            parts.append(str(child))
+    cleaned = normalize_inline_ws("".join(parts))
+    return f" ({cleaned})" if cleaned else ""
+
+
 def _render_special_inline(
     node: Tag, name: str, classes: set[str], *, base_url: str | None
 ) -> str | None:
     """Render inline elements with dedicated handling; None means render children as text."""
     if name in _STRIP_TAGS or (classes & _STRIP_CLASSES):
+        return ""
+    if "ltx_note" in classes:
+        return _render_ltx_note(node, base_url=base_url)
+    if "ltx_note_type" in classes:
         return ""
     if name == "math":
         return render_math(node)

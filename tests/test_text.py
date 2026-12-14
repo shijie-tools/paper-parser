@@ -56,6 +56,32 @@ def test_convert_strips_noise_and_formats_captions_lists_blockquotes_and_pre() -
     assert "**Figure 1:** System Architecture" in md
 
 
+def test_convert_drops_empty_blocks_and_renders_block_level_notes() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <h2>   </h2>
+      <h3>Kept <em>Heading</em></h3>
+      <blockquote>   </blockquote>
+      <blockquote><p>First quoted line.</p><p>Second quoted line.</p></blockquote>
+      <pre>   </pre>
+      <div class="ltx_note ltx_role_footnote">
+        <sup class="ltx_note_mark">2</sup>
+        <span class="ltx_note_outer"><span class="ltx_note_content">
+          <sup class="ltx_note_mark">2</sup>
+          <span class="ltx_note_type">footnote: </span>Block-level note text.
+        </span></span>
+      </div>
+      <p>Tail paragraph.</p>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "### Kept *Heading*\n\n"
+        "> First quoted line.\n>\n> Second quoted line.\n\n"
+        "(Block-level note text.)\n\n"
+        "Tail paragraph."
+    )
+
+
 def test_convert_strips_latexml_front_matter_authors_and_dates_preserving_body_notes() -> None:
     html = read_fixture("arxiv_latexml_front_matter.html")
     md = convert(html).markdown
@@ -72,3 +98,21 @@ def test_convert_strips_latexml_front_matter_authors_and_dates_preserving_body_n
 
     assert "# Learning Transferable Visual Models" in md
     assert "important body footnote preserved" in md
+
+
+def test_convert_strips_icml_affiliationnotice_and_cleans_body_footnotes() -> None:
+    html = read_fixture("arxiv_icml_affiliationnotice.html")
+    md = convert(html).markdown
+
+    for stripped in (
+        "†",
+        "affiliationnotice:",
+        "Equal contribution",
+        "Work done during internship.",
+        "footnote:",
+    ):
+        assert stripped not in md
+
+    assert "See Appendix A." in md
+    assert "1\n1" not in md
+    assert "transfer (See Appendix A.) across 30 datasets." in md
