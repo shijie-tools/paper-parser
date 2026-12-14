@@ -396,7 +396,7 @@ This is letter 771 in the archive, and it refers to the paper [GT1] by Gomes Tei
 
 > Monsieur,
 >
-> J’ai lu avec le plus grand plaisir dans le dernier n.o du Journal des Sciences Mathématiques et Astronomiques la belle et savante méthode que vous avez exposé pour obtenir l’intégrale
+> J’ai lu avec le plus grand plaisir dans le dernier n.<sup>o</sup> du Journal des Sciences Mathématiques et Astronomiques la belle et savante méthode que vous avez exposé pour obtenir l’intégrale
 >
 > $$
 > \int_{0}^{\pi}\cot(x-a-ib)dx

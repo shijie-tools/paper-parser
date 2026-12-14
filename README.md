@@ -68,7 +68,8 @@ The output format is part of the public API: every change to it is recorded in `
 
 ### Paragraphs and inline formatting
 
-- `<strong>`, `<b>` and LaTeXML bold spans become `**bold**`; `<em>`, `<i>` and italic spans become `*italic*`. Where bold and italic nest, only the inner one shows: `<strong><em>x</em></strong>` gives `*x*`. A LaTeXML span that is both bold and italic shows as bold. Spaces around the text stay outside the markers.
+- `<strong>`, `<b>` and LaTeXML bold spans become `**bold**`; `<em>`, `<i>` and italic spans become `*italic*`. Bold and italic together, from one LaTeXML span or from nested elements, give `***bold italic***`. Where one covers only part of the other, the markers nest so that CommonMark reads them back: `***Claim I**: text.*` is italic throughout with a bold start, `**Bold *tail***` bold with an italic end. Spaces around the text stay outside the markers.
+- LaTeXML superscripts and subscripts in text (`\textsuperscript`, `\textsubscript`: `<sup class="ltx_sup">`, `<sub class="ltx_sub">`) become `<sup>...</sup>` and `<sub>...</sub>` around their plain content: math stays, emphasis is dropped, and `*` and `_` outside math are escaped: `SoA.<sup>†</sup>`, `Model<sub>(128)</sub>`, `Alpha<sup>\*</sup>`. A LaTeXML bold or italic span around one closes its markers before it and opens them again after it: `*Qv*<sup>2</sup> *runs*`; `<em>`, `<i>`, `<strong>` and `<b>` keep it inside: `*Qv<sup>2</sup>*`. Footnote marks and scripts inside math are not affected.
 - `<code>` and LaTeXML typewriter spans become inline code, fenced with enough backticks. A typewriter span that contains `$` (math) stays plain.
 - A link keeps only its text.
 

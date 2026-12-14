@@ -747,7 +747,7 @@ Next we determine the complexity of $\chi_{mcc_{t}}(G;k)$ for $k,t\in{\mathbb{N}
 
 ###### Theorem 5.8.
 
-*For any integers $t$ and $k$ that are both at least two, $\chi_{mcc_{t}}(G;k)$ is $\#$***P***-complete.*
+*For any integers $t$ and $k$ that are both at least two, $\chi_{mcc_{t}}(G;k)$ is $\#$**P**-complete.*
 
 ###### Proof.
 

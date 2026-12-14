@@ -157,7 +157,7 @@ Let $\Pi$ be an optimal non-anticipatory policy. By Lemma 2.1, it is non-idling,
 2. *If* $\Pi$ *starts a job* $J$ *of type* $j$ *and* $J$ *is long, then* $\Pi$ *starts no job on the same machine between* $c_{J}$*, the completion time of* $J$*, and* $t^{\prime}:=\min\{t\in Q_{j}\mid t\geq\max\{p_{j}^{\circ},c_{J}\}\}$*, the next time point from* $Q_{j}$ *not before* $p_{j}^{\circ}$*.*
 3. $\Pi$ *starts jobs of the same type in order of index.*
 
-For two job types we will use $p_{j}^{\circ}=p_{j}$, but in the next section with more than two types we will need to adapt the choice of the $p^{\circ}_{j}$’s. For simplicity we therefore omit the superscript ∘ in this section. The time points $Q_{1},Q_{2}$ will be defined at the end of the following sequence of four transformations. In each of the four phases that follow, we define a certain stochastic schedule. For the first and last, we will also argue that there exists a policy that computes this stochastic schedule. The first stochastic schedule is $\mbox{${\mathcal{S}}$}=\mbox{${\mathcal{S}}$}(\Pi)$.
+For two job types we will use $p_{j}^{\circ}=p_{j}$, but in the next section with more than two types we will need to adapt the choice of the $p^{\circ}_{j}$’s. For simplicity we therefore omit the superscript <sup>∘</sup> in this section. The time points $Q_{1},Q_{2}$ will be defined at the end of the following sequence of four transformations. In each of the four phases that follow, we define a certain stochastic schedule. For the first and last, we will also argue that there exists a policy that computes this stochastic schedule. The first stochastic schedule is $\mbox{${\mathcal{S}}$}=\mbox{${\mathcal{S}}$}(\Pi)$.
 
 ### 3.1 Phase $1$: Generating idle time
 

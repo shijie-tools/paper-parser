@@ -31,7 +31,7 @@ Considering more general topological domains going beyond graphs, the literature
 
 In this section, we review the necessary topological signal processing tools. Our focus is on regular cell complexes, fairly general combinatorial topological spaces able to model a wide class of higher-order hierarchical interactions [47].
 
-**Definition 1 (Regular Cell Complex).** A *regular cell complex* is a topological space $\mathcal{X}$ together with a partition $\{\mathcal{X}_{\sigma_{i}}\}_{\sigma_{i}\in\mathcal{P}_{\mathcal{X}}}$ of subspaces $\mathcal{X}_{\sigma_{i}}$ of $\mathcal{X}$ called *cells*, where $\mathcal{P}_{\mathcal{X}}$ is the indexing set of $\mathcal{X}$, such that [48]:
+***Definition 1 (Regular Cell Complex).*** A *regular cell complex* is a topological space $\mathcal{X}$ together with a partition $\{\mathcal{X}_{\sigma_{i}}\}_{\sigma_{i}\in\mathcal{P}_{\mathcal{X}}}$ of subspaces $\mathcal{X}_{\sigma_{i}}$ of $\mathcal{X}$ called *cells*, where $\mathcal{P}_{\mathcal{X}}$ is the indexing set of $\mathcal{X}$, such that [48]:
 
 1. For each $c$ $\in$ $\mathcal{X}$, every sufficient small neighborhood of $c$ intersects finitely many $\mathcal{X}_{\sigma_{i}}$;
 2. For all $\sigma_{i}$,$\sigma_{j}$ we have that $\mathcal{X}_{\sigma_{i}}$ $\cap$ $\overline{\mathcal{X}}_{\sigma_{j}}$ $\neq$ $\varnothing$ iff $\mathcal{X}_{\sigma_{i}}$ $\subseteq$ $\overline{\mathcal{X}}_{\sigma_{j}}$, where $\overline{\mathcal{X}}_{\sigma_{j}}$ is the closure of the cell $\sigma_{j}$;
@@ -40,11 +40,11 @@ In this section, we review the necessary topological signal processing tools. Ou
 
 Condition 2 implies that the indexing set $\mathcal{P}_{\mathcal{X}}$ has a poset structure, given by $\sigma_{i}$ $\leq$ $\sigma_{j}$ iff $\mathcal{X}_{\sigma_{i}}$ $\subseteq$ $\overline{\mathcal{X}}_{\sigma_{j}}$, and we say that $\sigma_{i}$ *bounds* or *is incident to* $\sigma_{j}$. This is known as the *face poset* of $\mathcal{X}$. The regularity condition 4 implies that all of the topological information about $\mathcal{X}$ is encoded in the poset structure of $\mathcal{P}_{\mathcal{X}}$. Then, a regular cell complex can be identified with its face poset. For this reason, from now on we will indicate the cell $\mathcal{X}_{\sigma_{i}}$ with its corresponding face poset element $\sigma_{i}$. The dimension $\textrm{dim}(\sigma_{i})$ of a cell $\sigma_{i}$ is $k$, we call it a $k-$cell and denote it with $\sigma_{i}^{k}$. The order of a cell complex is the largest dimension of any of its cells and we denote an order $K$ regular cell complex with $\mathcal{X}_{K}$. Regular cell complexes can be described via a boundary relation consistent with the partial order in Definition 1.
 
-**Definition 2 (Boundary Relation).** We write $\sigma_{i}$ $\prec$ $\sigma_{j}$ iff $\dim({\sigma_{i}})$ $\leq$ $\dim({\sigma_{j}})$ and there is no $\sigma_{p}$ s.t. $\sigma_{i}$ $\leq$ $\sigma_{p}$ $\leq$ $\sigma_{j}$.
+***Definition 2 (Boundary Relation).*** We write $\sigma_{i}$ $\prec$ $\sigma_{j}$ iff $\dim({\sigma_{i}})$ $\leq$ $\dim({\sigma_{j}})$ and there is no $\sigma_{p}$ s.t. $\sigma_{i}$ $\leq$ $\sigma_{p}$ $\leq$ $\sigma_{j}$.
 
 In other words, Definition 2 states that the boundary of a cell $\sigma_{j}^{k}$ of dimension $k$ is the set of all cells of dimension $k-1$ bounding $\sigma_{j}^{k}$.
 
-**Definition 3 ($k$-skeleton).**The *k-skeleton* of a regular cell complex $\mathcal{X}$ is the subcomplex of $\mathcal{X}$ consisting of cells of dimension at most $k$.
+***Definition 3 ($k$-skeleton).***The *k-skeleton* of a regular cell complex $\mathcal{X}$ is the subcomplex of $\mathcal{X}$ consisting of cells of dimension at most $k$.
 
 ![Figure](https://arxiv.org/html/2503.11470v1/gluing.svg)
 
@@ -54,7 +54,7 @@ In other words, Definition 2 states that the boundary of a cell $\sigma_{j}^{k}$
 
 The set of $k$-cells in $\mathcal{X}_{K}$ is denoted by ${\cal D}_{k}:=\{\sigma_{i}^{k}:\sigma_{i}^{k}\in\mathcal{X}_{K}\}$, with $|{\cal D}_{k}|=N_{k}$. In the case of a cell complex of order two $\mathcal{X}_{2}$, we then have ${\cal D}_{0}={\cal V}$, ${\cal D}_{1}={\cal E}$, and ${\cal D}_{2}={\cal P}$.
 
-**Definition 4 (Topological Signals).** A $k$-topological signal $\mathbf{y}_{k}$ over a $K$-th order regular cell complex $\mathcal{X}_{K}$ is defined as a collection of mappings from the set of all $k$-cells contained in the complex to real numbers:
+***Definition 4 (Topological Signals).*** A $k$-topological signal $\mathbf{y}_{k}$ over a $K$-th order regular cell complex $\mathcal{X}_{K}$ is defined as a collection of mappings from the set of all $k$-cells contained in the complex to real numbers:
 
 $$
 \mathbf{y}_{k}=[y_{k}(\sigma^{k}_{1}),\ldots,y_{k}(\sigma^{k}_{i}),\ldots,y_{k}(\sigma^{k}_{N_{k}})]\in\mathbb{R}^{N_{k}}, \tag{1}
@@ -107,7 +107,7 @@ In the case $k=1$, we refer to $\mathbf{B}_{k}^{T}\,\mathbf{y}_{k-1}$, $\mathbf{
 
 **Spectral Domain and Filters.** When considering graphs, the *graph Fourier transform* [55, 56] is defined as the projection of node signals onto the basis of the eigenvectors of the graph Laplacian in (4). It is possible to define a cell complex Fourier transform following similar arguments [50].
 
-**Definition 5 (Topological Fourier Transform).** Denoting the eigendecomposition of the $k$-th order Hodge Laplacian $\mathbf{L}_{k}=\mathbf{U}_{k}\mathbf{\Lambda}_{k}\mathbf{U}_{k}^{T}$, the Topological Fourier Transform (TFT) of a $k$-topological signal $\mathbf{y}_{k}$ is the projection of the signal onto the basis of the eigenvectors of $\mathbf{L}_{k}$ [50], i.e.,
+***Definition 5 (Topological Fourier Transform).*** Denoting the eigendecomposition of the $k$-th order Hodge Laplacian $\mathbf{L}_{k}=\mathbf{U}_{k}\mathbf{\Lambda}_{k}\mathbf{U}_{k}^{T}$, the Topological Fourier Transform (TFT) of a $k$-topological signal $\mathbf{y}_{k}$ is the projection of the signal onto the basis of the eigenvectors of $\mathbf{L}_{k}$ [50], i.e.,
 
 $$
 \hat{\mathbf{y}}_{k}=\mathbf{U}^{T}_{k}\mathbf{y}_{k}. \tag{9}
@@ -115,7 +115,7 @@ $$
 
 We refer to the eigenvalue domain of the TFT as the *frequency domain* (or spectrum). A consequence of the Hodge decomposition in (8) is that the eigenvectors belonging to $\mathbf{im}(\mathbf{L}_{k}^{(d)})$ are orthogonal to those belonging to $\mathbf{im}(\mathbf{L}_{k}^{(u)})$ for all $k=1,\cdots,K-1$. The existence of a well-defined frequency domain enables the possibility of filtering topological signals.
 
-**Definition 6 (Cell Complex FIR Filters).** A Cell Complex FIR Filter $\mathbf{H}\in\mathbb{R}^{N\times N}$ for a $k$-th order topological signal $\mathbf{y}_{k}$ is a polynomial of the $k$-th Hodge Laplacian $\mathbf{L}_{k}$ [52], i.e.:
+***Definition 6 (Cell Complex FIR Filters).*** A Cell Complex FIR Filter $\mathbf{H}\in\mathbb{R}^{N\times N}$ for a $k$-th order topological signal $\mathbf{y}_{k}$ is a polynomial of the $k$-th Hodge Laplacian $\mathbf{L}_{k}$ [52], i.e.:
 
 $$
 \mathbf{H}\mathbf{y}_{k}=\sum_{j=0}^{J}h_{j}(\mathbf{L}_{k})^{j}\mathbf{y}_{k}, \tag{10}
@@ -135,11 +135,11 @@ Please notice that the Cell Complex FIR filters in (11) are *localized* shift op
 
 In this section, we leverage the Topological Fourier Transform (TFT) from (9) to build localized, overcomplete, and parametric dictionaries guaranteed to be frames for the corresponding topological signal spaces [57].
 
-**Remark.** From now on, we will use a simplified notation for the sake of clarity. In particular, given that there is no risk of incurring a loss of generality, we will drop the order subscript $k$ whenever there is no risk of ambiguity. For example, we will refer to a $k$-topological signal $\mathbf{y}_{k}\in\mathbb{R}^{N_{k}}$ simply as "topological signal" and denote it with $\mathbf{y}\in\mathbb{R}^{N}$.
+***Remark.*** From now on, we will use a simplified notation for the sake of clarity. In particular, given that there is no risk of incurring a loss of generality, we will drop the order subscript $k$ whenever there is no risk of ambiguity. For example, we will refer to a $k$-topological signal $\mathbf{y}_{k}\in\mathbb{R}^{N_{k}}$ simply as "topological signal" and denote it with $\mathbf{y}\in\mathbb{R}^{N}$.
 
 **Signal Translation on Cell Complexes.** Given a cell complex $\mathcal{X}_{K}$ and a topological signal $\mathbf{y}$, we rewrite the $l$-th frequency component $\hat{y}(l)$ of $\mathbf{y}$ from (9) as: $\hat{y}(l)=\mathbf{u}^{H}_{l}\mathbf{y}=\sum_{m=1}^{N}y(m)u^{*}_{l}(m),$ $l=1,\ldots,N$, where $\mathbf{u}_{l}$ is the $l$-th eigenvector of the $k$-th Hodge Laplacian $\mathbf{L}$. The $m$-th component of $\mathbf{y}$ is given by: $y(m)=\sum_{l=1}^{N}\hat{y}(l)u_{l}(m)$, $m=1,\ldots,N$. Generalizing [40], we now constructively motivate the choice of using cell complex FIR filters as in (11) to design overcomplete dictionaries for sparse representation.
 
-**Definition 7 (Generalized Translation Operator).** Given a topological signal $\mathbf{g}$, we define the generalized translation operator $\mathbf{T}_{m}\in\mathbb{R}^{N\times N}$ centered at the $m$-th cell as:
+***Definition 7 (Generalized Translation Operator).*** Given a topological signal $\mathbf{g}$, we define the generalized translation operator $\mathbf{T}_{m}\in\mathbb{R}^{N\times N}$ centered at the $m$-th cell as:
 
 $$
 \mathbf{T}_{m}\mathbf{g}=\sqrt{N}\sum_{l=1}^{N}\hat{g}(l)u^{*}_{l}(m)\mathbf{u}_{l}, \tag{12}
@@ -204,7 +204,7 @@ These sanity assumptions on the spectral representations of the atoms are requir
 
 ###### Lemma 1.
 
-**(Topological frames)** *Given an overcomplete dictionary $\mathbf{D}$ as in (15), if the kernels $\{\hat{\mathbf{g}}_{i}\}_{i=1}^{M}$ are as in (13) and they respect Assumptions 1 and 2, then the atoms of $\mathbf{D}$, form a frame for $\mathbb{R}^{N}$. It then holds:*
+***(Topological frames)** Given an overcomplete dictionary $\mathbf{D}$ as in (15), if the kernels $\{\hat{\mathbf{g}}_{i}\}_{i=1}^{M}$ are as in (13) and they respect Assumptions 1 and 2, then the atoms of $\mathbf{D}$, form a frame for $\mathbb{R}^{N}$. It then holds:*
 
 $$
 \frac{(d-\epsilon)^{2}}{M}\lVert\mathbf{y}\rVert_{2}^{2}\leq\sum_{l=1}^{N}\sum_{i=1}^{M}|\langle\mathbf{y},[\mathbf{D}_{i}]^{l}\rangle|^{2}\leq(d+\epsilon)^{2}\lVert\mathbf{y}\rVert_{2}^{2}, \tag{20}
@@ -212,7 +212,7 @@ $$
 
 *for all topological signal $\mathbf{y}\in\mathbb{R}^{N}$.*
 
-**Proof.** The proof generalizes the approach of [40, Proposition 1] to our topological setup and follows similar steps. ∎
+***Proof.*** The proof generalizes the approach of [40, Proposition 1] to our topological setup and follows similar steps. ∎
 
 ## IV Problem Formulation
 
@@ -318,7 +318,7 @@ $$
 
 *where $\lambda_{l}^{(u)}=\lambda_{l}\,\mathbb{I}(\lambda_{l}\in\mathcal{F}^{(u)})$ and $\lambda_{l}^{(d)}=\lambda_{l}\,\mathbb{I}(\lambda_{l}\in\mathcal{F}^{(d)})$ for all $l=1,\ldots,N$.*
 
-**Proof.** See Appendix -A. ∎
+***Proof.*** See Appendix -A. ∎
 
 ### V-B Sub-problem 2: Sparse coding
 

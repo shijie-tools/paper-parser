@@ -1,5 +1,6 @@
 """Render inline content as Markdown: emphasis, code, links, math, SVG, notes and captions."""
 
+import copy
 import re
 from typing import NamedTuple
 
@@ -12,6 +13,12 @@ from paper_parser._svg import FigureCollector, render_inline_svg
 from paper_parser._text import inline_code_ticks, normalize_inline_ws
 
 _LTX_NOTE_META_CLASSES = frozenset({"ltx_note_mark", "ltx_note_type"})
+# LaTeXML's \textsuperscript and \textsubscript in running text: <sup class="ltx_sup">,
+# <sub class="ltx_sub">. Footnote marks are <sup class="ltx_note_mark"> and render as notes.
+_SCRIPT_CLASSES = frozenset({"ltx_sup", "ltx_sub"})
+# The characters that open and close emphasis. Between the tags of a script nothing keeps them
+# from doing so: "A<sup>*</sup> and B<sup>*</sup>" reads as emphasis from one star to the next.
+_EMPHASIS_CHAR_RE = re.compile(r"[*_]")
 
 _LTX_TAG_CLASS_RE = re.compile(r"^ltx_tag")
 _CAPTION_LABEL_RE = re.compile(
@@ -56,6 +63,8 @@ def _render_special_inline(
         return ""
     if name == "math":
         return render_math(node)
+    if _is_script(node):
+        return _render_script(node, base_url=base_url, figure_collector=figure_collector)
     if name == "img":
         return _render_image(node, base_url=base_url)
     if name == "object":
@@ -65,14 +74,60 @@ def _render_special_inline(
     return None
 
 
+def _is_script(node: PageElement) -> bool:
+    return (
+        isinstance(node, Tag)
+        and node.attrs is not None
+        and (node.name or "").lower() in ("sup", "sub")
+        and bool(_tag_classes(node) & _SCRIPT_CLASSES)
+    )
+
+
+def _escape_emphasis_chars(text: str) -> str:
+    return _EMPHASIS_CHAR_RE.sub(r"\\\g<0>", text)
+
+
+def _with_escaped_text(node: Tag) -> Tag:
+    """A copy of node whose text outside math has `*` and `_` escaped; math keeps its LaTeX."""
+    escaped = copy.copy(node)
+    for text in escaped.find_all(string=True):
+        if text.find_parent("math") is None:
+            text.replace_with(_escape_emphasis_chars(str(text)))
+    return escaped
+
+
+def _render_script(
+    node: Tag, *, base_url: str | None, figure_collector: FigureCollector | None
+) -> str:
+    """Render a superscript or subscript in text as `<sup>` / `<sub>` around its plain content.
+
+    Emphasis inside is dropped: LaTeXML italicises symbols there ("SoA.<sup>†</sup>", arXiv
+    2401.11627v2), and `*` markers next to a word do not open emphasis ("Model*(128)*"). `*` and
+    `_` in its text are escaped.
+    """
+    name = (node.name or "").lower()
+    inner = "".join(
+        _render_inline(
+            child,
+            base_url=base_url,
+            figure_collector=figure_collector,
+            font_spans=False,
+            emphasis=False,
+        )
+        for child in _with_escaped_text(node).children
+    )
+    text = normalize_inline_ws(inner)
+    return f"<{name}>{text}</{name}>" if text else ""
+
+
 def _wrap_emphasis(inner: str, marker: str) -> str:
     """Wrap inner in a Markdown emphasis marker, leaving its outer whitespace outside.
 
-    Text that already starts or ends with `*` (emphasis nested in emphasis) is left as is: `***x***`
-    does not read back as bold italic.
+    Emphasis nested in emphasis stays: `***x***` is bold italic, `***a** b*` is italic with a bold
+    start.
     """
     core = inner.strip()
-    if not core or core.startswith("*") or core.endswith("*"):
+    if not core:
         return inner
     lead = inner[: len(inner) - len(inner.lstrip())]
     trail = inner[len(inner.rstrip()) :]
@@ -88,12 +143,14 @@ def _inline_code(inner: str) -> str:
     return f"{ticks}{pad}{cleaned}{pad}{ticks}"
 
 
-def _wrap_inline_text(name: str, classes: set[str], inner: str, *, font_spans: bool) -> str:
+def _wrap_inline_text(
+    name: str, classes: set[str], inner: str, *, font_spans: bool, emphasis: bool
+) -> str:
     """Apply Markdown emphasis / code / link-text formatting to rendered children."""
     if name in ("strong", "b"):
-        return _wrap_emphasis(inner, "**")
+        return _wrap_emphasis(inner, "**") if emphasis else inner
     if name in ("em", "i"):
-        return _wrap_emphasis(inner, "*")
+        return _wrap_emphasis(inner, "*") if emphasis else inner
     if name == "code":
         return _inline_code(inner)
     # LaTeXML's typewriter text; with math in it, code would show the TeX raw.
@@ -141,10 +198,50 @@ def _font_runs(
                 _font_runs(child, inner_font, base_url=base_url, figure_collector=figure_collector)
             )
         else:
-            runs.append(
-                (_render_inline(child, base_url=base_url, figure_collector=figure_collector), font)
-            )
+            # A superscript keeps no emphasis, so it sits outside the markers:
+            # "**Ben Batten**<sup>∗</sup>" (arXiv 2401.11627v2, #p2.1).
+            run_font = _Font() if _is_script(child) else font
+            rendered = _render_inline(child, base_url=base_url, figure_collector=figure_collector)
+            runs.append((rendered, run_font))
     return runs
+
+
+def _stretch_end(runs: list[tuple[str, _Font]], start: int, *, bold: bool) -> int:
+    """The index after the runs from start on that are all bold (bold=True) or all italic."""
+    end = start
+    while end < len(runs) and (runs[end][1].bold if bold else runs[end][1].italic):
+        end += 1
+    return end
+
+
+def _nest_emphasis(runs: list[tuple[str, _Font]], outer: _Font) -> str:
+    """Wrap runs in emphasis markers that nest the way CommonMark reads them back.
+
+    Where bold and italic overlap, the one covering more runs from here opens first and the other
+    nests inside it; on a tie italic is outside: bold italic then italic gives `***a** b*`, bold
+    italic alone `***a***`.
+    """
+    parts: list[str] = []
+    idx = 0
+    while idx < len(runs):
+        text, font = runs[idx]
+        new_bold = font.bold and not outer.bold
+        new_italic = font.italic and not outer.italic
+        if not (new_bold or new_italic):
+            parts.append(text)
+            idx += 1
+            continue
+        bold_end = _stretch_end(runs, idx, bold=True) if new_bold else idx
+        italic_end = _stretch_end(runs, idx, bold=False) if new_italic else idx
+        if italic_end >= bold_end:
+            inner = _nest_emphasis(runs[idx:italic_end], outer._replace(italic=True))
+            parts.append(_wrap_emphasis(inner, "*"))
+            idx = italic_end
+        else:
+            inner = _nest_emphasis(runs[idx:bold_end], outer._replace(bold=True))
+            parts.append(_wrap_emphasis(inner, "**"))
+            idx = bold_end
+    return "".join(parts)
 
 
 def _render_font_span(
@@ -153,8 +250,7 @@ def _render_font_span(
     """Render a LaTeXML bold/italic span (\\textbf, \\textit) as Markdown emphasis.
 
     Spans nest, and an inner \\textmd or \\textup span switches bold or italic back off
-    ("**38.3** (+5.6)", arXiv 2112.12750v1), so each run of text is wrapped for its own font.
-    Bold italic shows as bold: `***x***` does not read back.
+    ("**38.3** (+5.6)", arXiv 2112.12750v1), so the markers follow each run's font.
     """
     font = _font_within(_tag_classes(node), _Font())
     merged: list[tuple[str, _Font]] = []
@@ -165,15 +261,7 @@ def _render_font_span(
             merged[-1] = (merged[-1][0] + text, run_font)
         else:
             merged.append((text, run_font))
-    parts: list[str] = []
-    for text, run_font in merged:
-        if run_font.bold:
-            parts.append(_wrap_emphasis(text, "**"))
-        elif run_font.italic:
-            parts.append(_wrap_emphasis(text, "*"))
-        else:
-            parts.append(text)
-    return "".join(parts)
+    return _nest_emphasis(merged, _Font())
 
 
 def _render_inline(
@@ -182,9 +270,11 @@ def _render_inline(
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
     font_spans: bool = True,
+    emphasis: bool = True,
 ) -> str:
     """Render node as inline Markdown; font_spans False leaves LaTeXML bold/italic/typewriter text
-    plain, for headings, caption labels and references."""
+    plain, for headings, caption labels and references, and emphasis False also leaves `<em>` and
+    `<strong>` plain."""
     if isinstance(node, NavigableString):
         return str(node)
     if not isinstance(node, Tag) or node.attrs is None:
@@ -202,11 +292,15 @@ def _render_inline(
 
     inner = "".join(
         _render_inline(
-            child, base_url=base_url, figure_collector=figure_collector, font_spans=font_spans
+            child,
+            base_url=base_url,
+            figure_collector=figure_collector,
+            font_spans=font_spans,
+            emphasis=emphasis,
         )
         for child in node.children
     )
-    return _wrap_inline_text(name, classes, inner, font_spans=font_spans)
+    return _wrap_inline_text(name, classes, inner, font_spans=font_spans, emphasis=emphasis)
 
 
 def _render_caption(tag: Tag, *, base_url: str | None = None) -> str:

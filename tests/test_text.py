@@ -43,13 +43,13 @@ def test_convert_renders_latexml_font_spans_as_emphasis() -> None:
     assert "## 3 TinyAdapt\n" in md
     assert "**Table 1:** Results of *Ours*." in md
     assert "- [1] A. Author. In Proc. ACL, 2020." in md
-    # An upright or medium span inside switches italic or bold back off; bold italic shows bold.
+    # An upright or medium span inside switches italic or bold back off.
     assert "*TinyAdapt* is demanding; the *TinyAdapt* framework helps." in md
-    assert "**Claim I***: heads split.*" in md
+    assert "***Claim I**: heads split.*" in md
     assert "| **Prior** [12] | Ours |\n| --- | --- |\n| 52.3 | **57.9** |" in md
 
 
-def test_convert_keeps_spaces_outside_emphasis_and_shows_inner_nested_emphasis() -> None:
+def test_convert_keeps_spaces_outside_emphasis() -> None:
     # LaTeXML often keeps the space or line break around a bold run inside its span; the second
     # paragraph is trimmed from arXiv 2412.18716v2 (#A2.p1.1).
     html = """
@@ -58,13 +58,10 @@ def test_convert_keeps_spaces_outside_emphasis_and_shows_inner_nested_emphasis()
 <p class="ltx_p" id="A2.p1.1"><span class="ltx_text ltx_font_bold" id="A2.p1.1.1">Introduction
 <br class="ltx_break"></span><span class="ltx_text" id="A2.p1.1.2">Thank you for being here.</span
 ></p>
-      <p class="ltx_p"><strong><em>Both</em></strong> marks nest.</p>
     </article></body></html>
     """
     assert convert(html).markdown == (
-        "We tune with **rank 8** adapters.\n\n"
-        "**Introduction** Thank you for being here.\n\n"
-        "*Both* marks nest."
+        "We tune with **rank 8** adapters.\n\n**Introduction** Thank you for being here."
     )
 
 
@@ -77,6 +74,112 @@ def test_convert_renders_typewriter_spans_as_code_unless_they_hold_math() -> Non
     </article></body></html>
     """
     assert convert(html).markdown == "We tune on `notes-2k` with **rank 8** adapters and $x$ math."
+
+
+def test_convert_nests_emphasis_where_a_medium_span_ends_the_bold_of_a_bold_italic_span() -> None:
+    # A bold italic run label whose text switches back to medium weight; the structure follows
+    # arXiv 2404.19245v2 (#S2.SS3.p2.1.1), the text is invented.
+    html = """
+    <html><body><article class="ltx_document">
+<p class="ltx_p"><span class="ltx_text ltx_font_bold ltx_font_italic">Finding A<span
+class="ltx_text ltx_font_medium">: smaller steps converge on every split.</span></span></p>
+    </article></body></html>
+    """
+    # CommonMark reads this as <em><strong>Finding A</strong>: smaller ... split.</em>.
+    assert convert(html).markdown == "***Finding A**: smaller steps converge on every split.*"
+
+
+def test_convert_renders_bold_italic_text_as_triple_asterisks() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+<p class="ltx_p">One <span class="ltx_text ltx_font_bold ltx_font_italic">both</span>, two
+<strong><em>nested</em></strong>, three <em><strong>inverted</strong></em>.</p>
+    </article></body></html>
+    """
+    assert convert(html).markdown == "One ***both***, two ***nested***, three ***inverted***."
+
+
+def test_convert_nests_partial_emphasis_inside_emphasis() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+<p class="ltx_p"><strong>Bold <em>tail</em></strong> and <em><strong>head</strong> italic</em>.</p>
+    </article></body></html>
+    """
+    assert convert(html).markdown == "**Bold *tail*** and ***head** italic*."
+
+
+def test_convert_renders_text_superscripts_as_html_without_emphasis() -> None:
+    # Trimmed from arXiv 2401.11627v2: the abstract ends on an italic dagger (#abstract1.1.1); an
+    # author name in bold carries a superscript star (#p2.1.1.1).
+    html = """
+    <html><body><article class="ltx_document">
+<p class="ltx_p" id="abstract1.1">showing that our algorithms compute bounds up to 40%
+tighter than the SoA.<sup class="ltx_sup" id="abstract1.1.1"><span class="ltx_text \
+ltx_font_italic" id="abstract1.1.1.1">†</span></sup></p>
+<p class="ltx_p" id="p2.1"><span class="ltx_text ltx_font_bold" id="p2.1.1.1.1.1.1.1">Ben \
+Batten<sup class="ltx_sup" id="p2.1.1.1.1.1.1.1.1">∗</sup></span></p>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "showing that our algorithms compute bounds up to 40% tighter than the SoA.<sup>†</sup>\n\n"
+        "**Ben Batten**<sup>∗</sup>"
+    )
+
+
+def test_convert_renders_superscripts_and_subscripts_after_words_and_in_table_cells() -> None:
+    # The structures follow arXiv 2404.19245v2 (#S3.T2.6.1.6.1, #S3.T2.6.1.8.1, and an italic
+    # word with an italic superscript in #S4.SS1.SSS0.Px2.p1.1.6); the text is invented.
+    html = """
+    <html><body><article class="ltx_document">
+<p class="ltx_p">We scale with <span class="ltx_text ltx_font_italic">Qv<sup class="ltx_sup"><span
+class="ltx_text ltx_font_italic">2</span></sup></span> and <sup class="ltx_sup"><math
+alttext="k+1" class="ltx_Math" display="inline"></math></sup> steps.</p>
+<table class="ltx_tabular"><tbody>
+<tr class="ltx_tr"><td class="ltx_td">Method</td><td class="ltx_td">Score</td></tr>
+<tr class="ltx_tr"><td class="ltx_td"><span class="ltx_text" style="font-size:90%;">Prefix</span
+><sub class="ltx_sub"><span class="ltx_text ltx_font_italic" style="font-size:90%;">(128)</span
+></sub><span class="ltx_text" style="font-size:90%;"> </span><cite class="ltx_cite">[<a
+class="ltx_ref">7</a>]</cite></td><td class="ltx_td">1.5</td></tr>
+<tr class="ltx_tr"><td class="ltx_td"><span class="ltx_text" style="font-size:90%;">(XY)</span
+><sup class="ltx_sup"><span class="ltx_text" style="font-size:90%;">2</span></sup></td><td
+class="ltx_td">2.5</td></tr>
+</tbody></table>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "We scale with *Qv*<sup>2</sup> and <sup>$k+1$</sup> steps.\n\n"
+        "| Method | Score |\n"
+        "| --- | --- |\n"
+        "| Prefix<sub>(128)</sub> [7] | 1.5 |\n"
+        "| (XY)<sup>2</sup> | 2.5 |"
+    )
+
+
+def test_convert_escapes_emphasis_characters_in_text_superscripts_outside_math() -> None:
+    # Unescaped, the two stars would pair up as emphasis across the text between them. LaTeXML
+    # wraps script text in a font span (arXiv 2401.11627v2, #abstract1.1.1); the text is invented.
+    html = """
+    <html><body><article class="ltx_document">
+<p class="ltx_p">Alpha<sup class="ltx_sup">*</sup> and Beta<sup class="ltx_sup"><span \
+class="ltx_text ltx_font_italic">*</span></sup> share weights, as do Gamma<sub class="ltx_sub">\
+_v</sub> and <sup class="ltx_sup"><math alttext="k_{1}" class="ltx_Math" display="inline">\
+</math></sup> layers.</p>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "Alpha<sup>\\*</sup> and Beta<sup>\\*</sup> share weights, as do Gamma<sub>\\_v</sub> and "
+        "<sup>$k_{1}$</sup> layers."
+    )
+
+
+def test_convert_superscript_inside_html_emphasis_stays_inside_the_markers() -> None:
+    # Only LaTeXML font spans close their markers before a script; <em> wraps it whole.
+    html = """
+    <html><body><article class="ltx_document">
+<p class="ltx_p">We scale with <em>Qv<sup class="ltx_sup">2</sup></em> steps.</p>
+    </article></body></html>
+    """
+    assert convert(html).markdown == "We scale with *Qv<sup>2</sup>* steps."
 
 
 def test_convert_strips_noise_and_formats_captions_lists_blockquotes_and_pre() -> None:
