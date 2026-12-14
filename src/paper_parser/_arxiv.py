@@ -244,17 +244,32 @@ def _is_ar5iv_paper(page: _Page) -> bool:
     return page.url.startswith(_AR5IV_HTML) and _AR5IV_NO_CONTENT_MARKER not in page.html
 
 
+def _fetch_arxiv_page(arxiv_url: str, limits: _Limits) -> _Page | None:
+    """Fetch the paper's page on arxiv.org/html; None when arxiv.org has no HTML for it."""
+    page = _fetch(arxiv_url, limits)
+    # Live arxiv.org/html answers directly, without redirecting (10 probes): 200 for an id without
+    # a version, 404 "No HTML for '2611.00001'" for a paper without HTML, 404 "No document for
+    # '2305.18290v9'" for a missing version. Nothing shows that a redirect elsewhere means "no
+    # HTML", so it is an error, not "not found".
+    if page is not None and not page.url.startswith(_ARXIV_HTML):
+        raise ArxivError(f"Fetching {arxiv_url} ended outside {_ARXIV_HTML}, at {page.url}")
+    return page
+
+
 def _find_page(paper: str, base: str, versioned: bool, limits: _Limits) -> tuple[_Page, str]:
     """Fetch the paper's HTML page; return it with the id of the paper it shows."""
     arxiv_url = _ARXIV_HTML + paper
-    page = _fetch(arxiv_url, limits)
+    arxiv_failure: ArxivError | None = None
+    try:
+        page = _fetch_arxiv_page(arxiv_url, limits)
+    except ArxivError as error:
+        # ar5iv is another site, so a failure of arxiv.org is no reason to give up; but ar5iv
+        # cannot answer for a version (below), and without time left nothing more is opened.
+        if versioned or limits.deadline - monotonic() <= 0:
+            raise
+        arxiv_failure = error
+        page = None
     if page is not None:
-        # Live arxiv.org/html answers directly, without redirecting (10 probes): 200 for an id
-        # without a version, 404 "No HTML for '2611.00001'" for a paper without HTML, 404 "No
-        # document for '2305.18290v9'" for a missing version. Nothing shows that a redirect
-        # elsewhere means "no HTML", so it is an error, not "not found".
-        if not page.url.startswith(_ARXIV_HTML):
-            raise ArxivError(f"Fetching {arxiv_url} ended outside {_ARXIV_HTML}, at {page.url}")
         # Some real arxiv.org pages carry no stamp (arXiv 2503.23058v1); the id requested is then
         # the best statement of which paper this is.
         return page, _stamped_id(page.html, base) or paper
@@ -264,10 +279,20 @@ def _find_page(paper: str, base: str, versioned: bool, limits: _Limits) -> tuple
         # for one particular version.
         raise ArxivHtmlNotFound(f"No HTML for arXiv {paper} at {arxiv_url}")
     ar5iv_url = _AR5IV_HTML + paper
-    page = _fetch(ar5iv_url, limits)
-    if page is None or not _is_ar5iv_paper(page):
+    try:
+        page = _fetch(ar5iv_url, limits)
+    except ArxivError as error:
+        if arxiv_failure is None:
+            raise
+        raise ArxivError(f"{arxiv_failure}; then {error}") from arxiv_failure
+    if page is not None and _is_ar5iv_paper(page):
+        return page, paper
+    if arxiv_failure is None:
         raise ArxivHtmlNotFound(f"No HTML for arXiv {paper} at {arxiv_url} or {ar5iv_url}")
-    return page, paper
+    # arxiv.org did not say it has no HTML: it failed. That is not "not found".
+    raise ArxivError(
+        f"{arxiv_failure}; and no HTML for arXiv {paper} at {ar5iv_url}"
+    ) from arxiv_failure
 
 
 def _check_limit(name: str, value: float) -> None:
@@ -304,7 +329,8 @@ def convert_arxiv(
             up on arxiv.org/html, since ar5iv cannot serve a particular version.
         ArxivError: Any other failure: a timeout, `total_timeout` running out, a network error,
             another HTTP error, a refused redirect or too many of them, a body over `max_bytes`
-            or truncated, or a body that cannot be decoded.
+            or truncated, or a body that cannot be decoded. For an id without a version, ar5iv
+            is tried before a failure on arxiv.org is raised.
         ImportError: `render_svg=True` without PyMuPDF (the `paper-parser[svg]` extra); raised
             before anything is fetched.
     """

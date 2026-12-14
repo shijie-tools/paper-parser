@@ -234,16 +234,34 @@ def test_convert_arxiv_resolves_images_against_final_url_after_redirect(
 def test_convert_arxiv_raises_arxiv_error_when_arxiv_request_ends_outside_html(
     monkeypatch: pytest.MonkeyPatch, final_url: str
 ) -> None:
-    url = _ARXIV + "2305.18290"
+    url = _ARXIV + "2305.18290v3"
     fake = _install_fetch(monkeypatch, {url: _Page(url=final_url, html=_arxiv_page_html(None))})
 
     with pytest.raises(ArxivError) as excinfo:
-        convert_arxiv("2305.18290")
+        convert_arxiv("2305.18290v3")
 
     assert not isinstance(excinfo.value, ArxivHtmlNotFound)
     assert url in str(excinfo.value)
     assert final_url in str(excinfo.value)
     assert fake.urls == [url]
+
+
+def test_convert_arxiv_falls_back_to_ar5iv_when_arxiv_request_ends_outside_html(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    url = _ARXIV + "2305.18290"
+    ar5iv_url = _AR5IV + "2305.18290"
+    abs_page = _Page(url="https://arxiv.org/abs/2305.18290", html="<html><body>abs</body></html>")
+    fake = _install_fetch(
+        monkeypatch,
+        {url: abs_page, ar5iv_url: _Page(url=ar5iv_url, html=_arxiv_page_html(None))},
+    )
+
+    result = convert_arxiv("2305.18290")
+
+    assert result.url == ar5iv_url
+    assert result.markdown.startswith(_TITLE_MD)
+    assert fake.urls == [url, ar5iv_url]
 
 
 # --- ar5iv fallback ---------------------------------------------------------------------------
@@ -618,16 +636,122 @@ def _failures() -> list[object]:
     ]
 
 
+_AR5IV_URL = _AR5IV + "2305.18290"
+
+
 @pytest.mark.parametrize("failure", _failures())
-def test_convert_arxiv_raises_arxiv_error_without_ar5iv_on_other_failures(
+def test_convert_arxiv_raises_arxiv_error_without_ar5iv_when_versioned_request_fails(
     monkeypatch: pytest.MonkeyPatch, failure: BaseException
 ) -> None:
-    fake = _install_open(monkeypatch, {_URL: failure})
+    url = _ARXIV + "2305.18290v3"
+    fake = _install_open(monkeypatch, {url: failure})
+
+    with pytest.raises(ArxivError) as excinfo:
+        convert_arxiv("2305.18290v3")
+
+    assert not isinstance(excinfo.value, ArxivHtmlNotFound)
+    assert excinfo.value.__cause__ is failure
+    assert url in str(excinfo.value)
+    assert fake.urls == [url]
+
+
+@pytest.mark.parametrize("failure", _failures())
+def test_convert_arxiv_falls_back_to_ar5iv_when_arxiv_request_fails(
+    monkeypatch: pytest.MonkeyPatch, failure: BaseException
+) -> None:
+    page = _html_response(_arxiv_page_html(None).encode())
+    fake = _install_open(monkeypatch, {_URL: failure, _AR5IV_URL: page})
+
+    result = convert_arxiv("2305.18290")
+
+    assert result.url == _AR5IV_URL
+    assert result.arxiv_id == "2305.18290"
+    assert result.markdown.startswith(_TITLE_MD)
+    assert fake.urls == [_URL, _AR5IV_URL]
+
+
+def test_convert_arxiv_falls_back_to_ar5iv_when_arxiv_body_is_over_max_bytes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    html = _arxiv_page_html(None).encode()
+    fake = _install_open(
+        monkeypatch,
+        {_URL: _html_response(html + b" " * 1000), _AR5IV_URL: _html_response(html)},
+    )
+
+    result = convert_arxiv("2305.18290", max_bytes=len(html))
+
+    assert result.url == _AR5IV_URL
+    assert fake.urls == [_URL, _AR5IV_URL]
+
+
+def _ar5iv_without_paper(kind: str) -> dict[str, _Answer]:
+    """ar5iv's three answers for a paper it lacks, as `_open` hands them back."""
+    abs_url = "https://arxiv.org/abs/2305.18290"
+    no_content = f"<html><body><p>{_arxiv._AR5IV_NO_CONTENT_MARKER}</p></body></html>"
+    answers: dict[str, dict[str, _Answer]] = {
+        "404": {_AR5IV_URL: _http_error(_AR5IV_URL, 404, "Not Found")},
+        "redirect-to-abs": {
+            _AR5IV_URL: _redirect(_AR5IV_URL, abs_url, code=307),
+            abs_url: _html_response(b"<html><body>abs</body></html>"),
+        },
+        "no-content-page": {_AR5IV_URL: _html_response(no_content.encode())},
+    }
+    return answers[kind]
+
+
+@pytest.mark.parametrize("kind", ["404", "redirect-to-abs", "no-content-page"])
+def test_convert_arxiv_raises_arxiv_error_not_not_found_when_arxiv_fails_and_ar5iv_lacks_paper(
+    monkeypatch: pytest.MonkeyPatch, kind: str
+) -> None:
+    failure = _http_error(_URL, 503, "Service Unavailable")
+    _install_open(monkeypatch, {_URL: failure, **_ar5iv_without_paper(kind)})
+
+    with pytest.raises(ArxivError) as excinfo:
+        convert_arxiv("2305.18290")
+
+    # arxiv.org never said it has no HTML, so this is not "not found".
+    assert not isinstance(excinfo.value, ArxivHtmlNotFound)
+    message = str(excinfo.value)
+    assert _URL in message
+    assert "503" in message
+    assert _AR5IV_URL in message
+    arxiv_error = excinfo.value.__cause__
+    assert isinstance(arxiv_error, ArxivError)
+    assert arxiv_error.__cause__ is failure
+
+
+def test_convert_arxiv_raises_arxiv_error_naming_both_failures_when_both_sites_fail(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    failure = _http_error(_URL, 503, "Service Unavailable")
+    ar5iv_failure = _http_error(_AR5IV_URL, 502, "Bad Gateway")
+    fake = _install_open(monkeypatch, {_URL: failure, _AR5IV_URL: ar5iv_failure})
 
     with pytest.raises(ArxivError) as excinfo:
         convert_arxiv("2305.18290")
 
     assert not isinstance(excinfo.value, ArxivHtmlNotFound)
+    message = str(excinfo.value)
+    assert _URL in message
+    assert "503" in message
+    assert _AR5IV_URL in message
+    assert "502" in message
+    arxiv_error = excinfo.value.__cause__
+    assert isinstance(arxiv_error, ArxivError)
+    assert arxiv_error.__cause__ is failure
+    assert fake.urls == [_URL, _AR5IV_URL]
+
+
+def test_convert_arxiv_does_not_open_ar5iv_when_failed_arxiv_request_used_all_the_time(
+    monkeypatch: pytest.MonkeyPatch, clock: _Clock
+) -> None:
+    failure = _http_error(_URL, 503, "Service Unavailable")
+    fake = _install_open(monkeypatch, {_URL: failure}, clock, elapse={_URL: 60.0})
+
+    with pytest.raises(ArxivError) as excinfo:
+        convert_arxiv("2305.18290")
+
     assert excinfo.value.__cause__ is failure
     assert _URL in str(excinfo.value)
     assert fake.urls == [_URL]

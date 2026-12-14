@@ -12,6 +12,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - The package is licensed under the MIT License (`LICENSE`); it was marked proprietary before.
 - `convert_arxiv` now limits every download by default, and raises `ArxivError` where it used to carry on: a redirect to anything but `https://arxiv.org` or `https://ar5iv.labs.arxiv.org` on port 443, a redirect without a usable `Location`, more than 5 redirects for one request, a request to arxiv.org that ends outside `https://arxiv.org/html/`, a body over 25 MB (`max_bytes`) or shorter than its `Content-Length`, and a download still running after 60 s (`total_timeout`). Before, it followed any redirect urllib followed, read a body of any size and ran as long as each socket operation stayed under `timeout`. The documentation of `timeout` now says what it always did: it bounds each socket operation, not each request.
+- `convert_arxiv` with an id without a version now tries ar5iv when the request to arxiv.org fails in any way, not only when it answers 404: before, an HTTP error other than 404, a timeout or a network error on arxiv.org raised `ArxivError` at once. A result from ar5iv has `url` on ar5iv and `arxiv_id` without a version. When ar5iv fails too or lacks the paper, the `ArxivError` names both URLs and what each answered, and is never `ArxivHtmlNotFound`. An id with a version still raises at once, and nothing more is requested once `total_timeout` has run out.
 
 ## [0.1.0] - 2026-12-14
 
