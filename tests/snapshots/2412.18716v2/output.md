@@ -496,9 +496,8 @@ Now I will show you a sample agent notification message that the agent received 
 
 **Table 1:** Participant demographics for users and agents
 
-|  | **Users** |  | **Agents** |
+|  | **Users** **Smartphone** | **Users** **Feature phone** | **Agents** |
 | --- | --- | --- | --- |
-|  | **Smartphone** | **Feature phone** |  |
 | **Gender** |  |  |  |
 | Male | 10 | 7 | 8 |
 | Female | 9 | 6 | 7 |

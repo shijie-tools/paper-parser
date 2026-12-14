@@ -66,9 +66,8 @@ While the Stack v1 (Kocetkov et al., 2023) detects programming languages by thei
 
 **Table 1:** A comparison of The Stack v1 and v2 on 32 popular programming languages. We show the size and number of files for different data splits: The Stack v1 deduped, The Stack v2 deduped, and the training data used for StarCoder2-15B.
 
-|  | **The-stack-v1-dedup** |  | **The-stack-v2-dedup** |  | **The-stack-v2-swh-full** |  |
+| Language | **The-stack-v1-dedup** Size (GB) | **The-stack-v1-dedup** Files (M) | **The-stack-v2-dedup** Size (GB) | **The-stack-v2-dedup** Files (M) | **The-stack-v2-swh-full** Size (GB) | **The-stack-v2-swh-full** Files (M) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Language | Size (GB) | Files (M) | Size (GB) | Files (M) | Size (GB) | Files (M) |
 | Assembly | 1.58 | 0.25 | 13.02 | 0.77 | 7.74 | 0.70 |
 | Batchfile | 0.29 | 0.25 | 2.11 | 1.13 | 1.02 | 0.99 |
 | C | 57.43 | 8.53 | 202.05 | 20.78 | 114.92 | 19.18 |
@@ -996,9 +995,8 @@ assert f(??) == [2, 6, 1, 3, 1, 6, 3, 6, 6]
 
 **Table 15:** Accuracy on the CRUXEval benchmark.
 
-| **Model** | **CRUXEval-I** |  | **CRUXEval-O** |  |
+| **Model** | **CRUXEval-I** Pass@1 | **CRUXEval-I** Pass@5 | **CRUXEval-O** Pass@1 | **CRUXEval-O** Pass@5 |
 | --- | --- | --- | --- | --- |
-|  | Pass@1 | Pass@5 | Pass@1 | Pass@5 |
 | StarCoderBase-3B | 27.1 | 43.7 | 27.4 | 40.9 |
 | DeepSeekCoder-1.3B | 27.8 | 44.7 | 31.0 | 43.4 |
 | StableCode-3B | **33.5** | **53.3** | 26.7 | 43.5 |
@@ -1072,9 +1070,8 @@ Table 17 presents the performance of open-access models on RepoBench v1.1. We ob
 
 **Table 17:** Average exact match (EM), edit similarity (ES), and CodeBLEU (CB) scores for open-access base models on RepoBench v1.1 (Liu et al., 2023b).
 
-| **Model** | **Python** |  |  | **Java** |  |  |
+| **Model** | **Python** **EM** | **Python** **ES** | **Python** **CB** | **Java** **EM** | **Java** **ES** | **Java** **CB** |
 | --- | --- | --- | --- | --- | --- | --- |
-|  | **EM** | **ES** | **CB** | **EM** | **ES** | **CB** |
 | StarCoderBase-3B | 29.99 | 69.37 | 36.77 | 36.01 | 74.18 | 45.30 |
 | DeepSeekCoder-1.3B | 31.02 | 70.07 | 37.88 | 37.75 | 75.66 | 46.69 |
 | StableCode-3B | **34.48** | **71.79** | **40.43** | **40.13** | **76.56** | **49.00** |
@@ -1109,9 +1106,8 @@ Table 18 presents the evaluation results. We found that:
 
 **Table 18:** CrossCodeEval (Ding et al., 2023) evaluation results. We report Code Match (Edit Similarity) and Identifier Match (F1) results for four languages.
 
-| **Model** | **Python** |  | **Java** |  | **TypeScript** |  | **C#** |  |
+| **Model** | **Python** **Code ES** | **Python** **ID F1** | **Java** **Code ES** | **Java** **ID F1** | **TypeScript** **Code ES** | **TypeScript** **ID F1** | **C#** **Code ES** | **C#** **ID F1** |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-|  | **Code ES** | **ID F1** | **Code ES** | **ID F1** | **Code ES** | **ID F1** | **Code ES** | **ID F1** |
 | StarCoderBase-3B | 69.47 | 62.56 | 66.43 | 59.77 | 41.42 | 35.26 | 70.11 | 53.15 |
 | DeepSeekCoder-1.3B | 72.41 | 66.76 | 65.92 | 59.93 | 63.59 | 56.41 | **70.98** | 54.84 |
 | StableCode-3B | **76.00** | **70.75** | **73.19** | **67.93** | **65.61** | **59.61** | 61.70 | 48.98 |

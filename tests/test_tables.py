@@ -31,15 +31,49 @@ def test_convert_expands_colspan_rowspan_escapes_pipes_and_pads_ragged_rows() ->
     """
     md = convert(html).markdown
     table_lines = [line for line in md.splitlines() if line.startswith("|")]
-    # A Markdown table has a single header row: the first row is the header, the second header
-    # row a body row. The merged cells fill their first row and column.
+    # The two header rows merge into one: a Markdown table has a single header row.
     assert table_lines == [
-        "| Model | Scores |  |",
+        r"| Model | Scores Acc \| Top-1 | Scores F1 |",
         "| --- | --- | --- |",
-        r"|  | Acc \| Top-1 | F1 |",
         "| Baseline | 88.1 | 87.5 |",
         "| SparseNet | 91.4 |  |",
     ]
+
+
+def test_convert_merges_grouped_header_rows() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <table class="ltx_tabular"><tbody>
+        <tr><td></td><td colspan="2">Suite A</td><td></td></tr>
+        <tr><td>Method</td><td>Top-1</td><td>Top-5</td><td>Recall</td></tr>
+        <tr><td>Baseline</td><td>12.40</td><td>18.75</td><td>9.60</td></tr>
+      </tbody></table>
+      <table class="ltx_tabular"><tbody>
+        <tr><th class="ltx_th ltx_th_column"></th><th class="ltx_th ltx_th_column" colspan="2"
+          >0-shot</th><th class="ltx_th ltx_th_column" colspan="2">Set B</th></tr>
+        <tr><th class="ltx_th ltx_th_column">Model</th><th class="ltx_th ltx_th_column">25</th><th
+          class="ltx_th ltx_th_column">50</th><th class="ltx_th ltx_th_column" colspan="2"
+          >Score</th></tr>
+        <tr><th class="ltx_th ltx_th_row">ViT-S</th><td>38.3</td><td>39.3</td><td>44</td><td
+          >.2</td></tr>
+      </tbody></table>
+    </article></body></html>
+    """
+    md = convert(html).markdown
+
+    # A group label over sub-labels joins each of them; a row of numbers is never header.
+    assert (
+        "| Method | Suite A Top-1 | Suite A Top-5 | Recall |\n"
+        "| --- | --- | --- | --- |\n"
+        "| Baseline | 12.40 | 18.75 | 9.60 |"
+    ) in md
+    # Sub-labels LaTeXML marks as column headers merge even when numeric; a column the last
+    # header row spans into (a number split over two cells) stays blank.
+    assert (
+        "| Model | 0-shot 25 | 0-shot 50 | Set B Score |  |\n"
+        "| --- | --- | --- | --- | --- |\n"
+        "| ViT-S | 38.3 | 39.3 | 44 | .2 |"
+    ) in md
 
 
 def test_convert_clamps_pathological_colspan_and_rowspan() -> None:

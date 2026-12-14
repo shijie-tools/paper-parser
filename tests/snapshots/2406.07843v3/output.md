@@ -109,9 +109,8 @@ PT is divided into PT*J* and PT*S*, based on how `# of top 1% predictions` is de
 
 **Table 1:** Average Pearson correlation and peak tuning metrics for models trained on M1S1 and M2S1. Correlation SEM $=0.009$ was consistent across models and monkeys. Despite `rf-CNN` unexpectedly outperforming `rf+sa-CNN`, the difference is recovered when `rf+sa-CNN` is trained incrementally (see Section 4.2).
 
-|  | M1S1 |  |  |  | M2S1 |  |  |  |
+| Model | M1S1 CORR. | M1S1 $\Delta$ `ff-CNN` | M1S1 PT*J* | M1S1 PT*S* | M2S1 CORR. | M2S1 $\Delta$ `ff-CNN` | M2S1 PT*J* | M2S1 PT*S* |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Model | CORR. | $\Delta$ `ff-CNN` | PT*J* | PT*S* | CORR. | $\Delta$ `ff-CNN` | PT*J* | PT*S* |
 | `ff-CNN` | $0.393$ | $0.0\%$ | $3.3\pm 0.5$ | $5.6\pm 0.9$ | $0.477$ | $0.0\%$ | $8.6\pm 0.9$ | $16.2\pm 1.6$ |
 | `ff+sa-CNN` | $\mathbf{0.416}$ | $+6.6\%$ | $\mathbf{5.6}\pm 0.6$ | $\mathbf{10.5}\pm 1.1$ | $\mathbf{0.491}$ | $+3.3\%$ | $\mathbf{11.5}\pm 0.9$ | $\mathbf{23.5}\pm 1.8$ |
 | `rf-CNN` | $\mathbf{0.420}$ | $+8.6\%$ | $\mathbf{1.1}\pm 0.3$ | $\mathbf{1.8}\pm 0.5$ | $\mathbf{0.496}$ | $+4.3\%$ | $\mathbf{4.4}\pm 0.6$ | $\mathbf{6.6}\pm 1.0$ |
@@ -133,9 +132,8 @@ To test this hypothesis, we explored whether an incremental learning approach, w
 
 **Table 2:** Average Pearson correlation for models incrementally and simultaneously trained on M1S1 and M2S1. Correlation SEM $=0.009$ was consistent across models and monkeys.
 
-|  | M1S1 |  | M2S1 |  |
+| Model (Training Method) | M1S1 CORR. | M1S1 $\Delta$ `rf-CNN` | M2S1 CORR. | M2S1 $\Delta$ `rf-CNN` |
 | --- | --- | --- | --- | --- |
-| Model (Training Method) | CORR. | $\Delta$ `rf-CNN` | CORR. | $\Delta$ `rf-CNN` |
 | `rf-CNN(Simul.)` | $\mathbf{0.420}$ | $0.0\%$ | $\mathbf{0.496}$ | $0.0\%$ |
 | `rf+sa-CNN∗(Simul.)` | $0.409$ | $-2.6\%$ | $0.480$ | $-3.2\%$ |
 | `rf+sa-CNN∗(Incr.)` | $\mathbf{0.421}$ | $+0.6\%$ | $\mathbf{0.493}$ | $-0.3\%$ |
@@ -282,9 +280,8 @@ Comparing the attention highlighting between self-attention models from the incr
 
 **Table 3:** Average Pearson correlation and peak tuning metrics for models trained at different data sizes of M1S1. Correlation SEM $=0.008$ was consistent across models.
 
-|  | 25% of M1S1 |  |  | 50% of M1S1 |  |  |
+| Model | 25% of M1S1 $\Delta$ CORR. of `ff-CNN` | 25% of M1S1 PT*J* | 25% of M1S1 PT*S* | 50% of M1S1 $\Delta$CORR. of `ff-CNN` | 50% of M1S1 PT*J* | 50% of M1S1 PT*S* |
 | --- | --- | --- | --- | --- | --- | --- |
-| Model | $\Delta$ CORR. of `ff-CNN` | PT*J* | PT*S* | $\Delta$CORR. of `ff-CNN` | PT*J* | PT*S* |
 | `ff-CNN` | $0.0\%$ | $0.232$ | $1.026$ | $0.0\%$ | $0.762$ | $1.556$ |
 | `ff+sa-CNN` | $+7.2\%$ | $0.927$ | $1.656$ | $+7.6\%$ | $1.026$ | $2.715$ |
 | `rf-CNN` | $+26.9\%$ | $0.000$ | $0.000$ | $+21.1\%$ | $0.000$ | $0.000$ |

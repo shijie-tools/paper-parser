@@ -442,9 +442,8 @@ As expected, linear classification accuracy is much higher than zero-shot transf
 
 However, with HatefulMemes and Rendered SST2, two datasets which require OCR capabilities, the linear classification performance of all models is still around chance. These results suggest, perhaps unsurprisingly, that zero-shot transfer results are much more dependent on what visual and semantic concepts were seen during training than linear classification, since they do not enjoy the benefit of further training examples. We also note that relative rankings within each model size are also quite unstable where the best results alternate between the 25 and 100 epoch models. This is very similar to what we see in the zero-shot transfer evaluations, as discussed in Section 5.
 
-|  | 0-shot |  |  | Linear |  |  | Finetuned |  |  |
+| Model | 0-shot 25 | 0-shot 50 | 0-shot 100 | Linear 25 | Linear 50 | Linear 100 | Finetuned 25 | Finetuned 50 | Finetuned 100 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Model | 25 | 50 | 100 | 25 | 50 | 100 | 25 | 50 | 100 |
 | ViT-S/16 | 38.3 | 39.3 | 39.5 | 66.4 | 67.6 | 68.3 | 80.3 | 80.7 | 80.7 |
 | ViT-B/16 | 42.8 | 44.1 | 45.0 | 72.1 | 73.0 | 73.6 | 82.6 | 82.9 | 83.4 |
 | ViT-L/16 | 46.2 | 47.4 | 47.9 | 76.0 | 75.8 | 75.1 | 84.2 | 84.7 | 84.8 |
