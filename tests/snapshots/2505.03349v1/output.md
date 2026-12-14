@@ -744,24 +744,12 @@ $$
 Now, we argue how to get rid of assumption (2) which separates the size parameters of the different job types. Given an arbitrary instance with constantly many size parameters $p_{1}>\dots>p_{n}$, we define “size groups” $G_{1},\dots,G_{\gamma}$ as follows. The largest size group $G_{1}$ contains types with large sizes, namely the largest type $p_{1}$, and recursively all types of size $p_{\ell}$, for $\ell\in\{2,3,\dots\}$, as long as $p_{\ell}>{\varepsilon^{2}}p_{\ell-1}$. Suppose this process ends with putting type $p_{k}$ into $G_{1}$, so that $p_{k+1}\leq{\varepsilon^{2}}p_{k}$. Then we put type $p_{k+1}$ into the next largest size group $G_{2}$, and again fill $G_{2}$ recursively in the same fashion. This results in $\gamma\leq n$ many size groups $G_{1},\dots,G_{\gamma}$, so that the size parameters of any two jobs in consecutive groups are separated by a factor at least $\varepsilon^{-2}$. Note that $n=|G_{1}|+\dots+|G_{\gamma}|$. Also note that the size parameters of all types within a group are within a constant factor of each other, since we still assume the total number of different sizes is bounded by a constant. In particular, $\gamma=1$ is possible, in which case the size parameters of all $N$ jobs are within a factor $\varepsilon^{-2(n-1)}$. We will subsequently refer to the fact that the size parameters within groups are within a constant factor of each other, and that they are sufficiently separated across groups, as follows.
 
 $$
-j,j^{\prime}\in G_{h} j<j^{\prime} p_{j}\leq \ \varepsilon^{-2(|G_{h}|-1)}p_{j^{\prime}} \tag{3}
+\text{For any two types}\;j,j^{\prime}\in G_{h}, j<j^{\prime}: p_{j}\leq \ \varepsilon^{-2(|G_{h}|-1)}p_{j^{\prime}} \tag{3}
 $$
 
-For any two types
-
-,
-
-:
-
 $$
-j\in G_{h},j^{\prime}\in G_{h^{\prime}} h<h^{\prime} p_{j}\geq \ \varepsilon^{-2}p_{j^{\prime}} \tag{4}
+\text{For any two types}\;j\in G_{h},j^{\prime}\in G_{h^{\prime}}, h<h^{\prime}: p_{j}\geq \ \varepsilon^{-2}p_{j^{\prime}} \tag{4}
 $$
-
-For any two types
-
-,
-
-:
 
 In the next section, we describe the dynamic program based on job types that are grouped as described above. The idea is that all jobs with types in group $G_{h}$, even though of possibly different sizes, are only allowed to be started at all time points which are feasible for the *smallest* jobs within $G_{h}$. In fact, it is important to realize that each job type $j\in\{1,\dots,n\}$ is still treated separately by the dynamic program. Denote by $p_{G_{h}}$ the smallest of the size parameters of all types in group $G_{h}$, for $h\in\{1,\dots,\gamma\}$. In particular, by (4), we have that $p_{G_{1}}\geq\varepsilon^{-2}p_{G_{2}}\geq\dots\geq\varepsilon^{-2(\gamma-1)}p_{G_{\gamma}}=\varepsilon^{-2(\gamma-1)}p_{n}$. I.e., the separation of sizes that we assumed in (2), holds for the size representatives. In addition to the notation $G_{h}$ for groups, we use $G(j)$ to denote the group that jobs of type $j$ belong to.
 
@@ -1153,12 +1141,8 @@ S_{J}^{1} =S_{J}+(1+\varepsilon)\varepsilon\sum_{j^{\prime}=j}^{n-1}(n-j^{\prime
 $$
 
 $$
-\varepsilon^{2}
+\text{Then, because the types are}\;\varepsilon^{2}\;\text{-separated,}
 $$
-
-Then, because the types are
-
--separated,
 
 $$
 S_{J}^{1} \leq S_{J}+(1+\varepsilon)\varepsilon\sum_{j^{\prime}=j}^{n-1}(n-j^{\prime}+3)\varepsilon^{2(j^{\prime}-j)}p_{j}

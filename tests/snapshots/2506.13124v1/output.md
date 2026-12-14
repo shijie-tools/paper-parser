@@ -51,10 +51,8 @@ $$
 or
 
 $$
-= \frac{\text{Likelihood}\times\text{Prior}}{\text{Evidence}}, \tag{2}
+\text{Posterior}\;= \frac{\text{Likelihood}\times\text{Prior}}{\text{Evidence}}, \tag{2}
 $$
-
-Posterior
 
 where $p(\cdot|\cdot)$, $H$, $D$, and $I$ denote the conditional probability, hypothesis (model parameters), data, and background information, respectively. The evidence is a constant quantity independent of the model parameters; hence the likelihood and prior determine the shape of the posterior distribution along the model parameters.
 

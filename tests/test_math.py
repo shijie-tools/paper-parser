@@ -40,6 +40,8 @@ def test_convert_single_equation_tables_tags_edge_cases_and_regular_table() -> N
     html = read_fixture("arxiv_single_equation_tables.html")
     md = convert(html).markdown
 
+    # Numbered single equation with trailing punctuation preserved
+    assert "$$\ny = Wx + b, \\tag{1}\n$$" in md
     # Unnumbered single equation
     assert "$$\na^2 + b^2 = c^2\n$$" in md
     # Already-present \tag{A.1} is NOT double-tagged with \tag{3}
@@ -52,5 +54,81 @@ def test_convert_single_equation_tables_tags_edge_cases_and_regular_table() -> N
     assert r"\tag{}" not in md
     # Pure-text fallback row stays on a single inline line without blank-line splitting
     assert "Subject to: x >= 0 (6)" in md
+    # Short prose between math tokens wrapped cleanly in \text{...} with trailing punctuation
+    assert "$$\na = b\\;\\text{for all}\\;i \\in \\mathcal{I}. \\tag{8}\n$$" in md
     # Regular non-equation HTML table remains a GFM Markdown table
     assert "| Metric | Value |\n| --- | --- |\n| mIoU | 61.3 |" in md
+
+
+def test_convert_equation_tables_katex_escaping_notes_prose_delims_and_comments() -> None:
+    html = read_fixture("arxiv_equation_tables_katex_notes.html")
+    md = convert(html).markdown
+
+    # 1. Active KaTeX text-mode characters escaped in both \text{...} and \tag{...}
+    assert (
+        "$$\n"
+        r"x = y\;\text{with 50\% \& \#1\_a \^{}2} \tag{A\_1 \& 50\% \#2 \^{}x}"
+        "\n$$"
+    ) in md
+
+    # 2. ltx_note with <math> and >48 chars is extracted after $$ ... $$ without breaking display
+    assert "$$\nf(x) = x^2 \\tag{2}\n$$" in md
+    assert (
+        r"(Here $x \in \mathbb{R}$ is a very long explanatory footnote exceeding "
+        r"forty-eight characters in total length.)"
+    ) in md
+
+    # 3. No-math / prose-heavy fallback preserves sibling text cell AND eqno (3)
+    assert (
+        "Case 1: This is a long prose explanation exceeding forty-eight characters where "
+        "$x > 0$ holds everywhere. (3)"
+    ) in md
+
+    # 4a. Wrapping $$ ... $$ and $ ... $ delimiters stripped cleanly; internal $$ sanitized
+    assert "$$\np + q = r \\tag{4}\n$$" in md
+    assert "$$\nm = n \\tag{5}\n$$" in md
+    assert "$$\nu + \\$\\$ + v\n$$" in md
+    assert "$$$$" not in md
+
+    # 4b. Trailing unescaped % comment puts \tag{...} on a new line so it isn't commented out
+    assert "$$\na = b % inline comment\n\\tag{6}\n$$" in md
+    # Escaped \% is NOT treated as a comment
+    assert "$$\nr = 50\\% \\tag{7}\n$$" in md
+
+    # 5. Deeply nested equation tables render once with outer eqno preserved
+    assert md.count("$$\nw = z \\tag{8}\n$$") == 1
+
+
+def test_convert_equation_row_orders_prose_long_text_and_note_fallbacks() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <table class="ltx_equation ltx_eqn_table" id="C1">
+        <tr class="ltx_equation ltx_eqn_row"></tr>
+        <tr class="ltx_equation ltx_eqn_row">
+          <td><math alttext="x = y" display="inline">x=y</math></td>
+          <td>where the remaining symbols denote learned projection weights per head</td>
+          <td>
+            This long explanatory prose clearly exceeds the inline limit whenever
+            <math alttext="k" display="inline">k</math> varies.
+          </td>
+          <td>
+            <span class="ltx_note ltx_role_footnote">
+              <sup class="ltx_note_mark">1</sup>
+              <span class="ltx_note_outer"><span class="ltx_note_content">
+                <sup class="ltx_note_mark">1</sup>
+                <span class="ltx_note_type">footnote: </span>Row footnote.
+              </span></span>
+            </span>
+          </td>
+          <td class="ltx_eqn_eqno">(9)</td>
+        </tr>
+      </table>
+    </article></body></html>
+    """
+    # Empty row is skipped; display math first, then prose-heavy cell, long text cell, notes
+    assert convert(html).markdown == (
+        "$$\nx = y \\tag{9}\n$$\n\n"
+        "This long explanatory prose clearly exceeds the inline limit whenever $k$ varies.\n\n"
+        "where the remaining symbols denote learned projection weights per head\n\n"
+        "(Row footnote.)"
+    )

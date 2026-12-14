@@ -18,6 +18,8 @@ _LEADING_DISPLAYSTYLE_RE = re.compile(r"^(?:\\displaystyle\b\s*)+")
 _EXISTING_LATEX_TAG_RE = re.compile(r"\\tag\*?\s*\{")
 _UNSAFE_TAG_CHARS_RE = re.compile(r"[{}\\$]+")
 _DOUBLE_DOLLAR_RE = re.compile(r"\$\$")
+_EQN_PUNCT_RE = re.compile(r"^[.,;:()\[\]]+$")
+_MAX_EQN_INLINE_PROSE_CHARS = 48
 
 
 @dataclass(frozen=True, slots=True)
@@ -205,8 +207,40 @@ def _merge_equation_cell_tokens(
     return merged
 
 
-def _join_equation_tokens(tokens: list[tuple[Literal["math", "text"], str]]) -> str:
-    return " ".join(value for _, value in tokens)
+def _join_equation_tokens(tokens: list[tuple[Literal["math", "text", "punct"], str]]) -> str:
+    parts: list[str] = []
+    prev_kind: Literal["math", "text", "punct"] | None = None
+    for kind, value in tokens:
+        if kind == "punct":
+            if parts:
+                parts[-1] = f"{parts[-1]}{value}"
+            else:
+                parts.append(value)
+            prev_kind = "punct"
+            continue
+
+        if kind == "text":
+            safe_text = _escape_latex_text(value)
+            if not safe_text:
+                continue
+            piece = f"\\text{{{safe_text}}}"
+            if prev_kind == "math":
+                parts.append(f"\\;{piece}")
+            elif parts:
+                parts.append(f" {piece}")
+            else:
+                parts.append(piece)
+            prev_kind = "text"
+            continue
+
+        if prev_kind == "text":
+            parts.append(f"\\;{value}")
+        elif parts:
+            parts.append(f" {value}")
+        else:
+            parts.append(value)
+        prev_kind = "math"
+    return "".join(parts).strip()
 
 
 def _is_empty_equation_pad_cell(
@@ -226,7 +260,8 @@ def _is_empty_equation_pad_cell(
 
 def _append_equation_cell(
     cell: Tag,
-    row_tokens: list[tuple[Literal["math", "text"], str]],
+    row_tokens: list[tuple[Literal["math", "text", "punct"], str]],
+    prose_fallbacks: list[str],
     note_fallbacks: list[str],
     *,
     base_url: str | None,
@@ -242,8 +277,24 @@ def _append_equation_cell(
         return False
 
     cell_has_math = any(kind == "math" for kind, _ in merged)
+    non_punct_text_len = sum(
+        len(val) for kind, val in merged if kind == "text" and not _EQN_PUNCT_RE.fullmatch(val)
+    )
+
+    if cell_has_math and non_punct_text_len > _MAX_EQN_INLINE_PROSE_CHARS:
+        rendered_prose = normalize_inline_ws(hooks.render_inline(cell, base_url=base_url))
+        if rendered_prose:
+            prose_fallbacks.append(rendered_prose)
+        return False
+
     note_fallbacks.extend(cell_notes)
-    row_tokens.extend(merged)
+    for kind, val in merged:
+        if kind == "math":
+            row_tokens.append(("math", val))
+        elif _EQN_PUNCT_RE.fullmatch(val):
+            row_tokens.append(("punct", val))
+        else:
+            row_tokens.append(("text", val))
     return cell_has_math
 
 
@@ -264,15 +315,16 @@ def _render_equation_row_inline(
 
 
 def _render_display_equation_blocks(
-    row_tokens: list[tuple[Literal["math", "text"], str]],
+    row_tokens: list[tuple[Literal["math", "text", "punct"], str]],
+    prose_fallbacks: list[str],
     note_fallbacks: list[str],
     eqno_label: str | None,
 ) -> list[str]:
-    formula_tokens: list[tuple[Literal["math", "text"], str]] = []
-    text_fallbacks: list[str] = []
+    formula_tokens: list[tuple[Literal["math", "text", "punct"], str]] = []
+    long_text_fallbacks: list[str] = []
     for piece_kind, piece_text in row_tokens:
-        if piece_kind == "text":
-            text_fallbacks.append(piece_text)
+        if piece_kind == "text" and len(piece_text) > _MAX_EQN_INLINE_PROSE_CHARS:
+            long_text_fallbacks.append(piece_text)
         else:
             formula_tokens.append((piece_kind, piece_text))
 
@@ -282,7 +334,8 @@ def _render_display_equation_blocks(
         if eqno_label:
             combined_latex = _append_equation_tag(combined_latex, eqno_label)
         blocks.append(f"$$\n{combined_latex}\n$$")
-    blocks.extend(text_fallbacks)
+    blocks.extend(prose_fallbacks)
+    blocks.extend(long_text_fallbacks)
     blocks.extend(note_fallbacks)
     return blocks
 
@@ -309,18 +362,21 @@ def _render_equation_row(
         elif eqno_label is None:
             eqno_label = _extract_equation_tag(cell)
 
-    row_tokens: list[tuple[Literal["math", "text"], str]] = []
+    row_tokens: list[tuple[Literal["math", "text", "punct"], str]] = []
+    prose_fallbacks: list[str] = []
     note_fallbacks: list[str] = []
     has_math = False
     for cell in formula_cells:
         if _is_empty_equation_pad_cell(cell, hooks=hooks, require_no_math=True):
             continue
-        if _append_equation_cell(cell, row_tokens, note_fallbacks, base_url=base_url, hooks=hooks):
+        if _append_equation_cell(
+            cell, row_tokens, prose_fallbacks, note_fallbacks, base_url=base_url, hooks=hooks
+        ):
             has_math = True
 
     if not has_math:
         return _render_equation_row_inline(cells, base_url=base_url, hooks=hooks)
-    return _render_display_equation_blocks(row_tokens, note_fallbacks, eqno_label)
+    return _render_display_equation_blocks(row_tokens, prose_fallbacks, note_fallbacks, eqno_label)
 
 
 def render_equation_table(
