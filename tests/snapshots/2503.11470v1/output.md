@@ -78,15 +78,11 @@ $$
 In the case of a cell complex of order two $\mathcal{X}_{2}$, we have two incidence matrices $\mathbf{B}_{1}\in\mathbb{R}^{N_{0}\times N_{1}}$ and $\mathbf{B}_{2}\in\mathbb{R}^{N_{1}\times N_{2}}$. From the incidence information, we can build the Hodge Laplacian matrices [51], of order $k=0,\ldots,K$, as follows:
 
 $$
-\mathbf{L}_{0}=\mathbf{B}_{1}\mathbf{B}_{1}^{T}, \tag{4}
-$$
-
-$$
-\mathbf{L}_{k}=\underbrace{\mathbf{B}_{k}^{T}\mathbf{B}_{k}}_{\mathbf{L}_{k}^{(d)}}+\underbrace{\mathbf{B}_{k+1}\mathbf{B}_{k+1}^{T}}_{\mathbf{L}_{k}^{(u)}},\;k=1,\ldots,K-1, \tag{5}
-$$
-
-$$
-\mathbf{L}_{K}=\mathbf{B}_{K}^{T}\mathbf{B}_{K}. \tag{6}
+\begin{align*}
+ & \mathbf{L}_{0}=\mathbf{B}_{1}\mathbf{B}_{1}^{T}, \tag{4} \\
+ & \mathbf{L}_{k}=\underbrace{\mathbf{B}_{k}^{T}\mathbf{B}_{k}}_{\mathbf{L}_{k}^{(d)}}+\underbrace{\mathbf{B}_{k+1}\mathbf{B}_{k+1}^{T}}_{\mathbf{L}_{k}^{(u)}},\;k=1,\ldots,K-1, \tag{5} \\
+ & \mathbf{L}_{K}=\mathbf{B}_{K}^{T}\mathbf{B}_{K}. \tag{6}
+\end{align*}
 $$
 
 ![Figure](https://arxiv.org/html/2503.11470v1/adjacency.svg)
@@ -152,11 +148,10 @@ $$
 $m=1,\ldots,N$, where $\hat{\mathbf{g}}=\mathbf{U}^{T}\mathbf{g}$ can be interpreted as a kernel that controls the localization of the translation $\mathbf{T}_{m}\mathbf{g}$ around the $m$-th cell. As a consequence, we could design a smooth kernel $\hat{\mathbf{g}}$ arbitrarily localized around a cell $m$. Polynomials of the eigenvalues of the Hodge Laplacians are instrumental for this aim, as they are localized, and their order $J$ controls for their smoothness. Let us denote the set of eigenvalues of $\mathbf{L}^{(d)}$ and $\mathbf{L}^{(u)}$ with $\mathcal{F}^{(d)}$ and $\mathcal{F}^{(u)}$, respectively. Thus, following similar arguments to (11), we define the kernel as:
 
 $$
-\hat{g}(m) =\bigg(\sum_{j=1}^{J}\lambda_{m}^{j}\Big(h^{(u)}_{j}\,\mathbb{I}(\lambda_{m}\in\mathcal{F}^{(u)})
-$$
-
-$$
-\quad\quad+h^{(d)}_{j}\,\mathbb{I}(\lambda_{m}\in\mathcal{F}^{(d)})\Big)+h^{(id)}\bigg), \tag{13}
+\begin{align*}
+\hat{g}(m) & =\bigg(\sum_{j=1}^{J}\lambda_{m}^{j}\Big(h^{(u)}_{j}\,\mathbb{I}(\lambda_{m}\in\mathcal{F}^{(u)}) \\
+ & \quad\quad+h^{(d)}_{j}\,\mathbb{I}(\lambda_{m}\in\mathcal{F}^{(d)})\Big)+h^{(id)}\bigg), \tag{13}
+\end{align*}
 $$
 
 $m=1,\ldots,N$, where $\mathbb{I}$ denotes the indicator function.
@@ -164,15 +159,11 @@ $m=1,\ldots,N$, where $\mathbb{I}$ denotes the indicator function.
 Complete Parametric Dictionaries. The properties of localization and smoothness make each vector as in (12) with polynomial kernels as in (13) a reasonable choice for an atom of a dictionary [40]. We then define a complete parametric dictionary for topological signals as a stack of translations, one per each cell. Formally, we write in matrix form:
 
 $$
-[ \mathbf{T}_{1},\dots,\mathbf{T}_{N}]\mathbf{g}=
-$$
-
-$$
-=\sqrt{N}\mathbf{U}_{k}\bigg(\sum_{j=1}^{J}\Big(h^{(u)}_{j}(\mathbf{\Lambda}_{k}^{(u)})^{j}+h^{(d)}_{j}(\mathbf{\Lambda}_{k}^{(d)})^{j}\Big)+h_{i}^{(id)}I\bigg)\mathbf{U}_{k}^{T}
-$$
-
-$$
-=\sqrt{N}\Big(\sum_{j=1}^{J}\Big(h^{(d)}_{j}(\mathbf{L}^{(d)}_{k})^{j}+h^{(u)}_{j}(\mathbf{L}^{(u)}_{k})^{j}\Big)+h^{(id)}\mathbf{I}\Big), \tag{14}
+\begin{align*}
+[ & \mathbf{T}_{1},\dots,\mathbf{T}_{N}]\mathbf{g}= \\
+ & =\sqrt{N}\mathbf{U}_{k}\bigg(\sum_{j=1}^{J}\Big(h^{(u)}_{j}(\mathbf{\Lambda}_{k}^{(u)})^{j}+h^{(d)}_{j}(\mathbf{\Lambda}_{k}^{(d)})^{j}\Big)+h_{i}^{(id)}I\bigg)\mathbf{U}_{k}^{T} \\
+ & =\sqrt{N}\Big(\sum_{j=1}^{J}\Big(h^{(d)}_{j}(\mathbf{L}^{(d)}_{k})^{j}+h^{(u)}_{j}(\mathbf{L}^{(u)}_{k})^{j}\Big)+h^{(id)}\mathbf{I}\Big), \tag{14}
+\end{align*}
 $$
 
 where $\mathbf{g}=\mathbf{U}\mathbf{\hat{g}}$ and $\mathbf{\hat{g}}$ is as in (13). It is evident that, up to a multiplicative constant, (14) represents a cell complex FIR filter, i.e., $[\mathbf{T}_{1},\dots,\mathbf{T}_{N}]\mathbf{g}=\sqrt{N}\mathbf{H}$, with $\mathbf{H}$ as in (11).
@@ -236,29 +227,15 @@ where $\{\mathbf{b}_{j}\}_{j=1}^{M}$ are the column vectors of the matrix $\math
 The topological dictionary learning problem is formulated as a joint optimization w.r.t. the dictionary coefficients $\mathbf{h}$, the upper Laplacian parameters $\mathbf{p}$, and the sparse signal representation $\mathbf{S}$, aimed at minimizing a regularized data fitting term with respect to available training data $\mathbf{Y}$, while imposing the topological spectral constraints in (17)-(19). Mathematically, the problem can be cast as:
 
 $$
-\hskip-22.76228pt\underset{\mathbf{h,S,p}}{\arg\min}\;\;\|\mathbf{Y-D(h,p)S}\|^{2}_{F}+\gamma\|\mathbf{h}\|^{2}_{2} \tag{𝐏 0 mathbfP\_0}
-$$
-
-subject to
-
-$$
-(a)\;\;\|[\mathbf{S}]^{i}\|_{0}\leq K_{0},\quad i=1,\ldots,T
-$$
-
-$$
-(b)\;\;0\preceq\mathbf{D}_{i}\preceq d\mathbf{I},\quad i=1,\ldots,M
-$$
-
-$$
-(c)\;\;(d-\varepsilon)\mathbf{I}\preceq\sum_{i=1}^{M}\mathbf{D}_{i}\preceq(d+\varepsilon)\mathbf{I}
-$$
-
-$$
-(d)\;\;\mathbf{D}_{i}\;\text{defined as in \eqref{eq:dict_param}},\quad i=1,\ldots,M
-$$
-
-$$
-(e)\;\;\mathbf{p}\in\{0,1\}^{|\mathcal{C}|}
+\begin{align*}
+ & \hskip-22.76228pt\underset{\mathbf{h,S,p}}{\arg\min}\;\;\|\mathbf{Y-D(h,p)S}\|^{2}_{F}+\gamma\|\mathbf{h}\|^{2}_{2} \tag{𝐏 0 mathbfP\_0} \\
+ & \text{subject to} \\
+ & (a)\;\;\|[\mathbf{S}]^{i}\|_{0}\leq K_{0},\quad i=1,\ldots,T \\
+ & (b)\;\;0\preceq\mathbf{D}_{i}\preceq d\mathbf{I},\quad i=1,\ldots,M \\
+ & (c)\;\;(d-\varepsilon)\mathbf{I}\preceq\sum_{i=1}^{M}\mathbf{D}_{i}\preceq(d+\varepsilon)\mathbf{I} \\
+ & (d)\;\;\mathbf{D}_{i}\;\text{defined as in \eqref{eq:dict_param}},\quad i=1,\ldots,M \\
+ & (e)\;\;\mathbf{p}\in\{0,1\}^{|\mathcal{C}|}
+\end{align*}
 $$
 
 where constraint (a) imposes sparsity of the signal representation $\mathbf{S}$ limiting the number of non-zero elements of each column to a maximum value $K_{0}$; (b) and (c) impose topological spectral constraints to ensure proper frame bounds (see Lemma 1); (d) defines the parametrization of the topological dictionary structure; finally, (e) introduces discrete constraints on the binary indicator vector $\mathbf{p}$. The data fitting term in the objective of $\mathbf{h}$ is regularized through a weighted $\ell_{2}$ function, with $\gamma>0$ denoting the regularization parameter, aimed at penalizing large values of the filter coefficients, mitigating overfitting, and ensuring numerical stability.
@@ -272,21 +249,13 @@ Unfortunately, problem P 0 is non-convex and NP-hard, making it challenging to s
 Fixing the sparse signal representations, $\overline{\mathbf{S}}$, and the upper Laplacian parameters, $\overline{\mathbf{p}}$, problem $\mathbf{P}_{0}$ becomes:
 
 $$
-\hskip-22.76228pt\underset{\mathbf{h}}{\arg\min}\;\;\|\mathbf{Y-D(h,\overline{p})\overline{S}}\|^{2}_{F}+\gamma\|\mathbf{h}\|^{2}_{2} \tag{𝐏 1 mathbfP\_1}
-$$
-
-subject to
-
-$$
-(b)\;\;0\preceq\mathbf{D}_{i}\preceq d\mathbf{I},\quad i=1,\ldots,M
-$$
-
-$$
-(c)\;\;(d-\varepsilon)\mathbf{I}\preceq\sum_{i=1}^{M}\mathbf{D}_{i}\preceq(d+\varepsilon)\mathbf{I}
-$$
-
-$$
-(d)\;\;\mathbf{D}_{i}\;\text{defined as in \eqref{eq:dict_param}},\quad i=1,\ldots,M
+\begin{align*}
+ & \hskip-22.76228pt\underset{\mathbf{h}}{\arg\min}\;\;\|\mathbf{Y-D(h,\overline{p})\overline{S}}\|^{2}_{F}+\gamma\|\mathbf{h}\|^{2}_{2} \tag{𝐏 1 mathbfP\_1} \\
+ & \text{subject to} \\
+ & (b)\;\;0\preceq\mathbf{D}_{i}\preceq d\mathbf{I},\quad i=1,\ldots,M \\
+ & (c)\;\;(d-\varepsilon)\mathbf{I}\preceq\sum_{i=1}^{M}\mathbf{D}_{i}\preceq(d+\varepsilon)\mathbf{I} \\
+ & (d)\;\;\mathbf{D}_{i}\;\text{defined as in \eqref{eq:dict_param}},\quad i=1,\ldots,M
+\end{align*}
 $$
 
 Problem $\mathbf{P}_{1}$ is a semidefinite program (SDP) that can be solved using standard convex optimization solvers [58]. However, it is well known that the solution of SDPs might become challenging even for problems with a moderate number of variables. Thus, in the following, we recast $\mathbf{P}_{1}$ as a quadratic program (QP).
@@ -296,27 +265,21 @@ Problem $\mathbf{P}_{1}$ is a semidefinite program (SDP) that can be solved usin
 Problem $\mathbf{P}_{1}$ can be reformulated as the QP:
 
 $$
-\hskip-22.76228pt\underset{\mathbf{h}}{\arg\min}\;\;\mathbf{h}^{T}\mathbf{Q}\mathbf{h}-\mathbf{r}^{T}\mathbf{h} \tag{𝐏 1 ′ mathbfP\_1\^{}prime}
-$$
-
-subject to
-
-$$
-0\leq\mathbf{I}_{M}\otimes\mathbf{F}\mathbf{h}\leq d
-$$
-
-$$
-(d-\varepsilon)\mathbf{1}\leq\mathbf{1}^{T}\otimes\mathbf{F}\mathbf{h}\leq(d+\varepsilon)\mathbf{1}
+\begin{align*}
+ & \hskip-22.76228pt\underset{\mathbf{h}}{\arg\min}\;\;\mathbf{h}^{T}\mathbf{Q}\mathbf{h}-\mathbf{r}^{T}\mathbf{h} \tag{𝐏 1 ′ mathbfP\_1\^{}prime} \\
+ & \text{subject to} \\
+ & 0\leq\mathbf{I}_{M}\otimes\mathbf{F}\mathbf{h}\leq d \\
+ & (d-\varepsilon)\mathbf{1}\leq\mathbf{1}^{T}\otimes\mathbf{F}\mathbf{h}\leq(d+\varepsilon)\mathbf{1}
+\end{align*}
 $$
 
 with the following identifications:
 
 $$
-\mathbf{Q} =\sum_{n=1}^{N}\sum_{m=1}^{T}\mathbf{v}_{mn}\mathbf{v}^{T}_{mn}+\gamma\mathbf{I}\;, \tag{22}
-$$
-
-$$
-\mathbf{r} =2\sum_{n=1}^{N}\sum_{m=1}^{T}[\mathbf{Y}]_{mn}\mathbf{v}_{mn}\;, \tag{23}
+\begin{align*}
+\mathbf{Q} & =\sum_{n=1}^{N}\sum_{m=1}^{T}\mathbf{v}_{mn}\mathbf{v}^{T}_{mn}+\gamma\mathbf{I}\;, \tag{22} \\
+\mathbf{r} & =2\sum_{n=1}^{N}\sum_{m=1}^{T}[\mathbf{Y}]_{mn}\mathbf{v}_{mn}\;, \tag{23}
+\end{align*}
 $$
 
 where each vector $\mathbf{v}_{mn}\in\mathbb{R}^{(2J+1)M}$ is given by
@@ -328,37 +291,29 @@ $$
 where
 
 $$
-\mathbf{v}_{i,mn}=\left[[\mathbf{I}]_{m}[\overline{\mathbf{S}}_{i}]^{n}\,(\mathbf{v}_{{i,mn}}^{(u)})^{T}\,(\mathbf{v}_{{i,mn}}^{(d)})^{T}\right]^{T}\in\mathbb{R}^{J} \tag{25}
-$$
-
-$$
-\mathbf{v}_{{i,mn}}^{(u)}=\left[[\mathbf{L}_{k}^{(u)}(\overline{\mathbf{p}})]_{m}[\overline{\mathbf{S}}_{i}]^{n}\,\ldots\,[(\mathbf{L}_{k}^{(u)}(\overline{\mathbf{p}}))^{J}]_{m}[\overline{\mathbf{S}}_{i}]^{n}\right]^{T}\in\mathbb{R}^{J}
-$$
-
-$$
-\mathbf{v}_{{i,mn}}^{(d)}=\left[[\mathbf{L}_{k}^{(d)}]_{m}[\overline{\mathbf{S}}_{i}]^{n}\,\ldots\,[(\mathbf{L}_{k}^{(d)})^{J}]_{m}[\overline{\mathbf{S}}_{i}]^{n}\right]^{T}\in\mathbb{R}^{2J+1}
+\begin{align*}
+ & \mathbf{v}_{i,mn}=\left[[\mathbf{I}]_{m}[\overline{\mathbf{S}}_{i}]^{n}\,(\mathbf{v}_{{i,mn}}^{(u)})^{T}\,(\mathbf{v}_{{i,mn}}^{(d)})^{T}\right]^{T}\in\mathbb{R}^{J} \tag{25} \\
+ & \mathbf{v}_{{i,mn}}^{(u)}=\left[[\mathbf{L}_{k}^{(u)}(\overline{\mathbf{p}})]_{m}[\overline{\mathbf{S}}_{i}]^{n}\,\ldots\,[(\mathbf{L}_{k}^{(u)}(\overline{\mathbf{p}}))^{J}]_{m}[\overline{\mathbf{S}}_{i}]^{n}\right]^{T}\in\mathbb{R}^{J} \\
+ & \mathbf{v}_{{i,mn}}^{(d)}=\left[[\mathbf{L}_{k}^{(d)}]_{m}[\overline{\mathbf{S}}_{i}]^{n}\,\ldots\,[(\mathbf{L}_{k}^{(d)})^{J}]_{m}[\overline{\mathbf{S}}_{i}]^{n}\right]^{T}\in\mathbb{R}^{2J+1}
+\end{align*}
 $$
 
 with $\overline{\mathbf{S}}_{i}\in\mathbb{R}^{N\times T}$ denoting the set of rows of $\overline{\mathbf{S}}$ corresponding to the atoms in the $i$-th sub-dictionary $\mathbf{D}_{i}$. Finally, matrix $\mathbf{F}$ for the spectral constraints in $\mathbf{P}_{1}^{\prime}$ reads as:
 
 $$
-\mathbf{F} =\left[\mathbf{1};\mathbf{F}^{(u)};\mathbf{F}^{(d)}\right]\in\mathbb{R}^{M\times(2J+1)}\;, \tag{26}
-$$
-
-$$
-\mathbf{F}^{(u)} =\begin{bmatrix}\lambda_{1}^{(u)}&(\lambda_{1}^{(u)})^{2}&\ldots&(\lambda_{1}^{(u)})^{J}\\
+\begin{align*}
+\mathbf{F} & =\left[\mathbf{1};\mathbf{F}^{(u)};\mathbf{F}^{(d)}\right]\in\mathbb{R}^{M\times(2J+1)}\;, \tag{26} \\
+\mathbf{F}^{(u)} & =\begin{bmatrix}\lambda_{1}^{(u)}&(\lambda_{1}^{(u)})^{2}&\ldots&(\lambda_{1}^{(u)})^{J}\\
 \lambda_{2}^{(u)}&(\lambda_{2}^{(u)})^{2}&\ldots&(\lambda_{2}^{(u)})^{J}\\
 \vdots&\vdots&\ddots&\vdots\\
 \lambda_{N}^{(u)}&(\lambda_{N}^{(u)})^{2}&\ldots&(\lambda_{N}^{(u)})^{J}\\
-\end{bmatrix}, \tag{27}
-$$
-
-$$
-\mathbf{F}^{(d)} =\begin{bmatrix}\lambda_{1}^{(d)}&(\lambda_{1}^{(d)})^{2}&\ldots&(\lambda_{1}^{(d)})^{J}\\
+\end{bmatrix}, \tag{27} \\
+\mathbf{F}^{(d)} & =\begin{bmatrix}\lambda_{1}^{(d)}&(\lambda_{1}^{(d)})^{2}&\ldots&(\lambda_{1}^{(d)})^{J}\\
 \lambda_{2}^{(d)}&(\lambda_{2}^{(d)})^{2}&\ldots&(\lambda_{2}^{(d)})^{J}\\
 \vdots&\vdots&\ddots&\vdots\\
 \lambda_{N}^{(d)}&(\lambda_{N}^{(d)})^{2}&\ldots&(\lambda_{N}^{(d)})^{J}\\
 \end{bmatrix}. \tag{28}
+\end{align*}
 $$
 
 where $\lambda_{l}^{(u)}=\lambda_{l}\,\mathbb{I}(\lambda_{l}\in\mathcal{F}^{(u)})$ and $\lambda_{l}^{(d)}=\lambda_{l}\,\mathbb{I}(\lambda_{l}\in\mathcal{F}^{(d)})$ for all $l=1,\ldots,N$.
@@ -370,13 +325,11 @@ Proof. See Appendix -A. ∎
 In this case, the sparse representation $\mathbf{S}$ is updated by solving problem P 0, while keeping the dictionary coefficients $\overline{\mathbf{h}}$ and the (upper) topological structure $\overline{\mathbf{p}}$ fixed. Specifically, letting $\overline{\mathbf{D}}=\mathbf{D}(\overline{\mathbf{h}},\overline{\mathbf{p}})$, we obtain:
 
 $$
-\hskip-22.76228pt\underset{\mathbf{S}}{\arg\min}\;\;\|\mathbf{Y-\overline{D}S}\|^{2}_{F} \tag{𝐏 2 mathbfP\_2}
-$$
-
-subject to
-
-$$
-(a)\;\|[\mathbf{S}]^{i}\|_{0}\leq K_{0},\quad i=1,\ldots,T
+\begin{align*}
+ & \hskip-22.76228pt\underset{\mathbf{S}}{\arg\min}\;\;\|\mathbf{Y-\overline{D}S}\|^{2}_{F} \tag{𝐏 2 mathbfP\_2} \\
+ & \text{subject to} \\
+ & (a)\;\|[\mathbf{S}]^{i}\|_{0}\leq K_{0},\quad i=1,\ldots,T
+\end{align*}
 $$
 
 P 2 is a sparse coding sub-problem that is typically used in compressive sensing to find the best $K_{0}$-sparse approximation of signals [26]. Despite being NP-hard, P 2 can be addressed efficiently using greedy algorithms, with Orthogonal Matching Pursuit (OMP) [59] being a widely adopted approach.
@@ -613,11 +566,10 @@ In this paragraph, we assess the reconstruction performance of our dictionary le
 We construct multiple second-order cell complexes to generate synthetic data. First, we build a graph with 40 vertices and 100 edges using the Erdős-Rényi model. From this graph, we probabilistically include 2-cells, defined by induced cycles, with a probability $q_{tr}$, restricting selection to triangular cycles for simplicity. Varying this probability produces different cell complexes that share the same 1-skeleton but differ in the number of triangles. For each resulting cell complex, we generate $10$ datasets, each containing $T=220$ edge signals with fixed sparsity, represented as $\mathbf{Y}=[\mathbf{y}_{1},\ldots,\mathbf{y}_{T}]\in\mathbf{R}^{N\times T}$, where $N=100$ is the number of edges, and the generating function is represented by a second-order Hodge Laplacian polynomial of the corresponding topology. We then divide each dataset into $T_{tr}=150$ training signals and $T_{te}=80$ test signals. Specifically, for each dataset, we generate the Hodge Laplacians and their powers, i.e., $\{(\mathbf{L}^{(d)}_{k})^{1},(\mathbf{L}^{(u)}_{k})^{1},\dots,(\mathbf{L}^{(d)}_{k})^{J},(\mathbf{L}^{(u)}_{k})^{J}\}$. Additionally, we store the corresponding maximum and minimum eigenvalues:
 
 $$
-\boldsymbol{\lambda}_{\max}^{(d)}=[\lambda_{\max}^{(d)}\dots(\lambda_{\max}^{(d)})^{J}]^{T},\;\;\boldsymbol{\lambda}_{\min}^{(d)}=[\lambda_{\min}^{(d)}\dots(\lambda_{\min}^{(d)})^{J}]^{T},
-$$
-
-$$
+\begin{align*}
+\boldsymbol{\lambda}_{\max}^{(d)}=[\lambda_{\max}^{(d)}\dots(\lambda_{\max}^{(d)})^{J}]^{T},\;\;\boldsymbol{\lambda}_{\min}^{(d)}=[\lambda_{\min}^{(d)}\dots(\lambda_{\min}^{(d)})^{J}]^{T}, \\
 \boldsymbol{\lambda}_{\max}^{(u)}=[\lambda_{\max}^{(u)}\dots(\lambda_{\max}^{(u)})^{J}]^{T},\;\;\boldsymbol{\lambda}_{\min}^{(u)}=[\lambda_{\min}^{(u)}\dots(\lambda_{\min}^{(u)})^{J}]^{T}.
+\end{align*}
 $$
 
 We randomly generate the parameters $\mathbf{h}^{(d)},\mathbf{h}^{(u)},h^{(id)}$ for $M$ different sub-dictionaries (cf. Sec. II), normalizing them by the corresponding maximum eigenvalue in $\Lambda_{\max}^{(d)}$ and $\Lambda_{\max}^{(u)}$, respectively. This completes the generation of the topological dictionaries $\mathbf{D}(\mathbf{h},\mathbf{t})$. Now, we randomly generate also the sparse representation $\mathbf{S}$, with each column $[\mathbf{S}]^{i}$ presenting a fixed number of non-zero entries. Finally, we get the topological signals by applying the model as $\mathbf{Y}=\mathbf{D}(\mathbf{h},\mathbf{t})\mathbf{S}$.
@@ -625,11 +577,10 @@ We randomly generate the parameters $\mathbf{h}^{(d)},\mathbf{h}^{(u)},h^{(id)}$
 To solve problem P 0 from the given dictionary structure and the data $\mathbf{Y}$, we set the control parameters $d$ and $\varepsilon$ as follows. Letting $\mathbf{H}^{(d)}=[\mathbf{h}^{(d)}_{1},\dots,\mathbf{h}^{(d)}_{M}]\in\mathbb{R}^{M\times J}$, $\mathbf{H}^{(u)}=[\mathbf{h}^{(u)}_{1},\dots,\mathbf{h}^{(u)}_{M}]\in\mathbb{R}^{M\times J}$, and $\mathbf{h}^{id}=[h^{(id)}_{1}\dots h^{(id)}_{M}]\in\mathbb{R}^{M}$, we introduce the vectors:
 
 $$
-\mathbf{g_{\max}} =\mathbf{H}^{(d)}\boldsymbol{\lambda}_{\max}^{(d)}+\mathbf{H}^{(u)}\boldsymbol{\lambda}_{\max}^{(u)}+\mathbf{h}^{id}
-$$
-
-$$
-\mathbf{g_{\min}} =\mathbf{H}^{(d)},\boldsymbol{\lambda}_{\min}^{(d)}+\mathbf{H}^{(u)}\boldsymbol{\lambda}_{\min}^{(u)}+\mathbf{h}^{id},
+\begin{align*}
+\mathbf{g_{\max}} & =\mathbf{H}^{(d)}\boldsymbol{\lambda}_{\max}^{(d)}+\mathbf{H}^{(u)}\boldsymbol{\lambda}_{\max}^{(u)}+\mathbf{h}^{id} \\
+\mathbf{g_{\min}} & =\mathbf{H}^{(d)},\boldsymbol{\lambda}_{\min}^{(d)}+\mathbf{H}^{(u)}\boldsymbol{\lambda}_{\min}^{(u)}+\mathbf{h}^{id},
+\end{align*}
 $$
 
 and set $d$ as the maximum entry value of $\mathbf{g_{\max}}$; whereas, $\varepsilon$ is defined as $\varepsilon=\min\{\Delta_{\min},\Delta_{\max}\}$, where:
@@ -695,35 +646,16 @@ In this paper, we introduced a topological dictionary learning framework that ex
 The objective function of $\mathbf{P}_{1}$ can be recast as
 
 $$
-f(\mathbf{h}) =\|\mathbf{Y-D(h,\overline{p})\overline{S}}\|^{2}_{F}+\gamma\|\mathbf{h}\|^{2}_{2}
-$$
-
-$$
-\hskip-11.38092pt=\sum_{n=1}^{N}\sum_{m=1}^{T}[\mathbf{Y-D\overline{S}}]^{2}_{mn}+\gamma\|\mathbf{h}\|^{2}_{2}
-$$
-
-$$
-\hskip-11.38092pt\overset{(a)}{=}\sum_{n=1}^{N}\sum_{m=1}^{T}\Bigg([\mathbf{Y}]_{mn}-\sum_{i=1}^{M}h_{i}^{(id)}\left[\mathbf{I}\overline{\mathbf{S}}_{i}\right]_{mn}
-$$
-
-$$
-\quad\>+\sum_{i=1}^{M}\sum_{j=1}^{J}h^{(u)}_{ij}\left[(\mathbf{L}^{(u)}_{k})^{j}\overline{\mathbf{S}}_{i}\right]_{mn}
-$$
-
-$$
-\quad\>+\sum_{i=1}^{M}\sum_{j=1}^{J}h^{(d)}_{ij}\left[(\mathbf{L}^{(d)}_{k})^{j}\overline{\mathbf{S}}_{i}\right]_{mn}\Bigg)^{2}+\gamma\|\mathbf{h}\|^{2}_{2}
-$$
-
-$$
-\hskip-11.38092pt\overset{(b)}{=}\sum_{n=1}^{N}\sum_{m=1}^{T}([\mathbf{Y}]_{mn}-\mathbf{v}^{T}_{mn}\mathbf{h})^{2}+\gamma\mathbf{h}^{T}\mathbf{h}
-$$
-
-$$
-\hskip-11.38092pt=\|\mathbf{Y}\|^{2}_{F}-\underbrace{2\sum_{n=1}^{N}\sum_{m=1}^{T}[\mathbf{Y}]_{mn}\mathbf{v}^{T}_{mn}}_{\mathbf{r}}\mathbf{h}\>+
-$$
-
-$$
-\quad+\mathbf{h}^{T}\underbrace{\left(\sum_{n=1}^{N}\sum_{m=1}^{T}\mathbf{v}_{mn}\mathbf{v}^{T}_{mn}+\gamma\mathbf{I}\right)}_{\mathbf{Q}}\mathbf{h},
+\begin{align*}
+f(\mathbf{h}) & =\|\mathbf{Y-D(h,\overline{p})\overline{S}}\|^{2}_{F}+\gamma\|\mathbf{h}\|^{2}_{2} \\
+ & \hskip-11.38092pt=\sum_{n=1}^{N}\sum_{m=1}^{T}[\mathbf{Y-D\overline{S}}]^{2}_{mn}+\gamma\|\mathbf{h}\|^{2}_{2} \\
+ & \hskip-11.38092pt\overset{(a)}{=}\sum_{n=1}^{N}\sum_{m=1}^{T}\Bigg([\mathbf{Y}]_{mn}-\sum_{i=1}^{M}h_{i}^{(id)}\left[\mathbf{I}\overline{\mathbf{S}}_{i}\right]_{mn} \\
+ & \quad\>+\sum_{i=1}^{M}\sum_{j=1}^{J}h^{(u)}_{ij}\left[(\mathbf{L}^{(u)}_{k})^{j}\overline{\mathbf{S}}_{i}\right]_{mn} \\
+ & \quad\>+\sum_{i=1}^{M}\sum_{j=1}^{J}h^{(d)}_{ij}\left[(\mathbf{L}^{(d)}_{k})^{j}\overline{\mathbf{S}}_{i}\right]_{mn}\Bigg)^{2}+\gamma\|\mathbf{h}\|^{2}_{2} \\
+ & \hskip-11.38092pt\overset{(b)}{=}\sum_{n=1}^{N}\sum_{m=1}^{T}([\mathbf{Y}]_{mn}-\mathbf{v}^{T}_{mn}\mathbf{h})^{2}+\gamma\mathbf{h}^{T}\mathbf{h} \\
+ & \hskip-11.38092pt=\|\mathbf{Y}\|^{2}_{F}-\underbrace{2\sum_{n=1}^{N}\sum_{m=1}^{T}[\mathbf{Y}]_{mn}\mathbf{v}^{T}_{mn}}_{\mathbf{r}}\mathbf{h}\>+ \\
+ & \quad+\mathbf{h}^{T}\underbrace{\left(\sum_{n=1}^{N}\sum_{m=1}^{T}\mathbf{v}_{mn}\mathbf{v}^{T}_{mn}+\gamma\mathbf{I}\right)}_{\mathbf{Q}}\mathbf{h},
+\end{align*}
 $$
 
 where in $(a)$ we used (15), and in $(b)$ we exploited the definitions in (24)-(25). Clearly, $f(\mathbf{h})$ is a strongly convex quadratic function with $\mathbf{Q}$ being positive definite.

@@ -36,6 +36,68 @@ def test_convert_math_inline_block_and_annotation_fallback() -> None:
     assert "$$\n\\mathcal{L} = \\sum_{i=1}^N (y_i - \\hat{y}_i)^2\n$$" in md
 
 
+def test_convert_equation_group_align_table_renders_one_aligned_block() -> None:
+    html = read_fixture("arxiv_equation_group_align.html")
+    md = convert(html).markdown
+
+    assert (
+        "$$\n\\begin{align*}\n"
+        r"\textup{Attn}_{p} & =\textup{SoftMax}(\boldsymbol{x}\boldsymbol{x}^{T}), \tag{4} \\"
+        "\n"
+        r"\boldsymbol{z} & =\textup{Proj}(\textup{Attn}_{p}\cdot\boldsymbol{v}), \tag{5}"
+        "\n\\end{align*}\n$$"
+    ) in md
+    assert md.count("$$") == 2
+    assert r"\displaystyle" not in md
+    assert "\n\n(4)" not in md
+    assert "\n\n(5)" not in md
+    assert "$\\textup{Attn}_{p}$" not in md
+
+
+def test_convert_align_group_keeps_unnumbered_rows_and_falls_back_on_prose() -> None:
+    def _row(lhs: str, rhs: str, eqno: str = "") -> str:
+        lhs_cell = f'<math alttext="{lhs}"></math>' if lhs else ""
+        eqno_cell = (
+            f'<td class="ltx_eqn_cell ltx_eqn_eqno"><span class="ltx_tag">{eqno}</span></td>'
+            if eqno
+            else ""
+        )
+        return (
+            '<tr class="ltx_equation ltx_eqn_row">'
+            '<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>'
+            f'<td class="ltx_td ltx_align_right ltx_eqn_cell">{lhs_cell}</td>'
+            f'<td class="ltx_td ltx_align_left ltx_eqn_cell">{rhs}</td>'
+            f'<td class="ltx_eqn_cell ltx_eqn_center_padright"></td>{eqno_cell}</tr>'
+        )
+
+    long_prose = "applies to every index that lies past the last nonzero term of the sequence"
+    split_rows = _row("g(t)", '<math alttext="\\displaystyle=\\sum_{k}c_{k}t^{k}"></math>') + _row(
+        "", '<math alttext="=\\sum_{k}c_{k}e^{k\\log t}"></math>', "(1)"
+    )
+    prose_rows = _row("h_{0}", '<math alttext="=1"></math>', "(2)") + _row(
+        "h_{n}", '<math alttext="=0"></math> ' + long_prose, "(3)"
+    )
+    html = f"""
+    <html><body><article class="ltx_document">
+      <table class="ltx_equationgroup ltx_eqn_align ltx_eqn_table">{split_rows}</table>
+      <table class="ltx_equationgroup ltx_eqn_align ltx_eqn_table">{prose_rows}</table>
+    </article></body></html>
+    """
+    md = convert(html).markdown
+
+    # Unnumbered first row stays untagged; the empty left column keeps the `=` aligned.
+    assert (
+        "$$\n\\begin{align*}\n"
+        "g(t) & =\\sum_{k}c_{k}t^{k} \\\\\n"
+        " & =\\sum_{k}c_{k}e^{k\\log t} \\tag{1}\n"
+        "\\end{align*}\n$$"
+    ) in md
+    # A row carrying long prose is not plain math, so the group falls back to one block per row.
+    assert md.count("\\begin{align*}") == 1
+    assert "$$\nh_{0} =1 \\tag{2}\n$$" in md
+    assert long_prose in md
+
+
 def test_convert_single_equation_tables_tags_edge_cases_and_regular_table() -> None:
     html = read_fixture("arxiv_single_equation_tables.html")
     md = convert(html).markdown

@@ -218,15 +218,11 @@ Observe that in $\mbox{${\mathcal{S}}$}^{2}$ it is possible that a single type-$
 To keep track of how time points in different schedules correspond, for any two phases (3 Our functions do not refer to the original schedule because the transformation is machine-dependent between ${\mathcal{S}}$ and $\mbox{${\mathcal{S}}$}^{1}$.) $i,j\in\{1,2,3\}$ we define the function $f^{i\to j}:\mathbb{R}_{\geq 0}\to\mathbb{R}_{\geq 0}$ to map any time in $\mbox{${\mathcal{S}}$}^{i}$ to a corresponding time in schedule $\mbox{${\mathcal{S}}$}^{j}$. So for $i,j\in\{1,2,3\}$ and some time $t$, the function $f^{i\to j}$ keeps the distance from the left endpoint of the ambient interval fixed, where we use $I_{0},I_{1},\dots$ for $\mbox{${\mathcal{S}}$}^{1},\mbox{${\mathcal{S}}$}^{2}$ and $I_{0}^{\prime},I_{1}^{\prime},\dots$ for $\mbox{${\mathcal{S}}$}^{3}$. It is sufficient to give a formal definition for consecutive phases; the other functions can be obtained by composition:
 
 $$
-f^{1\to 2} =f^{2\to 1}\text{ is the identity,}
-$$
-
-$$
-f^{2\to 3}(t) =l^{\prime}_{k}+(t-l_{k})\text{ where $k=\max\{k^{\prime}\mid l_{k^{\prime}}\leq t\}$,}
-$$
-
-$$
-f^{3\to 2}(t) =\inf\{t^{\prime}\mid f^{2\to 3}(t^{\prime})\geq t\}=\min\{l_{k}+(t-l^{\prime}_{k}),l_{k+1}\}\text{ where $k=\max\{k^{\prime}\mid l^{\prime}_{k^{\prime}}\leq t\}$.}
+\begin{align*}
+f^{1\to 2} & =f^{2\to 1}\text{ is the identity,} \\
+f^{2\to 3}(t) & =l^{\prime}_{k}+(t-l_{k})\text{ where $k=\max\{k^{\prime}\mid l_{k^{\prime}}\leq t\}$,} \\
+f^{3\to 2}(t) & =\inf\{t^{\prime}\mid f^{2\to 3}(t^{\prime})\geq t\}=\min\{l_{k}+(t-l^{\prime}_{k}),l_{k+1}\}\text{ where $k=\max\{k^{\prime}\mid l^{\prime}_{k^{\prime}}\leq t\}$.}
+\end{align*}
 $$
 
 Clearly, all of these functions are non-decreasing.
@@ -507,15 +503,11 @@ Observe that in $\mbox{${\mathcal{S}}$}^{2}$ it is possible that a single ahead 
 To keep track of how time points in different schedules correspond to each other, for any two phases $i$ and $j$, we define the function $f^{i\to j}:\mathbb{R}_{\geq 0}\to\mathbb{R}_{\geq 0}$ that maps any time in $\mbox{${\mathcal{S}}$}^{i}$ to a corresponding time point in $\mbox{${\mathcal{S}}$}^{j}$. In particular, for $i,j\in\{1,2,3\}$ and some time $t$, the function $f^{i\to j}$ keeps the distance from the left endpoint of the ambient interval fixed (where we use $I_{0},I_{1},\dots$ for $\mbox{${\mathcal{S}}$}^{1},\mbox{${\mathcal{S}}$}^{2}$ and $I_{0}^{\prime},I_{1}^{\prime},\dots$ for $\mbox{${\mathcal{S}}$}^{3}$). It is sufficient to give a formal definition for consecutive phases; the other functions can be obtained by composition:
 
 $$
-f^{1\to 2} =f^{2\to 1}\text{ is the identity,}
-$$
-
-$$
-f^{2\to 3}(t) =l^{\prime}_{k}+(t-l_{k})\text{ where $k=\max\{k^{\prime}\mid l_{k^{\prime}}\leq t\}$,}
-$$
-
-$$
-f^{3\to 2}(t) =\inf\{t^{\prime}\mid f^{2\to 3}(t^{\prime})\geq t\}=\min\{l_{k}+(t-l^{\prime}_{k}),l_{k+1}\}\text{ where $k=\max\{k^{\prime}\mid l^{\prime}_{k^{\prime}}\leq t\}$.}
+\begin{align*}
+f^{1\to 2} & =f^{2\to 1}\text{ is the identity,} \\
+f^{2\to 3}(t) & =l^{\prime}_{k}+(t-l_{k})\text{ where $k=\max\{k^{\prime}\mid l_{k^{\prime}}\leq t\}$,} \\
+f^{3\to 2}(t) & =\inf\{t^{\prime}\mid f^{2\to 3}(t^{\prime})\geq t\}=\min\{l_{k}+(t-l^{\prime}_{k}),l_{k+1}\}\text{ where $k=\max\{k^{\prime}\mid l^{\prime}_{k^{\prime}}\leq t\}$.}
+\end{align*}
 $$
 
 Clearly, all of these functions are non-decreasing. We now generalize Definition 4.4, such that it works in the next phases.
@@ -705,11 +697,10 @@ $$
 and
 
 $$
-Q_{n}^{\prime} =\{0\}\cup\left\{l_{k}^{\prime}\in[p_{n}^{\circ},p_{n-1}^{\circ})\,\middle|\,k\in\mathbb{N}_{0}\right\}
-$$
-
-$$
-\qquad\cup\left\{l_{k}^{\prime}+i\varepsilon p_{n}\,\middle|\,(k,i\in\mathbb{N}_{0})\wedge(l_{k}^{\prime}\geq p_{n-1}^{\circ})\wedge(l_{k}^{\prime}+i\varepsilon p_{n}<l_{k+1}^{\prime}-p_{j})\right\}\,.
+\begin{align*}
+Q_{n}^{\prime} & =\{0\}\cup\left\{l_{k}^{\prime}\in[p_{n}^{\circ},p_{n-1}^{\circ})\,\middle|\,k\in\mathbb{N}_{0}\right\} \\
+ & \qquad\cup\left\{l_{k}^{\prime}+i\varepsilon p_{n}\,\middle|\,(k,i\in\mathbb{N}_{0})\wedge(l_{k}^{\prime}\geq p_{n-1}^{\circ})\wedge(l_{k}^{\prime}+i\varepsilon p_{n}<l_{k+1}^{\prime}-p_{j})\right\}\,.
+\end{align*}
 $$
 
 We are now ready to define the sets $Q_{j}$ recursively. Let
@@ -752,11 +743,10 @@ $$
 Now, we argue how to get rid of assumption (2) which separates the size parameters of the different job types. Given an arbitrary instance with constantly many size parameters $p_{1}>\dots>p_{n}$, we define “size groups” $G_{1},\dots,G_{\gamma}$ as follows. The largest size group $G_{1}$ contains types with large sizes, namely the largest type $p_{1}$, and recursively all types of size $p_{\ell}$, for $\ell\in\{2,3,\dots\}$, as long as $p_{\ell}>{\varepsilon^{2}}p_{\ell-1}$. Suppose this process ends with putting type $p_{k}$ into $G_{1}$, so that $p_{k+1}\leq{\varepsilon^{2}}p_{k}$. Then we put type $p_{k+1}$ into the next largest size group $G_{2}$, and again fill $G_{2}$ recursively in the same fashion. This results in $\gamma\leq n$ many size groups $G_{1},\dots,G_{\gamma}$, so that the size parameters of any two jobs in consecutive groups are separated by a factor at least $\varepsilon^{-2}$. Note that $n=|G_{1}|+\dots+|G_{\gamma}|$. Also note that the size parameters of all types within a group are within a constant factor of each other, since we still assume the total number of different sizes is bounded by a constant. In particular, $\gamma=1$ is possible, in which case the size parameters of all $N$ jobs are within a factor $\varepsilon^{-2(n-1)}$. We will subsequently refer to the fact that the size parameters within groups are within a constant factor of each other, and that they are sufficiently separated across groups, as follows.
 
 $$
-\text{For any two types}\;j,j^{\prime}\in G_{h}, j<j^{\prime}: p_{j}\leq \ \varepsilon^{-2(|G_{h}|-1)}p_{j^{\prime}} \tag{3}
-$$
-
-$$
-\text{For any two types}\;j\in G_{h},j^{\prime}\in G_{h^{\prime}}, h<h^{\prime}: p_{j}\geq \ \varepsilon^{-2}p_{j^{\prime}} \tag{4}
+\begin{align*}
+\text{For any two types}\;j,j^{\prime}\in G_{h}, j<j^{\prime}: &  & p_{j}\leq & \ \varepsilon^{-2(|G_{h}|-1)}p_{j^{\prime}} \tag{3} \\
+\text{For any two types}\;j\in G_{h},j^{\prime}\in G_{h^{\prime}}, h<h^{\prime}: &  & p_{j}\geq & \ \varepsilon^{-2}p_{j^{\prime}} \tag{4}
+\end{align*}
 $$
 
 In the next section, we describe the dynamic program based on job types that are grouped as described above. The idea is that all jobs with types in group $G_{h}$, even though of possibly different sizes, are only allowed to be started at all time points which are feasible for the *smallest* jobs within $G_{h}$. In fact, it is important to realize that each job type $j\in\{1,\dots,n\}$ is still treated separately by the dynamic program. Denote by $p_{G_{h}}$ the smallest of the size parameters of all types in group $G_{h}$, for $h\in\{1,\dots,\gamma\}$. In particular, by (4), we have that $p_{G_{1}}\geq\varepsilon^{-2}p_{G_{2}}\geq\dots\geq\varepsilon^{-2(\gamma-1)}p_{G_{\gamma}}=\varepsilon^{-2(\gamma-1)}p_{n}$. I.e., the separation of sizes that we assumed in (2), holds for the size representatives. In addition to the notation $G_{h}$ for groups, we use $G(j)$ to denote the group that jobs of type $j$ belong to.
@@ -798,21 +788,19 @@ $$
 For all $h\in\{2,\dots,\gamma-1\}$, let
 
 $$
-Q_{G_{h}}^{\prime} =\left\{l_{k}^{\prime}\in[p_{G_{h}}^{\circ},p_{G_{h-1}}^{\circ})\,\middle|\,k\in\mathbb{N}_{0}\right\}
-$$
-
-$$
-\qquad\cup\left\{l_{k}^{\prime}+i\varepsilon p_{G_{h}}\,\middle|\,(k,i\in\mathbb{N}_{0})\wedge(l_{k}^{\prime}\geq p_{G_{h-1}}^{\circ})\wedge(l_{k}^{\prime}+i\varepsilon p_{G_{h}}<l_{k+1}^{\prime}-p^{\text{max}}_{G_{h}})\right\}\,,
+\begin{align*}
+Q_{G_{h}}^{\prime} & =\left\{l_{k}^{\prime}\in[p_{G_{h}}^{\circ},p_{G_{h-1}}^{\circ})\,\middle|\,k\in\mathbb{N}_{0}\right\} \\
+ & \qquad\cup\left\{l_{k}^{\prime}+i\varepsilon p_{G_{h}}\,\middle|\,(k,i\in\mathbb{N}_{0})\wedge(l_{k}^{\prime}\geq p_{G_{h-1}}^{\circ})\wedge(l_{k}^{\prime}+i\varepsilon p_{G_{h}}<l_{k+1}^{\prime}-p^{\text{max}}_{G_{h}})\right\}\,,
+\end{align*}
 $$
 
 and
 
 $$
-Q_{G_{\gamma}}^{\prime} =\{0\}\cup\left\{l_{k}^{\prime}\in[p_{G_{\gamma}}^{\circ},p_{G_{\gamma-1}}^{\circ})\,\middle|\,k\in\mathbb{N}_{0}\right\}
-$$
-
-$$
-\qquad\cup\left\{l_{k}^{\prime}+i\varepsilon p_{G_{\gamma}}\,\middle|\,(k,i\in\mathbb{N}_{0})\wedge(l_{k}^{\prime}\geq p_{G_{\gamma-1}}^{\circ})\wedge(l_{k}^{\prime}+i\varepsilon p_{G_{\gamma}}<l_{k+1}^{\prime}-p^{\text{max}}_{G_{\gamma}})\right\}\,.
+\begin{align*}
+Q_{G_{\gamma}}^{\prime} & =\{0\}\cup\left\{l_{k}^{\prime}\in[p_{G_{\gamma}}^{\circ},p_{G_{\gamma-1}}^{\circ})\,\middle|\,k\in\mathbb{N}_{0}\right\} \\
+ & \qquad\cup\left\{l_{k}^{\prime}+i\varepsilon p_{G_{\gamma}}\,\middle|\,(k,i\in\mathbb{N}_{0})\wedge(l_{k}^{\prime}\geq p_{G_{\gamma-1}}^{\circ})\wedge(l_{k}^{\prime}+i\varepsilon p_{G_{\gamma}}<l_{k+1}^{\prime}-p^{\text{max}}_{G_{\gamma}})\right\}\,.
+\end{align*}
 $$
 
 We again define the sets $Q_{G_{h}}$ recursively. Let
@@ -1145,27 +1133,14 @@ To show the claim, note from the definition that $S^{1}_{J}-S_{J}$ is non-decrea
 It remains to argue about the increase in start time. Consider an arbitrary job $J$. Let $j\in\{1,\dots,n\}$ be such that we have
 
 $$
-S_{J}^{1} =S_{J}+(1+\varepsilon)\varepsilon\sum_{j^{\prime}=j}^{n-1}(n-j^{\prime}+3)p_{j^{\prime}}\,.
-$$
-
-$$
-\text{Then, because the types are}\;\varepsilon^{2}\;\text{-separated,}
-$$
-
-$$
-S_{J}^{1} \leq S_{J}+(1+\varepsilon)\varepsilon\sum_{j^{\prime}=j}^{n-1}(n-j^{\prime}+3)\varepsilon^{2(j^{\prime}-j)}p_{j}
-$$
-
-$$
-\leq S_{J}+(n+2)(1+\varepsilon)\varepsilon\sum_{j^{\prime}=0}^{n-1-j}\varepsilon^{2j^{\prime}}p_{j}
-$$
-
-$$
-\leq S_{J}+(n+2)(1+\varepsilon)\varepsilon\frac{1-\varepsilon^{2(n-j)}}{1-\varepsilon^{2}}p_{j}
-$$
-
-$$
-\leq S_{J}+2(n+2)(1+\varepsilon)\varepsilon p_{j}\ \leq\ (1+2(n+2)(1+\varepsilon)\varepsilon)S_{J}\,.
+\begin{align*}
+S_{J}^{1} & =S_{J}+(1+\varepsilon)\varepsilon\sum_{j^{\prime}=j}^{n-1}(n-j^{\prime}+3)p_{j^{\prime}}\,. \\
+\text{Then, because the types are}\;\varepsilon^{2}\;\text{-separated,} \\
+S_{J}^{1} & \leq S_{J}+(1+\varepsilon)\varepsilon\sum_{j^{\prime}=j}^{n-1}(n-j^{\prime}+3)\varepsilon^{2(j^{\prime}-j)}p_{j} \\
+ & \leq S_{J}+(n+2)(1+\varepsilon)\varepsilon\sum_{j^{\prime}=0}^{n-1-j}\varepsilon^{2j^{\prime}}p_{j} \\
+ & \leq S_{J}+(n+2)(1+\varepsilon)\varepsilon\frac{1-\varepsilon^{2(n-j)}}{1-\varepsilon^{2}}p_{j} \\
+ & \leq S_{J}+2(n+2)(1+\varepsilon)\varepsilon p_{j}\ \leq\ (1+2(n+2)(1+\varepsilon)\varepsilon)S_{J}\,.
+\end{align*}
 $$
 
 The last inequality holds because $p_{j}\leq S_{J}$, and the second-to-last inequality holds for $\varepsilon\leq 1/\sqrt{2}$. ∎

@@ -379,6 +379,68 @@ def _render_equation_row(
     return _render_display_equation_blocks(row_tokens, prose_fallbacks, note_fallbacks, eqno_label)
 
 
+def _render_align_cell(cell: Tag, *, base_url: str | None, hooks: EquationHtmlHooks) -> str | None:
+    """LaTeX of one align column; None when the cell carries prose, notes or nested tables."""
+    tokens: list[tuple[Literal["math", "text", "punct"], str]] = []
+    prose_fallbacks: list[str] = []
+    note_fallbacks: list[str] = []
+    _append_equation_cell(
+        cell, tokens, prose_fallbacks, note_fallbacks, base_url=base_url, hooks=hooks
+    )
+    has_long_text = any(
+        kind == "text" and len(value) > _MAX_EQN_INLINE_PROSE_CHARS for kind, value in tokens
+    )
+    if prose_fallbacks or note_fallbacks or has_long_text:
+        return None
+    return _join_equation_tokens(tokens)
+
+
+def _render_align_row(tr: Tag, *, base_url: str | None, hooks: EquationHtmlHooks) -> str | None:
+    """One `col & col \\tag{n}` line of an align group; None if the row is not plain math."""
+    eqno_label: str | None = None
+    columns: list[str] = []
+    for cell in tr.children:
+        if not isinstance(cell, Tag) or (cell.name or "").lower() not in ("th", "td"):
+            continue
+        if _is_equation_number_cell(cell, hooks=hooks):
+            eqno_label = eqno_label or _extract_equation_tag(cell)
+            continue
+        if _is_empty_equation_pad_cell(cell, hooks=hooks, require_no_math=True):
+            continue
+        column = _render_align_cell(cell, base_url=base_url, hooks=hooks)
+        if column is None:
+            return None
+        columns.append(column)
+    if not any(columns):
+        return None
+    line = " & ".join(columns)
+    return _append_equation_tag(line, eqno_label) if eqno_label else line
+
+
+def _render_align_group(
+    table: Tag,
+    rows: list[Tag],
+    *,
+    base_url: str | None,
+    hooks: EquationHtmlHooks,
+) -> str | None:
+    """Keep a multi-row LaTeX align group as one aligned block instead of one block per row.
+
+    `align*` (not `align`) so renderers never auto-number rows; numbered rows keep `\\tag`.
+    Returns None to fall back to per-row rendering when any row is not plain math.
+    """
+    if len(rows) < 2 or "ltx_eqn_align" not in hooks.tag_classes(table):
+        return None
+    lines: list[str] = []
+    for tr in rows:
+        line = _render_align_row(tr, base_url=base_url, hooks=hooks)
+        if line is None:
+            return None
+        lines.append(line)
+    body = " \\\\\n".join(lines)
+    return f"$$\n\\begin{{align*}}\n{body}\n\\end{{align*}}\n$$"
+
+
 def render_equation_table(
     table: Tag,
     *,
@@ -388,6 +450,9 @@ def render_equation_table(
     rows = hooks.collect_table_rows(table)
     if not rows:
         return ""
+    aligned = _render_align_group(table, rows, base_url=base_url, hooks=hooks)
+    if aligned is not None:
+        return aligned
     blocks: list[str] = []
     for tr in rows:
         blocks.extend(_render_equation_row(tr, base_url=base_url, hooks=hooks))
