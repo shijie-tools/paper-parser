@@ -99,6 +99,7 @@ The output format is part of the public API: every change to it is recorded in `
 - Markdown has one header row. The first row is the header; a following row joins it when the row above groups columns under one label (a colspan) and the row holds labels: LaTeXML column headers, or no numbers. Joined labels read top-down: `HumanEval pass@1`.
 - Merged cells are expanded. A colspan's text fills its first column and leaves the others empty. A rowspan's text repeats in every body row it spans. Spans are capped at 100.
 - Short rows are padded with empty cells. A `|` in a cell is escaped as `\|`.
+- A number that LaTeX splits over two columns at its decimal point (`12` and `.5`, columns joined by `@{}`) is joined back into one cell, emphasis included: `**64.08**`.
 - Cells keep inline formatting and math.
 
 ### Images and captions

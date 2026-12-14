@@ -14,6 +14,9 @@ _MAX_TABLE_SPAN = 100
 
 # A table cell holding one number ("52.3", "-0.5", "12%"), emphasis markers aside.
 _NUMERIC_CELL_RE = re.compile(r"^[-+±−]?\d[\d.,]*%?$")
+# The two halves of a number a table splits on its decimal point to align it: "12" | ".5".
+_INTEGER_PART_RE = re.compile(r"^[-+±−]?\d+$")
+_FRACTION_PART_RE = re.compile(r"^[.,]\d")
 
 
 def _parse_span_attr(tag: Tag, attr: str) -> int:
@@ -56,13 +59,16 @@ _EQUATION_HOOKS = EquationHtmlHooks(
 
 class _TableSlot(NamedTuple):
     """One grid position: the text of the cell covering it, the row that cell starts in, whether
-    the position is a later column of that cell's colspan, and whether LaTeXML marked the cell a
-    column header."""
+    the position is a later column of that cell's colspan, whether LaTeXML marked the cell a
+    column header, and whether the cell has no padding on its left or right (a column joined to
+    its neighbour with no space between them, `@{}` in the LaTeX column spec)."""
 
     text: str
     origin_row: int
     spanned_column: bool
     column_header: bool
+    nopad_left: bool = False
+    nopad_right: bool = False
 
 
 def _table_grid(rows: list[Tag], *, base_url: str | None) -> list[list[_TableSlot | None]]:
@@ -85,7 +91,14 @@ def _table_grid(rows: list[Tag], *, base_url: str | None) -> list[list[_TableSlo
                 "|", r"\|"
             )
             classes = _tag_classes(cell)
-            slot = _TableSlot(raw_text, row_idx, False, "ltx_th_column" in classes)
+            slot = _TableSlot(
+                raw_text,
+                row_idx,
+                False,
+                "ltx_th_column" in classes,
+                "ltx_nopad_l" in classes,
+                "ltx_nopad_r" in classes,
+            )
             for dr in range(rowspan):
                 target_row = row_idx + dr
                 while len(grid) <= target_row:
@@ -97,6 +110,64 @@ def _table_grid(rows: list[Tag], *, base_url: str | None) -> list[list[_TableSlo
                     row_buf[col_idx + dc] = slot._replace(spanned_column=dc > 0)
             col_idx += colspan
     return grid
+
+
+def _is_split_number(left: str, right: str) -> bool:
+    return bool(
+        _INTEGER_PART_RE.match(left.strip("* ")) and _FRACTION_PART_RE.match(right.lstrip("* "))
+    )
+
+
+def _split_number_boundaries(grid: list[list[_TableSlot | None]], max_cols: int) -> set[int]:
+    """Columns c whose boundary with c + 1 splits numbers on their decimal point ("12" | ".5").
+
+    LaTeX tables align decimals with two columns joined by `@{}`; LaTeXML keeps them apart, the
+    cells either side unpadded. A boundary counts when every row either spans it or meets there
+    unpadded, and some row splits a number at it.
+    """
+    boundaries: set[int] = set()
+    for col in range(max_cols - 1):
+        splits_number = False
+        for row in grid:
+            left = row[col] if col < len(row) else None
+            right = row[col + 1] if col + 1 < len(row) else None
+            if left is None or right is None:
+                break
+            if right.spanned_column:
+                continue
+            if not (left.nopad_right and right.nopad_left):
+                break
+            splits_number = splits_number or _is_split_number(left.text, right.text)
+        else:
+            if splits_number:
+                boundaries.add(col)
+    return boundaries
+
+
+def _join_parts(left: str, right: str) -> str:
+    """Join the halves of a split number; emphasis on both stays one span: "**64.08**"."""
+    for marker in ("**", "*"):
+        same = left.endswith(marker) and right.startswith(marker)
+        if same and not (left.endswith(marker + "*") or right.startswith(marker + "*")):
+            return left[: -len(marker)] + right[len(marker) :]
+    return left + right
+
+
+def _join_split_numbers(
+    grid: list[list[_TableSlot | None]], boundaries: set[int]
+) -> list[list[_TableSlot | None]]:
+    joined: list[list[_TableSlot | None]] = []
+    for row in grid:
+        out: list[_TableSlot | None] = []
+        for col, slot in enumerate(row):
+            prev = out[-1] if out else None
+            if col - 1 not in boundaries or slot is None or prev is None:
+                out.append(slot)
+            elif not slot.spanned_column:
+                out[-1] = prev._replace(text=_join_parts(prev.text, slot.text))
+            # A cell spanning the boundary is already in the column before it.
+        joined.append(out)
+    return joined
 
 
 def _header_row_count(grid: list[list[_TableSlot | None]]) -> int:
@@ -157,6 +228,10 @@ def _render_table(table: Tag, *, base_url: str | None = None) -> str:
     max_cols = max((len(row) for row in grid), default=0)
     if max_cols == 0:
         return ""
+    boundaries = _split_number_boundaries(grid, max_cols)
+    if boundaries:
+        grid = _join_split_numbers(grid, boundaries)
+        max_cols -= len(boundaries)
 
     header_count = _header_row_count(grid)
     body_rows: list[list[str]] = []

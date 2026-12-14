@@ -40,7 +40,7 @@ Notes:
 
 ## Not shown by any case
 
-- A number split over two table columns at its decimal point (an `ltx_nopad_r` cell `12` next to an `ltx_nopad_l` cell `.5`). `ltx_nopad` cells occur in 2405.11943v2 and 2505.23833v1, but none of them splits a number.
+- A number split over two table columns at its decimal point (an `ltx_nopad_r` cell `12` next to an `ltx_nopad_l` cell `.5`), so the rule that joins such numbers changes no snapshot. It was seen in arXiv 2205.07459v1, whose license forbids committing it. `ltx_nopad` cells occur in 2405.11943v2 and 2505.23833v1, but none of them splits a number.
 - LaTeXML's page header (`ltx_page_header`).
 - `<b>`, `<i>` and `<strong>` in the converted content. arXiv's page footer has `<strong>`, but it lies outside the article.
 - A C++ listing: the listings are Python, OCaml and pseudo-code.

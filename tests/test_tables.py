@@ -90,6 +90,34 @@ def test_convert_merges_grouped_header_rows_and_repeats_row_labels() -> None:
     ) in md
 
 
+def test_convert_joins_numbers_split_on_the_decimal_point() -> None:
+    # LaTeX aligns decimals with two columns joined by @{}: LaTeXML leaves "41" | ".26", the cells
+    # unpadded where they meet. Unpadded neighbours that are not split numbers stay apart.
+    html = """
+    <html><body><article class="ltx_document">
+      <table class="ltx_tabular"><tbody>
+        <tr><td>Model</td><td colspan="2">Score</td><td>Name</td><td>Tag</td></tr>
+        <tr><td>Run A</td><td class="ltx_td ltx_nopad_r">41</td><td class="ltx_td ltx_nopad_l"
+          >.26*</td><td class="ltx_nopad_r">abc</td><td class="ltx_nopad_l">def</td></tr>
+        <tr><td>Run B</td><td class="ltx_nopad_r"><span class="ltx_text ltx_font_bold">57</span
+          ></td><td class="ltx_nopad_l"><span class="ltx_text ltx_font_bold">.13</span></td><td
+          class="ltx_nopad_r">x</td><td class="ltx_nopad_l">y</td></tr>
+        <tr><td>Run C</td><td colspan="2">-</td><td class="ltx_nopad_r">p</td><td
+          class="ltx_nopad_l">q</td></tr>
+      </tbody></table>
+    </article></body></html>
+    """
+    md = convert(html).markdown
+
+    assert (
+        "| Model | Score | Name | Tag |\n"
+        "| --- | --- | --- | --- |\n"
+        "| Run A | 41.26* | abc | def |\n"
+        "| Run B | **57.13** | x | y |\n"
+        "| Run C | - | p | q |"
+    ) in md
+
+
 def test_convert_clamps_pathological_colspan_and_rowspan() -> None:
     html = """
     <html><body><article class="ltx_document">
