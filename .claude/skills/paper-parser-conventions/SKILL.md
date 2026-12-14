@@ -64,8 +64,14 @@ The converter is planned as private modules that import one way: `_dom.py` (clas
 - Fall back to `https://ar5iv.labs.arxiv.org/html/<id>` only when arxiv.org answers 404 and the id has no version. ar5iv ignores the version in its URL (every version, even a nonexistent one, gets the same page) and states none on the page, so it cannot answer for a particular version. ar5iv lacks a paper when it answers 404, redirects away from its `/html/` path, or shows its "No content available" page.
 - Never fall back to PDF. When neither site has the paper, raise `ArxivHtmlNotFound` naming the id and every URL tried. Any other failure (timeout, network error, another HTTP status, an undecodable body) raises `ArxivError` naming the URL, chained to the cause, and does not fall back.
 - Convert with `base_url` set to the final URL of the page actually fetched, so relative image links resolve.
-- Set a timeout on every request and send `User-Agent: paper-parser/<version>`. No retries, no rate limiting; callers that fetch many papers space out their own requests.
-- All network access goes through one private function, `_fetch`. Tests patch it with a fake that records its calls, and test `_fetch` itself by patching `urllib.request.urlopen`; no test ever reaches the network.
+- The request to arxiv.org must end under `https://arxiv.org/html/`. Live arxiv.org/html never redirects (it answers 200, or 404 for a missing paper or version), so ending anywhere else is an `ArxivError`, not "not found".
+- Send `User-Agent: paper-parser/<version>` on every hop. No retries, no rate limiting; callers that fetch many papers space out their own requests.
+- Every download is limited, so ids can come from untrusted input; each limit is finite and > 0, the two time limits at most one day (else `ValueError` before any request), and none can be switched off:
+  - `timeout` bounds each socket operation;
+  - `total_timeout` is one deadline from `monotonic` for the whole call: checked before each hop and after every body read, the one that finds the end included, and each hop opens with `min(timeout, time left)`. It is not a hard bound: headers and chunked framing are read inside `http.client`, a limit the README states;
+  - `max_bytes` bounds one body: refused on a larger `Content-Length` before reading, else counted while reading with `read1` (never `read(n)`, which waits for n bytes); a body shorter than its `Content-Length` is an error;
+  - redirects are followed hop by hop in `_fetch`, only to `https://arxiv.org` or `https://ar5iv.labs.arxiv.org` on port 443 without user info, at most 5 per request.
+- All network access goes through `_fetch`, and every socket through one single-hop function, `_open`, whose opener follows no redirects. Tests patch `_fetch` with a fake that records its calls; they test `_fetch` itself by patching `_open` with a fake that answers each hop with a real `http.client.HTTPResponse` parsed from fake bytes, and replace the clock by patching `_arxiv.monotonic`. No test reaches the network or sleeps.
 
 ## The svg extra
 

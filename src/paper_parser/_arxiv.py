@@ -4,12 +4,17 @@ This is the only module that uses the network. Converter modules never import it
 """
 
 import http.client
+import math
 import re
 import urllib.error
 import urllib.request
 from collections.abc import Mapping
 from dataclasses import dataclass
+from email.message import Message
 from importlib.metadata import version
+from time import monotonic
+from typing import IO
+from urllib.parse import urljoin, urlsplit
 
 from paper_parser._convert import convert
 from paper_parser._svg import require_svg_extra
@@ -18,6 +23,17 @@ _ARXIV_HTML = "https://arxiv.org/html/"
 _AR5IV_HTML = "https://ar5iv.labs.arxiv.org/html/"
 # Names the library and its version only: nothing about the caller or the machine.
 _HEADERS = {"User-Agent": f"paper-parser/{version('paper-parser')}"}
+
+# Redirects are followed only to these hosts, over https on the default port. The live sites need
+# at most one hop: ar5iv sends a paper it lacks to the abs page on arxiv.org.
+_REDIRECT_HOSTS = frozenset({"arxiv.org", "ar5iv.labs.arxiv.org"})
+_REDIRECT_CODES = frozenset({301, 302, 303, 307, 308})
+_MAX_REDIRECTS = 5
+# The most a body read asks for at once; `read1` may hand back less.
+_READ_BYTES = 65_536
+# The most `timeout` and `total_timeout` may be: one day. A socket refuses a timeout that does not
+# fit its C type (OverflowError above about 2.1e9 s on Windows), and a longer limit is no limit.
+_MAX_SECONDS = 86_400
 
 # New-style ids only, exactly as given: `2305.18290` or `2305.18290v3`. ASCII digits only, since
 # the id goes into a URL; a version is a positive number without a leading zero.
@@ -67,32 +83,151 @@ class _Page:
     html: str
 
 
-def _fetch(url: str, timeout: float) -> _Page | None:
-    """Fetch one https page; None when it answers 404, `ArxivError` on any other failure."""
-    # S310 warns that urlopen also opens file: and other schemes. Every URL here is one of the two
-    # https constants above followed by a validated id.
-    request = urllib.request.Request(url, headers=_HEADERS)  # noqa: S310  # see above
+@dataclass(frozen=True)
+class _Limits:
+    """The limits of one `convert_arxiv` call; `deadline` is on the `monotonic` clock."""
+
+    timeout: float
+    total_timeout: float
+    max_bytes: int
+    deadline: float
+
+
+class _NoRedirects(urllib.request.HTTPRedirectHandler):
+    """Hands every redirect back unfollowed, as an `HTTPError` carrying its headers.
+
+    `_fetch` checks each target itself. The stock handler would follow any http(s) target, and
+    parses `Location` before deciding, so a malformed one raises ValueError out of urllib.
+    """
+
+    def http_error_302(
+        self,
+        req: urllib.request.Request,
+        fp: IO[bytes],
+        code: int,
+        msg: str,
+        headers: http.client.HTTPMessage,
+    ) -> None:
+        return None
+
+    http_error_301 = http_error_303 = http_error_307 = http_error_308 = http_error_302
+
+
+_OPENER = urllib.request.build_opener(_NoRedirects())
+
+
+def _open(request: urllib.request.Request, timeout: float) -> http.client.HTTPResponse:
+    """Open one hop of a request, without following redirects.
+
+    The only place a socket is opened. A non-2xx answer, a redirect included, raises `HTTPError`.
+    """
+    reply: http.client.HTTPResponse = _OPENER.open(request, timeout=timeout)
+    return reply
+
+
+def _time_left(url: str, limits: _Limits, doing: str) -> float:
+    """Seconds left before the deadline; when none are, `ArxivError` saying what was cut short."""
+    remaining = limits.deadline - monotonic()
+    if remaining <= 0:
+        raise ArxivError(
+            f"Fetching {url} failed: total_timeout={limits.total_timeout} s used up {doing}"
+        )
+    return remaining
+
+
+def _redirect_target(url: str, hop_url: str, headers: Message) -> str:
+    """The URL a redirect from `hop_url` points to, if it is allowed; else `ArxivError`."""
+    location = headers.get("Location")
+    if location is None:
+        raise ArxivError(f"Fetching {url} failed: {hop_url} redirected without a Location header")
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as reply:  # noqa: S310  # see above
-            final_url = reply.geturl()
-            charset = reply.headers.get_content_charset("utf-8")
-            body = reply.read()
-    except urllib.error.HTTPError as error:
-        error.close()
-        # arxiv.org answers 404 "No document for '2305.18290v9'" or "No article for ...", ar5iv
-        # 404 "404 - No such document!".
-        if error.code == 404:
-            return None
-        raise ArxivError(f"Fetching {url} failed: {error}") from error
-    # OSError covers URLError, timeouts and dropped connections; HTTPException covers a
-    # malformed or truncated HTTP response.
-    except (OSError, http.client.HTTPException) as error:
-        raise ArxivError(f"Fetching {url} failed: {error}") from error
-    try:
-        html = body.decode(charset)
-    except (UnicodeDecodeError, LookupError) as error:
-        raise ArxivError(f"Fetching {url} failed: cannot decode as {charset}: {error}") from error
-    return _Page(url=final_url, html=html)
+        target = urljoin(hop_url, location)
+        parts = urlsplit(target)
+        port = parts.port
+    except ValueError as error:
+        raise ArxivError(
+            f"Fetching {url} failed: cannot parse redirect Location {location!r}: {error}"
+        ) from error
+    # A non-ASCII target would fail inside http.client with UnicodeEncodeError.
+    allowed = (
+        target.isascii()
+        and parts.scheme == "https"
+        and parts.hostname in _REDIRECT_HOSTS
+        and "@" not in parts.netloc
+        and port in (None, 443)
+    )
+    if not allowed:
+        raise ArxivError(f"Fetching {url} failed: refused redirect to {target}")
+    return target
+
+
+def _read_body(url: str, hop_url: str, reply: http.client.HTTPResponse, limits: _Limits) -> bytes:
+    """Read the body within `max_bytes` and the deadline; `ArxivError` when either is broken."""
+    # http.client's view of Content-Length: None when absent, invalid or the body is chunked.
+    declared = reply.length
+    if declared is not None and declared > limits.max_bytes:
+        raise ArxivError(
+            f"Fetching {url} failed: Content-Length {declared} is over max_bytes={limits.max_bytes}"
+        )
+    chunks: list[bytes] = []
+    received = 0
+    # `read1`, not `read(n)`: `read(n)` waits until it has n bytes, so a trickling body would never
+    # hand control back for the checks below.
+    while True:
+        chunk = reply.read1(_READ_BYTES)
+        # Checked after the read that finds the end too: the end of a chunked body (its last-chunk
+        # line and trailer) can arrive long after its data, and a late body is not returned.
+        _time_left(url, limits, f"while reading {hop_url}")
+        if not chunk:
+            break
+        received += len(chunk)
+        if received > limits.max_bytes:
+            raise ArxivError(f"Fetching {url} failed: body is over max_bytes={limits.max_bytes}")
+        chunks.append(chunk)
+    # Unlike `read()`, `read1` does not raise IncompleteRead when the connection ends early.
+    if declared is not None and received < declared:
+        raise ArxivError(f"Fetching {url} failed: body truncated at {received} of {declared} bytes")
+    return b"".join(chunks)
+
+
+def _fetch(url: str, limits: _Limits) -> _Page | None:
+    """Fetch one https page, following allowed redirects.
+
+    None when a hop answers 404; `ArxivError` on any other failure.
+    """
+    hop_url = url
+    for _ in range(_MAX_REDIRECTS + 1):
+        timeout = min(limits.timeout, _time_left(url, limits, f"before requesting {hop_url}"))
+        # S310 warns that urlopen also opens file: and other schemes. The first URL is one of the
+        # two https constants above followed by a validated id; every later one passed
+        # `_redirect_target`.
+        request = urllib.request.Request(hop_url, headers=_HEADERS)  # noqa: S310  # see above
+        try:
+            with _open(request, timeout) as reply:
+                charset = reply.headers.get_content_charset("utf-8")
+                body = _read_body(url, hop_url, reply, limits)
+        except urllib.error.HTTPError as error:
+            error.close()
+            if error.code in _REDIRECT_CODES:
+                hop_url = _redirect_target(url, hop_url, error.headers)
+                continue
+            # arxiv.org answers 404 "No document for '2305.18290v9'" or "No article for ...",
+            # ar5iv 404 "404 - No such document!".
+            if error.code == 404:
+                return None
+            raise ArxivError(f"Fetching {url} failed: {error}") from error
+        # OSError covers URLError, timeouts and dropped connections; HTTPException covers a
+        # malformed response or a broken chunked body.
+        except (OSError, http.client.HTTPException) as error:
+            raise ArxivError(f"Fetching {url} failed: {error}") from error
+        try:
+            html = body.decode(charset)
+        except (UnicodeDecodeError, LookupError) as error:
+            raise ArxivError(
+                f"Fetching {url} failed: cannot decode as {charset}: {error}"
+            ) from error
+        return _Page(url=hop_url, html=html)
+    raise ArxivError(f"Fetching {url} failed: more than {_MAX_REDIRECTS} redirects")
 
 
 def _stamped_id(html: str, base: str) -> str | None:
@@ -109,11 +244,17 @@ def _is_ar5iv_paper(page: _Page) -> bool:
     return page.url.startswith(_AR5IV_HTML) and _AR5IV_NO_CONTENT_MARKER not in page.html
 
 
-def _find_page(paper: str, base: str, versioned: bool, timeout: float) -> tuple[_Page, str]:
+def _find_page(paper: str, base: str, versioned: bool, limits: _Limits) -> tuple[_Page, str]:
     """Fetch the paper's HTML page; return it with the id of the paper it shows."""
     arxiv_url = _ARXIV_HTML + paper
-    page = _fetch(arxiv_url, timeout)
+    page = _fetch(arxiv_url, limits)
     if page is not None:
+        # Live arxiv.org/html answers directly, without redirecting (10 probes): 200 for an id
+        # without a version, 404 "No HTML for '2611.00001'" for a paper without HTML, 404 "No
+        # document for '2305.18290v9'" for a missing version. Nothing shows that a redirect
+        # elsewhere means "no HTML", so it is an error, not "not found".
+        if not page.url.startswith(_ARXIV_HTML):
+            raise ArxivError(f"Fetching {arxiv_url} ended outside {_ARXIV_HTML}, at {page.url}")
         # Some real arxiv.org pages carry no stamp (arXiv 2503.23058v1); the id requested is then
         # the best statement of which paper this is.
         return page, _stamped_id(page.html, base) or paper
@@ -123,14 +264,27 @@ def _find_page(paper: str, base: str, versioned: bool, timeout: float) -> tuple[
         # for one particular version.
         raise ArxivHtmlNotFound(f"No HTML for arXiv {paper} at {arxiv_url}")
     ar5iv_url = _AR5IV_HTML + paper
-    page = _fetch(ar5iv_url, timeout)
+    page = _fetch(ar5iv_url, limits)
     if page is None or not _is_ar5iv_paper(page):
         raise ArxivHtmlNotFound(f"No HTML for arXiv {paper} at {arxiv_url} or {ar5iv_url}")
     return page, paper
 
 
+def _check_limit(name: str, value: float) -> None:
+    # The chained comparison refuses NaN too. Infinity is refused because no limit can be switched
+    # off, and a socket cannot take an infinite timeout.
+    if not 0 < value < math.inf:
+        raise ValueError(f"{name} must be a finite number > 0, got {value!r}")
+
+
 def convert_arxiv(
-    paper: str, *, render_svg: bool = False, figure_prefix: str = "", timeout: float = 30.0
+    paper: str,
+    *,
+    render_svg: bool = False,
+    figure_prefix: str = "",
+    timeout: float = 30.0,
+    total_timeout: float = 60.0,
+    max_bytes: int = 25_000_000,
 ) -> ArxivConversion:
     """Download one paper's HTML from arxiv.org/html, falling back to ar5iv, and convert it.
 
@@ -138,23 +292,34 @@ def convert_arxiv(
         paper: A new-style arXiv id, `2305.18290` or `2305.18290v3`, exactly as given.
         render_svg: As for `convert`.
         figure_prefix: As for `convert`.
-        timeout: Seconds to wait on each request.
+        timeout: Seconds to wait on each socket operation of a request.
+        total_timeout: Upper bound in seconds on all requests of the call, redirects included.
+        max_bytes: Upper bound on the size of one response body as received.
 
     Raises:
         InvalidArxivId: `paper` is not a new-style id; nothing is fetched.
+        ValueError: A limit is not a finite number > 0, or a time limit is over one day
+            (86400 s); nothing is fetched.
         ArxivHtmlNotFound: Neither site has HTML for the paper. A versioned id is only looked
             up on arxiv.org/html, since ar5iv cannot serve a particular version.
-        ArxivError: Any other failure: a timeout, a network error, another HTTP error, or a
-            body that cannot be decoded.
+        ArxivError: Any other failure: a timeout, `total_timeout` running out, a network error,
+            another HTTP error, a refused redirect or too many of them, a body over `max_bytes`
+            or truncated, or a body that cannot be decoded.
         ImportError: `render_svg=True` without PyMuPDF (the `paper-parser[svg]` extra); raised
             before anything is fetched.
     """
     match = _ARXIV_ID_RE.fullmatch(paper)
     if match is None:
         raise InvalidArxivId(f"Not a new-style arXiv id (2305.18290 or 2305.18290v3): {paper!r}")
+    for name, seconds in (("timeout", timeout), ("total_timeout", total_timeout)):
+        _check_limit(name, seconds)
+        if seconds > _MAX_SECONDS:
+            raise ValueError(f"{name} must be at most {_MAX_SECONDS} s, got {seconds!r}")
+    _check_limit("max_bytes", max_bytes)
     if render_svg:
         require_svg_extra()
-    page, arxiv_id = _find_page(paper, match["base"], match["version"] is not None, timeout)
+    limits = _Limits(timeout, total_timeout, max_bytes, deadline=monotonic() + total_timeout)
+    page, arxiv_id = _find_page(paper, match["base"], match["version"] is not None, limits)
     result = convert(
         page.html, base_url=page.url, render_svg=render_svg, figure_prefix=figure_prefix
     )

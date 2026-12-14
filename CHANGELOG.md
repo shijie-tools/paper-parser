@@ -4,9 +4,14 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- `convert_arxiv(..., total_timeout=60.0, max_bytes=25_000_000)`: `total_timeout` bounds the whole download (both requests and their redirects) with one deadline; `max_bytes` bounds the size of one response body. Both, like `timeout`, must be finite and greater than 0, and the two time limits at most 86 400 s (one day), else `ValueError` before any request.
+
 ### Changed
 
 - The package is licensed under the MIT License (`LICENSE`); it was marked proprietary before.
+- `convert_arxiv` now limits every download by default, and raises `ArxivError` where it used to carry on: a redirect to anything but `https://arxiv.org` or `https://ar5iv.labs.arxiv.org` on port 443, a redirect without a usable `Location`, more than 5 redirects for one request, a request to arxiv.org that ends outside `https://arxiv.org/html/`, a body over 25 MB (`max_bytes`) or shorter than its `Content-Length`, and a download still running after 60 s (`total_timeout`). Before, it followed any redirect urllib followed, read a body of any size and ran as long as each socket operation stayed under `timeout`. The documentation of `timeout` now says what it always did: it bounds each socket operation, not each request.
 
 ## [0.1.0] - 2026-12-14
 

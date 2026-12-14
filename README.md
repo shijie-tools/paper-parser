@@ -48,7 +48,7 @@ A frozen dataclass:
 - `markdown: str`: the Markdown described in "Output contract" below.
 - `figures: Mapping[str, bytes]`: the PNG bytes of each rasterised inline SVG figure, keyed by the filename its link uses. Empty unless `render_svg=True`.
 
-### `convert_arxiv(paper, *, render_svg=False, figure_prefix="", timeout=30.0) -> ArxivConversion`
+### `convert_arxiv(paper, *, render_svg=False, figure_prefix="", timeout=30.0, total_timeout=60.0, max_bytes=25_000_000) -> ArxivConversion`
 
 Downloads one paper's HTML by arXiv id and converts it with `convert`. This is the only part of the package that uses the network.
 
@@ -66,7 +66,11 @@ result.markdown
 | `paper` | | A new-style arXiv id, `2305.18290` or `2305.18290v3`, matched exactly as given. Anything else raises `InvalidArxivId` before any request: the `arXiv:` prefix, old-style ids such as `hep-th/9711200`, links, surrounding whitespace, `v0`. |
 | `render_svg` | `False` | As for `convert`. With `True` and PyMuPDF not installed, `ImportError` is raised before any request. |
 | `figure_prefix` | `""` | As for `convert`. |
-| `timeout` | `30.0` | Seconds to wait on each request. |
+| `timeout` | `30.0` | Seconds to wait on each socket operation of a request (connecting, or one read). |
+| `total_timeout` | `60.0` | Upper bound in seconds on the whole download: at most two requests and their redirects. |
+| `max_bytes` | `25_000_000` | Upper bound on the size of one response body, in bytes as received. |
+
+The three limits must be finite and greater than 0, and the two time limits at most 86 400 (one day); otherwise `ValueError` is raised before any request. None of them can be switched off.
 
 Where it looks, in order:
 
@@ -75,7 +79,13 @@ Where it looks, in order:
 
 It never falls back to the PDF. The page is converted with `base_url` set to its final URL after redirects, which is also `ArxivConversion.url`, so relative image links resolve against it.
 
-Each request sends `User-Agent: paper-parser/<version>` and nothing about the caller. There are no retries and no rate limiting: a caller that fetches many papers should space its requests at least 3 seconds apart.
+Each request sends `User-Agent: paper-parser/<version>` and nothing about the caller, and goes through the proxy that `urllib` finds in the environment, if any. There are no retries and no rate limiting: a caller that fetches many papers should space its requests at least 3 seconds apart.
+
+Limits on what a download may do, so the ids can come from untrusted input:
+
+- **Redirects** are followed one hop at a time, and only to `https://arxiv.org` or `https://ar5iv.labs.arxiv.org` (host compared case-insensitively, no user info, default port 443); a relative `Location` is resolved against the URL that sent it. Any other target, a redirect without a usable `Location`, or more than 5 redirects for one request raises `ArxivError`. The request to arxiv.org must also end under `https://arxiv.org/html/`; ending anywhere else raises `ArxivError`, not `ArxivHtmlNotFound`, since arxiv.org/html answers a missing paper with 404 rather than a redirect.
+- **`max_bytes`**: a response whose `Content-Length` is larger is refused before its body is read; a body without one is counted as it arrives and abandoned once it passes the limit. A body of exactly `max_bytes` is accepted. A body shorter than its `Content-Length` is an error, never converted.
+- **`total_timeout`** is one deadline for the whole call, taken from a monotonic clock. No request is started once it has passed, each one opens with `min(timeout, time left)` as its socket timeout, and a body still being read when it passes is abandoned, never returned. The check runs between reads of the body: for a body with a `Content-Length`, which both sites send, the call overruns the deadline by at most one socket operation. It is not a hard bound against a server that stalls on purpose: connecting, the response headers and the framing of a chunked body (chunk-size lines, trailers) are read inside the standard library, where `timeout` bounds each socket operation but nothing bounds how many there are, and DNS lookups ignore socket timeouts altogether. A caller that needs a hard bound runs the call under its own watchdog.
 
 ### `ArxivConversion`
 
@@ -87,7 +97,8 @@ A frozen dataclass:
 
 ### Errors
 
-- `ArxivError(Exception)`: the base class. Raised as such for any failure other than the two below: a timeout, a network error, an HTTP error other than 404 (5xx, 403 and so on), or a body that cannot be decoded. It names the URL and the cause, and chains the original exception (`__cause__`). Such a failure on arxiv.org is raised at once; it does not fall back to ar5iv.
+- `ArxivError(Exception)`: the base class. Raised as such for any failure other than the two below: a timeout, `total_timeout` running out, a network error, an HTTP error other than 404 (5xx, 403 and so on), a refused redirect or too many of them, a request to arxiv.org that ends outside `/html/`, a body over `max_bytes` or shorter than its `Content-Length`, or a body that cannot be decoded. It names the URL and the cause, and chains the original exception (`__cause__`) when there is one. Such a failure on arxiv.org is raised at once; it does not fall back to ar5iv.
+- `ValueError`: `timeout`, `total_timeout` or `max_bytes` is not a finite number greater than 0, or a time limit is over 86 400. The message names the parameter and its value. Raised before any request.
 - `InvalidArxivId(ArxivError, ValueError)`: `paper` is not one of the two accepted id forms. The message names the input.
 - `ArxivHtmlNotFound(ArxivError)`: neither site has HTML for the paper. The message names the id and every URL tried.
 
