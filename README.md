@@ -155,6 +155,7 @@ LaTeXML draws TikZ and pgfplots figures as inline `<svg class="ltx_picture">`.
      - (b) Generate ten Python solutions by prompting Code Llama 7B (Figure 12)
   ```
 
+- A list set in columns, whose items LaTeXML puts in one `ltx_minipage` block per column, is one list: its items follow in document order, column after column.
 - Empty items are skipped.
 - `<blockquote>` lines start with `> `; blank lines inside it become `>`.
 

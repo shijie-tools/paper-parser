@@ -386,6 +386,52 @@ ltx_tag_item">(c)</span>
     )
 
 
+def test_convert_list_items_set_in_columns_stay_items_of_their_list() -> None:
+    # The structure of arXiv 2402.19173v1 (#S4.I1.i1.I1), with invented text: a nested list set
+    # in columns puts its items in ltx_minipage blocks inside the <ul>, and leaves each item open
+    # until the column ends, so the items of a column close together after its last one.
+    html = """
+    <html><body><article class="ltx_document">
+<ul class="ltx_itemize" id="S4.I1">
+<li class="ltx_item" id="S4.I1.i1" style="list-style-type:none;"><span class="ltx_tag \
+ltx_tag_item">•</span>
+<div class="ltx_para ltx_noindent" id="S4.I1.i1.p1">
+<p class="ltx_p" id="S4.I1.i1.p1.1">We keep these fruits:</p>
+<ul class="ltx_itemize" id="S4.I1.i1.I1">
+<div class="ltx_block ltx_minipage ltx_align_top" id="S4.I1.i1.I1.1" style="width:122.1pt;">
+<li class="ltx_item" id="S4.I1.i1.I1.i1" style="list-style-type:none;"><span class="ltx_tag \
+ltx_tag_item"><span class="ltx_text ltx_font_bold">–</span></span>
+<div class="ltx_para ltx_noindent" id="S4.I1.i1.I1.i1.p1">
+<p class="ltx_p" id="S4.I1.i1.I1.i1.p1.1">Apple</p>
+</div>
+<li class="ltx_item" id="S4.I1.i1.I1.i2" style="list-style-type:none;"><span class="ltx_tag \
+ltx_tag_item"><span class="ltx_text ltx_font_bold">–</span></span>
+<div class="ltx_para" id="S4.I1.i1.I1.i2.p1">
+<p class="ltx_p" id="S4.I1.i1.I1.i2.p1.1">Banana</p>
+</div></li></li>
+</div>
+<div class="ltx_block ltx_minipage ltx_align_top" id="S4.I1.i1.I1.2" style="width:122.1pt;">
+<li class="ltx_item" id="S4.I1.i1.I1.i3" style="list-style-type:none;"><span class="ltx_tag \
+ltx_tag_item"><span class="ltx_text ltx_font_bold">–</span></span>
+<div class="ltx_para" id="S4.I1.i1.I1.i3.p1">
+<p class="ltx_p" id="S4.I1.i1.I1.i3.p1.1">Cherry</p>
+</div></li>
+</div>
+</ul>
+</div></li>
+<li class="ltx_item" id="S4.I1.i2" style="list-style-type:none;"><span class="ltx_tag \
+ltx_tag_item">•</span>
+<div class="ltx_para" id="S4.I1.i2.p1">
+<p class="ltx_p" id="S4.I1.i2.p1.1">We drop the rest.</p>
+</div></li>
+</ul>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "- We keep these fruits:\n\n  - Apple\n  - Banana\n  - Cherry\n- We drop the rest."
+    )
+
+
 def test_convert_lettered_and_roman_ordered_items_become_bullets_keeping_the_label() -> None:
     # LaTeXML prints each enumerate item's label in ltx_tag_item (arXiv 2308.12950v3,
     # #S2.I1.i3.I1.i1: "(a)"); Markdown cannot number with letters or roman numerals. The text is

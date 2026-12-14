@@ -485,7 +485,33 @@ After subsampling some programming languages, we compile the source code from So
 For the small variant, we select 17 widely used programming languages and include a curated set of documentation and configuration languages.
 
 - Specifically, we include the following programming languages:
+
+  - C
+  - C#
+  - C++
+  - Go
+  - Java
+  - JavaScript
+  - Kotlin
+  - Lua
+  - PHP
+  - Python
+  - R
+  - Ruby
+  - Rust
+  - SQL
+  - Shell
+  - Swift
+  - TypeScript
 - And incorporate the following languages associated with code documentation:
+
+  - AsciiDoc
+  - HTML
+  - Markdown
+  - RDoc
+  - RMarkdown
+  - Text
+  - reStructuredText
 - We also include several configuration languages and files, which we list in Appendix C.1.
 - Despite limiting the languages to this subset, we obtain a dataset of 525B+ unique tokens.
 
@@ -1751,7 +1777,47 @@ We show the top-10 detected malware signatures in Table 27 and the top-10 langua
 ### C.1 TheStackV2-train-smol
 
 - Configuration languages
+
+  - Ant Build System
+  - CMake
+  - Dockerfile
+  - Go Module
+  - Gradle
+  - INI
+  - Java Properties
+  - Makefile
+  - Maven POM
+  - TOML
 - Configuration files:
+
+  - CMakeLists.txt
+  - Cargo.toml
+  - DESCRIPTION
+  - Gemfile
+  - Makefile
+  - Makefile.am
+  - NAMESPACE
+  - Package.swift
+  - Pipfile
+  - build.gradle
+  - build.gradle.kts
+  - composer.json
+  - conda.yml
+  - configure.ac
+  - docker-compose.yaml
+  - docker-compose.yml
+  - go.mod
+  - package.json
+  - pom.xml
+  - pyproject.toml
+  - requirements-dev.txt
+  - requirements-prod.txt
+  - requirements.in
+  - requirements.test.txt
+  - requirements.txt
+  - setup.cfg
+  - tsconfig.json
+  - yarn.lock
 
 ### C.2 TheStackV2-train-full
 

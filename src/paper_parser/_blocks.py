@@ -35,6 +35,9 @@ _DISPLAY_MATH_RE = re.compile(r"\n\$\$\n(.*?)\n\$\$\n", re.DOTALL)
 # <table class="ltx_equation ltx_eqn_table">, then more <p>.
 _ITEM_BLOCK_TAGS = frozenset({"p", "ul", "ol", "dl"})
 _EQUATION_TABLE_CLASSES = frozenset({"ltx_equation", "ltx_equationgroup"})
+# A list set in columns puts its items in one ltx_minipage block per column, inside the <ul>
+# (arXiv 2402.19173v1 #S4.I1.i1.I1.1).
+_LIST_COLUMN_CLASS = "ltx_minipage"
 
 
 def _is_redundant_list_marker(tag: Tag, *, ordered: bool) -> bool:
@@ -100,14 +103,25 @@ def _render_item(item: Tag, *, ordered: bool, base_url: str | None) -> str:
     return normalize_lines("".join(parts))
 
 
+def _list_items(tag: Tag) -> list[Tag]:
+    """The `<li>` items of a list in document order, including those set in columns."""
+    items: list[Tag] = []
+    for child in tag.children:
+        if not isinstance(child, Tag):
+            continue
+        if (child.name or "").lower() == "li":
+            items.append(child)
+        elif _LIST_COLUMN_CLASS in _tag_classes(child):
+            items.extend(_list_items(child))
+    return items
+
+
 def _render_list(tag: Tag, *, ordered: bool, base_url: str | None = None) -> str:
     """Render a list, one item per line; an item's first block sits on its marker line, its
     further blocks (and lines after a hard break) follow indented to its content."""
     items: list[str] = []
     idx = 1
-    for child in tag.children:
-        if not isinstance(child, Tag) or (child.name or "").lower() != "li":
-            continue
+    for child in _list_items(tag):
         numbered = ordered and _is_numbered_item(child)
         text = _render_item(child, ordered=numbered, base_url=base_url)
         if not text:

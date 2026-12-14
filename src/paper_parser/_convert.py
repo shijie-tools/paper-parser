@@ -13,6 +13,19 @@ from paper_parser._svg import FigureCollector, require_svg_extra
 from paper_parser._text import normalize_markdown
 
 
+def _close_open_items(root: Tag) -> None:
+    """Move each `<li>` that the parser nested in the `<li>` before it to follow that item.
+
+    LaTeXML leaves the items of a list set in columns open until the column ends (arXiv
+    2402.19173v1 #S4.I1.i1.I1.i1: `<li>C ... <li>C# ...</li></li>`). A browser closes an open
+    item at the next `<li>`; html.parser nests the next item inside it instead.
+    """
+    for item in root.find_all("li"):
+        parent = item.parent
+        if parent is not None and (parent.name or "").lower() == "li":
+            parent.insert_after(item.extract())
+
+
 def _html_to_markdown(
     html: str,
     *,
@@ -47,6 +60,7 @@ def _html_to_markdown(
         if tag.attrs is not None:
             tag.decompose()
 
+    _close_open_items(root)
     _prepare_footnotes(root)
     markdown = _render_block(
         root, base_url=effective_base_url, figure_collector=figure_collector, top=True
