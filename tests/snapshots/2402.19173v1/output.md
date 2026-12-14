@@ -885,9 +885,9 @@ CanItEdit (Cassano et al., 2024) is a hand-crafted benchmark designed to evaluat
 
      def elements(self):
          """Returns all the elements of this group"""
--    return torch.tensor([0., np.pi/2, np.pi, 3*np.pi/2])
-+    d = np.pi / 4
-+    return torch.tensor([0., d, d*2, d*3, d*4, d*5, d*6, d*7])
+- return torch.tensor([0., np.pi/2, np.pi, 3*np.pi/2])
++ d = np.pi / 4
++ return torch.tensor([0., d, d*2, d*3, d*4, d*5, d*6, d*7])
 ```
 
 **Code Editing Instruction:** Edit the C4 class and its methods to represent the C8 group.

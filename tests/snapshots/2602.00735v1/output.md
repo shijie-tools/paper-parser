@@ -80,9 +80,7 @@ for $n=0,1,2,\dots$ $\triangleright$ Outer loop over iterations do
 
             3
 for $j=1,\dots,N$ $\triangleright$ Inner loop (parallel) over subdomains do
-4
-
-            5
+4 5
           Find $\mathfrak{c}_{j}^{(n+1)}\in H^{1}_{0}(\Omega_{j})$ such that:
 
 $a_{j}(\mathfrak{c}_{j}^{(n+1)},v_{j})=(f,v_{j})-a(u^{(n)},v_{j}),\quad\forall v_{j}\in H^{1}_{0}(\Omega_{j});$

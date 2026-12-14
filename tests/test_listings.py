@@ -82,6 +82,30 @@ def test_convert_algorithm_lines_keep_each_formula_once_as_latex() -> None:
     assert "ℝ" not in md
 
 
+def test_convert_algorithm_lines_close_em_space_gaps_inside_a_line() -> None:
+    # A wrapped algorithm line loses its line break in LaTeXML but keeps the quad indent of its
+    # continuation, leaving a wide gap; the indent at the start of a line stays.
+    html = """
+    <html><body><article class="ltx_document">
+      <figure class="ltx_float ltx_float_algorithm">
+        <figcaption class="ltx_caption">Algorithm 1: Sorting by Halves</figcaption>
+        <div class="ltx_listing">
+<div class="ltx_listingline"><span class="ltx_text">\u2002\u200aInput: Pile Count, \
+\u2003\u2003\u2003Bin Labels</span></div>
+<div class="ltx_listingline"><span class="ltx_text">\u2003\u2002\u2006k := 1\u2003# first bin\
+</span></div>
+        </div>
+      </figure>
+    </article></body></html>
+    """
+    md = convert(html).markdown
+
+    assert (
+        "```algorithm\n\u2002\u200aInput: Pile Count, Bin Labels\n"
+        "\u2003\u2002\u2006k := 1\u2003# first bin\n```"
+    ) in md
+
+
 def test_convert_listing_data_label_falls_back_to_listing_lines() -> None:
     # Anchor label like "code" / "view" / "data" must not decode as binary garbage;
     # falls back cleanly to ltx_listingline

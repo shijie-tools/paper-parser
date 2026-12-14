@@ -21,6 +21,8 @@ _ALGO_CODE_RE = re.compile(
     r"(?im)^\s*(?:input:|output:|require:|ensure:|algorithm\b|for .+ do\b|while .+ do\b)"
 )
 _DATA_BASE64_RE = re.compile(r"^data:[^,]*;base64,(.+)$", re.IGNORECASE | re.DOTALL)
+# A run of two or more em spaces between the words of a line, as LaTeX quad spacing leaves it.
+_MIDLINE_EM_SPACES_RE = re.compile(r"(?<=\S)(?:\s*[\u2001\u2003]){2,}\s*(?=\S)")
 
 
 def _has_disallowed_control_chars(value: str) -> bool:
@@ -82,13 +84,16 @@ def _listing_line_text(line_elem: Tag) -> str:
     """Return one listing line, keeping each LaTeXML <math> once as `$latex$`.
 
     Plain get_text() would emit both the MathML glyphs and the TeX annotation of every
-    formula. Newlines at either end come from the HTML source layout, not the listing.
+    formula. Newlines at either end come from the HTML source layout, not the listing. A run of em
+    spaces inside the line is most often the indent of a continuation line whose line break
+    LaTeXML dropped ("…, \\\\ \\quad\\quad\\quad Bin Labels …"), so it becomes one space.
     """
     line = copy.copy(line_elem)
     for math in line.find_all("math"):
         latex = extract_math_latex(math)
         math.replace_with(f"${latex}$" if latex else "")
-    return line.get_text("", strip=False).strip("\r\n")
+    text = line.get_text("", strip=False).strip("\r\n")
+    return _MIDLINE_EM_SPACES_RE.sub(" ", text)
 
 
 def _extract_listing_code(tag: Tag, caption: Tag | None) -> str:
