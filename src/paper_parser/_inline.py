@@ -88,13 +88,16 @@ def _inline_code(inner: str) -> str:
     return f"{ticks}{pad}{cleaned}{pad}{ticks}"
 
 
-def _wrap_inline_text(name: str, inner: str, *, font_spans: bool) -> str:
+def _wrap_inline_text(name: str, classes: set[str], inner: str, *, font_spans: bool) -> str:
     """Apply Markdown emphasis / code / link-text formatting to rendered children."""
     if name in ("strong", "b"):
         return _wrap_emphasis(inner, "**")
     if name in ("em", "i"):
         return _wrap_emphasis(inner, "*")
     if name == "code":
+        return _inline_code(inner)
+    # LaTeXML's typewriter text; with math in it, code would show the TeX raw.
+    if font_spans and name == "span" and "ltx_font_typewriter" in classes and "$" not in inner:
         return _inline_code(inner)
     if name == "a":
         return inner.strip()
@@ -203,7 +206,7 @@ def _render_inline(
         )
         for child in node.children
     )
-    return _wrap_inline_text(name, inner, font_spans=font_spans)
+    return _wrap_inline_text(name, classes, inner, font_spans=font_spans)
 
 
 def _render_caption(tag: Tag, *, base_url: str | None = None) -> str:

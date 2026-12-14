@@ -150,7 +150,7 @@ def simclr(z1, z2):
     return loss
 ```
 
-**Notes**: @ is the matrix multiplication operator. k.T is k’s transpose. eye constructs an identity matrix. cat concatenates two matrices.
+**Notes**: `@` is the matrix multiplication operator. `k.T` is `k`’s transpose. `eye` constructs an identity matrix. `cat` concatenates two matrices.
 
 ## 5 Empirical Evaluations
 

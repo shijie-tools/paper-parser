@@ -41,7 +41,7 @@ The structure of data sheets can be further tailored to include headers that det
 
 ## Data Compression Using bzip2
 
-The bzip2 compression algorithm, as implemented in the Printer.cpp file, significantly increases data density through a combination of the Burrows-Wheeler Transform (BWT), the Move-to-Front (MTF) transform, and Huffman coding (Lauther and Lukovszki, 2009).
+The `bzip2` compression algorithm, as implemented in the `Printer.cpp` file, significantly increases data density through a combination of the Burrows-Wheeler Transform (BWT), the Move-to-Front (MTF) transform, and Huffman coding (Lauther and Lukovszki, 2009).
 
 Let $D$ be the original data stream. The BWT rearranges $D$ into $D^{\prime}$, where similar characters are grouped together, thus forming runs of characters. This can be represented as:
 
@@ -67,19 +67,19 @@ $$
 C=Huffman(MTF(BWT(D))) \tag{4}
 $$
 
-In the context of data compression as implemented in Printer.cpp (1 The source code is available from: https://github.com/sheafdynamics/mrpods) of MRPODS using the bzip2 algorithm, the compression ratio (CR) is a crucial metric. This ratio is defined as:
+In the context of data compression as implemented in `Printer.cpp (1 The source code is available from: https://github.com/sheafdynamics/mrpods)` of MRPODS using the `bzip2` algorithm, the compression ratio (CR) is a crucial metric. This ratio is defined as:
 
 $$
 CR=\frac{ODS}{CDS} \tag{5}
 $$
 
-where $ODS$ is the Original Data Size and $CDS$ is the Compressed Data Size. The effectiveness of bzip2 compression is measured by the increase in data density (DD), which is inversely proportional to the compressed data size. Thus, the data density can be expressed as:
+where $ODS$ is the Original Data Size and $CDS$ is the Compressed Data Size. The effectiveness of `bzip2` compression is measured by the increase in data density (DD), which is inversely proportional to the compressed data size. Thus, the data density can be expressed as:
 
 $$
 DD=\frac{1}{CDS} \tag{6}
 $$
 
-This mathematical representation displays the efficiency of using bzip2 in the MRPODS application. In a practical demonstration using a widely available consumer-grade HP OfficeJet 3830 printer, the efficacy of bzip2 was evident when printing a WinRar compressed archive of the Project Gutenberg eBook version of ’War and Peace’ (excluding the JPEG cover) on a mere five sheets of paper. The specific settings employed in this process were as follows: a dot density set at 200 dots per inch (dpi), dot size adjusted to 70%, and a redundancy ratio of 1:5. The printing was executed in high DPI grayscale mode with the borderless printing option activated.
+This mathematical representation displays the efficiency of using `bzip2` in the MRPODS application. In a practical demonstration using a widely available consumer-grade HP OfficeJet 3830 printer, the efficacy of `bzip2` was evident when printing a WinRar compressed archive of the Project Gutenberg eBook version of ’War and Peace’ (excluding the JPEG cover) on a mere five sheets of paper. The specific settings employed in this process were as follows: a dot density set at 200 dots per inch (dpi), dot size adjusted to 70%, and a redundancy ratio of 1:5. The printing was executed in high DPI grayscale mode with the borderless printing option activated.
 
 ![Refer to caption](https://arxiv.org/html/2312.10275v2/figure2.png)
 

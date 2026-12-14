@@ -51,11 +51,11 @@ Contemporary AI assistants construct the prompt primarily using the program text
   function update(model: Model, action: Action): Model {
 ```
 
-Correctly completing this function definition requires knowing the definitions of this specific component’s Model and Action types, which commonly appear in different files in the repository and therefore outside the cursor window. Various other files might also contain relevant definitions, e.g. other types that can be reached from the definitions of Model and Action, and useful helper functions for working with values of these types. Without access to these definitions, an LLM will either be unable to generate sufficiently probable completions (which may result in no completion being generated) or more typically it will hallucinate plausible-but-incorrect definitions based only on the provided comment (Zhang et al., 2023b; Xu et al., 2024a).
+Correctly completing this function definition requires knowing the definitions of this specific component’s `Model` and `Action` types, which commonly appear in different files in the repository and therefore outside the cursor window. Various other files might also contain relevant definitions, e.g. other types that can be reached from the definitions of `Model` and `Action`, and useful helper functions for working with values of these types. Without access to these definitions, an LLM will either be unable to generate sufficiently probable completions (which may result in no completion being generated) or more typically it will hallucinate plausible-but-incorrect definitions based only on the provided comment (Zhang et al., 2023b; Xu et al., 2024a).
 
-To address this problem, assistant designers use various retrieval augmented generation (RAG) techniques (Gao et al., 2023b) to retrieve additional code from other files in the repository and external libraries for inclusion in the prompt. Real-world code bases often span hundreds of thousands of lines of code, so exhaustive retrieval quickly runs into scaling issues. While prompt (i.e. context) size limits continue to increase (Ding et al., 2024b), generation costs (measured in both time and energy) scale with token count (Hoffmann et al., 2024). These costs are substantial (because LLMs typically have billions of parameters) so *token efficiency* remains a critical metric (Semenkin et al., 2024). Moreover, contemporary LLMs struggle to attend to relevant information and ignore irrelevant information (such as the Model and Action types for *other* GUI components) in large prompts (Xu et al., 2024b; Levy et al., 2024; Li et al., 2024b; Liu et al., 2024b).
+To address this problem, assistant designers use various retrieval augmented generation (RAG) techniques (Gao et al., 2023b) to retrieve additional code from other files in the repository and external libraries for inclusion in the prompt. Real-world code bases often span hundreds of thousands of lines of code, so exhaustive retrieval quickly runs into scaling issues. While prompt (i.e. context) size limits continue to increase (Ding et al., 2024b), generation costs (measured in both time and energy) scale with token count (Hoffmann et al., 2024). These costs are substantial (because LLMs typically have billions of parameters) so *token efficiency* remains a critical metric (Semenkin et al., 2024). Moreover, contemporary LLMs struggle to attend to relevant information and ignore irrelevant information (such as the `Model` and `Action` types for *other* GUI components) in large prompts (Xu et al., 2024b; Levy et al., 2024; Li et al., 2024b; Liu et al., 2024b).
 
-Given these issues, assistant designers need retrieval techniques that prioritize task-relevant code. For example, Copilot retrieves code from locations in other files that the developer has recently visited, based on the heuristic that these are likely to be task-relevant (Thakkar, 2022). Another prominent retrieval strategy, which we will refer to as *vector retrieval*, involves performing a vector search across the repository (and perhaps beyond) to retrieve code similar to the code in the cursor window (Zhang et al., 2023a; Zan et al., 2023; Lu et al., 2022), as measured by a learned vector similarity metric (Neelakantan et al., 2022; Lewis et al., 2020). This relies on the heuristic that lexically similar code is likely to be task-relevant code. In the example above, since the type names Model and Action appear explicitly in the cursor window, this approach *may* find their definitions. However, it may also find irrelevant definitions of other types named Model and Action and other implementations of update, e.g. those from other GUI components in this or other applications. It may also be less effective when the task-relevant definitions are not named explicitly, e.g. if the developer is later writing a call to update, the fact that the relevant types are Model and Action requires reasoning about the type signature of the update function.
+Given these issues, assistant designers need retrieval techniques that prioritize task-relevant code. For example, Copilot retrieves code from locations in other files that the developer has recently visited, based on the heuristic that these are likely to be task-relevant (Thakkar, 2022). Another prominent retrieval strategy, which we will refer to as *vector retrieval*, involves performing a vector search across the repository (and perhaps beyond) to retrieve code similar to the code in the cursor window (Zhang et al., 2023a; Zan et al., 2023; Lu et al., 2022), as measured by a learned vector similarity metric (Neelakantan et al., 2022; Lewis et al., 2020). This relies on the heuristic that lexically similar code is likely to be task-relevant code. In the example above, since the type names `Model` and `Action` appear explicitly in the cursor window, this approach *may* find their definitions. However, it may also find irrelevant definitions of other types named `Model` and `Action` and other implementations of `update`, e.g. those from other GUI components in this or other applications. It may also be less effective when the task-relevant definitions are not named explicitly, e.g. if the developer is later writing a call to `update`, the fact that the relevant types are `Model` and `Action` requires reasoning about the type signature of the `update` function.
 
 These retrieval approaches are language-agnostic, treating source code as a sequence of tokens like any other, so they must necessarily deploy imprecise heuristics. In this paper, we instead consider language-aware approaches that take advantage of the fact that in many languages, code is governed by a rich type and binding discipline determined by a static semantics (Pierce, 2002; Harper, 2016). To retrieve relevant semantic information and analyze candidate code completions, we rely on a modern language server (Barros et al., 2022; Bour et al., 2018) to provide various *language services*, namely type reporting, typing context search, and error reporting. Integrated development environments (IDEs) interact with these services to drive various human-facing affordances such as type hints and hover messages. Here we investigate the hypothesis that LLM code completion can also benefit from interactions with language services. Put pithily, we hypothesize that *AIs need IDEs, too*.
 
@@ -63,9 +63,9 @@ We investigate two language-aware approaches independently and in combination:
 
 ##### Static Retrieval
 
-The first approach we consider (section 2) is static retrieval, where the language server is tasked to (1) determine the type and typing context of the “hole” (implicit in the update sketch above) at the cursor, and (2) transitively retrieve semantically relevant type definitions and function headers, from wherever they might appear, for inclusion in the prompt.
+The first approach we consider (section 2) is static retrieval, where the language server is tasked to (1) determine the type and typing context of the “hole” (implicit in the `update` sketch above) at the cursor, and (2) transitively retrieve semantically relevant type definitions and function headers, from wherever they might appear, for inclusion in the prompt.
 
-In the update example, the hole that the language server inserts (either implicitly or explicitly) at the cursor is of type Model (because it is in the body of the update function, which has return type Model), and the local typing context includes the argument action : Action, so the language server can look up the definitions of the Model and Action types. These types might themselves refer to other types, so we can transitively continue type retrieval. We can also retrieve information about relevant helper functions in the typing context, e.g. those that operate on the types that have been looked up, continuing transitively up to a token limit.
+In the `update` example, the hole that the language server inserts (either implicitly or explicitly) at the cursor is of type `Model` (because it is in the body of the `update` function, which has return type `Model`), and the local typing context includes the argument `action``: Action`, so the language server can look up the definitions of the `Model` and `Action` types. These types might themselves refer to other types, so we can transitively continue type retrieval. We can also retrieve information about relevant helper functions in the typing context, e.g. those that operate on the types that have been looked up, continuing transitively up to a token limit.
 
 ##### Static Error Correction
 
@@ -93,7 +93,7 @@ The most commonly reported LLM code completion benchmarks are HumanEval (Chen et
 2. **Language Exclusivity**: None of these include Hazel code, nor is it easy to manually port arbitrary projects taken from GitHub or PyPI that depend on various complex libraries to Hazel or any other low resource language of interest to the community. Existing porting techniques have only generated low-context datasets (Cassano et al., 2024). In addition, RepoEval and CoCoMIC exclusively feature Python code, which is difficult to statically analyze.
 3. **Missing Tests**: None of the tasks in these benchmarks include unit tests, which means that we can only evaluate correctness based on brittle textual similarity metrics. We observe that models often produce correct output with substantial syntactic variation, similar to human programmers (Glassman et al., 2015).
 
-For these reasons, we construct a repository-level benchmark suite, MVUBench, in subsubsection 2.8.1, that consists of various MVU web applications. Web application development is an important and under-studied application domain. Many visions for the future imagine LLMs generating complete application logic, not just solving code competition problems (Vaithilingam et al., 2022b). MVU applications are high-context in that they typically define a number of different datatypes which by convention are often located in separate files. Some of these datatypes have generic names, like Model and Action, and a single application might have multiple such types, one for each GUI component, presenting a significant challenge to language-agnostic techniques that do not understand binding structure. Indeed, it is easy to construct particularly challenging yet realistic examples simply by combining multiple components of MVUBench, as we demonstrate in subsubsection 2.8.5.
+For these reasons, we construct a repository-level benchmark suite, MVUBench, in subsubsection 2.8.1, that consists of various MVU web applications. Web application development is an important and under-studied application domain. Many visions for the future imagine LLMs generating complete application logic, not just solving code competition problems (Vaithilingam et al., 2022b). MVU applications are high-context in that they typically define a number of different datatypes which by convention are often located in separate files. Some of these datatypes have generic names, like `Model` and `Action`, and a single application might have multiple such types, one for each GUI component, presenting a significant challenge to language-agnostic techniques that do not understand binding structure. Indeed, it is easy to construct particularly challenging yet realistic examples simply by combining multiple components of MVUBench, as we demonstrate in subsubsection 2.8.5.
 
 We address the data contamination problem following the approach taken by HumanEval, by conceptualizing and implementing these applications from scratch, without directly adapting any code from GitHub. We will control the release of these benchmarks to limit the likelihood of future contamination (Jacovi et al., 2023). We address the language exclusivity problem by ensuring that these MVU applications do not have any external library dependencies, so it is easy to port them to languages beyond Hazel and TypeScript, notably including pure functional languages. New MVU examples are also easy to develop and add to the benchmark, because they can implement the logic of essentially any front-end web application or GUI component. Finally, the lack of side effects also makes it easy to unit test the core application logic.
 
@@ -117,23 +117,23 @@ Hazel is a web-based live functional programming environment that features total
 
 **Figure 2.** The Hazel IDE
 
-As a running example, consider a scenario where the developer is implementing EmojiPaint, a simplified MVU app where a user chooses an emoji from a palette and paints designs by ‘stamping’ it on a grid. Figure 2 shows the user editing the file where the update function is defined. In Figure 2 the developer’s cursor is shown as a red convex triangle to the right of a hole, represented as a convex hexagon. The Hazel IDE interfaces with the Hazel Language Server to report static information which both user and model can use to inform completions. The bottom bar, called the Cursor Inspector, reports information on the syntax as well the expected type of the expression, here a typed hole of the function type (Model, Action) -> Model, at the cursor. The lower left popup, called the Context Inspector, reports the typing context at the cursor.
+As a running example, consider a scenario where the developer is implementing EmojiPaint, a simplified MVU app where a user chooses an emoji from a palette and paints designs by ‘stamping’ it on a grid. Figure 2 shows the user editing the file where the `update` function is defined. In Figure 2 the developer’s cursor is shown as a red convex triangle to the right of a hole, represented as a convex hexagon. The Hazel IDE interfaces with the Hazel Language Server to report static information which both user and model can use to inform completions. The bottom bar, called the Cursor Inspector, reports information on the syntax as well the expected type of the expression, here a typed hole of the function type `(Model, Action) -> Model`, at the cursor. The lower left popup, called the Context Inspector, reports the typing context at the cursor.
 
-The update function is intended to respond to EmojiPaint user actions in the GUI, represented by values of type Action, transforming the current GUI state, represented by values of type Model, to a new GUI state, also of type Model. These types and associated helper functions appear in different files, excerpted in Figure 3(a-b). Algebraic datatypes (i.e. recursive sum types) are represented in Hazel as constructors separated by + (rather than | in similar languages like OCaml).
+The `update` function is intended to respond to EmojiPaint user actions in the GUI, represented by values of type `Action`, transforming the current GUI state, represented by values of type `Model`, to a new GUI state, also of type `Model`. These types and associated helper functions appear in different files, excerpted in Figure 3(a-b). Algebraic datatypes (i.e. recursive sum types) are represented in Hazel as constructors separated by `+` (rather than `|` in similar languages like OCaml).
 
 ![Refer to caption](https://arxiv.org/html/2409.00921v1/emojipaint-fig-1.1-round.png)
 
-**Figure 3.** (a) The types relevant to the EmojiPainter MVU app. (b) An excerpt of already-implemented functions in another file (with definitions collapsed by Hazel’s outliner). (c) The stubbed function header, where the developer has requested LLM completion by inserting ?? in the hole.
+**Figure 3.** (a) The types relevant to the EmojiPainter MVU app. (b) An excerpt of already-implemented functions in another file (with definitions collapsed by Hazel’s outliner). (c) The stubbed function header, where the developer has requested LLM completion by inserting `??` in the hole.
 
 ### 2.2. Hazel Assistant
 
-The Hazel Assistant is a programming assistant that generates code completions by two mechanisms. To provide fast, local completions, the Hazel Assistant generates type-directed completions (Blinn et al., 2022), using localized syntactic and static information to inform small completions with type-directed lookahead as shown in Figure 4(a-b). This feature can be invoked even when there are syntax errors because Hazel tracks syntactic obligations in a backpack, e.g. as shown in Figure 4(b) where both => and **end** are necessary to complete the case expression (Moon et al., 2023).
+The Hazel Assistant is a programming assistant that generates code completions by two mechanisms. To provide fast, local completions, the Hazel Assistant generates type-directed completions (Blinn et al., 2022), using localized syntactic and static information to inform small completions with type-directed lookahead as shown in Figure 4(a-b). This feature can be invoked even when there are syntax errors because Hazel tracks syntactic obligations in a backpack, e.g. as shown in Figure 4(b) where both `=>` and **end** are necessary to complete the case expression (Moon et al., 2023).
 
 ![Refer to caption](https://arxiv.org/html/2409.00921v1/hazel-assistant-1-and-2-round.png)
 
 **Figure 4.** The Hazel Assistant defaults to providing only type-directed token completion.
 
-To request an LLM completion from the Hazel Assistant, the developer can fill any expression hole with ?? which starts to animate as suggested in Figure 3(c). GPT-4, our underlying model in this section, is not particularly fast as of this writing, so the developer can continue to edit elsewhere while waiting for GPT-4 to return a completion. For this example, Figure 5 shows an example of a GPT-4-generated completion. The developer can inspect this completion (which would display any type errors found) and accept it with the Tab key.
+To request an LLM completion from the Hazel Assistant, the developer can fill any expression hole with `??` which starts to animate as suggested in Figure 3(c). GPT-4, our underlying model in this section, is not particularly fast as of this writing, so the developer can continue to edit elsewhere while waiting for GPT-4 to return a completion. For this example, Figure 5 shows an example of a GPT-4-generated completion. The developer can inspect this completion (which would display any type errors found) and accept it with the `Tab` key.
 
 ![Refer to caption](https://arxiv.org/html/2409.00921v1/hazel-llm-assistant-round.png)
 
@@ -157,18 +157,18 @@ The system message is generic, common to each prompt. For an instruction-tuned m
 
 First, we provide a list of instructions delineating the task. In particular, we instruct the model to provide a code fragment to replace a sentinel value representing the target hole in the program sketch. For example, the model is given the instructions:
 
-- "Reply only with code"
-- "DO NOT include the program sketch in your reply"
+- `"Reply only with code"`
+- `"DO NOT include the program sketch in your reply"`
 
 Second, an informal specification of Hazel syntax with emphasis on ‘negative characterization’, listing differences from syntactically-similar higher-resource languages. As this kind of ‘prompt engineering’ is as-yet a task-sensitive and inexact process, this section, along with the one above, was constructed though an ad-hoc process of discovering repeated syntactic errors in model output. For example:
 
-- "No ’rec’ keyword is necessary for ’let’ to define a recursive function"
-- "There is no dot accessor notation for tuples; use pattern matching"
+- `"No ’rec’ keyword is necessary for ’let’ to define a recursive function"`
+- `"There is no dot accessor notation for tuples; use pattern matching"`
 
 Finally, we positively characterise hazel syntax via a fixed list of input/output pairs of sketches and program completions (few-shot prompting). We show one example below:
 
-- **Sketch** ⬇ **let** List.length: [(String, Bool)] -> Int = **fun** xs -> ?? **end** **in**
-- **Completion** ⬇ **case** xs | [] => 0 | _::xs => 1 + List.length(xs) **end**
+- **Sketch** ⬇ **let**`List``.``length``:``[(``String``,``Bool``)]``->``Int``=` **fun**`xs``->``??`**end****in**
+- **Completion** ⬇ **case**`xs` `|``[]``=>``0` `|``_``::``xs``=>``1``+``List``.``length``(``xs``)` **end**
 
 For the smaller completion model (StarCoder2-15B) discussed below, which has a longer context window (16k versus 8k for GPT-4-0613) but is not instruction-tuned, we omit the first two sections, in lieu of providing a longer list of syntax examples, which are provided simply as a list of definitions rather than input-output pairs.
 
@@ -176,7 +176,7 @@ For the smaller completion model (StarCoder2-15B) discussed below, which has a l
 
 ![Refer to caption](https://arxiv.org/html/2409.00921v1/prompt-construction-new.png)
 
-**Figure 6.** A programmer requests a hole filling (A) by typing ??, either intentionally or in a fit of frustration. The Hazel Language Server provides codebase-wide (B) semantic information relevant to the hole, collecting types based on the expected type (C) and selecting type-relevant headers from the context (D). These are combined into a contextualized text prompt (E) which is sent (F) to the LLM resulting in hole filling (G).
+**Figure 6.** A programmer requests a hole filling (A) by typing `??`, either intentionally or in a fit of frustration. The Hazel Language Server provides codebase-wide (B) semantic information relevant to the hole, collecting types based on the expected type (C) and selecting type-relevant headers from the context (D). These are combined into a contextualized text prompt (E) which is sent (F) to the LLM resulting in hole filling (G).
 
 The base EmojiPaint update function program sketch is as follows:
 
@@ -194,7 +194,7 @@ While we use Hazel to illustrate our approach, our goal is to outline an approxi
 
 #### 2.5.1. Relevant Type Definitions
 
-Given the above program sketch, the expected type of the hole ?? is (Model, Action) -> Model. While in this example, adding the expected type to the prompt is strictly redundant, as it already appears as the function’s type annotation, in general Hazel’s bidirectional type system (Omar et al., 2017; Zhao et al., 2024) allows a similar expected type to be extracted in any position for which there exists type constraints, such as in function argument position, or in a module signature including update.
+Given the above program sketch, the expected type of the hole `??` is `(Model, Action) -> Model`. While in this example, adding the expected type to the prompt is strictly redundant, as it already appears as the function’s type annotation, in general Hazel’s bidirectional type system (Omar et al., 2017; Zhao et al., 2024) allows a similar expected type to be extracted in any position for which there exists type constraints, such as in function argument position, or in a module signature including `update`.
 
 Absent this sort of context, this type is elucidatory on its own. Based on the provided comment, a language model might and likely will ‘guess’ that these refer to the state and state changes of an Model-View-Update application. But as we shall see, it is unlikely to guess the precise structures of the types the programmer has actually used. An example demonstrating the common case is show in Figure 7:
 
@@ -204,28 +204,28 @@ Absent this sort of context, this type is elucidatory on its own. Based on the p
 
 Hence we do automatically what a programmer in an unfamiliar codebase might do manually: recursively pursue type definitions to unwind the local semantic context hinted at by the type expectation. Providing this list to a language model is analogous to a human using the IDE to hover over types and jump iteratively to their definitions. First, we extract relevant type aliases:
 
-- Model
-- Action
+- `Model`
+- `Action`
 
 Then, we retrieve their definitions:
 
-- **type** Model = (Grid, Emoji, [Emoji])
-- **type** Action = SelectEmoji(Emoji) + StampEmoji(Row, Col) + ...
+- **type** `Model` `=` `(Grid, Emoji, [Emoji])`
+- **type** `Action` `=` `SelectEmoji``(Emoji) + StampEmoji(Row, Col) + ...`
 
-And finally, we transitively complete this process, retrieving any additional aliases which occur in those definitions: the aliases Grid and Emoji from the Model definition and the aliases Row, and Col from the Action definition:
+And finally, we transitively complete this process, retrieving any additional aliases which occur in those definitions: the aliases `Grid` and `Emoji` from the `Model` definition and the aliases `Row`, and `Col` from the `Action` definition:
 
-- **type** Emoji = String
-- **type** Row = Int
-- **type** Col = Int
-- **type** Grid = [[Emoji]]
+- **type** `Emoji` `=` `String`
+- **type** `Row` `=` `Int`
+- **type** `Col` `=` `Int`
+- **type** `Grid` `=` `[[Emoji]]`
 
 Note that even though these type definitions are, from the point of view of the Language Server, abstract entries in the typing context, we are specifically electing to reproduce them in format resembling their original lexical concrete syntax. We have noticed that attempting this kind of naturalistic reproduction increases that chance that language model generations stay on-task, generating code in the relevant concrete syntax without reverting to prose or ill-formed syntax.
 
 To support the above method, a language server could implement the following methods, which may be implementable as thin glosses on top of existing methods such as ’Go to type definition’:
 
-- getExpectedType: (Program, LexicalLocation) -> Type
-- extractAliases: Type -> [Type]
-- getTypeDefinition: TypeAlias -> Type
+- `getExpectedType``:` `(Program, LexicalLocation) -> Type`
+- `extractAliases``:` `Type``-> [Type]`
+- `getTypeDefinition``:` `TypeAlias``-> Type`
 
 To briefly contrast this process to embedding-vector-based retrieval augmented generation:
 
@@ -243,7 +243,7 @@ Our extraction method divides into three stages:
 2. Filter the typing context for values with types related in a certain way to these target types
 3. Assign scores to each element of the resulting list, and return the prefix of that list truncated at some scoring and length thresholds (here, score > 0.0 and 10 items respectively)
 
-The resulting context entries are formatted as code sketches, again to facilitate language model ingestion. For example the pair (string_of_int, Int -> String) is formatted as:
+The resulting context entries are formatted as code sketches, again to facilitate language model ingestion. For example the pair (`string_of_int`, `Int``-> String`) is formatted as:
 
 ```
     let string_of_int : Int -> String =  in
@@ -255,21 +255,21 @@ Here, the body of the definition is simply omitted. Interestingly, we originally
 
 First, we deconstructing the expected type to identify relevant sub-components which could be used, in conjunction with their relevant elimination forms, to construct the target. Our initial target type is simply the type of the hole itself:
 
-**Target types** = (Model, Action) -> Model
+**Target types** = `(Model, Action) -> Model`
 
 Then, if that type is a compound type, we consider its components. In particular, if the type is a product type, we consider its components to be targets, and if the type is an arrow type (as it is here), we consider its return type to be a target.
 
-**Target types** = (Model, Action) -> Model, Model, ...
+**Target types** = `(Model, Action) -> Model, Model, ...`
 
 In principle, we could continue this deconstruction recursively indefinitely, but for our immediate purpose of identifying likely-relevant types, we’ve found it suffices to extend one more iteration; that is, product/arrow types containing product/arrow types. It simplifies our calculations to internally normalize all type definitions (Hazel is structurally typed). Here, we will only do so opportunistically for clarity of presentation:
 
-**Type of hole** = ((String, (Grid, Emoji, [Emoji])), Action) -> (Grid, Emoji, [Emoji])
+**Type of hole** = `((String, (Grid, Emoji, [Emoji])), Action) -> (Grid, Emoji, [Emoji])`
 
-**Target types** = (Model, Action) -> Model, Model, Grid, Emoji, [Emoji]
+**Target types** = `(Model, Action) -> Model, Model, Grid, Emoji, [Emoji]`
 
 One can likely see other ways of extending target type extraction. Possibilities included destructuring more compound types such as records, or for function types, also considering the input types as a kind of negative target, in that we may want to prioritize types that consume a relevant type from the local context. For now we proceed with the simple approach outlined.
 
-We do not, however, return unaliased base types such as Bool or String as target types. Early experimentation indicated that, given that there are typically many standard library functions on base types, often with no a priori way to distinguish their relevance based on types, such functions would often act as confounders, since which happened to be included was incidental. In practice, a standard library would already be well-understood by an LLM from the pre-training or fine-tuning step. For Hazel, we replicate much of the OCaml standard library to sidestep this need.
+We do not, however, return unaliased base types such as `Bool` or `String` as target types. Early experimentation indicated that, given that there are typically many standard library functions on base types, often with no a priori way to distinguish their relevance based on types, such functions would often act as confounders, since which happened to be included was incidental. In practice, a standard library would already be well-understood by an LLM from the pre-training or fine-tuning step. For Hazel, we replicate much of the OCaml standard library to sidestep this need.
 
 #### 2.6.2. Filtering the Context
 
@@ -277,11 +277,11 @@ For each target type, we filter the typing context to retrieve types which can b
 
 This is essentially similar to target type extraction. In particular, we return types which are consistent with the target, arrow types whose return type is consistent with the target, and product types whose have a component consistent with the target. For example:
 
-**Target type** Grid **yields**
+**Target type** `Grid` **yields**
 
-- updateGrid: (Grid, Row, Col, Emoji) -> Grid
-- clearGrid: Grid -> Grid
-- fillRowInGrid: (Grid, Row, Emoji) -> Grid
+- `updateGrid``:` `(Grid, Row, Col, Emoji) -> Grid`
+- `clearGrid``:` `Grid``-> Grid`
+- `fillRowInGrid``:` `(Grid, Row, Emoji) -> Grid`
 
 #### 2.6.3. Sorting and scoring the filtered context
 
@@ -289,7 +289,7 @@ Prior work (Blinn et al., 2022) has surveyed various ways in which semantic info
 
 By default, Hazel context entries are sorted by locality of definition, which provides a reasonable default for relevance. Thus we sort stably with respect to the locality ordering for context entries having the same score.
 
-By default, all entries are assigned a score of 1.0. However, if a type contains the (gradual) unknown type (?), a multiplier is applied based on the ratio of unknown to known type constructors in the type (for example, the type [?] – a list of unknown type – would receive a multiplier of 0.5, since the list constructor is known). This acts simply to de-prioritize incomplete implementations, about which not enough information is available to make it a good suggestion.
+By default, all entries are assigned a score of 1.0. However, if a type contains the (gradual) unknown type (`?`), a multiplier is applied based on the ratio of unknown to known type constructors in the type (for example, the type `[?]` – a list of unknown type – would receive a multiplier of 0.5, since the list constructor is known). This acts simply to de-prioritize incomplete implementations, about which not enough information is available to make it a good suggestion.
 
 Here are the relevant headers from the EmojiPainter example:
 
@@ -303,9 +303,9 @@ let updateGrid: ((Grid, Row, Col, Emoji) -> Grid) =  in
 
 In order to implement relevant header extraction in an arbitrarily language server, one could provide the following methods:
 
-- getTargetTypes: Type -> [Type]
-- filterContext: Context, Type -> [(Name, Type)]
-- scoreEntry: (Name, Type) -> Float
+- `getTargetTypes``:` `Type``-> [Type]`
+- `filterContext``:` `Context``, Type -> [(Name, Type)]`
+- `scoreEntry``:` `(Name, Type) -> Float`
 
 ### 2.7. Syntactic and Semantic Error Correction
 
@@ -317,7 +317,7 @@ In order to maintain model context, we append the errors to a growing log of mes
 
 To support this in another language, its language server must be able to localize static errors, reporting locations and error messages. Ideally, it would produce a list of errors, rather than just the first error encountered, as is supported by Hazel’s total type error localization and recovery system (Zhao et al., 2024). This could be achieved by implementing the following method:
 
-- getStaticErrors: Program -> [StaticError]
+- `getStaticErrors``:` `Program``-> [StaticError]`
 
 ### 2.8. Experimental Evaluation
 
@@ -333,13 +333,13 @@ Hazel is a low-resource language, so we are unable to conduct an at-scale evalua
 - **Playlist Manager (*PL*)**: Manages a music playlist
 - **Password Strength Checker (*PA*)**: Rates a password via a dynamic set of properties
 
-The baseline program sketch provided to the language model for each of these programs is simply the type-annotated function header for its corresponding update function, along with a single-line comment describing that function’s purpose, including the name of the application, in line with the running example.
+The baseline program sketch provided to the language model for each of these programs is simply the type-annotated function header for its corresponding `update` function, along with a single-line comment describing that function’s purpose, including the name of the application, in line with the running example.
 
 Each application also comes with a simulated repository containing relevant (and less relevant) type and utility function definitions.
 
 We also provide a small test suite for each example, consisting of 10-15 tests ensuring that each MVU action behaves as a user might reasonably expect without additional specification.
 
-In such a situation, a naive language model completion would be informed only by the update function type aliases (which are often generic terms such as Model) and the single-line comment (which only hints at the intended functionality). While it is still possible that in very typical situations, the model might correctly guess appropriate types and names, more likely (as we shall see) it will hallucinate plausible-but-incorrect completions. By varying the methods through which additional context is provided, and the corrective methods applied to resulting completions, we provide a baseline analysis for the relative effects and interactions of these methods on LLM code completion.
+In such a situation, a naive language model completion would be informed only by the `update` function type aliases (which are often generic terms such as `Model`) and the single-line comment (which only hints at the intended functionality). While it is still possible that in very typical situations, the model might correctly guess appropriate types and names, more likely (as we shall see) it will hallucinate plausible-but-incorrect completions. By varying the methods through which additional context is provided, and the corrective methods applied to resulting completions, we provide a baseline analysis for the relative effects and interactions of these methods on LLM code completion.
 
 #### 2.8.2. Feature Ablation Experiment
 
@@ -351,7 +351,7 @@ Our main experiment consisted of 320 completions trials, each of which makes bet
 
 #### 2.8.3. Comparison Baseline 1: No Context
 
-The ablation configurations lacking all static retrieval feature serves as a lower bound baseline – without any context except the brief comment on the update function, we would expect even high-performing models to perform poorly due to lack of context. This is the current reality for AI programming assistants that do not attempt repository-level retrieval.
+The ablation configurations lacking all static retrieval feature serves as a lower bound baseline – without any context except the brief comment on the `update` function, we would expect even high-performing models to perform poorly due to lack of context. This is the current reality for AI programming assistants that do not attempt repository-level retrieval.
 
 #### 2.8.4. Comparison Baseline 2: Exhaustive Retrieval
 
@@ -383,21 +383,21 @@ Including type definitions seem absolutely necessary to allow the model to scaff
 
 ![Refer to caption](https://arxiv.org/html/2409.00921v1/emojipaint-sample-results-1-round.png)
 
-**Figure 9.** Some sample completions for various configurations. In (a), without any supporting context, we see reasonable-but-incorrect guesses at both the Action constructors and the Model type; furthermore, the model completion uses record syntax which does not exist in Hazel. (b) uses the provided types correctly but hallucinates helper names. In (c) we see uses of appropriate helpers, but (mostly) incorrect guesses for Action constructors. (d) exploits the provided context to produce a fully correct solution.
+**Figure 9.** Some sample completions for various configurations. In (a), without any supporting context, we see reasonable-but-incorrect guesses at both the `Action` constructors and the `Model` type; furthermore, the model completion uses record syntax which does not exist in Hazel. (b) uses the provided types correctly but hallucinates helper names. In (c) we see uses of appropriate helpers, but (mostly) incorrect guesses for `Action` constructors. (d) exploits the provided context to produce a fully correct solution.
 
 Similarly, error rounds on their own are ineffective on code consisting largely of hallucinated types and functions. But given the scaffolding effect of relevant static information, they act multiplicatively, increasing performance by a factor of 4 for types without headers, and a factor of 1.5 for both types and headers. Error rounds were particularly effective at transforming almost-correct completions to fully correct ones, as shown in Figure 10.
 
 ![Refer to caption](https://arxiv.org/html/2409.00921v1/emojipaint-error-rounds-1-round.png)
 
-**Figure 10.** Error rounds were generally very effective at correcting an almost-correct program. Here, the error round reply included a type inconsistency error on model and an unbound variable error in grid, both of which were corrected in the model’s reply
+**Figure 10.** Error rounds were generally very effective at correcting an almost-correct program. Here, the error round reply included a type inconsistency error on `model` and an unbound variable error in `grid`, both of which were corrected in the model’s reply
 
 One phenomenon of note was that sometimes even poor error messages proved effective; the error in Figure 11 is an at-most partially accurate characterization of the syntax error, but knowing there was a syntax error proved sufficient for the model to correct it, perhaps due to the additional context provided in the Hazel Crash Course.
 
 ![Refer to caption](https://arxiv.org/html/2409.00921v1/emojipaint-error-rounds-2-round.png)
 
-**Figure 11.** Here, a parse error (match/with used instead of case) was corrected, even though the Hazel error message in this case is somewhat unclear: *“The parser has detected unmatched delimiters: =>, =>, =>, =>. The presence of a => in the list likely indicates that a -> was mistakenly used in a case expression.”*
+**Figure 11.** Here, a parse error (match/with used instead of `case`) was corrected, even though the Hazel error message in this case is somewhat unclear: *“The parser has detected unmatched delimiters: `=>`, `=>`, `=>`, `=>`. The presence of a `=>` in the list likely indicates that a `->` was mistakenly used in a case expression.”*
 
-The combination of types and headers performed well against the Vector Retrieval baseline, though it should be noted that this was disproportionately due to a single confounding chunk which was retrieved for each example, even though it is only relevant to the Todo application (see Figure 12). We believe that, due to the fact that this chunk coincidentally includes the word symbol Model twice alongside Action, it is deemed relevant to each update sketch. The inclusion of this snippet often resulted in the language model attempting to implement a Todo application, or some hybrid thereof. We debated refining the chunking strategy to remove this confounder, but found it easy to inadvertently create similar scenarios; ultimately, it is a representative artefact of a process which is fundamentally non-scope-aware. See section 4 for further discussion.
+The combination of types and headers performed well against the Vector Retrieval baseline, though it should be noted that this was disproportionately due to a single confounding chunk which was retrieved for each example, even though it is only relevant to the Todo application (see Figure 12). We believe that, due to the fact that this chunk coincidentally includes the word symbol `Model` twice alongside `Action`, it is deemed relevant to each `update` sketch. The inclusion of this snippet often resulted in the language model attempting to implement a Todo application, or some hybrid thereof. We debated refining the chunking strategy to remove this confounder, but found it easy to inadvertently create similar scenarios; ultimately, it is a representative artefact of a process which is fundamentally non-scope-aware. See section 4 for further discussion.
 
 ![Refer to caption](https://arxiv.org/html/2409.00921v1/RAG-confounder-round.png)
 
@@ -449,7 +449,7 @@ Our methodology roughly follows the Hazel experiments. As TypeScript is a high r
 
 **Figure 17.** Hovering over a simulated program hole in TypeScript
 
-Specifically, we prefix the sketch file with the declaration: declare **function** _<T>(): T. Then, we represent a program hole as an application of that generic function: _(). Calling the TypeScript language server’s hover method on the hole gives us a corresponding type signature. It should be noted that this method of emulating typed holes is not fully general. While it works consistently for holes replacing the bodies of function definitions, it fails in some syntactic positions, including as an operand of infix operators.
+Specifically, we prefix the sketch file with the declaration: `declare`**function**`_``<T>(): T`. Then, we represent a program hole as an application of that generic function: `_``()`. Calling the TypeScript language server’s hover method on the hole gives us a corresponding type signature. It should be noted that this method of emulating typed holes is not fully general. While it works consistently for holes replacing the bodies of function definitions, it fails in some syntactic positions, including as an operand of infix operators.
 
 Static retrieval of type definitions is performed via the TypeScript language server. In particular we use coordinated calls to the *Go to Type Definition* and *Hover* methods to recursively retrieve relevant types from the source lexically.
 
@@ -511,21 +511,21 @@ This API gives leeway to the language server to decide how to implement these co
 
 To sketch the language server side of this interface, we collect the section 2 static contextualization API below. First, we define the following types aliases:
 
-- **type** Header = (Name, Type)
-- **type** Context = [Header]
+- **type** `Header` `=` `(Name, Type)`
+- **type** `Context` `=` `[Header]`
 
 ### 5.2. Static Contextualization Language Server API
 
-- getExpectedType: (Program, LexicalLocation) -> Type
-- getTypingContext: (Program, LexicalLocation) -> Context
-- extractAliases: Type -> [TypeAlias]
-- getTypeDefinition: TypeAlias -> Type
-- getTargetTypes: Type -> [Type]
-- filterContext: Context, Type -> Context
-- scoreEntry: Header -> Float
-- getStaticErrors: Program -> [StaticError]
+- `getExpectedType``:` `(Program, LexicalLocation) -> Type`
+- `getTypingContext``:` `(Program, LexicalLocation) -> Context`
+- `extractAliases``:` `Type``-> [TypeAlias]`
+- `getTypeDefinition``:` `TypeAlias``-> Type`
+- `getTargetTypes``:` `Type``-> [Type]`
+- `filterContext``:` `Context``, Type -> Context`
+- `scoreEntry``:` `Header``-> Float`
+- `getStaticErrors``:` `Program``-> [StaticError]`
 
-ChatLSP API methods (2) and (5) correspond directly to getExpectedType and getStaticErrors. The following pseudocode outlines how methods (3) and (4) could be implemented using the Static Contextualization Language Server API:
+ChatLSP API methods (2) and (5) correspond directly to `getExpectedType` and `getStaticErrors`. The following pseudocode outlines how methods (3) and (4) could be implemented using the Static Contextualization Language Server API:
 
 ```
 retrieveRelevantTypes $:$ Type $\rightarrow$ [Type]

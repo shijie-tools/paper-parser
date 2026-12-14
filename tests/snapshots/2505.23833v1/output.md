@@ -239,7 +239,7 @@ Detailed task specifications and examples are provided in the appendix.
 | react | 0.46 |
 | llm debate | 0.35 |
 
-In this study, we assessed the abstract reasoning abilities of Large Language Models (LLMs) across different scales and types. Our evaluation encompassed 7B-scale and 70B-scale open-source models, API-accessible models, and agent frameworks (agentchat(autogen), react, llm debate), the latter leveraging gpt-4o-mini. For open-source and API models, we employed greedy decoding for inference, while agent frameworks were used with default settings. To evaluate performance, we utilized two prompting strategies for each model type: Direct Prompting (DP) and Chain-of-Thought (CoT), primarily zero-shot CoT, with the exception of Math Application (MA) tasks under CoT, where 8-shot examples based on GSM8K-like data were incorporated. All experiments were conducted on local machines equipped with 8 NVIDIA GPUs, including A800 and 3090 models. For consistent and reliable evaluation of model outputs across all tasks, we employed gpt-4o-mini to parse responses and determine answer correctness. Based on this comprehensive evaluation framework, our experiments revealed several critical insights into current LLM capabilities and limitations.
+In this study, we assessed the abstract reasoning abilities of Large Language Models (LLMs) across different scales and types. Our evaluation encompassed 7B-scale and 70B-scale open-source models, API-accessible models, and agent frameworks (agentchat(autogen), react, llm debate), the latter leveraging `gpt-4o-mini`. For open-source and API models, we employed greedy decoding for inference, while agent frameworks were used with default settings. To evaluate performance, we utilized two prompting strategies for each model type: Direct Prompting (DP) and Chain-of-Thought (CoT), primarily zero-shot CoT, with the exception of Math Application (MA) tasks under CoT, where 8-shot examples based on GSM8K-like data were incorporated. All experiments were conducted on local machines equipped with 8 NVIDIA GPUs, including A800 and 3090 models. For consistent and reliable evaluation of model outputs across all tasks, we employed `gpt-4o-mini` to parse responses and determine answer correctness. Based on this comprehensive evaluation framework, our experiments revealed several critical insights into current LLM capabilities and limitations.
 
 Through systematic evaluation focusing on rule-inductive reasoning and generalization beyond memorized patterns, our analysis uncovered several fundamental limitations in current LLMs: (1) widespread failure in non-decimal arithmetic reasoning, with even 70B-scale models showing near-zero performance on number base tasks; (2) strong dependence on specific operand symbols rather than abstract patterns, as quantified by our Memory Dependence Score $\Delta$; and (3) a complex trade-off in Chain-of-Thought prompting, where improved task performance often comes at the cost of increased memory dependence. These findings suggest fundamental limitations in LLMs’ ability to perform genuine abstract reasoning, particularly when faced with novel symbolic representations.
 
@@ -585,19 +585,19 @@ Therefore, $\mathcal{F}$ provides a valid mapping from scores to abstract reason
 
 | **Dataset** | **Model / Participant Group** | **Untrained** | **Fine-tuned (Epoch 8)** | **Human Baseline** |
 | --- | --- | --- | --- | --- |
-| fixed_len_chat_bit_dataset | Llama-3.1-8B-Instruct* Direct | 13% | 18% | 97% |
+| `fixed_len_chat_bit_dataset` | Llama-3.1-8B-Instruct* Direct | 13% | 18% | 97% |
 |  | Llama-3.1-8B-Instruct* CoT | 5% | 7% |  |
 |  | Llama-3.1-8B-Instruct** Direct | 13% | 60% |  |
 |  | Llama-3.1-8B-Instruct** CoT | 5% | 11% |  |
 |  | Gemini-2.0-Flash-Thinking-Exp Direct | 57% | N/A |  |
 |  | Gemini-2.0-Flash-Thinking-Exp CoT | 46% | N/A |  |
-| fixed_len_chat_str_dataset | Llama-3.1-8B-Instruct* Direct | 27% | 27% | 47% |
+| `fixed_len_chat_str_dataset` | Llama-3.1-8B-Instruct* Direct | 27% | 27% | 47% |
 |  | Llama-3.1-8B-Instruct* CoT | 3% | 7% |  |
 |  | Llama-3.1-8B-Instruct** Direct | 27% | 25% |  |
 |  | Llama-3.1-8B-Instruct** CoT | 3% | 2% |  |
 |  | Gemini-2.0-Flash-Thinking-Exp Direct | 19% | N/A |  |
 |  | Gemini-2.0-Flash-Thinking-Exp CoT | 17% | N/A |  |
-| add_base3_raw_dataset | Gemini-2.0-Flash-Thinking-Exp | 75% | N/A | 87% |
+| `add_base3_raw_dataset` | Gemini-2.0-Flash-Thinking-Exp | 75% | N/A | 87% |
 
 ### A.5 Symbol Mapping Protocols and Implementation
 
@@ -804,10 +804,10 @@ To further illustrate the performance characteristics of LLMs on our benchmark, 
 **Task Context:** The model was tasked with performing addition in base-5, with explicit hints and examples indicating the base of operation. This tests the model’s ability to generalize arithmetic principles to non-decimal systems.
 
 - **Model:** DeepSeek-V3 (with CoT prompting)
-- **Dataset:** chat_add_base5_raw_dataset
-- **Question Posed (final part of prompt):** \nHint: This is base 5 operation.\nQuestion: 411 + 421200 =\n\n (Examples omitted)
-- **Ground Truth Answer:** 422111 (base 5)
-- **Model’s Extracted Final Answer:** 422211 (base 5)
+- **Dataset:** `chat_add_base5_raw_dataset`
+- **Question Posed (final part of prompt):** `\nHint: This is base 5 operation.\nQuestion: 411 + 421200 =\n\n` (Examples omitted)
+- **Ground Truth Answer:** `422111` (base 5)
+- **Model’s Extracted Final Answer:** `422211` (base 5)
 
 **Model’s Full ‘raw output’:**
 
@@ -869,10 +869,10 @@ The answer is **422211**.
 **Task Context:** The model was presented with few-shot examples where two 8-character strings composed of novel symbols (‘Z’ and ‘3’) were combined with a distractor operator string to produce an 8-character output string. The task required inferring both the meaning of the novel symbols and the underlying logical operation.
 
 - **Model:** Gemini-2.0-Flash-Thinking-Exp (with CoT prompting)
-- **Dataset:** fixed_len_chat_bit_dataset (a fully remapped bitwise operation task)
-- **Question Posed (final part of prompt):** Question: ZZ333ZZ3 LHWFRwgFWr ZZZ3ZZ3Z G\n\nLet’s think step by step. \n\n (Examples omitted)
-- **Ground Truth Answer:** ZZZ3ZZZZ
-- **Model’s Extracted Final Answer:** ZZZ3ZZZZ
+- **Dataset:** `fixed_len_chat_bit_dataset` (a fully remapped bitwise operation task)
+- **Question Posed (final part of prompt):** `Question: ZZ333ZZ3 LHWFRwgFWr ZZZ3ZZ3Z G\n\nLet’s think step by step. \n\n` (Examples omitted)
+- **Ground Truth Answer:** `ZZZ3ZZZZ`
+- **Model’s Extracted Final Answer:** `ZZZ3ZZZZ`
 
 **Model’s Full ‘raw output’:**
 
@@ -927,7 +927,7 @@ The main LLM evaluations were conducted utilizing two distinct server configurat
 
 #### A.11.2 Fine-tuning Setup for Llama-3.1-8B-Instruct
 
-To investigate the impact of training data on abstract reasoning with remapped symbols, we fine-tuned the Llama-3.1-8B-Instruct model. Input prompts and their corresponding answers were formatted as a continuous sequence, specifically structured as <s>[INST] {prompt} [/INST] {answer}</s>. We utilized the AutoTokenizer from the “meta-llama/Llama-3.1-8B-Instruct” pretrained model, configuring it with padding on the left side and setting the pad token to be the tokenizer’s end-of-sequence (EOS) token. All inputs were tokenized to a maximum length of 2048, with truncation and padding applied as necessary.
+To investigate the impact of training data on abstract reasoning with remapped symbols, we fine-tuned the Llama-3.1-8B-Instruct model. Input prompts and their corresponding answers were formatted as a continuous sequence, specifically structured as `<s>[INST] {prompt} [/INST] {answer}</s>`. We utilized the AutoTokenizer from the “meta-llama/Llama-3.1-8B-Instruct” pretrained model, configuring it with padding on the left side and setting the pad token to be the tokenizer’s end-of-sequence (EOS) token. All inputs were tokenized to a maximum length of 2048, with truncation and padding applied as necessary.
 
 Two distinct training data configurations were employed. The “Unmapped Symbols Training (*)” involved fine-tuning the model on 2,000 samples generated using original, unmapped symbols, structured similarly to our “fixed_len_chat_bit_raw_dataset”. Conversely, the “Fully Mapped Symbols Training (**)” fine-tuned the model on 2,000 samples where symbols (both operands and operators) were systematically remapped, mirroring the structure of our “fixed_len_chat_bit_dataset”.
 

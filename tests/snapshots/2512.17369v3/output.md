@@ -8,7 +8,7 @@ Departamento de Física Teórica and Instituto de Física Teórica, IFT-UAM/CSIC
 
 Universidad Autónoma de Madrid, Cantoblanco, 28049, Madrid, Spain
 
-*E-mail:* enrique.alvarez@uam.es and jesusanero@gmail.com
+*E-mail:* `enrique.alvarez@uam.es and jesusanero@gmail.com`
 
 ## Abstract
 

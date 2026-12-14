@@ -68,6 +68,17 @@ def test_convert_keeps_spaces_outside_emphasis_and_shows_inner_nested_emphasis()
     )
 
 
+def test_convert_renders_typewriter_spans_as_code_unless_they_hold_math() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <p class="ltx_p">We tune on <span class="ltx_text ltx_font_typewriter">notes-2k</span>
+        with<span class="ltx_text ltx_font_bold"> rank 8 </span>adapters and <span
+        class="ltx_text ltx_font_typewriter">$x$</span> math.</p>
+    </article></body></html>
+    """
+    assert convert(html).markdown == "We tune on `notes-2k` with **rank 8** adapters and $x$ math."
+
+
 def test_convert_strips_noise_and_formats_captions_lists_blockquotes_and_pre() -> None:
     html = """
     <html>

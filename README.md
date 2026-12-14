@@ -64,12 +64,12 @@ The output format is part of the public API: every change to it is recorded in `
 
 - An `<hN>` becomes N `#` and the heading text, section number included: `# Title`, `## 1 Introduction`, `### 3.1 Setup`. LaTeXML gives theorem-like titles headings too: `###### Theorem 1.`.
 - The abstract heading is always `## Abstract`.
-- LaTeXML font spans (bold, italic) in headings stay plain text.
+- LaTeXML font spans (bold, italic, typewriter) in headings stay plain text.
 
 ### Paragraphs and inline formatting
 
 - `<strong>`, `<b>` and LaTeXML bold spans become `**bold**`; `<em>`, `<i>` and italic spans become `*italic*`. Where bold and italic nest, only the inner one shows: `<strong><em>x</em></strong>` gives `*x*`. A LaTeXML span that is both bold and italic shows as bold. Spaces around the text stay outside the markers.
-- `<code>` becomes inline code, fenced with enough backticks.
+- `<code>` and LaTeXML typewriter spans become inline code, fenced with enough backticks. A typewriter span that contains `$` (math) stays plain.
 - A link keeps only its text.
 
 ### Math

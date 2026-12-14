@@ -2,7 +2,7 @@
 
 ## Abstract
 
-We investigate the parallel one-level overlapping Schwarz method for solving finite element discretization of high-frequency Helmholtz equations. The resulting linear systems are large, indefinite, ill-conditioned, and complex-valued. We present a practical variant of the restricted additive Schwarz method with Perfectly Matched Layer transmission conditions (RAS-PML), which was originally analyzed in a theoretical setting in arXiv:2404.02156, with some numerical experiments given in arXiv:2408.16580. In our algorithm, the width of the overlap and the additional PML layer on each subdomain is allowed to decrease with $\mathcal{O}(k^{-1}\log(k))$, as the frequency $k\rightarrow\infty$, and this is observed to ensure good convergence while avoiding excessive communication. In experiments, the proposed method achieves $\mathcal{O}(k^{d})$ parallel scalability under Cartesian domain decomposition and exhibits $\mathcal{O}(k)$ iteration counts and convergence time for $d$-dimensional Helmholtz problems ($d=2,3$) as $k$ increases. In this preliminary note we restrict to experiments on 2D problems with constant wave speed. Details, analysis and extensions to variable wavespeed and 3D will be given in future work.
+We investigate the parallel one-level overlapping Schwarz method for solving finite element discretization of high-frequency Helmholtz equations. The resulting linear systems are large, indefinite, ill-conditioned, and complex-valued. We present a practical variant of the restricted additive Schwarz method with Perfectly Matched Layer transmission conditions (RAS-PML), which was originally analyzed in a theoretical setting in `arXiv:2404.02156`, with some numerical experiments given in `arXiv:2408.16580`. In our algorithm, the width of the overlap and the additional PML layer on each subdomain is allowed to decrease with $\mathcal{O}(k^{-1}\log(k))$, as the frequency $k\rightarrow\infty$, and this is observed to ensure good convergence while avoiding excessive communication. In experiments, the proposed method achieves $\mathcal{O}(k^{d})$ parallel scalability under Cartesian domain decomposition and exhibits $\mathcal{O}(k)$ iteration counts and convergence time for $d$-dimensional Helmholtz problems ($d=2,3$) as $k$ increases. In this preliminary note we restrict to experiments on 2D problems with constant wave speed. Details, analysis and extensions to variable wavespeed and 3D will be given in future work.
 
 ## 1 The Helmholtz problem
 
@@ -68,7 +68,7 @@ For each $j=1,...,N$, we let $a_{j}$ denote the restriction of the sesquilinear 
 
 **Restricted additive Schwarz method (RAS).** With the above definitions, the RAS-PML method, defined (before discretization) in Galkowski et al. (2024), is given in Algorithm 1.
 
-**Algorithm 1** RAS_IterSolve
+**Algorithm 1** `RAS_IterSolve`
 
 ```algorithm
 Input: Initial guess $u^{(0)}$, source term $f$, number of subdomains $N$, domain $\Omega$
@@ -142,7 +142,7 @@ We propose several practical improvements to Algorithm 1 which will be illustrat
 
 In our numerical tests, $\Omega$ is the unit square, and the source is the smoothed delta function: $f(x)=\frac{16k^{2}}{\pi^{3}}\exp\left(-\frac{16k^{2}(x-x_{c})^{2}}{\pi^{2}}\right),$ with the source point $x_{c}=(0.5,0.5)$, the global PML width is $\kappa_{g}=3\frac{2\pi}{k}$ (i.e., 3 wavelengths) and the PML coordinate scaling function is taken to be $g(x)=10kx^{3}$.
 
-For this experiment the problem (1) is discretized on a uniform square mesh with 12 grid points per wavelength using bilinear elements. The domain decomposition consists of $N$ uniform overlapping square subdomains and the PoU functions are taken to be the tensor products of the 1D PoU functions which vary linearly across the overlap regions in each direction. In the tables, ovlp and pml denote the number of grid points in the overlapping and PML regions respectively. For the formula (10) of $\delta$ and $\kappa$, we use $\ell(k)$ with $k_{0}=150$. In all cases, the number of processors is equal to the total number of subdomains $N=\mathcal{O}(k^{2})$, chosen so that each non-overlapping subdomain has a bounded number of degrees of freedom as $k\rightarrow\infty$. Iterations are terminated when the relative residual is below rtol=1E-10 or the number of iterations exceeds 500.
+For this experiment the problem (1) is discretized on a uniform square mesh with 12 grid points per wavelength using bilinear elements. The domain decomposition consists of $N$ uniform overlapping square subdomains and the PoU functions are taken to be the tensor products of the 1D PoU functions which vary linearly across the overlap regions in each direction. In the tables, `ovlp` and `pml` denote the number of grid points in the overlapping and PML regions respectively. For the formula (10) of $\delta$ and $\kappa$, we use $\ell(k)$ with $k_{0}=150$. In all cases, the number of processors is equal to the total number of subdomains $N=\mathcal{O}(k^{2})$, chosen so that each non-overlapping subdomain has a bounded number of degrees of freedom as $k\rightarrow\infty$. Iterations are terminated when the relative residual is below rtol=1E-10 or the number of iterations exceeds 500.
 
 ### 4.1 Different types of boundary conditions
 
