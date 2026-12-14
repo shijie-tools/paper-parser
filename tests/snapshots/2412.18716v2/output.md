@@ -375,25 +375,51 @@ Thank you for participating in our study. We are in the process of testing mobil
 3. Why is this confirmation important/necessary?
 4. How often do you need to verify people’s identity?
 5. What do you think about using IDs to authenticate your customers?
-6. Is there anything you would change about the authentication process using IDs that you use at the moment? (a) Probe: are there any difficulties or challenges you experience from using physical ID to authenticate mobile money users?
+6. Is there anything you would change about the authentication process using IDs that you use at the moment?
+
+   - (a) Probe: are there any difficulties or challenges you experience from using physical ID to authenticate mobile money users?
 7. What information is contained in the current transaction messages you receive as a summary of the customer’s transaction?
-8. Your telco provider wants to change the content of the message you receive about the customer’s transaction by removing unnecessary information. They have come to you to know the following: (a) What information is necessary for your records that you would want to keep in the SMS you receive? How is it useful? (b) What information do you think is unnecessary, or you could do without? How is the information useful?
+8. Your telco provider wants to change the content of the message you receive about the customer’s transaction by removing unnecessary information. They have come to you to know the following:
+
+   - (a) What information is necessary for your records that you would want to keep in the SMS you receive? How is it useful?
+   - (b) What information do you think is unnecessary, or you could do without? How is the information useful?
 
 **Privacy Preserving Process**\
 *Show privacy preserving process and show both the face/finger and voice authentication processes on the smartphone and basic phone prototypes:*
 
-1. In the new process you have seen, customers will not need to show their ID when transacting. They will follow the process that I have just demonstrated to register and authenticate themselves. (a) What do you think about using such a process where customers authenticate themselves instead of relying on IDs? (b) Do you see any challenges using this method of authentication? (c) If your MoMo provider gave you a choice either to authenticate customers using their ID or to have customers use the new process to authenticate themselves using a selfie, their fingerprint or voice, which one would you choose? (Why?) (d) Is there any situation where you would prefer to use IDs?
+1. In the new process you have seen, customers will not need to show their ID when transacting. They will follow the process that I have just demonstrated to register and authenticate themselves.
+
+   - (a) What do you think about using such a process where customers authenticate themselves instead of relying on IDs?
+   - (b) Do you see any challenges using this method of authentication?
+   - (c) If your MoMo provider gave you a choice either to authenticate customers using their ID or to have customers use the new process to authenticate themselves using a selfie, their fingerprint or voice, which one would you choose? (Why?)
+   - (d) Is there any situation where you would prefer to use IDs?
 2. Is there any situation where you think customers would prefer to still use their IDs instead of authenticating themselves this way?
 
 *Show redacted message and also show what the customer would receive:*
 
-1. What do you think of this transaction message that you would receive when a customer transacts? (a) Which message would you prefer? This one or the one you currently get? Why?
+1. What do you think of this transaction message that you would receive when a customer transacts?
+
+   - (a) Which message would you prefer? This one or the one you currently get? Why?
 
 **Proxy-Withdraw Privacy Preserving Process\
 *Before showing the proxy-withdraw process, ask:***
 
-1. Has any of your customers ever transacted and sent someone else to collect the money? If yes, how do customers normally do this? If no, imagine someone (a child or an adult) comes to your shop and says they have been sent by someone who happens to be your customer who has withdrawn some money using your agent number. (a) As the agent, how do (would) you know or verify who the sender is? Does the sender need to do anything to facilitate verification e.g., calling the agent to say who they will send? Sending someone mutually known? Does the agent call the supposed customer? (b) As the agent, how do (would) you know that the person collecting the money is the right person who was sent? (c) Does (would) the person who has been sent need to provide any information? (If yes, what information?) (d) How about the sender. Do (would) they need to provide any information? (If yes, what information?) i. How do (would) they provide this information to you? ii. Do (would) you store this information for future use (say when the person sending someone else is your customer) or does the customer need to provide it all the time? iii. (If (ii) above is yes), how do you store the information (probe: What exactly do you store?) (e) How does the customer get the agent number to withdraw the money given they are not at your shop when they are transacting? (f) At what point do (would) you decide to actually give the person who has been sent the money. (Probe: What will make you confident to give this other person the money?)
-2. As an agent, is there anything you like or dislike about this process where customers transact away from your kiosk and send other people to collect the money? (a) Is it possible to give money to the wrong person? (b) Have you or another agent ever given money to the wrong person when someone says they have been sent?
+1. Has any of your customers ever transacted and sent someone else to collect the money? If yes, how do customers normally do this? If no, imagine someone (a child or an adult) comes to your shop and says they have been sent by someone who happens to be your customer who has withdrawn some money using your agent number.
+
+   - (a) As the agent, how do (would) you know or verify who the sender is? Does the sender need to do anything to facilitate verification e.g., calling the agent to say who they will send? Sending someone mutually known? Does the agent call the supposed customer?
+   - (b) As the agent, how do (would) you know that the person collecting the money is the right person who was sent?
+   - (c) Does (would) the person who has been sent need to provide any information? (If yes, what information?)
+   - (d) How about the sender. Do (would) they need to provide any information? (If yes, what information?)
+
+     - i. How do (would) they provide this information to you?
+     - ii. Do (would) you store this information for future use (say when the person sending someone else is your customer) or does the customer need to provide it all the time?
+     - iii. (If (ii) above is yes), how do you store the information (probe: What exactly do you store?)
+   - (e) How does the customer get the agent number to withdraw the money given they are not at your shop when they are transacting?
+   - (f) At what point do (would) you decide to actually give the person who has been sent the money. (Probe: What will make you confident to give this other person the money?)
+2. As an agent, is there anything you like or dislike about this process where customers transact away from your kiosk and send other people to collect the money?
+
+   - (a) Is it possible to give money to the wrong person?
+   - (b) Have you or another agent ever given money to the wrong person when someone says they have been sent?
 
 *After showing the proxy withdraw process, ask:*
 
@@ -432,18 +458,35 @@ In this first task, you want to withdraw Ksh 500 from an agent. Please complete 
 **Interview Questions**
 
 1. What were your impressions of this process? (prompt: what makes it *their response*) *[Researcher’s note: Also ask about any observations that were not addressed through the think aloud: I noticed that…]*
-2. Was the procedure you just completed similar to the process you would usually follow when cashing out mobile money? (a) (If no) What about it was different? (b) Anything you particularly liked about this process? (c) Anything you did not like?
+2. Was the procedure you just completed similar to the process you would usually follow when cashing out mobile money?
+
+   - (a) (If no) What about it was different?
+   - (b) Anything you particularly liked about this process?
+   - (c) Anything you did not like?
 3. Why do you think you are asked to provide your ID when you transact at an agent?
 4. Have you ever been inconvenienced by the need to show your ID when withdrawing mobile money? (If yes) How so?
-5. What information do you think the agent receives when you transact using the procedure you just followed? (prompt with: Did the agent receive your name? Your ID? Your phone number? How much money you wanted to transfer?) (a) Is there any situation where you would not want to share any of this information with the agent? (prompt for what and why)
-6. What information do you think is sent to *the MoMo provider* when you initiate a withdrawal using the procedure you just followed? (a) Is there any situation where you would not want to share any of this info with the MoMo provider? (prompt: what and why?)
+5. What information do you think the agent receives when you transact using the procedure you just followed? (prompt with: Did the agent receive your name? Your ID? Your phone number? How much money you wanted to transfer?)
+
+   - (a) Is there any situation where you would not want to share any of this information with the agent? (prompt for what and why)
+6. What information do you think is sent to *the MoMo provider* when you initiate a withdrawal using the procedure you just followed?
+
+   - (a) Is there any situation where you would not want to share any of this info with the MoMo provider? (prompt: what and why?)
 7. Have you seen a sample message the agent gets when you transact?
 
 **Additional Questions - After Being Shown the Agent Notification**
 
 I will now show you a sample agent notification message of your just completed transaction. *[Researcher’s note: Show the Swahili or English message depending on what language participant uses for their MoMo]*
 
-1. Consider the transaction summary that the agent received. (a) What do you think about it? (b) Did the content of the message surprise you? (c) (If yes) What surprised you? (d) (If no) Why were you not surprised? (e) Would you change the information contained in the message? (f) (If yes) How would you change it? ( What would you add/remove?) Why? (g) (If no) Why would you not change anything? (h) When transacting via MoMo, would you consider any of this information personal? (name, mobile number, amount, ID number, PIN, time of Transaction, balance)?
+1. Consider the transaction summary that the agent received.
+
+   - (a) What do you think about it?
+   - (b) Did the content of the message surprise you?
+   - (c) (If yes) What surprised you?
+   - (d) (If no) Why were you not surprised?
+   - (e) Would you change the information contained in the message?
+   - (f) (If yes) How would you change it? ( What would you add/remove?) Why?
+   - (g) (If no) Why would you not change anything?
+   - (h) When transacting via MoMo, would you consider any of this information personal? (name, mobile number, amount, ID number, PIN, time of Transaction, balance)?
 2. Is there anything you would change about the process you just used? If yes, what and why?
 
 **Task 2: Participant Withdraws Using Privacy-Preserving Process\
@@ -469,20 +512,56 @@ Thank you for completing the last tasks. I will now ask you some questions about
 3. Is there anything you disliked about this process compared to the process that you normally follow? (prompt for how/what e.g., if they say it was difficult to use)
 4. If your provider (e.g., Safaricom) offered you a choice between this process and the one you use, which one would you choose? (Why?)
 5. Why do you think you did not have to provide your ID when completing the transaction using this process?
-6. Compared to the previous process where you had to show your ID: (a) Anything you liked about the new process of being identified? (b) Anything you disliked about the new process of being identified? (c) If your provider gave you a choice of using either your ID, or this new process of being identified, which one would you use? i. Why? What makes *their option* better for you?
-7. What information do you think the agent received when you transacted using this process? (prompt: Did the agent receive your name? ID? phone number? How much money you wanted to transfer?) (a) Is there any situation where you would not want to share any of this information with the agent? (b) (If yes) which information would you not want to share, why?
-8. What information do you think is sent to the mobile money provider when you complete the transaction using this process? (a) Is there any situation where you would not want to share any of this information with the mobile money provider? (b) (If yes) Which information would you not want to share, why?
+6. Compared to the previous process where you had to show your ID:
+
+   - (a) Anything you liked about the new process of being identified?
+   - (b) Anything you disliked about the new process of being identified?
+   - (c) If your provider gave you a choice of using either your ID, or this new process of being identified, which one would you use?
+
+     - i. Why? What makes *their option* better for you?
+7. What information do you think the agent received when you transacted using this process? (prompt: Did the agent receive your name? ID? phone number? How much money you wanted to transfer?)
+
+   - (a) Is there any situation where you would not want to share any of this information with the agent?
+   - (b) (If yes) which information would you not want to share, why?
+8. What information do you think is sent to the mobile money provider when you complete the transaction using this process?
+
+   - (a) Is there any situation where you would not want to share any of this information with the mobile money provider?
+   - (b) (If yes) Which information would you not want to share, why?
 
 Now I will show you a sample agent notification message that the agent received when you transacted using this process (Note: Show message and show previous one for process 1)
 
-1. Consider the transaction summary that I have just shown you. (a) Did you notice any difference in this message from the one you saw earlier? (If yes), what was different? (b) Do you think the notification provides the agent any way to be sure he is giving the money to the right person? i. (If yes), how so? (No), what should be included? (c) What did you like or dislike about the content of the agent notification message? (d) Would you change the info in this notification message? (e) (If yes) How would you change it? (What would you add/remove?) Why? (f) (If no) Why would you not change anything about it? (g) Which message would you prefer that the agent receives about your transaction? Why?(prompt: How so where appropriate)
+1. Consider the transaction summary that I have just shown you.
+
+   - (a) Did you notice any difference in this message from the one you saw earlier? (If yes), what was different?
+   - (b) Do you think the notification provides the agent any way to be sure he is giving the money to the right person?
+
+     - i. (If yes), how so? (No), what should be included?
+   - (c) What did you like or dislike about the content of the agent notification message?
+   - (d) Would you change the info in this notification message?
+   - (e) (If yes) How would you change it? (What would you add/remove?) Why?
+   - (f) (If no) Why would you not change anything about it?
+   - (g) Which message would you prefer that the agent receives about your transaction? Why?(prompt: How so where appropriate)
 2. Is there anything about this whole process you would change? (prompt: Like anything you are concerned about, or something you feel could be better?) If yes, what and why?
 
 **Task 3: Proxy Withdraw Using Privacy-Preserving Process\
 Pre-Task Interview**\
 Thank you for completing the second task. We have one more task, but before you start, I would like to ask some questions to help me understand how people use MoMo. Sometimes, people send others to withdraw money for them and there are many different reasons why people would do this.
 
-1. Have you ever sent someone else to withdraw money or to collect money that you have withdrawn? (If yes) Please tell me how you usually go about the process. (If not) Give scenario: Imagine you were sick and could not get to the agent and so you needed to send someone; how would you go about this? (a) How would you decide about whether you would send someone or wait to do it yourself? (prompt: amount of money, location, a new agent vs known agent, urgency, collector is the receiver?) (b) Who would you send? (c) What would (or did) you have to do to ensure that the person collects the money successfully? (prompt: What would (or did) you provide to the person you are sending?) i. Ask for all mentioned: Why would the info be useful? ii. (For information) How would (or did) you provide this info? (prompt: do you write down, do you call?) iii. Is there any situation where you would not want to share some or all of the information you mentioned with the person you were sending? iv. (If yes) Which information and why? (d) What would (or did) you have to provide to the agent to ensure the person you sent collects the money without any problems? i. How would (or did) you provide this information? ii. Is there any situation where you would not want to share some or all of the info you mentioned with the agent? iii. (If yes) Which information and why?
+1. Have you ever sent someone else to withdraw money or to collect money that you have withdrawn? (If yes) Please tell me how you usually go about the process. (If not) Give scenario: Imagine you were sick and could not get to the agent and so you needed to send someone; how would you go about this?
+
+   - (a) How would you decide about whether you would send someone or wait to do it yourself? (prompt: amount of money, location, a new agent vs known agent, urgency, collector is the receiver?)
+   - (b) Who would you send?
+   - (c) What would (or did) you have to do to ensure that the person collects the money successfully? (prompt: What would (or did) you provide to the person you are sending?)
+
+     - i. Ask for all mentioned: Why would the info be useful?
+     - ii. (For information) How would (or did) you provide this info? (prompt: do you write down, do you call?)
+     - iii. Is there any situation where you would not want to share some or all of the information you mentioned with the person you were sending?
+     - iv. (If yes) Which information and why?
+   - (d) What would (or did) you have to provide to the agent to ensure the person you sent collects the money without any problems?
+
+     - i. How would (or did) you provide this information?
+     - ii. Is there any situation where you would not want to share some or all of the info you mentioned with the agent?
+     - iii. (If yes) Which information and why?
 2. Is there anything you wish you could change about the way you currently send someone?
 
 *[Researcher’s note: I will show you one more ad from Momocom that shows the different ways you can withdraw using their new process*\
@@ -503,11 +582,22 @@ Thank you. I will now ask you some questions about your experience with these tw
 3. Anything you disliked about this process compared to the current one that you (would) use when sending someone else to collect?
 4. Is there anything you found difficult? (if yes, what and how so?)
 5. Is there anything you found confusing? (if yes, what and how so?)
-6. If you were using this process: (a) What would you consider more carefully compared to when you send someone the normal way? (b) What would you consider less carefully (or would be less important) compared to when you send someone the normal way (c) Would your decision of who you send change because of using this process? (If yes) how so?
+6. If you were using this process:
+
+   - (a) What would you consider more carefully compared to when you send someone the normal way?
+   - (b) What would you consider less carefully (or would be less important) compared to when you send someone the normal way
+   - (c) Would your decision of who you send change because of using this process? (If yes) how so?
 7. Are there any reasons why you would not use this process?
-8. What info did the person you were sending need to have or see when you sent them to collect using the procedure you just followed? (a) Is there any situation where you would not want to share some or all of the information you mentioned with the person you were sending? (If yes) What and why not?
-9. What information do you think the agent received when you transacted using this last procedure that you just followed? (a) Is there any situation where you would not want to share any of this information with the agent? (Note: correct participant after they respond if they have a wrong perception of what was sent)
-10. What information do you think was sent to the mobile money provider when you transacted using this procedure? (a) Are you comfortable with the mobile money provider having access to this information? Why or why not? (b) Is there any situation where you would not want to share any of this information with the mobile money provider?
+8. What info did the person you were sending need to have or see when you sent them to collect using the procedure you just followed?
+
+   - (a) Is there any situation where you would not want to share some or all of the information you mentioned with the person you were sending? (If yes) What and why not?
+9. What information do you think the agent received when you transacted using this last procedure that you just followed?
+
+   - (a) Is there any situation where you would not want to share any of this information with the agent? (Note: correct participant after they respond if they have a wrong perception of what was sent)
+10. What information do you think was sent to the mobile money provider when you transacted using this procedure?
+
+    - (a) Are you comfortable with the mobile money provider having access to this information? Why or why not?
+    - (b) Is there any situation where you would not want to share any of this information with the mobile money provider?
 11. If you were to send someone to collect, would you want them to use this new process of collection or would you prefer the current method?Why?
 12. If you were to collect money for someone else, would you want to use this new process of collection? Why?
 13. Overall, if you needed to withdraw money and send someone else to collect and your MoMo provider offered you this process as an option, which one would you choose – Would you use this process or would you prefer not to use this process at all? Why?
@@ -585,10 +675,22 @@ To analyze the privacy properties of our protocol, we model each person as being
 
 To formalize our guarantees, we make the following assumptions:
 
-1. **Threat model:** *Agent:* We assume the agent is honest-but-curious. That is, the agent follows protocol, but tries to infer information about the user. *User:* We model a user that can violate protocol in the following ways: (1) An honest user (i.e., a person who follows protocol) may lose control of their phone. This can happen either before a withdrawal is attempted, or during the withdrawal process, between the authentication and the physical withdrawal. (2) A dishonest user may attempt to maliciously withdraw money. There are two main ways for a user to behave maliciously—they can attempt to withdraw from an account that is not theirs, or they can attempt to collect more cash than they withdrew on the application. *Collector:* In the case of delegated withdrawals, we further assume that a collector can break protocol in a number of ways. Both honest and malicious collectors can behave (or be compromised) in the same ways as the user above. Specifically, for malicious collectors, they can attempt to collect a transaction that they were not authorized to collect, or they can attempt to collect more cash on a transaction they were authorized to collect.
+1. **Threat model:**
+
+   *Agent:* We assume the agent is honest-but-curious. That is, the agent follows protocol, but tries to infer information about the user.
+
+   *User:* We model a user that can violate protocol in the following ways: (1) An honest user (i.e., a person who follows protocol) may lose control of their phone. This can happen either before a withdrawal is attempted, or during the withdrawal process, between the authentication and the physical withdrawal. (2) A dishonest user may attempt to maliciously withdraw money. There are two main ways for a user to behave maliciously—they can attempt to withdraw from an account that is not theirs, or they can attempt to collect more cash than they withdrew on the application.
+
+   *Collector:* In the case of delegated withdrawals, we further assume that a collector can break protocol in a number of ways. Both honest and malicious collectors can behave (or be compromised) in the same ways as the user above. Specifically, for malicious collectors, they can attempt to collect a transaction that they were not authorized to collect, or they can attempt to collect more cash on a transaction they were authorized to collect.
 2. **Security of Biometric Authentication:** We assume a user $u\in\mathcal{U}$ can authenticate themselves (using the biometric authentication application) if and only if they are the rightful owner of the MoMo account.
 3. **Network latency** We assume that protocol messages are transmitted instantaneously between parties.
-4. **Random Code Generation** We assume that the random code $C\in\mathbb{B}^{\ell}$ is generated independently of the user’s identity and the agent’s side information. Specifically, for a random code $C$, a random user $U$, and a random side information vector $V_{s}$, we observe that $$ \mathbb{P}(C=c~|~U=u,V_{S}=v_{S})=\mathbb{P}(C=c), $$ and $C\sim\text{Unif}(\{0,1\}^{\ell})$.
+4. **Random Code Generation** We assume that the random code $C\in\mathbb{B}^{\ell}$ is generated independently of the user’s identity and the agent’s side information. Specifically, for a random code $C$, a random user $U$, and a random side information vector $V_{s}$, we observe that
+
+   $$
+   \mathbb{P}(C=c~|~U=u,V_{S}=v_{S})=\mathbb{P}(C=c),
+   $$
+
+   and $C\sim\text{Unif}(\{0,1\}^{\ell})$.
 5. **Software Integrity** We assume that the software on all devices (user, collector, agent, MoMo provider) is uncompromised and runs according to protocol.
 
 ### D.1 Security

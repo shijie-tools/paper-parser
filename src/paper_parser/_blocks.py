@@ -23,10 +23,18 @@ from paper_parser._text import dynamic_fence, normalize_inline_ws, normalize_lin
 _LISTING_CLASSES = frozenset({"ltx_listing", "ltx_lstlisting", "ltx_algorithm"})
 
 _UNORDERED_ITEM_MARKER_RE = re.compile(r"^[•◦▪▫●○■□·\-–—*]+$")
-_ORDERED_ITEM_MARKER_RE = re.compile(r"^\(?[0-9A-Za-zivxlcdmIVXLCDM]{1,6}[.)]?$")
+# The labels LaTeXML prints for enumerate items (ltx_tag_item) that Markdown numbering repeats:
+# "1." by default, "1", "1)" or "(1)" from custom labels. Letters and roman numerals ("(a)",
+# arXiv 2308.12950v3 #S2.I1.i3.I1.i1; "ii.") are not numbers Markdown can print.
+_NUMBERED_ITEM_LABEL_RE = re.compile(r"\d+[.)]?|\(\d+\)")
 _IMAGE_LINK_RE = re.compile(r"!\[(?:\\.|[^\\\]])*\]\([^\s()]+\)")
 # A display formula as render_math writes it into inline text: "\n$$\nx=1\n$$\n".
 _DISPLAY_MATH_RE = re.compile(r"\n\$\$\n(.*?)\n\$\$\n", re.DOTALL)
+# The blocks a list item can hold: paragraphs, nested lists and numbered display equations.
+# arXiv 2308.12950v3 #S2.I1.i3 holds <p> then <ol>; 2404.19245v2 #A1.I4.i1 holds <p>, then
+# <table class="ltx_equation ltx_eqn_table">, then more <p>.
+_ITEM_BLOCK_TAGS = frozenset({"p", "ul", "ol", "dl"})
+_EQUATION_TABLE_CLASSES = frozenset({"ltx_equation", "ltx_equationgroup"})
 
 
 def _is_redundant_list_marker(tag: Tag, *, ordered: bool) -> bool:
@@ -36,27 +44,78 @@ def _is_redundant_list_marker(tag: Tag, *, ordered: bool) -> bool:
     if not marker:
         return True
     if ordered:
-        return bool(_ORDERED_ITEM_MARKER_RE.fullmatch(marker))
+        return bool(_NUMBERED_ITEM_LABEL_RE.fullmatch(marker))
     return bool(_UNORDERED_ITEM_MARKER_RE.fullmatch(marker))
 
 
+def _is_numbered_item(item: Tag) -> bool:
+    """True for an `<ol>` item Markdown can number: its printed label is an arabic number, or it
+    has none. Any other item becomes a `- ` item that keeps its label."""
+    for child in item.children:
+        if isinstance(child, Tag) and "ltx_tag_item" in _tag_classes(child):
+            return _is_redundant_list_marker(child, ordered=True)
+    return True
+
+
+def _is_item_block(node: Tag) -> bool:
+    name = (node.name or "").lower()
+    return name in _ITEM_BLOCK_TAGS or (
+        name == "table" and bool(_tag_classes(node) & _EQUATION_TABLE_CLASSES)
+    )
+
+
+def _count_item_blocks(node: Tag) -> int:
+    """Count the blocks in a list item, not those inside them (a nested list is one block)."""
+    count = 0
+    for child in node.children:
+        if isinstance(child, Tag) and child.attrs is not None:
+            count += 1 if _is_item_block(child) else _count_item_blocks(child)
+    return count
+
+
+def _render_item_blocks(item: Tag, *, ordered: bool, base_url: str | None) -> str:
+    """Render a list item that holds several blocks as blocks, its printed marker (if it is not
+    the list's own) leading the first one."""
+    marker = ""
+    blocks: list[str] = []
+    for child in item.children:
+        if isinstance(child, Tag) and "ltx_tag_item" in _tag_classes(child):
+            if not _is_redundant_list_marker(child, ordered=ordered):
+                marker = normalize_inline_ws(_render_inline(child, base_url=base_url))
+        elif rendered := _render_block(child, base_url=base_url):
+            blocks.append(rendered)
+    if marker:
+        blocks[:1] = [" ".join([marker, *blocks[:1]])]
+    return "\n\n".join(blocks)
+
+
+def _render_item(item: Tag, *, ordered: bool, base_url: str | None) -> str:
+    if _count_item_blocks(item) > 1:
+        return _render_item_blocks(item, ordered=ordered, base_url=base_url)
+    parts = [
+        _render_inline(sub, base_url=base_url)
+        for sub in item.children
+        if not (isinstance(sub, Tag) and _is_redundant_list_marker(sub, ordered=ordered))
+    ]
+    return normalize_lines("".join(parts))
+
+
 def _render_list(tag: Tag, *, ordered: bool, base_url: str | None = None) -> str:
+    """Render a list, one item per line; an item's first block sits on its marker line, its
+    further blocks (and lines after a hard break) follow indented to its content."""
     items: list[str] = []
     idx = 1
     for child in tag.children:
         if not isinstance(child, Tag) or (child.name or "").lower() != "li":
             continue
-        parts = [
-            _render_inline(sub, base_url=base_url)
-            for sub in child.children
-            if not (isinstance(sub, Tag) and _is_redundant_list_marker(sub, ordered=ordered))
-        ]
-        text = normalize_lines("".join(parts))
+        numbered = ordered and _is_numbered_item(child)
+        text = _render_item(child, ordered=numbered, base_url=base_url)
         if not text:
             continue
-        prefix = f"{idx}. " if ordered else "- "
-        # Lines after a hard break stay in the item, indented to its content.
-        items.append(prefix + text.replace("\n", "\n" + " " * len(prefix)))
+        prefix = f"{idx}. " if numbered else "- "
+        indent = " " * len(prefix)
+        first, *rest = text.split("\n")
+        items.append("\n".join([prefix + first, *(indent + ln if ln else ln for ln in rest)]))
         idx += 1
     return "\n".join(items)
 

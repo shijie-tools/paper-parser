@@ -346,6 +346,134 @@ by halves.<br class="ltx_break"/><span class="ltx_text">Bins</span> are filled l
     )
 
 
+def test_convert_nested_list_follows_its_item_indented_to_the_item_content() -> None:
+    # Trimmed from arXiv 2308.12950v3 (#S2.I1): the third step holds a list of sub-steps.
+    html = """
+    <html><body><article class="ltx_document">
+<ol class="ltx_enumerate" id="S2.I1">
+<li class="ltx_item" id="S2.I1.i2" style="list-style-type:none;"><span class="ltx_tag \
+ltx_tag_item">2.</span>
+<div class="ltx_para ltx_noindent" id="S2.I1.i2.p1">
+<p class="ltx_p" id="S2.I1.i2.p1.1">De-duplicate the set of questions by removing exact \
+duplicates.</p>
+</div></li>
+<li class="ltx_item" id="S2.I1.i3" style="list-style-type:none;"><span class="ltx_tag \
+ltx_tag_item">3.</span>
+<div class="ltx_para ltx_noindent" id="S2.I1.i3.p1">
+<p class="ltx_p" id="S2.I1.i3.p1.1">For each of these questions:</p>
+<ol class="ltx_enumerate" id="S2.I1.i3.I1">
+<li class="ltx_item" id="S2.I1.i3.I1.i1" style="list-style-type:none;"><span class="ltx_tag \
+ltx_tag_item">(a)</span>
+<div class="ltx_para ltx_noindent" id="S2.I1.i3.I1.i1.p1">
+<p class="ltx_p" id="S2.I1.i3.I1.i1.p1.1">Generate unit tests by prompting <span class="ltx_text \
+ltx_font_smallcaps" id="S2.I1.i3.I1.i1.p1.1.1">Code Llama</span> 7B</p>
+</div></li>
+<li class="ltx_item" id="S2.I1.i3.I1.i3" style="list-style-type:none;"><span class="ltx_tag \
+ltx_tag_item">(c)</span>
+<div class="ltx_para" id="S2.I1.i3.I1.i3.p1">
+<p class="ltx_p" id="S2.I1.i3.I1.i3.p1.1">Run the unit tests on the ten solutions.</p>
+</div></li>
+</ol>
+</div></li>
+</ol>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "1. De-duplicate the set of questions by removing exact duplicates.\n"
+        "2. For each of these questions:\n\n"
+        "   - (a) Generate unit tests by prompting Code Llama 7B\n"
+        "   - (c) Run the unit tests on the ten solutions."
+    )
+
+
+def test_convert_lettered_and_roman_ordered_items_become_bullets_keeping_the_label() -> None:
+    # LaTeXML prints each enumerate item's label in ltx_tag_item (arXiv 2308.12950v3,
+    # #S2.I1.i3.I1.i1: "(a)"); Markdown cannot number with letters or roman numerals. The text is
+    # invented.
+    html = """
+    <html><body><article class="ltx_document">
+<ol class="ltx_enumerate">
+<li class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">(a)</span>
+<div class="ltx_para"><p class="ltx_p">Sort the bins.</p></div></li>
+<li class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">(b)</span>
+<div class="ltx_para"><p class="ltx_p">Fill the bins.</p></div></li>
+</ol>
+<p class="ltx_p">Then:</p>
+<ol class="ltx_enumerate">
+<li class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">i.</span>
+<div class="ltx_para"><p class="ltx_p">Count the piles.</p></div></li>
+<li class="ltx_item" style="list-style-type:none;"><span class="ltx_tag ltx_tag_item">ii.</span>
+<div class="ltx_para"><p class="ltx_p">Label the piles.</p></div></li>
+</ol>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "- (a) Sort the bins.\n"
+        "- (b) Fill the bins.\n\n"
+        "Then:\n\n"
+        "- i. Count the piles.\n"
+        "- ii. Label the piles."
+    )
+
+
+def test_convert_ordered_items_with_arabic_labels_stay_numbered_without_the_label() -> None:
+    # The forms LaTeXML prints for arabic enumerate labels: "1." by default, the others from
+    # custom labels; the text is invented.
+    html = """
+    <html><body><article class="ltx_document">
+<ol class="ltx_enumerate">
+<li class="ltx_item"><span class="ltx_tag ltx_tag_item">1</span><p class="ltx_p">One.</p></li>
+<li class="ltx_item"><span class="ltx_tag ltx_tag_item">2.</span><p class="ltx_p">Two.</p></li>
+<li class="ltx_item"><span class="ltx_tag ltx_tag_item">3)</span><p class="ltx_p">Three.</p></li>
+<li class="ltx_item"><span class="ltx_tag ltx_tag_item">(4)</span><p class="ltx_p">Four.</p></li>
+</ol>
+    </article></body></html>
+    """
+    assert convert(html).markdown == "1. One.\n2. Two.\n3. Three.\n4. Four."
+
+
+def test_convert_list_item_keeps_display_equations_and_later_paragraphs_as_blocks() -> None:
+    # An item whose paragraphs hold numbered display equations; the structure follows arXiv
+    # 2404.19245v2 (#A1.I4.i1), the text and formulas are invented.
+    def equation(eq_id: str, latex: str, number: str) -> str:
+        return (
+            f'<table class="ltx_equation ltx_eqn_table" id="{eq_id}"><tbody><tr '
+            'class="ltx_equation ltx_eqn_row ltx_align_baseline"><td class="ltx_eqn_cell '
+            'ltx_eqn_center_padleft"></td>'
+            f'<td class="ltx_eqn_cell ltx_align_center"><math alttext="{latex}" class="ltx_Math" '
+            'display="block"></math></td><td class="ltx_eqn_cell ltx_eqn_center_padright"></td>'
+            '<td class="ltx_eqn_cell ltx_eqn_eqno ltx_align_middle ltx_align_right" rowspan="1">'
+            f'<span class="ltx_tag ltx_tag_equation ltx_align_right">({number})</span></td></tr>'
+            "</tbody></table>"
+        )
+
+    html = f"""
+    <html><body><article class="ltx_document">
+<ul class="ltx_itemize" id="A1.I4">
+<li class="ltx_item" id="A1.I4.i1"><span class="ltx_tag ltx_tag_item">•</span>
+<div class="ltx_para" id="A1.I4.i1.p1"><p class="ltx_p" id="A1.I4.i1.p1.1"><span class="ltx_text \
+ltx_font_bold">Gate.</span> Each token gets a score:</p></div>
+<div class="ltx_para" id="A1.I4.i1.p2">{equation("A1.E5", "g=Wx", "5")}</div>
+<div class="ltx_para" id="A1.I4.i1.p3"><p class="ltx_p" id="A1.I4.i1.p3.1">The output sums the \
+paths:</p>{equation("A1.E6", "y=\\sum_{i}g_{i}", "6")}<p class="ltx_p" id="A1.I4.i1.p3.2">\
+where each path is scaled.</p></div>
+</li>
+<li class="ltx_item" id="A1.I4.i2"><span class="ltx_tag ltx_tag_item">•</span>
+<div class="ltx_para" id="A1.I4.i2.p1"><p class="ltx_p">Second item.</p></div>
+</li>
+</ul>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "- **Gate.** Each token gets a score:\n\n"
+        "  $$\n  g=Wx \\tag{5}\n  $$\n\n"
+        "  The output sums the paths:\n\n"
+        "  $$\n  y=\\sum_{i}g_{i} \\tag{6}\n  $$\n\n"
+        "  where each path is scaled.\n"
+        "- Second item."
+    )
+
+
 def test_convert_strips_noise_and_formats_captions_lists_blockquotes_and_pre() -> None:
     html = """
     <html>

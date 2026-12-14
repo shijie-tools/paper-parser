@@ -427,7 +427,13 @@ Therefore, the local equivalent of functions of $\frac{1}{2}\left(1-\sqrt{1+4\ma
 
 From this discussion, we can identify a few possible natural choices for which Casimir to consider:
 
-- the natural Casimir operator of the Heisenberg algebra given by $$ \hskip 10.0pta_{0}=\mathcal{C}\!\left(\!\frac{1}{\sqrt{2}}\!\left(\!\sqrt{t}-\!\frac{1}{\sqrt{t}}\right)\pm\sqrt{2L_{0}+\frac{1}{2}\!\left(t-2+\frac{1}{t}\right)}\right)\!,\! $$ (45) as dictated by (40), with the plus (minus) sign corresponding to $t\in[0,1]$ ($t\notin[0,1]$);
+- the natural Casimir operator of the Heisenberg algebra given by
+
+  $$
+  \hskip 10.0pta_{0}=\mathcal{C}\!\left(\!\frac{1}{\sqrt{2}}\!\left(\!\sqrt{t}-\!\frac{1}{\sqrt{t}}\right)\pm\sqrt{2L_{0}+\frac{1}{2}\!\left(t-2+\frac{1}{t}\right)}\right)\!,\! \tag{45}
+  $$
+
+  as dictated by (40), with the plus (minus) sign corresponding to $t\in[0,1]$ ($t\notin[0,1]$);
 - $M_{0}(L_{0},\hat{c})=L_{0}$, which provides the simplest expression for all coefficients;
 - $M_{0}(L_{0},\hat{c})=L_{0}(L_{0}-1)$, which asymptotes to the quadratic global Casimir in the $c\to\infty$ limit.
 

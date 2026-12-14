@@ -120,8 +120,20 @@ Although the theory in Galkowski et al. (2024) assumes that $\delta,\kappa$ shou
 We propose several practical improvements to Algorithm 1 which will be illustrated by the numerical experiments below. These include:
 
 - (i) **Reducing communication by exploiting the sparsity of the residual term.** It can be shown that the right-hand side of (5) is nonzero only in overlapping regions, and thus the communication of the local residuals can be restricted to these regions.
-- (ii) **Combining PML and impedance boundary conditions for improved robustness.** The fact that the local corrections (5) are computed in $V_{h,j}\subset H^{1}_{0}(\Omega_{j})$ implies that a Dirichlet condition is applied at the boundary $\partial\Omega_{j}$. (This is a common set-up when PML is used.) However it is simple to apply instead the impedance boundary condition $$ {\partial_{\nu_{j}}u}-\mathrm{i}ku=0\quad\text{on}\quad\partial\Omega_{j}, $$ (9) (as a natural boundary condition on subdomains), where $\partial_{\nu_{j}}$ denotes is the outward normal derivative on $\partial\Omega_{j}$, i.e. we use a hybrid of the PML with impedance boundary conditions. The local sesquilinear forms $a_{j}$ then incorporate (9) as a natural boundary condition. This improves robustness when the PML is thin (see Table 1). This hybrid treatment, also used for Maxwell’s equations Collino and Monk (1998), yields smaller errors than PML with Dirichlet boundary condition.
-- (iii) **Scaling of width of overlap and PML layers as $k$ increases.** To balance communication and convergence, we have found that it is advantageous to let the number of grid points in the overlap and PML layers grow logarithmically with $k$. Since the mesh diameter in these experiments is of the order of a wavelength $\lambda=2\pi/k$, we choose overlap $\delta$ and PML width $\kappa$ according to the formulae $$ \delta=C_{\delta}\,\ell(k)\,\frac{2\pi}{k}\quad\text{and}\quad\kappa=C_{\kappa}\,\ell(k)\,\frac{2\pi}{k}, $$ (10) where $\ell(k):=\frac{k}{k-k_{0}}\log_{2}(k/k_{0})$, for some constants $k_{0}$, $C_{\delta}$ and $C_{\kappa}$ to be chosen.
+- (ii) **Combining PML and impedance boundary conditions for improved robustness.** The fact that the local corrections (5) are computed in $V_{h,j}\subset H^{1}_{0}(\Omega_{j})$ implies that a Dirichlet condition is applied at the boundary $\partial\Omega_{j}$. (This is a common set-up when PML is used.) However it is simple to apply instead the impedance boundary condition
+
+  $$
+  {\partial_{\nu_{j}}u}-\mathrm{i}ku=0\quad\text{on}\quad\partial\Omega_{j}, \tag{9}
+  $$
+
+  (as a natural boundary condition on subdomains), where $\partial_{\nu_{j}}$ denotes is the outward normal derivative on $\partial\Omega_{j}$, i.e. we use a hybrid of the PML with impedance boundary conditions. The local sesquilinear forms $a_{j}$ then incorporate (9) as a natural boundary condition. This improves robustness when the PML is thin (see Table 1). This hybrid treatment, also used for Maxwell’s equations Collino and Monk (1998), yields smaller errors than PML with Dirichlet boundary condition.
+- (iii) **Scaling of width of overlap and PML layers as $k$ increases.** To balance communication and convergence, we have found that it is advantageous to let the number of grid points in the overlap and PML layers grow logarithmically with $k$. Since the mesh diameter in these experiments is of the order of a wavelength $\lambda=2\pi/k$, we choose overlap $\delta$ and PML width $\kappa$ according to the formulae
+
+  $$
+  \delta=C_{\delta}\,\ell(k)\,\frac{2\pi}{k}\quad\text{and}\quad\kappa=C_{\kappa}\,\ell(k)\,\frac{2\pi}{k}, \tag{10}
+  $$
+
+  where $\ell(k):=\frac{k}{k-k_{0}}\log_{2}(k/k_{0})$, for some constants $k_{0}$, $C_{\delta}$ and $C_{\kappa}$ to be chosen.
 
 ## 4 Numerical experiments
 

@@ -346,7 +346,11 @@ In such a situation, a naive language model completion would be informed only by
 
 Our main experiment consisted of 320 completions trials, each of which makes between one and three calls to the language model. These 320 trials divide as follows:
 
-- **8 feature ablation configurations** **–** *Type Retrieval*: Whether to include expected type and type definitions **–** *Header Retrieval*: Whether to include relevant headers from the typing context **–** *Error Rounds*: Whether to perform up to 2 static error correction
+- **8 feature ablation configurations**
+
+  - *Type Retrieval*: Whether to include expected type and type definitions
+  - *Header Retrieval*: Whether to include relevant headers from the typing context
+  - *Error Rounds*: Whether to perform up to 2 static error correction
 - **5 program sketches (TO, BO, EM, PL, PA)**
 - **20 completion trials per combination** (to account for model non-determinism (Ouyang et al., 2023)). We ran these experiments at temperature 0.6 (a hyperparameter effecting the stochasticity of token sampling), selected based on trial experiments as a balance between noisy variance and producing a range of interestingly distinct completions
 

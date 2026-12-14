@@ -12,9 +12,9 @@ Let $\mathsf{PNC}_{d}$ (resp. $\mathsf{PSC}_{d}$) be the the moduli stack over t
 
 Specifically:
 
-1. $(i)$ $C\to S$ is a flat and proper morphisms such that every geometric fiber is a connected nodal (resp. smooth) curve;
-2. $(ii)$ $\mathsf{P}\to S$ is a Brauer–Severi scheme of relative dimension $2$;
-3. $(iii)$ $C\to\mathsf{P}$ is a closed embedding such that for every $s\in S$ the fiber $C_{s}\subseteq\mathbb{P}^{2}$ has degree $d$.
+- $(i)$ $C\to S$ is a flat and proper morphisms such that every geometric fiber is a connected nodal (resp. smooth) curve;
+- $(ii)$ $\mathsf{P}\to S$ is a Brauer–Severi scheme of relative dimension $2$;
+- $(iii)$ $C\to\mathsf{P}$ is a closed embedding such that for every $s\in S$ the fiber $C_{s}\subseteq\mathbb{P}^{2}$ has degree $d$.
 
 A morphism $(C\to\mathsf{P}\to S)\to(C^{\prime}\to\mathsf{P}^{\prime}\to S^{\prime})$ is the data of maps $S\to S^{\prime}$,$C\to C^{\prime}$ and $\mathsf{P}\to\mathsf{P}^{\prime}$ such that both squares in the diagram
 
@@ -139,8 +139,20 @@ The next proposition provides a presentation for $\mathsf{PSC}_{d}$ and $\mathsf
 
 ###### Proposition 4.
 
-1. $\mathsf{PSC}_{d}$ *is naturally isomorphic to the quotient stack* $$ \Bigg[\frac{\mathbb{P}\big(\operatorname{Sym}^{d}(V^{\vee})\big)\smallsetminus\Delta_{\mathrm{sm}}}{\mathrm{PGL}_{3}}\Bigg] $$ *where* $\Delta_{\mathrm{sm}}$ *is the (projective) locus of polynomials defining singular curves on* $\mathbb{P}^{2}$*.*
-2. $\mathsf{PNC}_{d}$ *is naturally isomorphic to the quotient stack* $$ \Bigg[\frac{\mathbb{P}\big(\operatorname{Sym}^{d}(V^{\vee})\big)\smallsetminus\Delta_{\mathrm{node}}}{\mathrm{PGL}_{3}}\Bigg] $$ *where* $\Delta_{\mathrm{node}}$ *is the (projective) locus of polynomials defining curves on* $\mathbb{P}^{2}$ *with at least one worse-than-nodal singularity.*
+- (i) $\mathsf{PSC}_{d}$ *is naturally isomorphic to the quotient stack*
+
+  $$
+  \Bigg[\frac{\mathbb{P}\big(\operatorname{Sym}^{d}(V^{\vee})\big)\smallsetminus\Delta_{\mathrm{sm}}}{\mathrm{PGL}_{3}}\Bigg]
+  $$
+
+  *where* $\Delta_{\mathrm{sm}}$ *is the (projective) locus of polynomials defining singular curves on* $\mathbb{P}^{2}$*.*
+- (ii) $\mathsf{PNC}_{d}$ *is naturally isomorphic to the quotient stack*
+
+  $$
+  \Bigg[\frac{\mathbb{P}\big(\operatorname{Sym}^{d}(V^{\vee})\big)\smallsetminus\Delta_{\mathrm{node}}}{\mathrm{PGL}_{3}}\Bigg]
+  $$
+
+  *where* $\Delta_{\mathrm{node}}$ *is the (projective) locus of polynomials defining curves on* $\mathbb{P}^{2}$ *with at least one worse-than-nodal singularity.*
 
 ###### Proof.
 
@@ -458,9 +470,15 @@ The following proposition provides a nice geometric description of $\widetilde{X
 
 *[Inline SVG figure not rendered]* (9)
 
-1. $\gamma_{2}$ *as defined above gives* $\widetilde{X}_{\mathrm{node}}$ *the structure of a vector bundle over* $\mathbb{V}$*.*
-2. $b$ *is surjective and an isomorphism outside of the zero zection* $0:\mathbb{P}^{2}\to\mathbb{V}\subseteq\mathsf{Tot}(\mathcal{K}_{d})$*. It is defined given by* $$ \ b(\ell,[B_{\ell}];\lambda B_{\ell})=(\ell;\lambda B_{\ell}) $$ *for* $(\ell,[B_{\ell}],\lambda B_{\ell})\in\mathsf{Tot}(\mathcal{O}_{\mathbb{P}(\mathcal{K}_{d})}(-1)_{|\overline{\mathbb{V}}})$*, where* $\ell\in\mathbb{P}^{2}$*,* $B_{\ell}\in\mathsf{Tot}(\mathcal{K}_{d})$ *a degenerate bilinear form on* $T_{\ell}\mathbb{P}^{2}$*, and* $\lambda\in\mathbb{C}$*.*
-3. $\widetilde{q}_{2}$*,* $i$*, and* $\pi$ *are as defined earlier, and* $\rho$ *and* $\psi$ *are the obvious projections to the base space. In particular,* $p_{2}$ *and* $q_{2}$ *(see the beginning of this section) arise in the diagram as* $p_{2}=\psi\circ\gamma_{2}$ *and* $q_{2}=i\circ\widetilde{q}_{2}$*.*
+- (i) $\gamma_{2}$ *as defined above gives* $\widetilde{X}_{\mathrm{node}}$ *the structure of a vector bundle over* $\mathbb{V}$*.*
+- (ii) $b$ *is surjective and an isomorphism outside of the zero zection* $0:\mathbb{P}^{2}\to\mathbb{V}\subseteq\mathsf{Tot}(\mathcal{K}_{d})$*. It is defined given by*
+
+  $$
+  \ b(\ell,[B_{\ell}];\lambda B_{\ell})=(\ell;\lambda B_{\ell})
+  $$
+
+  *for* $(\ell,[B_{\ell}],\lambda B_{\ell})\in\mathsf{Tot}(\mathcal{O}_{\mathbb{P}(\mathcal{K}_{d})}(-1)_{|\overline{\mathbb{V}}})$*, where* $\ell\in\mathbb{P}^{2}$*,* $B_{\ell}\in\mathsf{Tot}(\mathcal{K}_{d})$ *a degenerate bilinear form on* $T_{\ell}\mathbb{P}^{2}$*, and* $\lambda\in\mathbb{C}$*.*
+- (iii) $\widetilde{q}_{2}$*,* $i$*, and* $\pi$ *are as defined earlier, and* $\rho$ *and* $\psi$ *are the obvious projections to the base space. In particular,* $p_{2}$ *and* $q_{2}$ *(see the beginning of this section) arise in the diagram as* $p_{2}=\psi\circ\gamma_{2}$ *and* $q_{2}=i\circ\widetilde{q}_{2}$*.*
 
 ###### Proof.
 
@@ -967,8 +985,8 @@ Consider a $G$-representation $V$ with $\dim V=v$ such that there exists an open
 
 *We may choose $V$ and $U$ such that:*
 
-1. $B_{G}$ *is a quasi-projective variety (and it is smooth when* $B$ *is);*
-2. $f_{G}$ *satisfies the hypothesis of Theorem* 16*.*
+- (i) $B_{G}$ *is a quasi-projective variety (and it is smooth when* $B$ *is);*
+- (ii) $f_{G}$ *satisfies the hypothesis of Theorem* 16*.*
 
 ###### Proof.
 

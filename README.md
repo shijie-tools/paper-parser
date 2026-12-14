@@ -142,9 +142,20 @@ LaTeXML draws TikZ and pgfplots figures as inline `<svg class="ltx_picture">`.
 
 ### Lists and quotes
 
-- `<ul>` items become `- item`; `<ol>` items become `1. item`, `2. item`, numbered from 1.
-- LaTeXML's own item labels are dropped when they repeat the Markdown marker: bullet characters (`•`, `◦`, `-`, `*` and the like) in `<ul>`; up to six letters or digits, optionally in parentheses or followed by `.` or `)` (`1.`, `(a)`, `iv)`), in `<ol>`. Any other label (`Note:`) stays at the start of the item.
-- Each item is one line: its content, nested blocks included, is flattened into it. Empty items are skipped.
+- `<ul>` items become `- item`.
+- `<ol>` items whose printed LaTeXML label (`ltx_tag_item`) is a plain arabic number (`1`, `1.`, `1)`, `(1)`), and `<ol>` items without a label, become `1. item`, `2. item`, numbered from 1; the printed number is dropped.
+- Any other `<ol>` item becomes a `- ` item like those of `<ul>`, so a letter or roman numeral label stays at the start of its text: `- (a) Generate unit tests ...`, `- ii. ...`.
+- In `- ` items, LaTeXML's bullet labels (`•`, `◦`, `-`, `*` and the like) are dropped; any other label (`Note:`, `(a)`) stays at the start of the item.
+- An item that holds one paragraph or only inline content is one line, apart from hard line breaks. An item that holds more blocks (further paragraphs, a nested list, a display equation) keeps them as blocks: the first stays on the marker line, and the others follow after a blank line, indented to the item's content (two spaces after `- `, the marker's width after `1. `):
+
+  ```text
+  3. For each of these questions:
+
+     - (a) Generate unit tests by prompting Code Llama 7B (Figure 11)
+     - (b) Generate ten Python solutions by prompting Code Llama 7B (Figure 12)
+  ```
+
+- Empty items are skipped.
 - `<blockquote>` lines start with `> `; blank lines inside it become `>`.
 
 ### Footnotes
