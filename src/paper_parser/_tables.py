@@ -160,12 +160,13 @@ def _render_table(table: Tag, *, base_url: str | None = None) -> str:
 
     header_count = _header_row_count(grid)
     body_rows: list[list[str]] = []
-    for row_idx, row in enumerate(grid[header_count:], start=header_count):
+    for row in grid[header_count:]:
         cells: list[str] = []
         for col in range(max_cols):
             slot = row[col] if col < len(row) else None
-            # A merged cell's text fills its first row and its first column only.
-            keep = slot is not None and not slot.spanned_column and slot.origin_row == row_idx
+            # A row label spanning rows (multirow) repeats in each row it labels; a colspan fills
+            # its first column only.
+            keep = slot is not None and not slot.spanned_column and slot.origin_row >= header_count
             cells.append(slot.text if keep and slot is not None else "")
         body_rows.append(cells)
 

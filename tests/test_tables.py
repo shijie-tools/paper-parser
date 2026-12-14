@@ -40,13 +40,19 @@ def test_convert_expands_colspan_rowspan_escapes_pipes_and_pads_ragged_rows() ->
     ]
 
 
-def test_convert_merges_grouped_header_rows() -> None:
+def test_convert_merges_grouped_header_rows_and_repeats_row_labels() -> None:
     html = """
     <html><body><article class="ltx_document">
       <table class="ltx_tabular"><tbody>
         <tr><td></td><td colspan="2">Suite A</td><td></td></tr>
         <tr><td>Method</td><td>Top-1</td><td>Top-5</td><td>Recall</td></tr>
         <tr><td>Baseline</td><td>12.40</td><td>18.75</td><td>9.60</td></tr>
+      </tbody></table>
+      <table class="ltx_tabular"><tbody>
+        <tr><th colspan="2">Measures</th><td>Old</td><td>New</td></tr>
+        <tr><th rowspan="2">Accuracy</th><th>Small</th><td>52.3</td><td>57.9</td></tr>
+        <tr><th>Large</th><td>60.2</td><td>63.8</td></tr>
+        <tr><th colspan="2">Updates</th><td>2/4</td><td>3/9</td></tr>
       </tbody></table>
       <table class="ltx_tabular"><tbody>
         <tr><th class="ltx_th ltx_th_column"></th><th class="ltx_th ltx_th_column" colspan="2"
@@ -66,6 +72,14 @@ def test_convert_merges_grouped_header_rows() -> None:
         "| Method | Suite A Top-1 | Suite A Top-5 | Recall |\n"
         "| --- | --- | --- | --- |\n"
         "| Baseline | 12.40 | 18.75 | 9.60 |"
+    ) in md
+    # A row label spanning two rows labels both; a colspan still fills its first column only.
+    assert (
+        "| Measures |  | Old | New |\n"
+        "| --- | --- | --- | --- |\n"
+        "| Accuracy | Small | 52.3 | 57.9 |\n"
+        "| Accuracy | Large | 60.2 | 63.8 |\n"
+        "| Updates |  | 2/4 | 3/9 |"
     ) in md
     # Sub-labels LaTeXML marks as column headers merge even when numeric; a column the last
     # header row spans into (a number split over two cells) stays blank.

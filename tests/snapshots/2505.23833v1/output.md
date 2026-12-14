@@ -586,17 +586,17 @@ Therefore, $\mathcal{F}$ provides a valid mapping from scores to abstract reason
 | **Dataset** | **Model / Participant Group** | **Untrained** | **Fine-tuned (Epoch 8)** | **Human Baseline** |
 | --- | --- | --- | --- | --- |
 | `fixed_len_chat_bit_dataset` | Llama-3.1-8B-Instruct* Direct | 13% | 18% | 97% |
-|  | Llama-3.1-8B-Instruct* CoT | 5% | 7% |  |
-|  | Llama-3.1-8B-Instruct** Direct | 13% | 60% |  |
-|  | Llama-3.1-8B-Instruct** CoT | 5% | 11% |  |
-|  | Gemini-2.0-Flash-Thinking-Exp Direct | 57% | N/A |  |
-|  | Gemini-2.0-Flash-Thinking-Exp CoT | 46% | N/A |  |
+| `fixed_len_chat_bit_dataset` | Llama-3.1-8B-Instruct* CoT | 5% | 7% | 97% |
+| `fixed_len_chat_bit_dataset` | Llama-3.1-8B-Instruct** Direct | 13% | 60% | 97% |
+| `fixed_len_chat_bit_dataset` | Llama-3.1-8B-Instruct** CoT | 5% | 11% | 97% |
+| `fixed_len_chat_bit_dataset` | Gemini-2.0-Flash-Thinking-Exp Direct | 57% | N/A | 97% |
+| `fixed_len_chat_bit_dataset` | Gemini-2.0-Flash-Thinking-Exp CoT | 46% | N/A | 97% |
 | `fixed_len_chat_str_dataset` | Llama-3.1-8B-Instruct* Direct | 27% | 27% | 47% |
-|  | Llama-3.1-8B-Instruct* CoT | 3% | 7% |  |
-|  | Llama-3.1-8B-Instruct** Direct | 27% | 25% |  |
-|  | Llama-3.1-8B-Instruct** CoT | 3% | 2% |  |
-|  | Gemini-2.0-Flash-Thinking-Exp Direct | 19% | N/A |  |
-|  | Gemini-2.0-Flash-Thinking-Exp CoT | 17% | N/A |  |
+| `fixed_len_chat_str_dataset` | Llama-3.1-8B-Instruct* CoT | 3% | 7% | 47% |
+| `fixed_len_chat_str_dataset` | Llama-3.1-8B-Instruct** Direct | 27% | 25% | 47% |
+| `fixed_len_chat_str_dataset` | Llama-3.1-8B-Instruct** CoT | 3% | 2% | 47% |
+| `fixed_len_chat_str_dataset` | Gemini-2.0-Flash-Thinking-Exp Direct | 19% | N/A | 47% |
+| `fixed_len_chat_str_dataset` | Gemini-2.0-Flash-Thinking-Exp CoT | 17% | N/A | 47% |
 | `add_base3_raw_dataset` | Gemini-2.0-Flash-Thinking-Exp | 75% | N/A | 87% |
 
 ### A.5 Symbol Mapping Protocols and Implementation

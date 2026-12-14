@@ -97,7 +97,7 @@ The output format is part of the public API: every change to it is recorded in `
 
 - Every other `<table>` becomes a pipe table: a header row, a `| --- |` separator row, then the body rows.
 - Markdown has one header row. The first row is the header; a following row joins it when the row above groups columns under one label (a colspan) and the row holds labels: LaTeXML column headers, or no numbers. Joined labels read top-down: `HumanEval pass@1`.
-- Merged cells are expanded. A merged cell's text fills its first row and first column and leaves the other cells empty. Spans are capped at 100.
+- Merged cells are expanded. A colspan's text fills its first column and leaves the others empty. A rowspan's text repeats in every body row it spans. Spans are capped at 100.
 - Short rows are padded with empty cells. A `|` in a cell is escaped as `\|`.
 - Cells keep inline formatting and math.
 

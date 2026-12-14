@@ -417,13 +417,13 @@ We announced the upcoming training run of StarCoder2 on X (22 https://x.com/BigC
 |  | `the-stack-v2-train-full` | 775.48 | ✗ | ✗ | ✓ |
 |  | Pull requests | 19.54 | ✓ | ✓ | ✓ |
 | the-stack-v2-train-extras | Issues | 11.06 | ✓ | ✓ | ✓ |
-|  | Jupyter structured | 14.74 | ✓ | ✓ | ✓ |
-|  | Jupyter scripts | 16.29 | ✓ | ✓ | ✓ |
-|  | Kaggle scripts | 1.68 | ✓ | ✓ | ✓ |
-|  | Documentation | 1.6 | ✓ | ✓ | ✓ |
-|  | OpenWebMath | 14.42 | ✗ | ✓ | ✓ |
-|  | Wikipedia | 6.12 | ✗ | ✓ | ✓ |
-|  | StackOverflow | 10.26 | ✓ | ✓ | ✓ |
+| the-stack-v2-train-extras | Jupyter structured | 14.74 | ✓ | ✓ | ✓ |
+| the-stack-v2-train-extras | Jupyter scripts | 16.29 | ✓ | ✓ | ✓ |
+| the-stack-v2-train-extras | Kaggle scripts | 1.68 | ✓ | ✓ | ✓ |
+| the-stack-v2-train-extras | Documentation | 1.6 | ✓ | ✓ | ✓ |
+| the-stack-v2-train-extras | OpenWebMath | 14.42 | ✗ | ✓ | ✓ |
+| the-stack-v2-train-extras | Wikipedia | 6.12 | ✗ | ✓ | ✓ |
+| the-stack-v2-train-extras | StackOverflow | 10.26 | ✓ | ✓ | ✓ |
 |  | Arxiv | 30.26 | ✗ | ✓ | ✓ |
 |  | LHQ | 5.78 | ✓ | ✓ | ✓ |
 |  | Intermediate Repr. | 6 | ✓ | ✓ | ✓ |
