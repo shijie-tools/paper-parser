@@ -108,7 +108,7 @@ LaTeXML draws TikZ and pgfplots figures as inline `<svg class="ltx_picture">`.
 ### Code and algorithms
 
 - A listing or algorithm (`ltx_listing`, `ltx_lstlisting`, `ltx_algorithm`) becomes its caption paragraph, if any, then a fenced code block.
-- The code is the listing's embedded base64 source when that decodes to UTF-8 text. Otherwise it is the text of each `ltx_listingline`, one per line; failing that, the element text.
+- The code is the listing's embedded base64 source when that decodes to UTF-8 text. Otherwise it is one line per `ltx_listingline`, with math as `$<latex>$`; failing that, the element text.
 - The fence is backticks: at least three, one more than the longest backtick run in the code.
 - The info string is `python` or `cpp` when the listing's classes or its code point to the language, `algorithm` for algorithms and pseudo-code (lines such as `Input:`, `Require:`, `for ... do`), and empty otherwise.
 - `<pre>` becomes a fenced code block with no info string.

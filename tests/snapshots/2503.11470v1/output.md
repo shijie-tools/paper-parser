@@ -406,68 +406,52 @@ Taking into account that the dimensional hyperparameters $J$ and $M$ and the ass
 ```algorithm
 1:
 Inputs:
-
 2:
 
-             𝐘∈ℝM×N\mathbf{Y}\in\mathbb{R}^{M\times N}: Training signals.
-
+             $\mathbf{Y}\in\mathbb{R}^{M\times N}$: Training signals.
 3:
 
-             ImaxI_{\text{max}}: Number of iterations (stopping criterion).
-
+             $I_{\text{max}}$: Number of iterations (stopping criterion).
 4:
 
-             K0K_{0}: Assumed sparsity level.
-
+             $K_{0}$: Assumed sparsity level.
 5:
 Outputs:
-
 6:
 
-             𝐡∗\mathbf{h}^{*}: Dictionary coefficients.
-
+             $\mathbf{h}^{*}$: Dictionary coefficients.
 7:
 
-             𝐒∗\mathbf{S}^{*}: Sparse representations.
-
+             $\mathbf{S}^{*}$: Sparse representations.
 8:
 
-             𝐩∗\mathbf{p}^{*}: Upper Laplacian parameters.
-
+             $\mathbf{p}^{*}$: Upper Laplacian parameters.
 9:
 procedure TDL(Inputs)
-
 10:
 
-              Initialize 𝒫←{1,⋯,|𝒞|}\mathcal{P}\leftarrow\{1,\cdots,|\mathcal{C}|\}, and set 𝐩𝒫=𝟏𝒫\mathbf{p}_{\mathcal{P}}=\mathbf{1}_{\mathcal{P}}
-
+              Initialize $\mathcal{P}\leftarrow\{1,\cdots,|\mathcal{C}|\}$, and set $\mathbf{p}_{\mathcal{P}}=\mathbf{1}_{\mathcal{P}}$
 11:
 
-              Initialize e​r​r,e​r​r′←∞err,err^{\prime}\leftarrow\infty
-
+              Initialize $err,err^{\prime}\leftarrow\infty$
 12:
 
-              Initialize 𝐡¯\overline{\mathbf{h}}, 𝐒¯\overline{\mathbf{S}} at random.
-
+              Initialize $\overline{\mathbf{h}}$, $\overline{\mathbf{S}}$ at random.
 13:
 
-              while 𝒫≠∅\mathcal{P}\neq\emptyset and e​r​r≥e​r​r′err\geq err^{\prime} do
-
+              while $\mathcal{P}\neq\emptyset$ and $err\geq err^{\prime}$ do
 14:
 
-               Evaluate 𝐋k(u)\mathbf{L}_{k}^{(u)} from 𝒫\mathcal{P} as in (21)
-
+               Evaluate $\mathbf{L}_{k}^{(u)}$ from $\mathcal{P}$ as in (21)
 15:
 
-               Set 𝐡[0]=𝐡¯\mathbf{h}^{[0]}=\overline{\mathbf{h}} and 𝐒[0]=𝐒¯\mathbf{S}^{[0]}=\overline{\mathbf{S}}
-
+               Set $\mathbf{h}^{[0]}=\overline{\mathbf{h}}$ and $\mathbf{S}^{[0]}=\overline{\mathbf{S}}$
 16:
 
-               for t=0t=0 to ImaxI_{\text{max}} do
-
+               for $t=0$ to $I_{\text{max}}$ do
 17:
 
-                 Get 𝐡[t+1]\mathbf{h}^{[t+1]} from solving
+                 Get $\mathbf{h}^{[t+1]}$ from solving
 
                           P
                           1
@@ -476,7 +460,7 @@ procedure TDL(Inputs)
 
 18:
 
-                 Get 𝐒[t+1]\mathbf{S}^{[t+1]} from solving
+                 Get $\mathbf{S}^{[t+1]}$ from solving
 
                       P
                       2
@@ -484,50 +468,38 @@ procedure TDL(Inputs)
 19:
 
                end for
-
 20:
 
-               Set 𝐡¯=𝐡[Imax]\mathbf{\overline{h}}=\mathbf{h}^{[I_{\text{max}}]} and 𝐒¯=𝐒[Imax]\mathbf{\overline{S}}=\mathbf{S}^{[I_{\text{max}}]}
-
+               Set $\mathbf{\overline{h}}=\mathbf{h}^{[I_{\text{max}}]}$ and $\mathbf{\overline{S}}=\mathbf{S}^{[I_{\text{max}}]}$
 21:
 
-               e​r​r←f⁡(𝐡¯,𝐒¯,𝐩𝒫)err\leftarrow f(\mathbf{\overline{h}},\overline{\mathbf{S}},\mathbf{p}_{\mathcal{P}})
-
+               $err\leftarrow f(\mathbf{\overline{h}},\overline{\mathbf{S}},\mathbf{p}_{\mathcal{P}})$
 22:
 
                Topology Update (Greedy Search):
-
 23:
 
-               p∗←arg⁡minj∈𝒫​f​(𝐡¯,𝐒¯,𝐩𝒫∖{j})p^{*}\leftarrow\underset{j\in\mathcal{P}}{\arg\min}\;f(\mathbf{\overline{h}},\overline{\mathbf{S}},\mathbf{p}_{\mathcal{P}\setminus\{j\}})
-
+               $p^{*}\leftarrow\underset{j\in\mathcal{P}}{\arg\min}\;f(\mathbf{\overline{h}},\overline{\mathbf{S}},\mathbf{p}_{\mathcal{P}\setminus\{j\}})$
 24:
 
-               e​r​r′←f⁡(𝐡¯,𝐒¯,𝐩𝒫∖{p∗})err^{\prime}\leftarrow f(\mathbf{\overline{h}},\overline{\mathbf{S}},\mathbf{p}_{\mathcal{P}\setminus\{p^{*}\}})
-
+               $err^{\prime}\leftarrow f(\mathbf{\overline{h}},\overline{\mathbf{S}},\mathbf{p}_{\mathcal{P}\setminus\{p^{*}\}})$
 25:
 
-               𝒫←𝒫∖{p∗}\mathcal{P}\leftarrow\mathcal{P}\setminus\{p^{*}\} and 𝐩𝒫=𝟏𝒫\mathbf{p}_{\mathcal{P}}=\mathbf{1}_{\mathcal{P}}
-
+               $\mathcal{P}\leftarrow\mathcal{P}\setminus\{p^{*}\}$ and $\mathbf{p}_{\mathcal{P}}=\mathbf{1}_{\mathcal{P}}$
 26:
 
               end while
-
 27:
 return
-
 28:
 
-              𝐡∗=𝐡¯\quad\mathbf{h}^{*}=\overline{\mathbf{h}}
-
+              $\quad\mathbf{h}^{*}=\overline{\mathbf{h}}$
 29:
 
-              𝐒∗=𝐒¯\quad\mathbf{S}^{*}=\overline{\mathbf{S}}
-
+              $\quad\mathbf{S}^{*}=\overline{\mathbf{S}}$
 30:
 
-              𝐩∗=𝐩𝒫\quad\mathbf{p}^{*}=\mathbf{p}_{\mathcal{P}}
-
+              $\quad\mathbf{p}^{*}=\mathbf{p}_{\mathcal{P}}$
 31:
 end procedure
 ```
@@ -537,52 +509,40 @@ end procedure
 ```algorithm
 1:
 Inputs:
-
 2:
 
-             𝐘∈ℝM×N\mathbf{Y}\in\mathbb{R}^{M\times N}: Training signals.
-
+             $\mathbf{Y}\in\mathbb{R}^{M\times N}$: Training signals.
 3:
 
-             ImaxI_{\text{max}}: Number of iterations (stopping criterion).
-
+             $I_{\text{max}}$: Number of iterations (stopping criterion).
 4:
 
-             K0K_{0}: Assumed sparsity level.
-
+             $K_{0}$: Assumed sparsity level.
 5:
 Outputs:
-
 6:
 
-             𝐡∗\mathbf{h}^{*}: Dictionary coefficients.
-
+             $\mathbf{h}^{*}$: Dictionary coefficients.
 7:
 
-             𝐒∗\mathbf{S}^{*}: Sparse representations.
-
+             $\mathbf{S}^{*}$: Sparse representations.
 8:
 
-             𝐩∗\mathbf{p}^{*}: Upper Laplacian parameters.
-
+             $\mathbf{p}^{*}$: Upper Laplacian parameters.
 9:
 procedure TDL(Inputs)
-
 10:
 
-              Initialize 𝐩[0]=𝟏¯\mathbf{p}^{[0]}=\underline{\mathbf{1}}
-
+              Initialize $\mathbf{p}^{[0]}=\underline{\mathbf{1}}$
 11:
 
-              Initialize 𝐡[0]\mathbf{h}^{[0]}, 𝐒[0]\mathbf{S}^{[0]} at random.
-
+              Initialize $\mathbf{h}^{[0]}$, $\mathbf{S}^{[0]}$ at random.
 12:
 
-              for t=0t=0 to ImaxI_{\text{max}} do
-
+              for $t=0$ to $I_{\text{max}}$ do
 13:
 
-               Get 𝐡[t+1]\mathbf{h}^{[t+1]} from solving
+               Get $\mathbf{h}^{[t+1]}$ from solving
 
                           P
                           1
@@ -591,38 +551,31 @@ procedure TDL(Inputs)
 
 14:
 
-               Get 𝐒[t+1]\mathbf{S}^{[t+1]} from solving
+               Get $\mathbf{S}^{[t+1]}$ from solving
 
                       P
                       2
 
 15:
 
-               𝐩[t+1]←ℋλ[0,1](𝐩[t]−μ∇f(𝐡[t+1],𝐒[t+1],𝐩[t]))\mathbf{p}^{[t+1]}\leftarrow\mathcal{H}^{[0,1]}_{\lambda}\left(\mathbf{p}^{[t]}-\mu\nabla f\left(\mathbf{h}^{[t+1]},\mathbf{S}^{[t+1]},\mathbf{p}^{[t]}\right)\right)
-
+               $\mathbf{p}^{[t+1]}\leftarrow\mathcal{H}^{[0,1]}_{\lambda}\left(\mathbf{p}^{[t]}-\mu\nabla f\left(\mathbf{h}^{[t+1]},\mathbf{S}^{[t+1]},\mathbf{p}^{[t]}\right)\right)$
 16:
 
-               Evaluate 𝐋k(u)\mathbf{L}_{k}^{(u)} from 𝐩[t+1]\mathbf{p}^{[t+1]} as in (21)
-
+               Evaluate $\mathbf{L}_{k}^{(u)}$ from $\mathbf{p}^{[t+1]}$ as in (21)
 17:
 
               end for
-
 18:
 return
-
 19:
 
-              𝐡∗=𝐡[Imax]\quad\mathbf{h}^{*}=\mathbf{h}^{[I_{\text{max}}]}
-
+              $\quad\mathbf{h}^{*}=\mathbf{h}^{[I_{\text{max}}]}$
 20:
 
-              𝐒∗=𝐒[Imax]\quad\mathbf{S}^{*}=\mathbf{S}^{[I_{\text{max}}]}
-
+              $\quad\mathbf{S}^{*}=\mathbf{S}^{[I_{\text{max}}]}$
 21:
 
-              𝐩∗=𝐩[Imax]\quad\mathbf{p}^{*}=\mathbf{p}^{[I_{\text{max}}]}
-
+              $\quad\mathbf{p}^{*}=\mathbf{p}^{[I_{\text{max}}]}$
 22:
 end procedure
 ```

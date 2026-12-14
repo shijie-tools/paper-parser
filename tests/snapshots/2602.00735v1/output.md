@@ -71,33 +71,29 @@ Restricted additive Schwarz method (RAS). With the above definitions, the RAS-PM
 **Algorithm 1** RAS_IterSolve
 
 ```algorithm
-Input: Initial guess u(0)u^{(0)}, source term ff, number of subdomains NN, domain Ω\Omega
-Output: Approximate solution uu
-
+Input: Initial guess $u^{(0)}$, source term $f$, number of subdomains $N$, domain $\Omega$
+Output: Approximate solution $u$
 1
-          Partition Ω\Omega into Cartesian subdomains {Ωj}j=1N\{\Omega_{j}\}_{j=1}^{N};
-
+          Partition $\Omega$ into Cartesian subdomains $\{\Omega_{j}\}_{j=1}^{N}$;
 2
-for n=0,1,2,…n=0,1,2,\dots ⊳\triangleright Outer loop over iterations do
+for $n=0,1,2,\dots$ $\triangleright$ Outer loop over iterations do
 
             3
-for j=1,…,Nj=1,\dots,N ⊳\triangleright Inner loop (parallel) over subdomains do
-
+for $j=1,\dots,N$ $\triangleright$ Inner loop (parallel) over subdomains do
 4
 
             5
-          Find 𝔠j(n+1)∈H01​(Ωj)\mathfrak{c}_{j}^{(n+1)}\in H^{1}_{0}(\Omega_{j}) such that:
+          Find $\mathfrak{c}_{j}^{(n+1)}\in H^{1}_{0}(\Omega_{j})$ such that:
 
-aj​(𝔠j(n+1),vj)=(f,vj)−a⁡(u(n),vj),∀vj∈H01​(Ωj);a_{j}(\mathfrak{c}_{j}^{(n+1)},v_{j})=(f,v_{j})-a(u^{(n)},v_{j}),\quad\forall v_{j}\in H^{1}_{0}(\Omega_{j});
+$a_{j}(\mathfrak{c}_{j}^{(n+1)},v_{j})=(f,v_{j})-a(u^{(n)},v_{j}),\quad\forall v_{j}\in H^{1}_{0}(\Omega_{j});$
 
 (4)
 
             6
           Compute the global update:
-u(n+1)=u(n)+∑jχj​𝔠j(n+1);u^{(n+1)}=u^{(n)}+\sum_{j}\chi_{j}\mathfrak{c}_{j}^{(n+1)};
-
+$u^{(n+1)}=u^{(n)}+\sum_{j}\chi_{j}\mathfrak{c}_{j}^{(n+1)};$
 7
-return u(n+1)u^{(n+1)};
+return $u^{(n+1)}$;
 ```
 
 Now let $u_{h}$ denote the Galerkin solution of (3) in a conforming finite element space $V_{h}\subset H_{0}^{1}(\Omega)$. Then, with $V_{h,j}:=\{v_{h}|_{\Omega_{j}}:v_{h}\in V_{h}\}\cap H^{1}_{0}(\Omega_{j})$, the discrete version of Algorithm 1 for computing $u_{h}$ is as follows. Given the current iterate $u^{(n)}_{h}\in V_{h}$, we compute local corrections $\mathfrak{c}_{h,j}^{{(n+1)}}\in V_{h,j}$ by solving the discrete counterpart of (4):

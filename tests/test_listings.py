@@ -44,6 +44,44 @@ def test_convert_listings_base64_fallback_algorithms_and_dynamic_fences() -> Non
     assert "```algorithm\nInput: List S\nfor s in S do return s\n```" in md
 
 
+def test_convert_algorithm_lines_keep_each_formula_once_as_latex() -> None:
+    # LaTeXML layout: every line div opens with source-indentation whitespace, and each <math>
+    # carries both MathML glyphs and a TeX annotation.
+    html = """
+    <html><body><article class="ltx_document">
+      <figure class="ltx_float ltx_float_algorithm">
+        <figcaption class="ltx_caption">Algorithm 1: Running Total</figcaption>
+        <div class="ltx_listing">
+          <div class="ltx_listingline">
+            <span class="ltx_text">Input: Step Count </span><math alttext="n"><semantics>
+            <mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics>
+            </math><span class="ltx_text">, Weights </span><math
+            alttext="\\mathbf{W}\\in\\mathbb{R}^{n\\times 2}">
+            <semantics><mrow><mi>𝐖</mi><mo>∈</mo><msup><mi>ℝ</mi><mrow><mi>n</mi><mo>×</mo>
+            <mn>2</mn></mrow></msup></mrow><annotation encoding="application/x-tex">
+            \\mathbf{W}\\in\\mathbb{R}^{n\\times 2}</annotation></semantics></math>
+          </div>
+          <div class="ltx_listingline">
+            <span class="ltx_text">total := [ costs[</span><math><semantics><mn>0</mn>
+            <annotation encoding="application/x-tex">0</annotation></semantics></math><span
+            class="ltx_text">] ]</span>
+          </div>
+        </div>
+      </figure>
+    </article></body></html>
+    """
+    md = convert(html).markdown
+
+    assert (
+        "```algorithm\n"
+        "Input: Step Count $n$, Weights $\\mathbf{W}\\in\\mathbb{R}^{n\\times 2}$\n"
+        "total := [ costs[$0$] ]\n"
+        "```"
+    ) in md
+    assert "𝐖" not in md
+    assert "ℝ" not in md
+
+
 def test_convert_listing_data_label_falls_back_to_listing_lines() -> None:
     # Anchor label like "code" / "view" / "data" must not decode as binary garbage;
     # falls back cleanly to ltx_listingline

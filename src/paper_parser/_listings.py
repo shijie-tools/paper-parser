@@ -1,12 +1,14 @@
 """Render listings and algorithms as fenced code blocks."""
 
 import base64
+import copy
 import logging
 import re
 
 from bs4 import NavigableString, Tag
 
 from paper_parser._dom import _tag_classes
+from paper_parser._equations import extract_math_latex
 from paper_parser._inline import _render_caption
 from paper_parser._text import dynamic_fence
 
@@ -77,8 +79,16 @@ def _detect_code_language(tag: Tag, code: str, *, is_algorithm: bool) -> str:
 
 
 def _listing_line_text(line_elem: Tag) -> str:
-    """Return the text of one listing line, without the newline that ends it in the source."""
-    return line_elem.get_text("", strip=False).rstrip("\r\n")
+    """Return one listing line, keeping each LaTeXML <math> once as `$latex$`.
+
+    Plain get_text() would emit both the MathML glyphs and the TeX annotation of every
+    formula. Newlines at either end come from the HTML source layout, not the listing.
+    """
+    line = copy.copy(line_elem)
+    for math in line.find_all("math"):
+        latex = extract_math_latex(math)
+        math.replace_with(f"${latex}$" if latex else "")
+    return line.get_text("", strip=False).strip("\r\n")
 
 
 def _extract_listing_code(tag: Tag, caption: Tag | None) -> str:
