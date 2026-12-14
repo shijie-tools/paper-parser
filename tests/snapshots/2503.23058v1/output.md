@@ -190,11 +190,7 @@ The results demonstrate that the absolute value of entropy $H$ for layered confi
 
 The simulated software system model was designed to scale with the number of components, and the maximum measured complexity peaks with the same system clustering configuration. The graphs show that with a higher amount of components, the complexity measurement shifts towards a lesser number of layers. This shift results from the fact that layers contain more components, resulting in an overall higher amount of information. The same is also visible in entropy values $H$, an expected consequence of $SCM$ being a measure of the information in the system. The complexity of the ordered system is low, as well as the complexity of the disordered system. The system’s organization into layers increases the measured complexity of the system, and for the selected system design, the highest complexity is achieved for a system with eight layers.
 
-![Refer to caption](https://arxiv.org/html/2503.23058v1/extracted/6320124/scm-simulated-normalized-10s.png)
-
-![Refer to caption](https://arxiv.org/html/2503.23058v1/extracted/6320124/scm-simulated-normalized-100s.png)
-
-![Refer to caption](https://arxiv.org/html/2503.23058v1/extracted/6320124/scm-simulated-normalized-500s.png)
+![Refer to caption](https://arxiv.org/html/2503.23058v1/extracted/6320124/scm-simulated-normalized-10s.png) ![Refer to caption](https://arxiv.org/html/2503.23058v1/extracted/6320124/scm-simulated-normalized-100s.png) ![Refer to caption](https://arxiv.org/html/2503.23058v1/extracted/6320124/scm-simulated-normalized-500s.png)
 
 **Figure 3:** Normalized statistical complexity of simulated systems
 

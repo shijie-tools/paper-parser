@@ -104,6 +104,7 @@ The output format is part of the public API: every change to it is recorded in `
 
 - `<img>` and `<object type="image/...">` become `![alt](url)`. The alt text comes from `alt` (`aria-label` or `title` for objects) with `\`, `[` and `]` escaped, and is `Figure` when empty.
 - Absolute http(s) URLs are kept; relative ones are resolved as described under `base_url`. `\`, `(` and `)` in URLs are percent-encoded. Images with any other scheme (`data:`, `javascript:`, `file:` and so on), protocol-relative URLs (`//host/...`) or unresolvable relative URLs are left out, as are objects that are not images.
+- In a subfigure grid (`ltx_flex_figure`), a row of two or more image-only cells puts its images on one line, separated by spaces. `ltx_flex_break` starts a new row.
 - A caption (`<figcaption>`, `ltx_caption`) is a paragraph that starts with its bold label: `**Figure 1:** Overview.`, `**Table 2:** Results.`, `**(a)** Subset.`. Without a LaTeXML label, a leading `Figure`, `Fig.`, `Table`, `Algorithm` or `Listing` label is bolded the same way; a caption with no label at all is bold as a whole. Captions stay where LaTeXML puts them: after a figure's images, before or after a table.
 
 ### Inline SVG figures

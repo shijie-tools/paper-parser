@@ -83,11 +83,7 @@ The primary objective of this project is to demonstrate that self-attention can 
 
 To quantify performance, models were evaluated on two criteria, Pearson correlation and peak tuning index. Pearson correlation represents the overall tuning similarity between a model’s predicted responses and the real neuron’s recorded responses. The peak tuning index is used to quantify how well a model can predict and match in magnitude the strongest responses recorded by the real neuron. This lets us evaluate how well a model can discriminate between, as well as model the response magnitude of, images that are strongly excitatory and images that incite a weak response.
 
-![Figure](https://arxiv.org/html/2406.07843v3/z_tc1.svg)
-
-![Figure](https://arxiv.org/html/2406.07843v3/z_tc2.svg)
-
-![Figure](https://arxiv.org/html/2406.07843v3/z_tc3.svg)
+![Figure](https://arxiv.org/html/2406.07843v3/z_tc1.svg) ![Figure](https://arxiv.org/html/2406.07843v3/z_tc2.svg) ![Figure](https://arxiv.org/html/2406.07843v3/z_tc3.svg)
 
 **Figure 4:** Neuronal tuning curves of ff-CNN, ff+sa-cnn, and rf-CNN. Pearson correlation does not reflect peak tuning. Despite rf-CNN having the better correlation, it is clear that ff+sa-CNN is able to capture the peak significantly better, at the cost of a noisier overall tuning. Example shown is M1S1 neuron 238. See Appendix A.8 for population averages.
 
@@ -147,13 +143,9 @@ To test this hypothesis, we explored whether an incremental learning approach, w
 | ff+sa-CNN∗(Incr.FC1) | $\mathbf{0.430}$ | $+3.0\%$ | $\mathbf{0.494}$ | $-0.1\%$ |
 | ff+sa-CNN∗(Incr.FC2) | $0.414$ | $-1.3\%$ | $0.488$ | $-1.1\%$ |
 
-![Figure](https://arxiv.org/html/2406.07843v3/z_incptjm1s1.svg)
+![Figure](https://arxiv.org/html/2406.07843v3/z_incptjm1s1.svg) ![Figure](https://arxiv.org/html/2406.07843v3/z_incptsm1s1.svg)
 
-![Figure](https://arxiv.org/html/2406.07843v3/z_incptsm1s1.svg)
-
-![Figure](https://arxiv.org/html/2406.07843v3/z_incptjm2s1.svg)
-
-![Figure](https://arxiv.org/html/2406.07843v3/z_incptsm2s1.svg)
+![Figure](https://arxiv.org/html/2406.07843v3/z_incptjm2s1.svg) ![Figure](https://arxiv.org/html/2406.07843v3/z_incptsm2s1.svg)
 
 **Figure 5:** Average peak tuning indices for incrementally and simultaneously trained models. Top row: bar charts for M1S1. Bot row: bar charts for M2S1. Left col: average PTJ values. Right col: average PTs values. Error bars are SEM.
 
@@ -167,11 +159,7 @@ The ff+sa-CNN∗ models saw an improvement in PTJ and PTS over the rf+sa-CNN∗ 
 
 ### 4.3 Incremental learning emphasizes the contribution of the classical receptive field
 
-![Figure](https://arxiv.org/html/2406.07843v3/z_fdsimul.svg)
-
-![Figure](https://arxiv.org/html/2406.07843v3/z_fdfc1.svg)
-
-![Figure](https://arxiv.org/html/2406.07843v3/z_fdfc2.svg)
+![Figure](https://arxiv.org/html/2406.07843v3/z_fdsimul.svg) ![Figure](https://arxiv.org/html/2406.07843v3/z_fdfc1.svg) ![Figure](https://arxiv.org/html/2406.07843v3/z_fdfc2.svg)
 
 **Figure 6:** Average FCL decomposition of ff+sa-CNN∗ when trained differently. The center contribution (green) and the total surround contribution (pink) sum to the prediction tuning curve (orange). Plots are rank ordered with respect to predicted responses. Averages are calculated by plotting rank ordered decomposed tuning curve for each neuron, then averaging across each image. Individual contributions from hypercolumns can be found in Appendix A.5.
 
@@ -276,11 +264,7 @@ We compute measures FEV and $r^{2}_{er}$ for each of our models. We calculated t
 
 ### A.5 FCL decomposition: average contribution from each hypercolumn
 
-![Refer to caption](https://arxiv.org/html/2406.07843v3/z_fdhmsimul.png)
-
-![Refer to caption](https://arxiv.org/html/2406.07843v3/z_fdhmfc1.png)
-
-![Refer to caption](https://arxiv.org/html/2406.07843v3/z_fdhmfc2.png)
+![Refer to caption](https://arxiv.org/html/2406.07843v3/z_fdhmsimul.png) ![Refer to caption](https://arxiv.org/html/2406.07843v3/z_fdhmfc1.png) ![Refer to caption](https://arxiv.org/html/2406.07843v3/z_fdhmfc2.png)
 
 **Figure 11:** Average FCL contribution from each hypercolumn for M1S1. Center hypercolumn outlined in red. Each heatmap is independently contrast normalized. Note that the distribution in the first heatmap is evenly distributed compared to the others (see contrast scale).
 
@@ -288,11 +272,7 @@ Figure 6 plots the individual contribution of the center hypercolumn with the su
 
 ### A.6 Models that can capture peak tuning exhibit interpretable contextual modulation such as association fields in the self-attention module
 
-![Refer to caption](https://arxiv.org/html/2406.07843v3/z_att_rfsas.png)
-
-![Refer to caption](https://arxiv.org/html/2406.07843v3/z_att_rfsai.png)
-
-![Refer to caption](https://arxiv.org/html/2406.07843v3/z_att_ffsas.png)
+![Refer to caption](https://arxiv.org/html/2406.07843v3/z_att_rfsas.png) ![Refer to caption](https://arxiv.org/html/2406.07843v3/z_att_rfsai.png) ![Refer to caption](https://arxiv.org/html/2406.07843v3/z_att_ffsas.png)
 
 **Figure 12:** Attention highlighting for incremental learning models. Top two highest response inducing image are shown for M1S1 neuron 153. Note that rf+sa-CNN∗(Incr), ff+sa-CNN∗(Incr.FC1), and ff+sa-CNN∗(Incr.FC2) all have the same attention map due to the freezing scheme. The center hypercolumn is queried for highlighted images.
 
@@ -340,11 +320,7 @@ The former with $\beta$CPB($k=1$) and FCL outperformed the latter with $\beta$CP
 
 We mapped the neural networks’ receptive fields using optimally oriented short bars. The left and center panel of Figure 14 illustrates two example neurons’ receptive fields, indicating that a short bar outside the classical receptive fields does not elicit a response greater than the baseline. The half-height maximum receptive field diameter is approximately 3 pixels (0.4 degree visual angle), corresponding to a 2-STD contour diameter of about 0.8 degree visual angle, consistent with experimentally determined receptive field sizes. The right panel of Figure 14 displays the distribution of mapped receptive fields of neurons for one site.
 
-![Refer to caption](https://arxiv.org/html/2406.07843v3/shang0.png)
-
-![Refer to caption](https://arxiv.org/html/2406.07843v3/shang1.png)
-
-![Refer to caption](https://arxiv.org/html/2406.07843v3/shang2.png)
+![Refer to caption](https://arxiv.org/html/2406.07843v3/shang0.png) ![Refer to caption](https://arxiv.org/html/2406.07843v3/shang1.png) ![Refer to caption](https://arxiv.org/html/2406.07843v3/shang2.png)
 
 **Figure 14:** Receptive field properties of neurons and their population-level distribution. Left and Center: two sample neurons’ response maps fitted with an elliptical Gaussian. Right: histogram showing the distribution of receptive field diameters (in degree visual angle) for 279 neurons.
 

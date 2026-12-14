@@ -17,6 +17,7 @@ _LISTING_CLASSES = frozenset({"ltx_listing", "ltx_lstlisting", "ltx_algorithm"})
 
 _UNORDERED_ITEM_MARKER_RE = re.compile(r"^[•◦▪▫●○■□·\-–—*]+$")
 _ORDERED_ITEM_MARKER_RE = re.compile(r"^\(?[0-9A-Za-zivxlcdmIVXLCDM]{1,6}[.)]?$")
+_IMAGE_LINK_RE = re.compile(r"!\[(?:\\.|[^\\\]])*\]\([^\s()]+\)")
 
 
 def _is_redundant_list_marker(tag: Tag, *, ordered: bool) -> bool:
@@ -121,6 +122,40 @@ def _render_child_blocks(
     return "\n\n".join(part for part in parts if part)
 
 
+def _render_flex_row(
+    cells: list[PageElement],
+    *,
+    base_url: str | None = None,
+    figure_collector: FigureCollector | None = None,
+) -> str:
+    """Render one flex-figure row; a row of two or more image-only cells stays one paragraph."""
+    parts = [
+        _render_block(cell, base_url=base_url, figure_collector=figure_collector) for cell in cells
+    ]
+    if len(parts) >= 2 and all(_IMAGE_LINK_RE.fullmatch(part) for part in parts):
+        return " ".join(parts)
+    return "\n\n".join(part for part in parts if part)
+
+
+def _render_flex_figure(
+    node: Tag,
+    *,
+    base_url: str | None = None,
+    figure_collector: FigureCollector | None = None,
+) -> str:
+    """Render a LaTeXML `ltx_flex_figure` row by row; `ltx_flex_break` starts a new row."""
+    rows: list[list[PageElement]] = [[]]
+    for child in node.children:
+        if isinstance(child, Tag) and "ltx_flex_break" in _tag_classes(child):
+            rows.append([])
+        elif isinstance(child, Tag) or str(child).strip():
+            rows[-1].append(child)
+    parts = [
+        _render_flex_row(row, base_url=base_url, figure_collector=figure_collector) for row in rows
+    ]
+    return "\n\n".join(part for part in parts if part)
+
+
 def _render_blockquote(
     node: Tag,
     *,
@@ -198,6 +233,8 @@ def _render_block(
         return _render_ltx_note(node, base_url=base_url).strip()
     if classes & _LISTING_CLASSES:
         return _render_listing(node)
+    if "ltx_flex_figure" in classes:
+        return _render_flex_figure(node, base_url=base_url, figure_collector=figure_collector)
     return _render_element_by_name(
         node, name, classes, base_url=base_url, figure_collector=figure_collector
     )

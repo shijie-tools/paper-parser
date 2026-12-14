@@ -248,3 +248,156 @@ def test_convert_extracts_svg_object_figures_and_ignores_non_image_objects() -> 
     assert "supplement.pdf" not in md
     assert "PDF fallback" not in md
     assert "javascript:" not in md
+
+
+def _panel(name: str, alt: str = "Figure") -> str:
+    return f"![{alt}](https://arxiv.org/html/2401.00001v1/{name})"
+
+
+def _svg_cell(name: str) -> str:
+    return (
+        '<div class="ltx_flex_cell ltx_flex_size_3"><object type="image/svg+xml" '
+        f'data="2401.00001v1/{name}" class="ltx_graphics ltx_figure_panel"></object></div>'
+    )
+
+
+def _img_cell(src: str, alt: str = "") -> str:
+    return f'<div class="ltx_flex_cell"><img class="ltx_graphics" src="{src}" alt="{alt}" /></div>'
+
+
+_FLEX_BREAK = '<div class="ltx_flex_break"></div>'
+
+
+def test_convert_keeps_image_only_flex_rows_side_by_side() -> None:
+    html = f"""
+    <html><body><article class="ltx_document">
+      <figure class="ltx_figure" id="S2.F3">
+        <div class="ltx_flex_figure">
+          {_svg_cell("ba.svg")}{_svg_cell("a.svg")}
+          {_img_cell("2401.00001v1/b.png", alt="Right panel")}
+        </div>
+        <figcaption class="ltx_caption">
+          <span class="ltx_tag ltx_tag_figure">Figure 3: </span>Three panels in one row.
+        </figcaption>
+      </figure>
+      <figure class="ltx_figure" id="S2.F4">
+        <div class="ltx_flex_figure">
+          {_img_cell("2401.00001v1/x1.png")}{_img_cell("2401.00001v1/x2.png")}
+          {_FLEX_BREAK}
+          {_img_cell("2401.00001v1/x3.png")}{_img_cell("2401.00001v1/x4.png")}
+          {_FLEX_BREAK}
+          {_img_cell("2401.00001v1/x5.png")}
+        </div>
+        <figcaption class="ltx_caption">
+          <span class="ltx_tag ltx_tag_figure">Figure 4: </span>Two rows and a single panel.
+        </figcaption>
+      </figure>
+    </article></body></html>
+    """
+    md = convert(html, base_url="https://arxiv.org/html/2401.00001v1").markdown
+
+    assert md == (
+        f"{_panel('ba.svg')} {_panel('a.svg')} {_panel('b.png', alt='Right panel')}\n\n"
+        "**Figure 3:** Three panels in one row.\n\n"
+        f"{_panel('x1.png')} {_panel('x2.png')}\n\n"
+        f"{_panel('x3.png')} {_panel('x4.png')}\n\n"
+        f"{_panel('x5.png')}\n\n"
+        "**Figure 4:** Two rows and a single panel."
+    )
+
+
+def test_convert_leaves_captioned_and_mixed_flex_rows_unchanged() -> None:
+    html = f"""
+    <html><body><article class="ltx_document">
+      <figure class="ltx_figure" id="S4.F8">
+        <div class="ltx_flex_figure">
+          <div class="ltx_flex_cell ltx_flex_size_2">
+            <figure class="ltx_figure ltx_figure_panel ltx_minipage">
+              <object type="image/svg+xml" data="2401.00001v1/size_num.svg"></object>
+              <figcaption class="ltx_caption">
+                <span class="ltx_tag ltx_tag_figure">Figure 7: </span>Sweep over sizes.
+              </figcaption>
+            </figure>
+          </div>
+          <div class="ltx_flex_cell ltx_flex_size_2">
+            <figure class="ltx_figure ltx_figure_panel ltx_minipage">
+              <object type="image/svg+xml" data="2401.00001v1/size.svg"></object>
+              <figcaption class="ltx_caption">
+                <span class="ltx_tag ltx_tag_figure">Figure 8: </span>Results per size.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </figure>
+      <figure class="ltx_figure" id="S5.F10">
+        <div class="ltx_flex_figure">
+          {_img_cell("2401.00001v1/left.png")}
+          <div class="ltx_flex_cell"><p class="ltx_p">Panel notes.</p></div>
+          {_FLEX_BREAK}
+          {_img_cell("2401.00001v1/kept.png")}{_img_cell("javascript:alert(1)", alt="Dropped")}
+          {_FLEX_BREAK}
+          {_img_cell("2401.00001v1/t.png")}
+          <div class="ltx_flex_cell"><table><tr><td>A</td><td>B</td></tr></table></div>
+        </div>
+        <figcaption class="ltx_caption">
+          <span class="ltx_tag ltx_tag_figure">Figure 10: </span>Mixed panels.
+        </figcaption>
+      </figure>
+    </article></body></html>
+    """
+    md = convert(html, base_url="https://arxiv.org/html/2401.00001v1").markdown
+
+    assert md == (
+        f"{_panel('size_num.svg')}\n\n**Figure 7:** Sweep over sizes.\n\n"
+        f"{_panel('size.svg')}\n\n**Figure 8:** Results per size.\n\n"
+        f"{_panel('left.png')}\n\nPanel notes.\n\n"
+        f"{_panel('kept.png')}\n\n"
+        f"{_panel('t.png')}\n\n| A | B |\n| --- | --- |\n\n"
+        "**Figure 10:** Mixed panels."
+    )
+
+
+def test_convert_keeps_nested_image_rows_inside_captioned_subfigures() -> None:
+    html = f"""
+    <html><body><article class="ltx_document">
+      <h2>Appendix B Panels</h2>
+      <figure class="ltx_figure" id="A3.F9">
+        <div class="ltx_flex_figure">
+          <div class="ltx_flex_cell ltx_flex_size_1">
+            <figure class="ltx_figure ltx_figure_panel" id="A3.F9.sf1">
+              <div class="ltx_flex_figure">
+                {_svg_cell("one_ba.svg")}{_svg_cell("one_a.svg")}{_svg_cell("one_b.svg")}
+              </div>
+              <figcaption class="ltx_caption">
+                <span class="ltx_tag ltx_tag_figure">(a)</span> First set.
+              </figcaption>
+            </figure>
+          </div>
+          {_FLEX_BREAK}
+          <div class="ltx_flex_cell ltx_flex_size_1">
+            <figure class="ltx_figure ltx_figure_panel" id="A3.F9.sf2">
+              <div class="ltx_flex_figure">
+                {_svg_cell("two_ba.svg")}{_svg_cell("two_a.svg")}{_svg_cell("two_b.svg")}
+              </div>
+              <figcaption class="ltx_caption">
+                <span class="ltx_tag ltx_tag_figure">(b)</span> Second set.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+        <figcaption class="ltx_caption">
+          <span class="ltx_tag ltx_tag_figure">Figure 9: </span>Panel grid.
+        </figcaption>
+      </figure>
+    </article></body></html>
+    """
+    md = convert(html, base_url="https://arxiv.org/html/2401.00001v1").markdown
+
+    body = (
+        f"{_panel('one_ba.svg')} {_panel('one_a.svg')} {_panel('one_b.svg')}\n\n"
+        "**(a)** First set.\n\n"
+        f"{_panel('two_ba.svg')} {_panel('two_a.svg')} {_panel('two_b.svg')}\n\n"
+        "**(b)** Second set.\n\n"
+        "**Figure 9:** Panel grid."
+    )
+    assert md == f"## Appendix B Panels\n\n{body}"
