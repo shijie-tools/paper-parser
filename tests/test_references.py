@@ -22,6 +22,51 @@ def test_convert_renders_numeric_bibliography_as_references_list() -> None:
     assert "Following [34], we use the image tokenizer learned by dVAE." in md
 
 
+def test_convert_renders_author_year_bibliography_tags() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <section class="ltx_section"><h2 class="ltx_title">1 Introduction</h2>
+        <p class="ltx_p">Queues <cite class="ltx_cite ltx_citemacro_citep">(<a
+        href="#bib.bib8" class="ltx_ref">Mora et al., 2014</a>)</cite> grow.</p>
+      </section>
+      <section id="bib" class="ltx_bibliography">
+        <h2 class="ltx_title ltx_title_bibliography">References</h2>
+        <ul class="ltx_biblist">
+          <li id="bib.bib7" class="ltx_bibitem"><span
+            class="ltx_tag ltx_role_refnum ltx_tag_bibitem">Lind et al. (2016)</span>
+            <span class="ltx_bibblock">
+            Lind, K., Okafor, B., and
+            Sato, R.
+            </span>
+            <span class="ltx_bibblock">tidepool: A small, testable library for queue simulation.
+            </span>
+            <span class="ltx_bibblock">In <em class="ltx_emph ltx_font_italic">SimCon 2016,
+            Tools Track</em>, pp. 12–19, 2016.
+            </span>
+            <span class="ltx_bibblock">URL <a href="https://example.org/tidepool/2016"
+            class="ltx_ref ltx_url">https://example.org/tidepool/2016</a>.
+            </span></li>
+          <li id="bib.bib8" class="ltx_bibitem"><span
+            class="ltx_tag ltx_role_refnum ltx_tag_bibitem">Mora et al. (2014)</span>
+            <span class="ltx_bibblock">Mora, H. et al.</span><span
+            class="ltx_bibblock">Notes on sparse queues.</span></li>
+        </ul>
+      </section>
+    </article></body></html>
+    """
+    md = convert(html).markdown
+
+    assert md.endswith(
+        "## References\n\n"
+        "- Lind et al. (2016) Lind, K., Okafor, B., and Sato, R. "
+        "tidepool: A small, testable library for queue simulation. "
+        "In *SimCon 2016, Tools Track*, pp. 12–19, 2016. "
+        "URL https://example.org/tidepool/2016.\n"
+        "- Mora et al. (2014) Mora, H. et al. Notes on sparse queues."
+    )
+    assert "Queues (Mora et al., 2014) grow." in md
+
+
 def test_convert_bibliography_adds_only_the_references_block() -> None:
     html = read_fixture("arxiv_latexml_bibliography.html")
     bib_start = html.index('<section id="bib"')

@@ -1,4 +1,4 @@
-"""Render block elements as Markdown: paragraphs, lists, quotes, headings, figures."""
+"""Render block elements as Markdown: paragraphs, lists, quotes, headings, figures, references."""
 
 import re
 
@@ -90,6 +90,24 @@ def _render_heading(node: Tag, name: str, classes: set[str], *, base_url: str | 
     return f"{'#' * int(name[1])} {heading_text}"
 
 
+def _render_bibliography(node: Tag, *, base_url: str | None = None) -> str:
+    """Render a LaTeXML bibliography as `## References` with one `- <tag> <entry>` line per item.
+
+    Keeping the reference list lets numeric citations such as "[34]" be resolved to a paper.
+    """
+    entries: list[str] = []
+    for item in node.find_all(class_="ltx_bibitem"):
+        # Children are the tag span ("[13]" or "Ahmad et al. (2021)") followed by the bibblocks;
+        # joining with spaces keeps adjacent blocks from running together.
+        parts = [_render_inline(child, base_url=base_url) for child in item.children]
+        entry = normalize_inline_ws(" ".join(parts))
+        if entry:
+            entries.append(f"- {entry}")
+    if not entries:
+        return ""
+    return "## References\n\n" + "\n".join(entries)
+
+
 def _render_child_blocks(
     node: Tag,
     *,
@@ -174,6 +192,8 @@ def _render_block(
         return render_inline_svg(node, classes=classes, figure_collector=figure_collector)
     if name in _STRIP_TAGS or (classes & _STRIP_CLASSES):
         return ""
+    if "ltx_bibliography" in classes:
+        return _render_bibliography(node, base_url=base_url)
     if "ltx_note" in classes:
         return _render_ltx_note(node, base_url=base_url).strip()
     if classes & _LISTING_CLASSES:
