@@ -340,7 +340,9 @@ def _render_display_equation_blocks(
         blocks.append(f"$$\n{combined_latex}\n$$")
     blocks.extend(prose_fallbacks)
     blocks.extend(long_text_fallbacks)
-    blocks.extend(note_fallbacks)
+    # Footnote references cannot sit inside the formula, so they follow it as one paragraph.
+    if note_fallbacks:
+        blocks.append("".join(note_fallbacks))
     return blocks
 
 

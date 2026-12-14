@@ -121,11 +121,11 @@ It might be an idea to complement a possible PiF-IR investigation by surface enh
 
 PiF-IR operated in the heterodyne detection scheme is highly surface sensitive due to the highly non-linear dependence of the measured PiF on IR absorption in the sample material.<sup>16, 14</sup> We conducted a study on layered PMMA films comparing experimental PiF-IR spectra with experimental and calculated FTIR spectra. Our unpublished results showed variations in the PiF-IR spectral shape with increasing thickness $d$ of the PMMA film until a certain threshold for $d$, in agreement with observations by Jahng *et al.*.<sup>16</sup> In contrast to FTIR,<sup>26, 27, 28</sup> the recorded PiF-IR spectra did not show a considerable dependence on substrate materials. However, we did not study films with $d<60$ nm. For monolayer films of an alkylated perylene-monoimide on gold substrates, we observed a strong dependence of orientation-sensitive vibrational transitions on their orientation relative to the surface normal on the gold substrate.<sup>19</sup> This agrees with a recent study by the Hillenbrand group who used theoretical modeling to study in-plane and out-of-plane vibrations for layered materials on strongly and weakly reflecting substrates.<sup>32</sup> An experimental study applying PiF-IR to molecular monolayers on weakly reflecting substrates such as $\text{CaF}{\vphantom{\text{X}}}_{\vphantom{\text{2}}\smash[t]{\text{2}}}^{\vphantom{\smash[t]{\text{2}}}\hphantom{\text{2}}\text{}}$ is not feasible due to the much weaker vdW forces acting between the tip and the layered sample in that case. The contribution of the substrate to the long-range vdW force in the tip-sample region decreases with increasing distance, which leads to the previously described saturation effect for changes in spectral shapes with increasing film thickness.<sup>16</sup> Thus, for large enough sample thickness, the field enhancement is only influenced by hybrid field coupling with the nanostructure in the tip-sample region.<sup>3</sup> From modeling fields in the vicinity of a sharp metallic tip, it is known, that these fields also contains components parallel to the substrate.<sup>32, 41</sup> Further experimental work and modeling is required to improve the understanding of such effects for possible impacts on PiF-IR spectra.
 
-(<sup>∗</sup> *E-mail: dantaube@gmx.de*)
+∗ *E-mail: dantaube@gmx.de*
 
-(<sup>a</sup> *Institute of Physical Chemistry (IPC), Friedrich Schiller University Jena, 07743 Jena, Germany.*)
+a *Institute of Physical Chemistry (IPC), Friedrich Schiller University Jena, 07743 Jena, Germany.*
 
-(<sup>b</sup> *Leibniz Institute of Photonic Technology (LIPHT), 07745 Jena, Germany.*)
+b *Leibniz Institute of Photonic Technology (LIPHT), 07745 Jena, Germany.*
 
 ## Conflicts of interest
 

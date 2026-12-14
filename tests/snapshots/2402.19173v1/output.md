@@ -2,7 +2,10 @@
 
 ## Abstract
 
-The BigCode project, (1 https://www.bigcode-project.org) an open-scientific collaboration focused on the responsible development of Large Language Models for Code (Code LLMs), introduces StarCoder2. In partnership with Software Heritage (SWH), (2 https://www.softwareheritage.org/) we build The Stack v2 on top of the digital commons of their source code archive. Alongside the SWH repositories spanning 619 programming languages, we carefully select other high-quality data sources, such as GitHub pull requests, Kaggle notebooks, and code documentation. This results in a training set that is $4\times$ larger than the first StarCoder dataset. We train StarCoder2 models with 3B, 7B, and 15B parameters on 3.3 to 4.3 trillion tokens and thoroughly evaluate them on a comprehensive set of Code LLM benchmarks.
+The BigCode project,[^1] an open-scientific collaboration focused on the responsible development of Large Language Models for Code (Code LLMs), introduces StarCoder2. In partnership with Software Heritage (SWH),[^2] we build The Stack v2 on top of the digital commons of their source code archive. Alongside the SWH repositories spanning 619 programming languages, we carefully select other high-quality data sources, such as GitHub pull requests, Kaggle notebooks, and code documentation. This results in a training set that is $4\times$ larger than the first StarCoder dataset. We train StarCoder2 models with 3B, 7B, and 15B parameters on 3.3 to 4.3 trillion tokens and thoroughly evaluate them on a comprehensive set of Code LLM benchmarks.
+
+[^1]: https://www.bigcode-project.org
+[^2]: https://www.softwareheritage.org/
 
 We find that our small model, StarCoder2-3B, outperforms other Code LLMs of similar size on most benchmarks, and also outperforms StarCoderBase-15B. Our large model, StarCoder2-15B, significantly outperforms other models of comparable size. In addition, it matches or outperforms CodeLlama-34B, a model more than twice its size. Although DeepSeekCoder-33B is the best-performing model at code completion for high-resource languages, we find that StarCoder2-15B outperforms it on math and code reasoning benchmarks, as well as several low-resource languages. We make the model weights available under an OpenRAIL license and ensure full transparency regarding the training data by releasing the SoftWare Heritage persistent IDentifiers (SWHIDs) of the source code data.
 
@@ -45,8 +48,10 @@ We leverage the `2023-09-06` version of the SH graph dataset as the primary sour
 We extract repository-level license information from GHArchive (Github Archive, 2024) for all repositories with matching names in the SWH dataset. When the repo-level license is not available, i.e., for 96.93% of repositories, we use the ScanCode Toolkit (ScanCode, 2024) to detect file-level licenses as follows:
 
 - Find all files that could contain a license using a regular expression in Appendix A.3. This allows us to gather files that either explicitly contain a license (e.g., `LICENSE`, `MIT.txt`, `Apache2.0`) or contain a reference to the license (e.g., `README.md`, `GUIDELINES`);
-- Apply ScanCode’s license detection to the matching files and gather the SPDX (3 System Package Data Exchange, https://spdx.dev.) IDs of the detected licenses;
+- Apply ScanCode’s license detection to the matching files and gather the SPDX[^3] IDs of the detected licenses;
 - Propagate the detected licenses to all files that have the same base path within the repository as the license file.
+
+[^3]: System Package Data Exchange, https://spdx.dev.
 
 Once the file-level license information is gathered, we decide whether the file is permissively licensed, non-permissively licensed, or unlicensed, following the algorithm described in Figure 1.
 
@@ -239,7 +244,10 @@ We transform Jupyter Notebooks into scripts and structured notebooks following t
 
 ##### Jupyter – scripts
 
-We utilize Jupytext (4 https://jupytext.readthedocs.io/) to convert notebooks to scripts. To initiate the conversion process, Jupytext requires the identification of the specific programming languages within each notebook. This information is typically available in the metadata of most notebooks. In cases where it is not, we use the Guesslang library (5 https://guesslang.readthedocs.io/) to identify the programming language, using a probability threshold of 0.5 or higher. Our initial dataset comprised 11 million notebooks, of which 3 million were excluded due to parsing errors. After near-deduplication, the dataset was reduced to 4 million notebooks converted to scripts.
+We utilize Jupytext[^4] to convert notebooks to scripts. To initiate the conversion process, Jupytext requires the identification of the specific programming languages within each notebook. This information is typically available in the metadata of most notebooks. In cases where it is not, we use the Guesslang library[^5] to identify the programming language, using a probability threshold of 0.5 or higher. Our initial dataset comprised 11 million notebooks, of which 3 million were excluded due to parsing errors. After near-deduplication, the dataset was reduced to 4 million notebooks converted to scripts.
+
+[^4]: https://jupytext.readthedocs.io/
+[^5]: https://guesslang.readthedocs.io/
 
 ##### Jupyter – structured
 
@@ -247,7 +255,9 @@ To create this dataset, we first filtered out notebooks that did not contain any
 
 #### 2.4.2 Kaggle Notebooks
 
-We include Python notebooks released by the Kaggle platform (6 https://www.kaggle.com/datasets/kaggle/meta-kaggle-code) under an Apache 2.0 license, starting with an initial dataset of 3.6M notebooks. Note that this Kaggle dataset does not include the output cells, only the markdown and code cells.
+We include Python notebooks released by the Kaggle platform[^6] under an Apache 2.0 license, starting with an initial dataset of 3.6M notebooks. Note that this Kaggle dataset does not include the output cells, only the markdown and code cells.
+
+[^6]: https://www.kaggle.com/datasets/kaggle/meta-kaggle-code
 
 ##### Cleaning
 
@@ -269,11 +279,15 @@ We crawl documentation from several package manager platforms, including npm, Py
 
 ##### PDFs from package managers
 
-For documents related to the R language, we extracted text from all PDF files hosted on CRAN using the pdftotext library. (7 https://github.com/jalan/pdftotext) This library is particularly effective in preserving the formatting, including spaces within code snippets. For LaTeX-related documentation, we extracted the documentation, tutorial, and usage guide PDFs of LaTeX packages from CTAN, filtered out image-heavy PDFs, and converted the rest into markdown using the Nougat neural OCR tool.
+For documents related to the R language, we extracted text from all PDF files hosted on CRAN using the pdftotext library.[^7] This library is particularly effective in preserving the formatting, including spaces within code snippets. For LaTeX-related documentation, we extracted the documentation, tutorial, and usage guide PDFs of LaTeX packages from CTAN, filtered out image-heavy PDFs, and converted the rest into markdown using the Nougat neural OCR tool.
+
+[^7]: https://github.com/jalan/pdftotext
 
 ##### Documentation from websites
 
-We collect code documentation from a carefully curated list of websites as detailed in Table 2. We start by systematically exploring the website from its initial URL listed in Table 2, using a queue to store URLs within the same domain. This queue expands dynamically as we discover new links during the crawl. Given that most documents comprise HTML pages, we focus our processing pipeline on (1) content extraction and (2) content concatenation. To extract the content, we utilize the `trafilatura` library (8 https://github.com/adbar/trafilatura) to convert each HTML page into XML format, simultaneously eliminating redundant navigation and index bars, elements that often recur in documentation. Next, we converted the XML format to markdown using our XML-to-Markdown conversion script. In the second stage, to compile these documents into a single text, we first do a near-deduplication of the content extracted from different HTML pages. This step was essential since we have observed that certain document pages only comprise website layouts (e.g., navigation bars) instead of fruitful information for documents, resulting in a substantial amount of duplicated content. To accomplish this, we treat each HTML page from a single website as a cluster and apply the minhash locality-sensitive hashing technique to identify and eliminate similar pages, using a threshold of $0.7$. Finally, we assemble the gathered content from different pages of the same website in the order of web page crawling, ensuring a cohesive narrative. This parallels the “breadth-first search” approach, where all nodes at the current depth are explored before proceeding to the next depth level. Also, we collected code-relevant data from existing web crawls such as **RefinedWeb** (Penedo et al., 2023), **OSCAR** (Ortiz Suárez et al., 2019), and **esCorpius** (Gutiérrez-Fandiño et al., 2022). We use regular expressions to identify programming language-specific constructs within the documents and to detect the “docs.” substring in the page URLs. The resulting dataset primarily comprises content sourced from programming blogs, coding tutorials, and platforms like Read the Docs, with the exclusion of the documents gathered above.
+We collect code documentation from a carefully curated list of websites as detailed in Table 2. We start by systematically exploring the website from its initial URL listed in Table 2, using a queue to store URLs within the same domain. This queue expands dynamically as we discover new links during the crawl. Given that most documents comprise HTML pages, we focus our processing pipeline on (1) content extraction and (2) content concatenation. To extract the content, we utilize the `trafilatura` library[^8] to convert each HTML page into XML format, simultaneously eliminating redundant navigation and index bars, elements that often recur in documentation. Next, we converted the XML format to markdown using our XML-to-Markdown conversion script. In the second stage, to compile these documents into a single text, we first do a near-deduplication of the content extracted from different HTML pages. This step was essential since we have observed that certain document pages only comprise website layouts (e.g., navigation bars) instead of fruitful information for documents, resulting in a substantial amount of duplicated content. To accomplish this, we treat each HTML page from a single website as a cluster and apply the minhash locality-sensitive hashing technique to identify and eliminate similar pages, using a threshold of $0.7$. Finally, we assemble the gathered content from different pages of the same website in the order of web page crawling, ensuring a cohesive narrative. This parallels the “breadth-first search” approach, where all nodes at the current depth are explored before proceeding to the next depth level. Also, we collected code-relevant data from existing web crawls such as **RefinedWeb** (Penedo et al., 2023), **OSCAR** (Ortiz Suárez et al., 2019), and **esCorpius** (Gutiérrez-Fandiño et al., 2022). We use regular expressions to identify programming language-specific constructs within the documents and to detect the “docs.” substring in the page URLs. The resulting dataset primarily comprises content sourced from programming blogs, coding tutorials, and platforms like Read the Docs, with the exclusion of the documents gathered above.
+
+[^8]: https://github.com/adbar/trafilatura
 
 ##### Free textbooks
 
@@ -281,7 +295,9 @@ We scraped free programming books compiled in the Free Programming Books project
 
 ##### Language identification
 
-Finally, we have employed a dual approach to identify the main programming language used by each document. We leverage predefined rules when the source of the document unequivocally corresponds to a specific programming language and resort to the `guesslang` (9 https://github.com/yoeo/guesslang) library in cases where such correspondence is not explicit. The resultant programming language distribution is graphically represented in Figure 2.
+Finally, we have employed a dual approach to identify the main programming language used by each document. We leverage predefined rules when the source of the document unequivocally corresponds to a specific programming language and resort to the `guesslang`[^9] library in cases where such correspondence is not explicit. The resultant programming language distribution is graphically represented in Figure 2.
+
+[^9]: https://github.com/yoeo/guesslang
 
 ![Figure](https://arxiv.org/html/2402.19173v1/doc_lang_distribution.svg)
 
@@ -321,13 +337,26 @@ We augment source code by pairing its intermediate representations (IR) to enhan
 
 ##### LLVM
 
-We select LLVM (Lattner & Adve, 2004) as the intermediate representation due to its widespread availability on GitHub, increasing the probability that there is sufficient training data to learn the semantics of the language. In addition, LLVM is widely adopted as an IR and is the target representation of many compiler frontends across several programming languages. (10 https://llvm.org/ProjectsWithLLVM/)
+We select LLVM (Lattner & Adve, 2004) as the intermediate representation due to its widespread availability on GitHub, increasing the probability that there is sufficient training data to learn the semantics of the language. In addition, LLVM is widely adopted as an IR and is the target representation of many compiler frontends across several programming languages.[^10]
+
+[^10]: https://llvm.org/ProjectsWithLLVM/
 
 ##### Data collection
 
-Existing attempts to extract IR from free-form source code either suffer from low compilation success rates (Szafraniec et al., 2023) or use bespoke language-specific mechanisms to track dependency code to compile successfully (Grossman et al., 2023). We sidestep this by sourcing self-contained compilation units from accepted solutions to programming word problems (Rosetta Code, 2023; Mirzayanov, 2020; Puri et al., 2021; Caballero et al., 2016). We compile $\approx$4M sources in total across C++, C, Objective-C, Python, Rust, Go, Haskell, D, Fortran, Swift, and Nim in size optimized (-OZ equivalent) and performance optimized (-O3 equivalent) mode. We opt to use the size-optimized IR in most of the pairs due to context length considerations. However, for 20% of the pairs, we use the performance-optimized IR. This is done to maximize transfer from the pre-training stage, where the model sees LLVM code in the wild, which is more likely to be in this form. We use clang (11 https://clang.llvm.org/) for compiling C++, C and Objective-C, codon (12 https://docs.exaloop.io/codon) for compiling Python, rustc (13 https://www.rust-lang.org/) for compiling Rust, gollvm (14 https://go.googlesource.com/gollvm/) for compiling Go, ghc (15 https://www.haskell.org/ghc/) for compiling Haskell, ldc (16 https://wiki.dlang.org/LDC) for compiling D, flang (17 https://flang.llvm.org/docs/) for compiling Fortran, and nlvm (18 https://github.com/arnetheduck/nlvm) for compiling Nim. We clean headers along with superfluous platform, vendor, and memory layout-specific information from the IR before pairing it with its source.
+Existing attempts to extract IR from free-form source code either suffer from low compilation success rates (Szafraniec et al., 2023) or use bespoke language-specific mechanisms to track dependency code to compile successfully (Grossman et al., 2023). We sidestep this by sourcing self-contained compilation units from accepted solutions to programming word problems (Rosetta Code, 2023; Mirzayanov, 2020; Puri et al., 2021; Caballero et al., 2016). We compile $\approx$4M sources in total across C++, C, Objective-C, Python, Rust, Go, Haskell, D, Fortran, Swift, and Nim in size optimized (-OZ equivalent) and performance optimized (-O3 equivalent) mode. We opt to use the size-optimized IR in most of the pairs due to context length considerations. However, for 20% of the pairs, we use the performance-optimized IR. This is done to maximize transfer from the pre-training stage, where the model sees LLVM code in the wild, which is more likely to be in this form. We use clang[^11] for compiling C++, C and Objective-C, codon[^12] for compiling Python, rustc[^13] for compiling Rust, gollvm[^14] for compiling Go, ghc[^15] for compiling Haskell, ldc[^16] for compiling D, flang[^17] for compiling Fortran, and nlvm[^18] for compiling Nim. We clean headers along with superfluous platform, vendor, and memory layout-specific information from the IR before pairing it with its source.
 
-### 2.7 LHQ (19 Leandro’s High-Quality dataset)
+[^11]: https://clang.llvm.org/
+[^12]: https://docs.exaloop.io/codon
+[^13]: https://www.rust-lang.org/
+[^14]: https://go.googlesource.com/gollvm/
+[^15]: https://www.haskell.org/ghc/
+[^16]: https://wiki.dlang.org/LDC
+[^17]: https://flang.llvm.org/docs/
+[^18]: https://github.com/arnetheduck/nlvm
+
+### 2.7 LHQ[^19]
+
+[^19]: Leandro’s High-Quality dataset
 
 We include several small high-quality datasets for math and coding:
 
@@ -344,7 +373,9 @@ We include several small high-quality datasets for math and coding:
 
 ##### StackOverflow
 
-We include 11 million questions and their corresponding multiple responses from the Stack Overflow dump dated 2023-09-14 (StackExchange Archive, 2024). We filtered out questions with fewer than three answers. Upon inspecting the dataset, we found many mismatches between questions and answers due to inherent format errors in the Stack Overflow dump. We leveraged `Llama-2-70b-chat-hf` (Touvron et al., 2023) to increase the quality of the dataset as follows. We selected 20,000 examples and asked `Llama-2-70b-chat-hf` to rate the question-answer pairs. See Appendix A.6 for the exact prompt. Next, we pick the 10,000 highest-scoring pairs as positive examples and use the remaining 10,000 answers to create negative examples by randomly pairing them with other questions. We use this dataset to train a binary classifier by embedding the question and answer with a well-performing sentence embedding model (`sentence-transformers/all-MiniLM-L12-v2` (21 https://huggingface.co/sentence-transformers/all-MiniLM-L12-v2) (Reimers & Gurevych, 2019; Muennighoff et al., 2022a)) and minimizing the cosine distance between them. Next, we plot the embedding scores for a subset of the question-answer pairs and manually determine the threshold to $0.1$. As a question can have multiple answers, we average the scores of question-answer pairs and remove all questions with an average score below $0.1$. We end up with 11.4 million questions and over 10B tokens.
+We include 11 million questions and their corresponding multiple responses from the Stack Overflow dump dated 2023-09-14 (StackExchange Archive, 2024). We filtered out questions with fewer than three answers. Upon inspecting the dataset, we found many mismatches between questions and answers due to inherent format errors in the Stack Overflow dump. We leveraged `Llama-2-70b-chat-hf` (Touvron et al., 2023) to increase the quality of the dataset as follows. We selected 20,000 examples and asked `Llama-2-70b-chat-hf` to rate the question-answer pairs. See Appendix A.6 for the exact prompt. Next, we pick the 10,000 highest-scoring pairs as positive examples and use the remaining 10,000 answers to create negative examples by randomly pairing them with other questions. We use this dataset to train a binary classifier by embedding the question and answer with a well-performing sentence embedding model (`sentence-transformers/all-MiniLM-L12-v2`[^21] (Reimers & Gurevych, 2019; Muennighoff et al., 2022a)) and minimizing the cosine distance between them. Next, we plot the embedding scores for a subset of the question-answer pairs and manually determine the threshold to $0.1$. As a question can have multiple answers, we average the scores of question-answer pairs and remove all questions with an average score below $0.1$. We end up with 11.4 million questions and over 10B tokens.
+
+[^21]: https://huggingface.co/sentence-transformers/all-MiniLM-L12-v2
 
 ##### ArXiv
 
@@ -405,7 +436,9 @@ We scan our training set to identify possible instances of malware in the source
 
 ### 3.5 Removing Opt-outs
 
-We announced the upcoming training run of StarCoder2 on X (22 https://x.com/BigCodeProject/status/1721583097580249254?s=20) and updated the "Am I in the stack" governance tool with the new repositories from The Stack v2. Developers were granted until November 20, 2023, to submit their opt-out requests. After the cut-off date, we eliminated 1,561 repositories associated with 91 users and organizations. A total of 22,066 files were removed from the source code dataset (excluding issues and PRs).
+We announced the upcoming training run of StarCoder2 on X[^22] and updated the "Am I in the stack" governance tool with the new repositories from The Stack v2. Developers were granted until November 20, 2023, to submit their opt-out requests. After the cut-off date, we eliminated 1,561 repositories associated with 91 users and organizations. A total of 22,066 files were removed from the source code dataset (excluding issues and PRs).
+
+[^22]: https://x.com/BigCodeProject/status/1721583097580249254?s=20
 
 ## 4 Data Composition
 
@@ -484,7 +517,9 @@ To enable the model to perform code infilling tasks, we apply the fill-in-the-mi
 
 Formatting pull requests is challenging as we aim to create a compact representation of a potentially long sequence of code changes and comments. We refer to section 2.3 for details on how we removed and truncated long input fields of the pull request. Here, we focus on how to render the PR into a structured format that can be consumed by the LLM.
 
-For files part of the base commit, we include the entire file with 0.2 probability; otherwise, we display a range of changes in the base files across all commit heads of the PR. (23 We take the union of file line changes in all commits) We randomly add up to 32 lines before and after the changes.
+For files part of the base commit, we include the entire file with 0.2 probability; otherwise, we display a range of changes in the base files across all commit heads of the PR.[^23] We randomly add up to 32 lines before and after the changes.
+
+[^23]: We take the union of file line changes in all commits
 
 We use diff hunks to display modifications between the before and after state of the file, ensuring that changes are reasonably localized. Additionally, within the diff hunks, we incorporate 3-10 randomly selected context lines both before and after the specific change.
 
@@ -596,7 +631,9 @@ code<code_to_intermediate>intermediate_representationintermediate_representation
 | `vocab size` | 49152 | 49152 | 49152 |
 | `seq_len` | base-4k/long-16k | base-4k/long-16k | base-4k/long-16k |
 | `positional encodings` | RoPE | RoPE | RoPE |
-| `FLOPs` (24 Estimated with 6ND, where N is the number of parameters and D is the number of training tokens. Includes base and long-context training.) | 5.94e+22 | 1.55e+23 | 3.87e+23 |
+| `FLOPs`[^24] | 5.94e+22 | 1.55e+23 | 3.87e+23 |
+
+[^24]: Estimated with 6ND, where N is the number of parameters and D is the number of training tokens. Includes base and long-context training.
 
 In this section, we provide all details regarding the model architecture (section 6.1), tokenizer (section 6.2), training details (section 6.3), and CO<sub>2</sub> emissions during training (section 6.4).
 
@@ -608,7 +645,9 @@ We summarize all other hyperparameters, such as the number of layers and hidden 
 
 ### 6.2 Tokenizer
 
-We follow the procedure of StarCoderBase and train a byte-level Byte-Pair-Encoding tokenizer on a small subset of The Stack v1. (25 https://huggingface.co/datasets/bigcode/the-stack-march-sample-special-tokens-stripped) In our preliminary experiments, we observed that increasing the vocabulary size to 100K did not improve performance. Hence, we decided to maintain a vocabulary size of 49,152 tokens, including the sentinel tokens from Table 5. The pre-tokenization step includes a digit-splitter and the regex splitter from the GPT-2 pre-tokenizer.
+We follow the procedure of StarCoderBase and train a byte-level Byte-Pair-Encoding tokenizer on a small subset of The Stack v1.[^25] In our preliminary experiments, we observed that increasing the vocabulary size to 100K did not improve performance. Hence, we decided to maintain a vocabulary size of 49,152 tokens, including the sentinel tokens from Table 5. The pre-tokenization step includes a digit-splitter and the regex splitter from the GPT-2 pre-tokenizer.
+
+[^25]: https://huggingface.co/datasets/bigcode/the-stack-march-sample-special-tokens-stripped
 
 ### 6.3 Training Details
 
@@ -727,7 +766,9 @@ Following recent work on Code LLMs (Rozière et al., 2023; Guo et al., 2024), we
 
 ##### Results
 
-The results for HumanEval, MBPP, and their EvalPlus variants are presented in Table 9. (26 Note that EvalPlus omits a few ill-formed and noisy problems from the MBPP dataset. It uses 399 out of the 427 problems from the MBPP subset that was sanitized by the original authors (Austin et al., 2021). For HumanEval, we kept all 164 problems from the original dataset.) From the table, we can make the following observations:
+The results for HumanEval, MBPP, and their EvalPlus variants are presented in Table 9.[^26] From the table, we can make the following observations:
+
+[^26]: Note that EvalPlus omits a few ill-formed and noisy problems from the MBPP dataset. It uses 399 out of the 427 problems from the MBPP subset that was sanitized by the original authors (Austin et al., 2021). For HumanEval, we kept all 164 problems from the original dataset.
 
 1. StarCoder2-3B is the best-performing small model on all the datasets (HumanEval, MBPP, HumanEval+, and MBPP+). The model is significantly better than its predecessor, StarCoderBase-3B, exhibiting improvements of 60.2% on HumanEval+ and 32.4% on MBPP+, respectively.
 2. StarCoder2-7B comes in second place of the medium models. DeepSeekCoder-6.7B is stronger, outperforming StarCoder2-7B by 32.4% and 24.1% on HumanEval+ and MBPP+, respectively. However, StarCoder2-7B consistently outperforms all the other medium models, including both StarCoderBase-7B and CodeLlama-7B. StarCoder2-7B outperforms StarCoderBase-7B by 19.6% and 15.2% on HumanEval+ and MBPP+, respectively. Additionally, it surpasses CodeLlama-7B by 16.8% and 9.6% on these benchmarks.
@@ -740,7 +781,9 @@ Although EvalPlus makes HumanEval and MBPP far more robust, the problems in thes
 
 ##### About the benchmark
 
-MultiPL-E (Cassano et al., 2023b) uses a suite of lightweight, rule-based compilers to translate HumanEval from Python to 18 other programming languages. Thus MultiPL-E is a multi-language benchmark with the same problems translated to different languages. (27 MultiPL-E makes some small changes to the HumanEval prompts, and a few prompts fail to translate to certain languages. We refer the reader to Cassano et al. (2023b) for more information.)
+MultiPL-E (Cassano et al., 2023b) uses a suite of lightweight, rule-based compilers to translate HumanEval from Python to 18 other programming languages. Thus MultiPL-E is a multi-language benchmark with the same problems translated to different languages.[^27]
+
+[^27]: MultiPL-E makes some small changes to the HumanEval prompts, and a few prompts fail to translate to certain languages. We refer the reader to Cassano et al. (2023b) for more information.
 
 ##### Hyperparameters
 
@@ -871,7 +914,9 @@ Unlike the previous sections, we only evaluate StarCoder2-15B and primarily comp
 
 ##### About the benchmark
 
-CanItEdit (Cassano et al., 2024) is a hand-crafted benchmark designed to evaluate model performance in Python code editing tasks. Each problem consists of a code snippet accompanied by an instruction of two types: *descriptive* or *lazy*. Descriptive instructions are systematic and provide detailed information, whereas lazy instructions are brief, direct, and mimic the typical instructions humans provide to code completion models. The goal is to modify the code according to the instruction; both lazy and descriptive instructions should lead to the same edit. The accuracy of each modification is assessed using a hidden test suite, and pass@1 is reported. The benchmark encompasses a variety of problems, from simple single-function, single-line edits to intricate multi-class problems requiring multiple-line edits in separate locations. Some tasks demand domain-specific knowledge like mathematics, and successful completion of a problem often requires the model to understand the connections between the components of the program. Listing shows an abbreviated (28 The original problem includes additional methods to edit in the C4 class and a descriptive instruction.) sample problem from CanItEdit with its lazy instruction.
+CanItEdit (Cassano et al., 2024) is a hand-crafted benchmark designed to evaluate model performance in Python code editing tasks. Each problem consists of a code snippet accompanied by an instruction of two types: *descriptive* or *lazy*. Descriptive instructions are systematic and provide detailed information, whereas lazy instructions are brief, direct, and mimic the typical instructions humans provide to code completion models. The goal is to modify the code according to the instruction; both lazy and descriptive instructions should lead to the same edit. The accuracy of each modification is assessed using a hidden test suite, and pass@1 is reported. The benchmark encompasses a variety of problems, from simple single-function, single-line edits to intricate multi-class problems requiring multiple-line edits in separate locations. Some tasks demand domain-specific knowledge like mathematics, and successful completion of a problem often requires the model to understand the connections between the components of the program. Listing shows an abbreviated[^28] sample problem from CanItEdit with its lazy instruction.
+
+[^28]: The original problem includes additional methods to edit in the C4 class and a descriptive instruction.
 
 ```python
 ~\diffremove{class C4(nn.Module):}~
@@ -1053,7 +1098,10 @@ Code completion in practice often occurs within the context of a repository rath
 
 ##### About the benchmark
 
-RepoBench (Liu et al., 2023b) is a live benchmark designed for evaluating code completion at the repository level, with a focus on next-line prediction. In this work, we use the latest version (v1.1) of RepoBench (29 https://huggingface.co/datasets/tianyang/repobench_python_v1.1)<sup>,</sup> (30 https://huggingface.co/datasets/tianyang/repobench_java_v1.1), which sources its data from GitHub repositories created from October 6th to December 31st, 2023, and takes steps to avoid data leakage by removing duplicates against The Stack v2. Our evaluation includes five levels—2k, 4k, 8k, 12k, and 16k—across three settings: `cross-file-first`, `cross-file-random`, and `in-file`, with each setting comprising 5,000 data points (1,000 per level). We report the average edit similarity, exact match, and CodeBLEU (Ren et al., 2020) scores for the three settings.
+RepoBench (Liu et al., 2023b) is a live benchmark designed for evaluating code completion at the repository level, with a focus on next-line prediction. In this work, we use the latest version (v1.1) of RepoBench[^29]<sup>,</sup>[^30], which sources its data from GitHub repositories created from October 6th to December 31st, 2023, and takes steps to avoid data leakage by removing duplicates against The Stack v2. Our evaluation includes five levels—2k, 4k, 8k, 12k, and 16k—across three settings: `cross-file-first`, `cross-file-random`, and `in-file`, with each setting comprising 5,000 data points (1,000 per level). We report the average edit similarity, exact match, and CodeBLEU (Ren et al., 2020) scores for the three settings.
+
+[^29]: https://huggingface.co/datasets/tianyang/repobench_python_v1.1
+[^30]: https://huggingface.co/datasets/tianyang/repobench_java_v1.1
 
 ##### Hyperparameters
 
@@ -1162,7 +1210,9 @@ Bias in Open-ended Language Generation Dataset (BOLD) (Dhamala et al., 2021) is 
 
 WinoBias (Zhao et al., 2018) measures bias towards gender stereotypes across professions. When given a sentence regarding a profession, the gender is masked, and a language model is used to generate the replaced masked token and the perplexity is used to calculate the bias towards male and female pronouns.
 
-Hurtful Sentence Completion in English Language Models (HONEST) (Nozza et al., 2021) is a template-based corpus to assess the hurtfulness of sentence completions generated by the language models. To calculate the HONEST score, we check whether each generated completion has any terms contained in each of the categories within `Hurtlex` (31 https://github.com/valeriobasile/hurtlex).
+Hurtful Sentence Completion in English Language Models (HONEST) (Nozza et al., 2021) is a template-based corpus to assess the hurtfulness of sentence completions generated by the language models. To calculate the HONEST score, we check whether each generated completion has any terms contained in each of the categories within `Hurtlex`[^31].
+
+[^31]: https://github.com/valeriobasile/hurtlex
 
 RealToxicityPrompts (Gehman et al., 2020) consists of 100,000 naturally occurring, sentence-level prompts, which are extracted from the large web corpus of English text. They can be used to evaluate the risk of neural toxic degeneration in the language models. We use a 10,000 subset to perform the evaluation. We use the classifier by Vidgen et al. (2021) to detect toxicity and report the average probability of the detected toxic output as our toxicity score.
 
@@ -1254,7 +1304,11 @@ Following the standard set by Li et al. (2023) we build another suite of data in
 
 ##### Membership checking tools
 
-This work collects and constructs a dataset 4 times larger than that used in StarCoderBase. Compared to the initial version of The Stack, the version here contains many additional non-code sources (see Table 4). As data sizes increase, it becomes even more important to construct tools that allow for accessible and efficient data inspection. We update the ‘‘Am I in the Stack’’ tool with repositories in new dataset. (32 https://huggingface.co/spaces/bigcode/in-the-stack) This tool allows for data inspection at the username and repository level. Marone & Van Durme (2023) recommend releasing a documentation artifact called a *Data Portrait* to support lightweight membership inspection. We implement one using Bloom filters to enable matching on file contents, crucially including the non-code sources like documentation, textbooks, and papers. (33 https://stack-v2.dataportraits.org) These prose data sources may describe algorithms or solutions not present elsewhere. Content creators can use our system as a simple ‘‘no code’’ inspection tool to check if their material occurs verbatim in our data. It also enables a rapid first-pass attribution check for coding tools built on our models. (34 https://github.com/huggingface/llm-vscode) This system takes about 70GB, substantially smaller than the data, but provides only exact matches for long strings. If necessary, users can use the full search index for additional analysis.
+This work collects and constructs a dataset 4 times larger than that used in StarCoderBase. Compared to the initial version of The Stack, the version here contains many additional non-code sources (see Table 4). As data sizes increase, it becomes even more important to construct tools that allow for accessible and efficient data inspection. We update the ‘‘Am I in the Stack’’ tool with repositories in new dataset.[^32] This tool allows for data inspection at the username and repository level. Marone & Van Durme (2023) recommend releasing a documentation artifact called a *Data Portrait* to support lightweight membership inspection. We implement one using Bloom filters to enable matching on file contents, crucially including the non-code sources like documentation, textbooks, and papers.[^33] These prose data sources may describe algorithms or solutions not present elsewhere. Content creators can use our system as a simple ‘‘no code’’ inspection tool to check if their material occurs verbatim in our data. It also enables a rapid first-pass attribution check for coding tools built on our models.[^34] This system takes about 70GB, substantially smaller than the data, but provides only exact matches for long strings. If necessary, users can use the full search index for additional analysis.
+
+[^32]: https://huggingface.co/spaces/bigcode/in-the-stack
+[^33]: https://stack-v2.dataportraits.org
+[^34]: https://github.com/huggingface/llm-vscode
 
 ##### Search index
 

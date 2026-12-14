@@ -8,6 +8,7 @@ from bs4.builder._htmlparser import HTMLParserTreeBuilder
 
 from paper_parser._blocks import _render_block
 from paper_parser._dom import _STRIP_CLASSES_LIST, _STRIP_TAGS, _resolve_html_base_url, _tag_classes
+from paper_parser._inline import _prepare_footnotes
 from paper_parser._svg import FigureCollector, require_svg_extra
 from paper_parser._text import normalize_markdown
 
@@ -46,7 +47,10 @@ def _html_to_markdown(
         if tag.attrs is not None:
             tag.decompose()
 
-    markdown = _render_block(root, base_url=effective_base_url, figure_collector=figure_collector)
+    _prepare_footnotes(root)
+    markdown = _render_block(
+        root, base_url=effective_base_url, figure_collector=figure_collector, top=True
+    )
     return normalize_markdown(markdown)
 
 

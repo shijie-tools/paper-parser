@@ -7,7 +7,14 @@ from bs4 import NavigableString, PageElement, Tag
 from paper_parser._dom import _STRIP_CLASSES, _STRIP_TAGS, _tag_classes
 from paper_parser._equations import render_math
 from paper_parser._images import _render_image, _render_image_object
-from paper_parser._inline import _render_caption, _render_inline, _render_ltx_note
+from paper_parser._inline import (
+    NOTE_LABEL_ATTR,
+    _is_unmarked_footnotetext,
+    _note_text,
+    _render_caption,
+    _render_inline,
+    _render_note_paragraph,
+)
 from paper_parser._listings import _render_listing
 from paper_parser._svg import FigureCollector, render_inline_svg
 from paper_parser._tables import _render_table
@@ -120,11 +127,31 @@ def _render_child_blocks(
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
+    top: bool = False,
 ) -> str:
     parts = [
-        _render_block(child, base_url=base_url, figure_collector=figure_collector)
+        _render_block(child, base_url=base_url, figure_collector=figure_collector, top=top)
         for child in node.children
     ]
+    return "\n\n".join(part for part in parts if part)
+
+
+def _with_footnotes(rendered: str, node: Tag, *, base_url: str | None) -> str:
+    """Follow a block with the definitions of the footnotes it refers to, one per line, in mark
+    order, then with each footnotetext in it that no mark points to, as a paragraph.
+
+    They go right after the block, never at the end of the document: callers split documents by
+    section, and a definition must stay in the section of its reference.
+    """
+    definitions: list[str] = []
+    paragraphs: list[str] = []
+    for note in node.find_all(class_="ltx_note"):
+        label = note.get(NOTE_LABEL_ATTR)
+        if isinstance(label, str) and f"[^{label}]" in rendered:
+            definitions.append(f"[^{label}]: {_note_text(note, base_url=base_url)}")
+        elif _is_unmarked_footnotetext(note):
+            paragraphs.append(_render_note_paragraph(note, base_url=base_url))
+    parts = [rendered, "\n".join(definitions), *paragraphs]
     return "\n\n".join(part for part in parts if part)
 
 
@@ -189,8 +216,8 @@ def _render_element_by_name(
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
-) -> str:
-    """Render a block element by tag name, recursing into generic containers."""
+) -> str | None:
+    """Render a block element by tag name; None for a generic container."""
     if name == "math":
         return render_math(node).strip()
     if name == "img":
@@ -213,20 +240,18 @@ def _render_element_by_name(
         return _render_list(node, ordered=True, base_url=base_url)
     if name == "pre":
         return _render_pre(node)
-    return _render_child_blocks(node, base_url=base_url, figure_collector=figure_collector)
+    if name == "figure":
+        return _render_child_blocks(node, base_url=base_url, figure_collector=figure_collector)
+    return None
 
 
-def _render_block(
-    node: PageElement,
+def _render_leaf_block(
+    node: Tag,
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
-) -> str:
-    if isinstance(node, NavigableString):
-        return normalize_inline_ws(str(node))
-    if not isinstance(node, Tag) or node.attrs is None:
-        return ""
-
+) -> str | None:
+    """Render a block that is not a plain container; None means its children are the blocks."""
     name = (node.name or "").lower()
     classes = _tag_classes(node)
     if name == "svg":
@@ -236,7 +261,7 @@ def _render_block(
     if "ltx_bibliography" in classes:
         return _render_bibliography(node, base_url=base_url)
     if "ltx_note" in classes:
-        return _render_ltx_note(node, base_url=base_url).strip()
+        return _render_note_paragraph(node, base_url=base_url)
     if classes & _LISTING_CLASSES:
         return _render_listing(node)
     if "ltx_flex_figure" in classes:
@@ -244,3 +269,30 @@ def _render_block(
     return _render_element_by_name(
         node, name, classes, base_url=base_url, figure_collector=figure_collector
     )
+
+
+def _render_block(
+    node: PageElement,
+    *,
+    base_url: str | None = None,
+    figure_collector: FigureCollector | None = None,
+    top: bool = False,
+) -> str:
+    """Render node as Markdown blocks.
+
+    top is True for blocks at document level, outside any paragraph, list, table or figure: each
+    of them is followed by the definitions of the footnotes in it.
+    """
+    if isinstance(node, NavigableString):
+        return normalize_inline_ws(str(node))
+    if not isinstance(node, Tag) or node.attrs is None:
+        return ""
+    if not top and _is_unmarked_footnotetext(node):
+        # The top-level block around it prints it after itself, in _with_footnotes.
+        return ""
+    rendered = _render_leaf_block(node, base_url=base_url, figure_collector=figure_collector)
+    if rendered is None:
+        return _render_child_blocks(
+            node, base_url=base_url, figure_collector=figure_collector, top=top
+        )
+    return _with_footnotes(rendered, node, base_url=base_url) if top else rendered

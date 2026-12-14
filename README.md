@@ -82,7 +82,7 @@ The output format is part of the public API: every change to it is recorded in `
   - the equation number becomes `\tag{<n>}`, without its parentheses and with LaTeX special characters escaped. LaTeX that already has a `\tag` gets none; after a `%` comment on the last line, the tag goes on a new line;
   - a leading `\displaystyle` is removed;
   - short text between formula parts becomes `\text{...}`, joined with `\;`: `a = b\;\text{for all}\;i \in \mathcal{I}. \tag{8}`;
-  - text over 48 characters, cells that are mostly prose, and footnotes follow the block as separate paragraphs;
+  - text over 48 characters and cells that are mostly prose follow the block as separate paragraphs, and footnote references as one paragraph (see Footnotes);
   - a row without math stays one line of text: `Subject to: x >= 0 (6)`.
 - An aligned group (`ltx_eqn_align`) of two or more rows of plain math becomes one block, and so does an equation group whose rows share one equation number (a number cell spanning every row). Each cell becomes a column joined by `&`; a number goes on the last row its cell spans, and unnumbered rows carry no tag:
 
@@ -149,8 +149,25 @@ LaTeXML draws TikZ and pgfplots figures as inline `<svg class="ltx_picture">`.
 
 ### Footnotes
 
-- A LaTeXML footnote (`ltx_note`) becomes its text in parentheses where its mark was. Current arXiv HTML prints the note number inside the note, and it stays: `a modified (1 The initial 7$\times$7 conv is ...)`. In older markup (`ltx_note_type`), the mark and the `footnote:` label are dropped: `zero-shot transfer (See Appendix A.) across 30 datasets.`
-- A footnote standing alone between blocks becomes a paragraph `(Note text.)`. In a display equation, footnotes follow the block as paragraphs.
+- A LaTeXML footnote (`ltx_note`) becomes a footnote reference `[^<label>]` right after the text it marks, with no space before it, and a definition `[^<label>]: <text>`. The text is on one line, without the note's mark, its number (`ltx_tag_note`) or its `footnote:` label (`ltx_note_type`).
+- The label is the number or mark LaTeXML prints (the note's `ltx_tag_note`, else its `ltx_note_mark`) when that is ASCII letters and digits: `[^1]`, `[^a]`. Any other mark is spelt out character by character, the parts joined by `-`:
+  - the usual footnote symbols by name: `∗` and `*` are `ast`, `†` `dagger`, `‡` `ddagger`, `§` `sect`, `¶` `para`, `‖` `Vert`, `⋆` `star`, `♯` `sharp` and `♭` `flat`;
+  - any other character as `u` and its code point in lowercase hexadecimal, at least four digits.
+
+  So `†` gives `[^dagger]`, `††` gives `[^dagger-dagger]` and `◊` gives `[^u25ca]`. A note without a printed mark gets `note`.
+- A label already used in the document gets `-2`, `-3` and so on: a second footnote printed as 1 is `[^1-2]`, a second `†` is `[^dagger-2]`. Labels that differ only in case count as the same, since GFM matches labels without regard to case: after `[^a]`, a note printed `A` is `[^A-2]`.
+- The definitions follow the top-level block that holds the references, after a blank line: the paragraph, or the whole list, table or figure (after its caption), or the display equation. They never go to the end of the document, so they stay in the section of their reference. Several footnotes in one block give one definition per line, in reference order:
+
+  ```text
+  ... on this dataset[^4], and the summaries from this source[^5].
+
+  [^4]: https://huggingface.co/...
+  [^5]: https://github.com/...
+  ```
+
+- A footnote on inline code or typewriter text is referenced after the code: `` `pandas`[^4] ``. In a display equation, the references follow the display block as one paragraph (`[^1]`), and the definitions follow that.
+- A `\footnotemark` (`ltx_role_footnotemark`) takes the text of the first `\footnotetext` (`ltx_role_footnotetext`) with the same printed label that no earlier mark took; failing that, it repeats the text of the first footnote with that label, under its own label. A footnotemark with no text keeps its printed mark, with `*` and `_` escaped: `<sup>3</sup>`, `<sup>\*</sup>`.
+- A footnotetext no mark takes, and a footnote standing alone between blocks, become a paragraph: the printed label, a space, then the text: `2 Note text.` A footnotetext inside a block follows the top-level block that holds it, after the definitions. When the text opens with a superscript, that superscript is the label, with math in it as `$<latex>$`: `∗ Equal contribution.`, `$\dagger$ Contact for the code.` A label that would open a list item, heading or quote is escaped as after a hard line break: `\* Equal contribution.`
 
 ### References
 

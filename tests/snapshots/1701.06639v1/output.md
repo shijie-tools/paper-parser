@@ -33,7 +33,9 @@ More examples are presented in Section 2, where we also discuss a general theore
 
 ### 1.1 The complexity spectrum
 
-Let ${\mathbf{F}}$ be a fixed field that contains ${\mathbb{Q}}$, the rational numbers, and in which the arithmetic operations are polynomial time computable. For our discussion we use the unit-cost (1 If instead we use the binary cost model for computations in, say, ${\mathbb{Q}}$, the main results still hold, but have to be formulated more carefully, as $a\in{\mathbb{Q}}$ could be very large, and the notion of uniformity would be affected.) model for the field computations in ${\mathbf{F}}$.
+Let ${\mathbf{F}}$ be a fixed field that contains ${\mathbb{Q}}$, the rational numbers, and in which the arithmetic operations are polynomial time computable. For our discussion we use the unit-cost[^1] model for the field computations in ${\mathbf{F}}$.
+
+[^1]: If instead we use the binary cost model for computations in, say, ${\mathbb{Q}}$, the main results still hold, but have to be formulated more carefully, as $a\in{\mathbb{Q}}$ could be very large, and the notion of uniformity would be affected.
 
 Given a graph polynomial $P(G;X)\in{\mathbf{F}}[X]$ and an element $a\in{\mathbf{F}}$, we view $P_{a}(G)=P(G;a)$ as a graph parameter. We will look at the complexity of the problem of evaluating $P(G;a)$ for a fixed $a\in{\mathbf{F}}$ and at the problem of computing all the coefficients of $P(G;X)$.
 
@@ -113,7 +115,9 @@ $$
 gm(G;X)=\sum_{M\subseteq E(G)}X^{|M|},
 $$
 
-we have, see [AM] (2 It appears that this was known as folklore, but we could not find a suitable reference.).
+we have, see [AM][^2].
+
+[^2]: It appears that this was known as folklore, but we could not find a suitable reference.
 
 ###### Proposition 1.5.
 
@@ -394,7 +398,9 @@ with $\mathrm{EASY}(\chi_{harm})={\mathbb{N}}$ non-uniformly, and $\mathrm{\#PHA
 
 ### 3.2 Convex colorings
 
-Recall that a *convex coloring* of a graph $G$ is an assignment of colors to its vertices so that for each color $c$ the subgraph of $G$ induced by the vertices receiving color $c$ is connected (3 We consider a graph with no vertices to be connected.). The resulting graph polynomial is $\chi_{convex}(G;X)$.
+Recall that a *convex coloring* of a graph $G$ is an assignment of colors to its vertices so that for each color $c$ the subgraph of $G$ induced by the vertices receiving color $c$ is connected[^3]. The resulting graph polynomial is $\chi_{convex}(G;X)$.
+
+[^3]: We consider a graph with no vertices to be connected.
 
 The following is easily verified:
 
@@ -707,7 +713,9 @@ Surprisingly, the complexity of counting proper edge colorings was proven $\#{\m
 1. $\chi_{edge}(G;k)$ *is* $\#{\mathbf{P}}$*-hard over planar* $r$*-regular graphs for all* $k\geq r\geq 3$*.*
 2. $\chi_{edge}$ *is trivially tractable when* $k\geq r\geq 3$ *does not hold.*
 
-The proof given in [CGW14] reduces $\chi_{edge}(G;k)$ to computation of the diagonal of the Tutte polynomial $T(G;X,X)$ using several intermediate steps via holants (4 For background on holants, cf. [Val08, CLX11]).
+The proof given in [CGW14] reduces $\chi_{edge}(G;k)$ to computation of the diagonal of the Tutte polynomial $T(G;X,X)$ using several intermediate steps via holants[^4].
+
+[^4]: For background on holants, cf. [Val08, CLX11]
 
 ###### Problem 5.3.
 
@@ -929,7 +937,9 @@ A solution of the following problem would complete the dichotomy:
 
 In the light of the discovery of many univariate graph polynomials in [KMZ11], and the fact that infinitely many of them are incomparable in expressive power, Theorem 2.3, we initiated the systematic study of these graph polynomials. Inspired by N. Linial’s work in [Lin86] we have concentrated in this paper on the complexity of evaluating these graph polynomials. We have introduced the full and the discrete complexity spectrum of univariate graph polynomials. In this paper we concentrated our attention on graph polynomials arising from graph colorings previously studied in the literature.
 
-Throughout the paper we have listed (5 These are Problems 1.6, 2.4, 5.3, 5.4, 3.10, 5.9, 5.11, 6.1 and 6.5.) open problems we encountered in our explorations. They mostly ask for the complete determination of the full complexity spectrum for specific graph polynomials. Among the more interesting challenges we have the following:
+Throughout the paper we have listed[^5] open problems we encountered in our explorations. They mostly ask for the complete determination of the full complexity spectrum for specific graph polynomials. Among the more interesting challenges we have the following:
+
+[^5]: These are Problems 1.6, 2.4, 5.3, 5.4, 3.10, 5.9, 5.11, 6.1 and 6.5.
 
 ###### Problem 7.1.
 
@@ -942,7 +952,9 @@ Throughout the paper we have listed (5 These are Problems 1.6, 2.4, 5.3, 5.4, 3.
 
 We have not found a single graph polynomial which does not have a complexity spectrum satisfying the Difficult Point Dichotomy. Our results so far suggest that there might be *meta-theorem* to be formulated, and finally also to be proven, which says that for a large class of graph polynomials Difficult Point Dichotomy holds. The large class in question should be defined by some definability criterion. Examples of such criteria could come from descriptive complexity theory.
 
-Here are some candidates for logically defined classes (6 For a discussion of logically defined classes of graph polynomials, see [Mak08a, MKR13, KMZ11, Kot12].) of univariate graph polynomials
+Here are some candidates for logically defined classes[^6] of univariate graph polynomials
+
+[^6]: For a discussion of logically defined classes of graph polynomials, see [Mak08a, MKR13, KMZ11, Kot12].
 
 1. All ${\mathrm{SOL}}$-definable graph polynomials.
 2. All ${\mathrm{MSOL}}$-definable graph polynomials.

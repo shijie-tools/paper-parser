@@ -176,11 +176,12 @@ def test_convert_equation_tables_katex_escaping_notes_prose_delims_and_comments(
         "\n$$"
     ) in md
 
-    # 2. ltx_note with <math> and >48 chars is extracted after $$ ... $$ without breaking display
-    assert "$$\nf(x) = x^2 \\tag{2}\n$$" in md
+    # 2. A footnote in a formula: its reference follows the display block, its definition the
+    # reference
     assert (
-        r"(Here $x \in \mathbb{R}$ is a very long explanatory footnote exceeding "
-        r"forty-eight characters in total length.)"
+        "$$\nf(x) = x^2 \\tag{2}\n$$\n\n[^1]\n\n"
+        r"[^1]: Here $x \in \mathbb{R}$ is a very long explanatory footnote exceeding "
+        r"forty-eight characters in total length."
     ) in md
 
     # 3. No-math / prose-heavy fallback preserves sibling text cell AND eqno (3)
@@ -230,10 +231,12 @@ def test_convert_equation_row_orders_prose_long_text_and_note_fallbacks() -> Non
       </table>
     </article></body></html>
     """
-    # Empty row is skipped; display math first, then prose-heavy cell, long text cell, notes
+    # Empty row is skipped; display math first, then prose-heavy cell, long text cell, the
+    # footnote reference and, after the equation, its definition
     assert convert(html).markdown == (
         "$$\nx = y \\tag{9}\n$$\n\n"
         "This long explanatory prose clearly exceeds the inline limit whenever $k$ varies.\n\n"
         "where the remaining symbols denote learned projection weights per head\n\n"
-        "(Row footnote.)"
+        "[^1]\n\n"
+        "[^1]: Row footnote."
     )

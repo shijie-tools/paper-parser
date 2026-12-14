@@ -10,9 +10,36 @@ from paper_parser._dom import _STRIP_CLASSES, _STRIP_TAGS, _tag_classes
 from paper_parser._equations import render_math
 from paper_parser._images import _render_image, _render_image_object
 from paper_parser._svg import FigureCollector, render_inline_svg
-from paper_parser._text import LINE_BREAK, inline_code_ticks, normalize_inline_ws, normalize_lines
+from paper_parser._text import (
+    LINE_BREAK,
+    _escape_block_start,
+    inline_code_ticks,
+    normalize_inline_ws,
+    normalize_lines,
+)
 
-_LTX_NOTE_META_CLASSES = frozenset({"ltx_note_mark", "ltx_note_type"})
+# The parts of a LaTeXML note that are not its text: the mark, the "footnote:" type label, and the
+# number current arXiv HTML prints inside the note, <span class="ltx_tag ltx_tag_note">1</span>.
+_LTX_NOTE_META_CLASSES = frozenset({"ltx_note_mark", "ltx_note_type", "ltx_tag_note"})
+# The footnote label each referenced note gets before rendering, unique in the document.
+NOTE_LABEL_ATTR = "data-footnote-label"
+# A note label that can serve as a GFM footnote label as it is: "1", "a".
+_PLAIN_NOTE_LABEL_RE = re.compile(r"[A-Za-z0-9]+")
+# Names for the marks LaTeX's \fnsymbol prints (∗ † ‡ § ¶ ‖, then doubled: "††") and for other
+# symbols authors use as footnote marks, as LaTeXML prints them (arXiv 2401.11627v2, #footnotex1:
+# "†"); each is named after its LaTeX macro or HTML entity.
+_NOTE_SYMBOL_NAMES = {
+    "∗": "ast",
+    "*": "ast",
+    "†": "dagger",
+    "‡": "ddagger",
+    "§": "sect",
+    "¶": "para",
+    "‖": "Vert",
+    "⋆": "star",
+    "♯": "sharp",
+    "♭": "flat",
+}
 # LaTeXML's \textsuperscript and \textsubscript in running text: <sup class="ltx_sup">,
 # <sub class="ltx_sub">. Footnote marks are <sup class="ltx_note_mark"> and render as notes.
 _SCRIPT_CLASSES = frozenset({"ltx_sup", "ltx_sub"})
@@ -33,21 +60,171 @@ _CAPTION_LABEL_RE = re.compile(
 )
 
 
-def _render_ltx_note(tag: Tag, *, base_url: str | None = None) -> str:
-    if _tag_classes(tag) & _STRIP_CLASSES:
-        return ""
-    content = tag.find(class_="ltx_note_content") or tag.find(class_="ltx_note_outer") or tag
+def _is_note(node: PageElement) -> bool:
+    return isinstance(node, Tag) and node.attrs is not None and "ltx_note" in _tag_classes(node)
+
+
+def _note_role(note: Tag) -> str:
+    """`mark` for \\footnotemark, `text` for \\footnotetext, `note` for every other note."""
+    classes = _tag_classes(note)
+    if "ltx_role_footnotemark" in classes:
+        return "mark"
+    if "ltx_role_footnotetext" in classes:
+        return "text"
+    return "note"
+
+
+def _note_content(note: Tag) -> Tag:
+    return note.find(class_="ltx_note_content") or note.find(class_="ltx_note_outer") or note
+
+
+def _printed_label(note: Tag) -> str:
+    """The label LaTeXML prints for a note: its number tag, else its mark ("1", "†")."""
+    label = note.find(class_="ltx_tag_note") or note.find(class_="ltx_note_mark")
+    return normalize_inline_ws(label.get_text()) if label is not None else ""
+
+
+def _reference_label(printed: str, used: set[str]) -> str:
+    """A GFM footnote label for a note, unique among used (casefolded labels), which it joins.
+
+    Letters and digits stay as printed; anything else is spelt out character by character, joined
+    by `-`: a usual footnote symbol by its name, any other character as `u` and its hex code point
+    ("††" gives `dagger-dagger`, "◊" gives `u25ca`). A label already used gets `-2`, `-3`, ...;
+    GFM matches labels without regard to case, so after `a`, "A" gets `A-2`.
+    """
+    if _PLAIN_NOTE_LABEL_RE.fullmatch(printed):
+        base = printed
+    else:
+        names = (
+            _NOTE_SYMBOL_NAMES.get(ch, f"u{ord(ch):04x}") for ch in printed if not ch.isspace()
+        )
+        base = "-".join(names) or "note"
+    label = base
+    suffix = 2
+    while label.casefold() in used:
+        label = f"{base}-{suffix}"
+        suffix += 1
+    used.add(label.casefold())
+    return label
+
+
+def _copy_note_text(target: Tag, source: Tag) -> None:
+    """Give a footnotemark the text of the note it marks."""
+    content = _note_content(target)
+    for child in list(content.children):
+        child.extract()
+    for child in _note_content(source).children:
+        content.append(copy.copy(child))
+
+
+def _drop_space_before(note: Tag) -> None:
+    """A footnote reference follows its word directly: "dataset <note>" reads "dataset[^4]"."""
+    previous = note.previous_sibling
+    if type(previous) is NavigableString:
+        previous.replace_with(previous.rstrip())
+
+
+def _prepare_footnotes(root: Tag) -> None:
+    """Pair each footnotemark with the text it marks, and label every note that is referenced.
+
+    A footnotemark takes the text of the footnotetext with its printed label, which then renders
+    nowhere else; failing that, of the footnote with that label, which it prints again (arXiv
+    2308.12950v3, #footnotex1 repeats footnote 1). Each referenced note gets a footnote label,
+    unique in the document, in `NOTE_LABEL_ATTR`.
+    """
+    notes = [note for note in root.find_all(class_="ltx_note") if note.attrs is not None]
+    texts: dict[str, list[Tag]] = {}
+    footnotes: dict[str, Tag] = {}
+    for note in notes:
+        if _note_role(note) == "text":
+            texts.setdefault(_printed_label(note), []).append(note)
+        elif _note_role(note) == "note":
+            footnotes.setdefault(_printed_label(note), note)
+    used: set[str] = set()
+    for note in notes:
+        if note.decomposed or _note_role(note) == "text":
+            continue
+        _drop_space_before(note)
+        printed = _printed_label(note)
+        if _note_role(note) == "mark":
+            source = texts[printed].pop(0) if texts.get(printed) else footnotes.get(printed)
+            if source is None:
+                continue
+            _copy_note_text(note, source)
+            if _note_role(source) == "text":
+                source.decompose()
+        note[NOTE_LABEL_ATTR] = _reference_label(printed, used)
+
+
+def _note_parts(note: Tag, *, base_url: str | None) -> tuple[Tag | None, str]:
+    """The superscript a note's text opens with, if any, and the rest of its text, on one line."""
+    lead: Tag | None = None
     parts: list[str] = []
-    for child in content.children:
+    for child in _note_content(note).children:
         if isinstance(child, Tag):
             child_classes = _tag_classes(child)
             if child_classes & _STRIP_CLASSES or child_classes & _LTX_NOTE_META_CLASSES:
                 continue
+            if lead is None and _is_script(child) and not normalize_inline_ws("".join(parts)):
+                lead = child
+                continue
             parts.append(_render_inline(child, base_url=base_url))
         elif isinstance(child, NavigableString):
             parts.append(str(child))
-    cleaned = normalize_inline_ws("".join(parts))
-    return f" ({cleaned})" if cleaned else ""
+    return lead, normalize_inline_ws("".join(parts))
+
+
+def _note_text(note: Tag, *, base_url: str | None = None) -> str:
+    """The text of a note, without its mark, type label and number, on one line."""
+    lead, text = _note_parts(note, base_url=base_url)
+    if lead is None:
+        return text
+    return _render_script(lead, base_url=base_url, figure_collector=None) + text
+
+
+def _render_note_paragraph(note: Tag, *, base_url: str | None = None) -> str:
+    """A note outside running text: its printed label, a space, then its text.
+
+    When the text opens with a superscript, that is the label the author printed (arXiv
+    2401.11627v2, #footnotex1: LaTeXML's mark is a dagger, the text opens with a superscript star).
+    A label that would open a list item or heading ("*", "-", "#") is escaped.
+    """
+    if _tag_classes(note) & _STRIP_CLASSES:
+        return ""
+    lead, text = _note_parts(note, base_url=base_url)
+    if not text:
+        return ""
+    if lead is None:
+        label = _printed_label(note)
+    else:
+        parts = (
+            _render_inline(child, base_url=base_url, font_spans=False, emphasis=False)
+            for child in lead.children
+        )
+        label = normalize_inline_ws("".join(parts))
+    return _escape_block_start(" ".join(part for part in (label, text) if part))
+
+
+def _is_unmarked_footnotetext(note: Tag) -> bool:
+    """True for a footnotetext no footnotemark took: it is printed as a paragraph of its own."""
+    return _note_role(note) == "text" and not note.has_attr(NOTE_LABEL_ATTR)
+
+
+def _render_ltx_note(tag: Tag, *, base_url: str | None = None) -> str:
+    """Render a note in running text as its footnote reference, `[^label]`.
+
+    A footnotemark that marks no text keeps its printed mark as a superscript; a footnotetext no
+    mark points to renders nothing here, and the enclosing block prints it after itself.
+    """
+    if _tag_classes(tag) & _STRIP_CLASSES:
+        return ""
+    label = tag.get(NOTE_LABEL_ATTR)
+    if isinstance(label, str):
+        return f"[^{label}]" if _note_text(tag, base_url=base_url) else ""
+    if _note_role(tag) == "mark":
+        printed = _printed_label(tag)
+        return f"<sup>{_escape_emphasis_chars(printed)}</sup>" if printed else ""
+    return ""
 
 
 def _render_special_inline(
@@ -297,17 +474,27 @@ def _render_inline(
     if font_spans and _is_font_span(node):
         return _render_font_span(node, base_url=base_url, figure_collector=figure_collector)
 
-    inner = "".join(
-        _render_inline(
-            child,
-            base_url=base_url,
-            figure_collector=figure_collector,
-            font_spans=font_spans,
-            emphasis=emphasis,
+    children = list(node.children)
+    notes: list[PageElement] = []
+    if name == "code" or (font_spans and name == "span" and "ltx_font_typewriter" in classes):
+        # A footnote on code text is no code (\\texttt{pandas\\footnote{...}}, arXiv
+        # 2308.12950v3): its reference follows the code span.
+        notes = [child for child in children if _is_note(child)]
+        children = [child for child in children if not _is_note(child)]
+    inner, after = (
+        "".join(
+            _render_inline(
+                child,
+                base_url=base_url,
+                figure_collector=figure_collector,
+                font_spans=font_spans,
+                emphasis=emphasis,
+            )
+            for child in part
         )
-        for child in node.children
+        for part in (children, notes)
     )
-    return _wrap_inline_text(name, classes, inner, font_spans=font_spans, emphasis=emphasis)
+    return _wrap_inline_text(name, classes, inner, font_spans=font_spans, emphasis=emphasis) + after
 
 
 def _render_caption(tag: Tag, *, base_url: str | None = None) -> str:

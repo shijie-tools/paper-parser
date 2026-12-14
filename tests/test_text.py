@@ -431,7 +431,7 @@ def test_convert_deduplicates_list_markers() -> None:
     assert "1. 1." not in md
 
 
-def test_convert_drops_empty_blocks_and_renders_block_level_notes() -> None:
+def test_convert_drops_empty_blocks_and_labels_block_level_notes() -> None:
     html = """
     <html><body><article class="ltx_document">
       <h2>   </h2>
@@ -452,7 +452,7 @@ def test_convert_drops_empty_blocks_and_renders_block_level_notes() -> None:
     assert convert(html).markdown == (
         "### Kept *Heading*\n\n"
         "> First quoted line.\n>\n> Second quoted line.\n\n"
-        "(Block-level note text.)\n\n"
+        "2 Block-level note text.\n\n"
         "Tail paragraph."
     )
 
@@ -488,9 +488,8 @@ def test_convert_strips_icml_affiliationnotice_and_cleans_body_footnotes() -> No
     ):
         assert stripped not in md
 
-    assert "See Appendix A." in md
     assert "1\n1" not in md
-    assert "transfer (See Appendix A.) across 30 datasets." in md
+    assert "We evaluate zero-shot transfer[^1] across 30 datasets.\n\n[^1]: See Appendix A." in md
 
 
 def test_convert_drops_latexml_address_notes() -> None:

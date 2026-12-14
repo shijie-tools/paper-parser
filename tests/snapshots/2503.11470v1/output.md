@@ -443,7 +443,9 @@ with $0<\sqrt{2\lambda}<1$. Other specific designs are clearly possible, but we 
 
 ## VI Numerical Results
 
-This section evaluates the proposed method’s performance on synthetic and real data, focusing on second-order cell complexes for efficient implementation and visualization while allowing generalization to higher-order domains. We analyze the accuracy-compression trade-off across dictionary parameterizations, assess algorithm convergence, demonstrate topological structure learning, and apply the method to real-world data, showcasing its advantages over existing approaches. The numerical results were obtained using our publicly available online code to ensure reproducibility (1 Code available at github.com/SPAICOM/topological-dictionary-learning).
+This section evaluates the proposed method’s performance on synthetic and real data, focusing on second-order cell complexes for efficient implementation and visualization while allowing generalization to higher-order domains. We analyze the accuracy-compression trade-off across dictionary parameterizations, assess algorithm convergence, demonstrate topological structure learning, and apply the method to real-world data, showcasing its advantages over existing approaches. The numerical results were obtained using our publicly available online code to ensure reproducibility[^1].
+
+[^1]: Code available at github.com/SPAICOM/topological-dictionary-learning
 
 ### VI-A Accuracy-compression trade-off
 
