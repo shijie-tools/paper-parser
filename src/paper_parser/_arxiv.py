@@ -45,6 +45,12 @@ _WATERMARK_RE = re.compile(
     r'<div id="watermark-tr">\s*arXiv:(?P<base>[0-9]{4}\.[0-9]{4,5})(?P<version>v[1-9][0-9]*)\s'
 )
 
+# Older arxiv.org/html pages (LaTeXML 0.8.8) carry no watermark; the `<base>` in their head names
+# the version instead (arXiv 2503.23058): `<base href="/html/2503.23058v1/"/>`.
+_BASE_HREF_RE = re.compile(
+    r'<base href="/html/(?P<base>[0-9]{4}\.[0-9]{4,5})(?P<version>v[1-9][0-9]*)/"'
+)
+
 # For some papers it cannot show, ar5iv answers 200 with a page saying this (seen on the live
 # site); the page is not the paper.
 _AR5IV_NO_CONTENT_MARKER = "No content available"
@@ -231,11 +237,15 @@ def _fetch(url: str, limits: _Limits) -> _Page | None:
 
 
 def _stamped_id(html: str, base: str) -> str | None:
-    """Return the versioned id the page's watermark states for paper `base`, if it states one."""
-    match = _WATERMARK_RE.search(html)
-    if match is None or match["base"] != base:
-        return None
-    return match["base"] + match["version"]
+    """Return the versioned id the page states for paper `base`, if it states one.
+
+    The page states it in its watermark, or else in its `<base>`.
+    """
+    for stamp in (_WATERMARK_RE, _BASE_HREF_RE):
+        match = stamp.search(html)
+        if match is not None and match["base"] == base:
+            return match["base"] + match["version"]
+    return None
 
 
 def _is_ar5iv_paper(page: _Page) -> bool:
@@ -270,8 +280,8 @@ def _find_page(paper: str, base: str, versioned: bool, limits: _Limits) -> tuple
         arxiv_failure = error
         page = None
     if page is not None:
-        # Some real arxiv.org pages carry no stamp (arXiv 2503.23058v1); the id requested is then
-        # the best statement of which paper this is.
+        # When the page states no version for this paper, the id requested is the best statement
+        # of which paper this is.
         return page, _stamped_id(page.html, base) or paper
     if versioned:
         # ar5iv ignores the version in its URL and states none on the page: every version of

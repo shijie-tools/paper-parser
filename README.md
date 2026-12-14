@@ -74,7 +74,7 @@ The three limits must be finite and greater than 0, and the two time limits at m
 
 Where it looks, in order:
 
-1. `https://arxiv.org/html/<paper>`. Without a version, arXiv serves the latest one; `arxiv_id` is then read from the version stamp on the page (`arXiv:2305.18290v3 [cs.LG] ...`), or is the id as given when the page has no stamp for that paper.
+1. `https://arxiv.org/html/<paper>`. Without a version, arXiv serves the latest one; `arxiv_id` is then read from the page: from its version stamp (`arXiv:2305.18290v3 [cs.LG] ...`), or, on older pages without a stamp, from its `<base href="/html/2503.23058v1/">`. When the page states no version for that paper, `arxiv_id` is the id as given.
 2. `https://ar5iv.labs.arxiv.org/html/<paper>`, only when `paper` has no version and arxiv.org has no HTML for it (404) or the request to it failed in any other way (an HTTP error, a timeout, a network error, a refused redirect, a body over `max_bytes`). It is not tried once `total_timeout` has run out. ar5iv ignores the version in its URL and states none on its pages, so it cannot answer for a particular version: a versioned id is looked up on arxiv.org only. A page from ar5iv gives `arxiv_id` without a version and `url` on ar5iv, which is how a caller tells the two sources apart. ar5iv has no paper when it answers 404, redirects away from its `/html/` pages (to the abstract page), or shows its "No content available" page.
 
 It never falls back to the PDF. The page is converted with `base_url` set to its final URL after redirects, which is also `ArxivConversion.url`, so relative image links resolve against it.

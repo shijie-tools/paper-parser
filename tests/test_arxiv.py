@@ -9,6 +9,7 @@ import urllib.error
 import urllib.request
 from collections.abc import Buffer
 from email.message import Message
+from pathlib import Path
 from typing import Any, cast
 from urllib.parse import urljoin
 
@@ -21,6 +22,7 @@ from paper_parser._arxiv import _fetch, _Limits, _Page
 _ARXIV = "https://arxiv.org/html/"
 _AR5IV = "https://ar5iv.labs.arxiv.org/html/"
 _TITLE_MD = "# A Synthetic Title"
+_SNAPSHOTS = Path(__file__).parent / "snapshots"
 _USER_AGENT = f"paper-parser/{paper_parser.__version__}"
 
 # The fake monotonic clock starts here; `_limits()` gives a deadline 60 s later.
@@ -182,6 +184,46 @@ def test_convert_arxiv_keeps_requested_id_when_page_has_no_stamp(
     _install_fetch(monkeypatch, {url: _Page(url=url, html=_arxiv_page_html(None))})
 
     assert convert_arxiv("2305.18290").arxiv_id == "2305.18290"
+
+
+def _with_base_href(html: str, href: str) -> str:
+    """`html` with the `<base>` that older arxiv.org/html pages carry (arXiv 2503.23058)."""
+    return html.replace("<html>", f'<html><head><base href="{href}"/></head>', 1)
+
+
+def test_convert_arxiv_reads_version_from_base_href_when_page_has_no_stamp(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    url = _ARXIV + "2305.18290"
+    html = _with_base_href(_arxiv_page_html(None), "/html/2305.18290v2/")
+    _install_fetch(monkeypatch, {url: _Page(url=url, html=html)})
+
+    result = convert_arxiv("2305.18290")
+
+    assert result.arxiv_id == "2305.18290v2"
+    assert result.url == url
+
+
+def test_convert_arxiv_ignores_base_href_naming_another_paper(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    url = _ARXIV + "2305.18290"
+    html = _with_base_href(_arxiv_page_html(None), "/html/2305.18291v2/")
+    _install_fetch(monkeypatch, {url: _Page(url=url, html=html)})
+
+    assert convert_arxiv("2305.18290").arxiv_id == "2305.18290"
+
+
+def test_convert_arxiv_reads_version_of_real_page_without_stamp(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # arXiv 2503.23058v1 as arxiv.org/html serves it: no watermark, but
+    # `<base href="/html/2503.23058v1/"/>`.
+    url = _ARXIV + "2503.23058"
+    html = (_SNAPSHOTS / "2503.23058v1" / "input.html").read_text(encoding="utf-8")
+    _install_fetch(monkeypatch, {url: _Page(url=url, html=html)})
+
+    assert convert_arxiv("2503.23058").arxiv_id == "2503.23058v1"
 
 
 def test_convert_arxiv_ignores_stamp_naming_another_paper(
