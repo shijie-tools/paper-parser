@@ -144,28 +144,173 @@ def test_convert_algorithm_lines_keep_each_formula_once_as_latex() -> None:
     assert "ℝ" not in md
 
 
-def test_convert_algorithm_lines_close_em_space_gaps_inside_a_line() -> None:
-    # A wrapped algorithm line loses its line break in LaTeXML but keeps the quad indent of its
-    # continuation, leaving a wide gap; the indent at the start of a line stays.
+def test_convert_algorithm_lines_put_number_indent_and_text_on_one_line() -> None:
+    # Trimmed from arXiv 2401.11627v2 (#alg1.3): the line number tag is followed by source
+    # indentation, then one em space per nesting level and an en space; a long line wraps in the
+    # HTML source.
+    html = """
+    <html><body><article class="ltx_document">
+<figure class="ltx_float ltx_float_algorithm ltx_framed ltx_framed_top" id="alg1">
+<figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_float"><span class="ltx_text \
+ltx_font_bold" id="alg1.2">Algorithm 1</span> </span> Certifying BNNs using PIE</figcaption>
+<div class="ltx_listing ltx_framed ltx_framed_topbottom ltx_listing" id="alg1.3">
+<div class="ltx_listingline" id="alg1.l1">
+<span class="ltx_tag ltx_tag_listingline">1:</span>
+
+            \u2002<span class="ltx_text ltx_font_bold" id="alg1.l1.1">Input:</span> BNN <math \
+alttext="f_{{\\mathbf{w}}}" class="ltx_Math" display="inline" id="alg1.l1.m1"></math>,
+number of samples <math alttext="s\\in\\mathbb{N}" class="ltx_Math" display="inline" \
+id="alg1.l1.m4"></math>,
+and scaling factor <math alttext="\\lambda&gt;0" class="ltx_Math" display="inline" \
+id="alg1.l1.m5"></math>.
+
+</div>
+<div class="ltx_listingline" id="alg1.l4">
+<span class="ltx_tag ltx_tag_listingline">4:</span>
+
+            \u2002<span class="ltx_text ltx_font_bold" id="alg1.l4.1">for</span> <math \
+alttext="i\\leftarrow 1" class="ltx_Math" display="inline" id="alg1.l4.m1"></math> to <math \
+alttext="s" class="ltx_Math" display="inline" id="alg1.l4.m2"></math> <span class="ltx_text \
+ltx_font_bold" id="alg1.l4.2">do</span>
+</div>
+<div class="ltx_listingline" id="alg1.l8">
+<span class="ltx_tag ltx_tag_listingline">8:</span>
+
+            \u2003\u2002<span class="ltx_text ltx_font_bold" id="alg1.l8.1">while</span> <math \
+alttext="j\\leq s" class="ltx_Math" display="inline" id="alg1.l8.m1"></math> <span \
+class="ltx_text ltx_font_bold" id="alg1.l8.2">do</span>
+</div>
+<div class="ltx_listingline" id="alg1.l10">
+<span class="ltx_tag ltx_tag_listingline">10:</span>
+
+            \u2003\u2003\u2002<math alttext="j=j+1" class="ltx_Math" display="inline" \
+id="alg1.l10.m1"></math>
+</div>
+<div class="ltx_listingline" id="alg1.l11">
+<span class="ltx_tag ltx_tag_listingline">11:</span>
+
+            \u2003\u2002<span class="ltx_text ltx_font_bold" id="alg1.l11.1">end</span> <span \
+class="ltx_text ltx_font_bold" id="alg1.l11.2">while</span>
+</div>
+<div class="ltx_listingline" id="alg1.l13">
+<span class="ltx_tag ltx_tag_listingline">13:</span>
+
+            \u2002<span class="ltx_text ltx_font_bold" id="alg1.l13.1">end</span> <span \
+class="ltx_text ltx_font_bold" id="alg1.l13.2">for</span>
+</div>
+</div>
+</figure>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "**Algorithm 1** Certifying BNNs using PIE\n\n"
+        "```algorithm\n"
+        "1: Input: BNN $f_{{\\mathbf{w}}}$, number of samples $s\\in\\mathbb{N}$, "
+        "and scaling factor $\\lambda>0$.\n"
+        "4: for $i\\leftarrow 1$ to $s$ do\n"
+        "8:   while $j\\leq s$ do\n"
+        "10:     $j=j+1$\n"
+        "11:   end while\n"
+        "13: end for\n"
+        "```"
+    )
+
+
+def test_convert_algorithm_line_math_drops_leading_displaystyle() -> None:
+    # Trimmed from arXiv 2401.11627v2 (#alg2.l9).
+    html = """
+    <html><body><article class="ltx_document">
+<figure class="ltx_float ltx_float_algorithm ltx_framed ltx_framed_top" id="alg2">
+<div class="ltx_listing ltx_framed ltx_framed_topbottom ltx_listing" id="alg2.3">
+<div class="ltx_listingline" id="alg2.l9">
+<span class="ltx_tag ltx_tag_listingline">9:</span>
+
+            \u2003\u2002<math alttext="\\displaystyle\\bm{v}^{+}=\\lambda\\bm{\\sigma}" \
+class="ltx_Math" display="inline" id="alg2.l9.m1"></math>
+</div>
+</div>
+</figure>
+    </article></body></html>
+    """
+    assert convert(html).markdown == "```algorithm\n9:   $\\bm{v}^{+}=\\lambda\\bm{\\sigma}$\n```"
+
+
+def test_convert_listing_in_an_algorithm_float_gets_the_algorithm_info_string() -> None:
+    # No line reads as pseudo-code (no Input:, no for ... do); the listing sits directly in an
+    # algorithm float, as in arXiv 2401.11627v2 (#alg2). The text is invented.
+    html = """
+    <html><body><article class="ltx_document">
+<figure class="ltx_float ltx_float_algorithm ltx_framed ltx_framed_top" id="alg2">
+<div class="ltx_listing ltx_framed ltx_framed_topbottom ltx_listing" id="alg2.3">
+<div class="ltx_listingline" id="alg2.l1">
+<span class="ltx_tag ltx_tag_listingline">1:</span>
+
+             Sort the bins by size
+</div>
+<div class="ltx_listingline" id="alg2.l2">
+<span class="ltx_tag ltx_tag_listingline">2:</span>
+
+             <span class="ltx_text ltx_font_bold">return</span> the first bin
+</div>
+</div>
+</figure>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "```algorithm\n1: Sort the bins by size\n2: return the first bin\n```"
+    )
+
+
+def test_convert_algorithm_skips_empty_lines() -> None:
+    # The markup follows arXiv 2401.11627v2 (#alg1), with an empty line div added between two
+    # steps; the text is invented.
+    html = """
+    <html><body><article class="ltx_document">
+<figure class="ltx_float ltx_float_algorithm ltx_framed ltx_framed_top" id="alg1">
+<div class="ltx_listing ltx_framed ltx_framed_topbottom ltx_listing" id="alg1.3">
+<div class="ltx_listingline" id="alg1.l1">
+<span class="ltx_tag ltx_tag_listingline">1:</span>
+
+             <span class="ltx_text ltx_font_bold">Input:</span> List S
+</div>
+<div class="ltx_listingline" id="alg1.l2">
+
+</div>
+<div class="ltx_listingline" id="alg1.l3">
+<span class="ltx_tag ltx_tag_listingline">2:</span>
+
+             <span class="ltx_text ltx_font_bold">return</span> S
+</div>
+</div>
+</figure>
+    </article></body></html>
+    """
+    assert convert(html).markdown == "```algorithm\n1: Input: List S\n2: return S\n```"
+
+
+def test_convert_unnumbered_algorithm_lines_get_only_the_indent() -> None:
+    # The indent sits in a text span, with a hair or six-per-em space after the en space; a wrapped
+    # line keeps the em spaces of its continuation in the middle. The structure follows arXiv
+    # 2205.07459v1 (#alg1); the text is invented.
     html = """
     <html><body><article class="ltx_document">
       <figure class="ltx_float ltx_float_algorithm">
         <figcaption class="ltx_caption">Algorithm 1: Sorting by Halves</figcaption>
         <div class="ltx_listing">
-<div class="ltx_listingline"><span class="ltx_text">\u2002\u200aInput: Pile Count, \
-\u2003\u2003\u2003Bin Labels</span></div>
-<div class="ltx_listingline"><span class="ltx_text">\u2003\u2002\u2006k := 1\u2003# first bin\
-</span></div>
+<div class="ltx_listingline">
+<span class="ltx_text">\u2002\u200a</span><span class="ltx_text ltx_font_bold">Input:</span><span \
+class="ltx_text"> Pile Count, \u2003\u2003\u2003Bin Labels</span>
+</div>
+<div class="ltx_listingline">
+<span class="ltx_text">\u2003\u2002\u2006k := 1\u2003# first bin</span>
+</div>
         </div>
       </figure>
     </article></body></html>
     """
     md = convert(html).markdown
 
-    assert (
-        "```algorithm\n\u2002\u200aInput: Pile Count, Bin Labels\n"
-        "\u2003\u2002\u2006k := 1\u2003# first bin\n```"
-    ) in md
+    assert "```algorithm\nInput: Pile Count, Bin Labels\n  k := 1 # first bin\n```" in md
 
 
 def test_convert_listing_data_label_falls_back_to_listing_lines() -> None:

@@ -8,17 +8,19 @@ import re
 from bs4 import NavigableString, Tag
 
 from paper_parser._dom import _tag_classes
-from paper_parser._equations import extract_math_latex
+from paper_parser._equations import extract_math_latex, strip_leading_displaystyle
 from paper_parser._inline import _render_caption
-from paper_parser._text import dynamic_fence
+from paper_parser._text import dynamic_fence, normalize_inline_ws
 
 logger = logging.getLogger(__name__)
 
 _WHITESPACE_RUN_RE = re.compile(r"\s+")
 _PYTHON_CODE_RE = re.compile(r"(?m)^\s*(?:def |class |import |from \S+ import |@)")
 _CPP_CODE_RE = re.compile(r"(?m)^\s*#include\b")
+# Pseudo-code lines, after the line number an algorithm line may start with: "1: Input: ...".
 _ALGO_CODE_RE = re.compile(
-    r"(?im)^\s*(?:input:|output:|require:|ensure:|algorithm\b|for .+ do\b|while .+ do\b)"
+    r"(?im)^\s*(?:\d+:\s*)?"
+    r"(?:input:|output:|require:|ensure:|algorithm\b|for .+ do\b|while .+ do\b)"
 )
 _DATA_BASE64_RE = re.compile(r"^data:[^,]*;base64,(.+)$", re.IGNORECASE | re.DOTALL)
 # The listings language LaTeXML names in a class, in the author's spelling: "ltx_lst_language_bash",
@@ -26,6 +28,11 @@ _DATA_BASE64_RE = re.compile(r"^data:[^,]*;base64,(.+)$", re.IGNORECASE | re.DOT
 _LST_LANGUAGE_CLASS_RE = re.compile(r"(?:^|\s)ltx_lst_language_([\w+#.-]+)(?=\s|$)")
 # A run of two or more em spaces between the words of a line, as LaTeX quad spacing leaves it.
 _MIDLINE_EM_SPACES_RE = re.compile(r"(?<=\S)(?:\s*[\u2001\u2003]){2,}\s*(?=\S)")
+# An algorithm line opens with one em space per nesting level, then an en space, sometimes followed
+# by a hair or six-per-em space: "\u2003\u2003\u2002" is two levels deep (arXiv 2401.11627v2,
+# #alg1.l9; 2205.07459v1, #alg3).
+_NESTING_SPACE = "\u2003"
+_INDENT_PER_LEVEL = "  "
 
 
 def _has_disallowed_control_chars(value: str) -> bool:
@@ -74,7 +81,7 @@ def _detect_code_language(tag: Tag, code: str, *, is_algorithm: bool) -> str:
         return "python"
     if "c++" in classes or "cpp" in classes or "cxx" in classes:
         return "cpp"
-    if is_algorithm or "ltx_algorithm" in classes:
+    if is_algorithm:
         return "algorithm"
     language = _LST_LANGUAGE_CLASS_RE.search(classes)
     if language is not None:
@@ -105,12 +112,46 @@ def _listing_line_text(line_elem: Tag) -> str:
     return _MIDLINE_EM_SPACES_RE.sub(" ", text)
 
 
+def _algorithm_line_text(line_elem: Tag) -> str:
+    """Return one algorithm line as its number, two spaces per nesting level, then its text.
+
+    The text is one line: LaTeXML wraps long lines in the HTML source, and a run of em spaces
+    inside a line is the indent of a continuation whose line break it dropped.
+    """
+    line = copy.copy(line_elem)
+    number = ""
+    number_tag = line.find(class_="ltx_tag_listingline")
+    if number_tag is not None:
+        number = normalize_inline_ws(number_tag.get_text())
+        number_tag.decompose()
+    for math in line.find_all("math"):
+        latex = strip_leading_displaystyle(extract_math_latex(math))
+        math.replace_with(f"${latex}$" if latex else "")
+    text = line.get_text("", strip=False)
+    body = text.lstrip()
+    depth = text[: len(text) - len(body)].count(_NESTING_SPACE)
+    content = f"{_INDENT_PER_LEVEL * depth}{normalize_inline_ws(body)}"
+    return f"{number} {content}".rstrip() if number else content.rstrip()
+
+
+def _is_algorithm_listing(tag: Tag) -> bool:
+    """True for pseudo-code: an `ltx_algorithm`, or a listing directly inside an algorithm float."""
+    parent = tag.parent
+    in_algorithm_float = isinstance(parent, Tag) and "ltx_float_algorithm" in _tag_classes(parent)
+    return in_algorithm_float or "ltx_algorithm" in _tag_classes(tag)
+
+
 def _extract_listing_code(tag: Tag, caption: Tag | None) -> str:
     decoded = _decode_listing_data(tag)
     if decoded is not None:
         return decoded
 
-    lines = [_listing_line_text(line_elem) for line_elem in tag.find_all(class_="ltx_listingline")]
+    algorithm = _is_algorithm_listing(tag)
+    line_text = _algorithm_line_text if algorithm else _listing_line_text
+    lines = [line_text(line_elem) for line_elem in tag.find_all(class_="ltx_listingline")]
+    if algorithm:
+        # Pseudo-code has no blank lines: an empty line element holds no step.
+        lines = [line for line in lines if line]
     if lines:
         return "\n".join(lines).strip("\n")
 
@@ -129,8 +170,7 @@ def _extract_listing_code(tag: Tag, caption: Tag | None) -> str:
 
 
 def _render_listing(tag: Tag) -> str:
-    classes = _tag_classes(tag)
-    is_algorithm = "ltx_algorithm" in classes
+    is_algorithm = _is_algorithm_listing(tag)
     parts: list[str] = []
 
     caption = tag.find("figcaption") or tag.find(class_="ltx_caption")

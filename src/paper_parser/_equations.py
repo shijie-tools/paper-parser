@@ -84,6 +84,11 @@ def extract_math_latex(tag: Tag) -> str:
     return _strip_wrapping_math_delimiters(latex) if latex else ""
 
 
+def strip_leading_displaystyle(latex: str) -> str:
+    """Drop the `\\displaystyle` LaTeXML puts before formulas typeset in display style."""
+    return _LEADING_DISPLAYSTYLE_RE.sub("", latex).strip()
+
+
 def render_math(tag: Tag) -> str:
     latex = extract_math_latex(tag)
     if not latex:
@@ -169,8 +174,7 @@ def _collect_equation_cell_tokens(
     if classes & hooks.strip_classes:
         return
     if name == "math":
-        raw_latex = extract_math_latex(node)
-        cleaned_latex = _LEADING_DISPLAYSTYLE_RE.sub("", raw_latex).strip()
+        cleaned_latex = strip_leading_displaystyle(extract_math_latex(node))
         if cleaned_latex:
             out.append(("math", cleaned_latex))
         return

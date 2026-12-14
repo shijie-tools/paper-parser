@@ -357,148 +357,64 @@ Taking into account that the dimensional hyperparameters $J$ and $M$ and the ass
 **Algorithm 1** : Greedy Topological Dictionary Learning
 
 ```algorithm
-1:
-Inputs:
-2:
-
-             $\mathbf{Y}\in\mathbb{R}^{M\times N}$: Training signals.
-3:
-
-             $I_{\text{max}}$: Number of iterations (stopping criterion).
-4:
-
-             $K_{0}$: Assumed sparsity level.
-5:
-Outputs:
-6:
-
-             $\mathbf{h}^{*}$: Dictionary coefficients.
-7:
-
-             $\mathbf{S}^{*}$: Sparse representations.
-8:
-
-             $\mathbf{p}^{*}$: Upper Laplacian parameters.
-9:
-procedure TDL(Inputs)
-10:
-
-              Initialize $\mathcal{P}\leftarrow\{1,\cdots,|\mathcal{C}|\}$, and set $\mathbf{p}_{\mathcal{P}}=\mathbf{1}_{\mathcal{P}}$
-11:
-
-              Initialize $err,err^{\prime}\leftarrow\infty$
-12:
-
-              Initialize $\overline{\mathbf{h}}$, $\overline{\mathbf{S}}$ at random.
-13:
-
-              while $\mathcal{P}\neq\emptyset$ and $err\geq err^{\prime}$ do
-14: Evaluate $\mathbf{L}_{k}^{(u)}$ from $\mathcal{P}$ as in (21)
-15: Set $\mathbf{h}^{[0]}=\overline{\mathbf{h}}$ and $\mathbf{S}^{[0]}=\overline{\mathbf{S}}$
-16: for $t=0$ to $I_{\text{max}}$ do
-17: Get $\mathbf{h}^{[t+1]}$ from solving
-
-                          P
-                          1
-
-                        ′
-
-18: Get $\mathbf{S}^{[t+1]}$ from solving
-
-                      P
-                      2
-
-19: end for
-20: Set $\mathbf{\overline{h}}=\mathbf{h}^{[I_{\text{max}}]}$ and $\mathbf{\overline{S}}=\mathbf{S}^{[I_{\text{max}}]}$
-21: $err\leftarrow f(\mathbf{\overline{h}},\overline{\mathbf{S}},\mathbf{p}_{\mathcal{P}})$
-22: Topology Update (Greedy Search):
-23: $p^{*}\leftarrow\underset{j\in\mathcal{P}}{\arg\min}\;f(\mathbf{\overline{h}},\overline{\mathbf{S}},\mathbf{p}_{\mathcal{P}\setminus\{j\}})$
-24: $err^{\prime}\leftarrow f(\mathbf{\overline{h}},\overline{\mathbf{S}},\mathbf{p}_{\mathcal{P}\setminus\{p^{*}\}})$
-25: $\mathcal{P}\leftarrow\mathcal{P}\setminus\{p^{*}\}$ and $\mathbf{p}_{\mathcal{P}}=\mathbf{1}_{\mathcal{P}}$
-26:
-
-              end while
-27:
-return
-28:
-
-              $\quad\mathbf{h}^{*}=\overline{\mathbf{h}}$
-29:
-
-              $\quad\mathbf{S}^{*}=\overline{\mathbf{S}}$
-30:
-
-              $\quad\mathbf{p}^{*}=\mathbf{p}_{\mathcal{P}}$
-31:
-end procedure
+1: Inputs:
+2:   $\mathbf{Y}\in\mathbb{R}^{M\times N}$: Training signals.
+3:   $I_{\text{max}}$: Number of iterations (stopping criterion).
+4:   $K_{0}$: Assumed sparsity level.
+5: Outputs:
+6:   $\mathbf{h}^{*}$: Dictionary coefficients.
+7:   $\mathbf{S}^{*}$: Sparse representations.
+8:   $\mathbf{p}^{*}$: Upper Laplacian parameters.
+9: procedure TDL(Inputs)
+10:   Initialize $\mathcal{P}\leftarrow\{1,\cdots,|\mathcal{C}|\}$, and set $\mathbf{p}_{\mathcal{P}}=\mathbf{1}_{\mathcal{P}}$
+11:   Initialize $err,err^{\prime}\leftarrow\infty$
+12:   Initialize $\overline{\mathbf{h}}$, $\overline{\mathbf{S}}$ at random.
+13:   while $\mathcal{P}\neq\emptyset$ and $err\geq err^{\prime}$ do
+14:       Evaluate $\mathbf{L}_{k}^{(u)}$ from $\mathcal{P}$ as in (21)
+15:       Set $\mathbf{h}^{[0]}=\overline{\mathbf{h}}$ and $\mathbf{S}^{[0]}=\overline{\mathbf{S}}$
+16:       for $t=0$ to $I_{\text{max}}$ do
+17:         Get $\mathbf{h}^{[t+1]}$ from solving P 1 ′
+18:         Get $\mathbf{S}^{[t+1]}$ from solving P 2
+19:       end for
+20:       Set $\mathbf{\overline{h}}=\mathbf{h}^{[I_{\text{max}}]}$ and $\mathbf{\overline{S}}=\mathbf{S}^{[I_{\text{max}}]}$
+21:       $err\leftarrow f(\mathbf{\overline{h}},\overline{\mathbf{S}},\mathbf{p}_{\mathcal{P}})$
+22:       Topology Update (Greedy Search):
+23:       $p^{*}\leftarrow\underset{j\in\mathcal{P}}{\arg\min}\;f(\mathbf{\overline{h}},\overline{\mathbf{S}},\mathbf{p}_{\mathcal{P}\setminus\{j\}})$
+24:       $err^{\prime}\leftarrow f(\mathbf{\overline{h}},\overline{\mathbf{S}},\mathbf{p}_{\mathcal{P}\setminus\{p^{*}\}})$
+25:       $\mathcal{P}\leftarrow\mathcal{P}\setminus\{p^{*}\}$ and $\mathbf{p}_{\mathcal{P}}=\mathbf{1}_{\mathcal{P}}$
+26:   end while
+27: return
+28:   $\quad\mathbf{h}^{*}=\overline{\mathbf{h}}$
+29:   $\quad\mathbf{S}^{*}=\overline{\mathbf{S}}$
+30:   $\quad\mathbf{p}^{*}=\mathbf{p}_{\mathcal{P}}$
+31: end procedure
 ```
 
 **Algorithm 2** : Relaxed Topological Dictionary Learning
 
 ```algorithm
-1:
-Inputs:
-2:
-
-             $\mathbf{Y}\in\mathbb{R}^{M\times N}$: Training signals.
-3:
-
-             $I_{\text{max}}$: Number of iterations (stopping criterion).
-4:
-
-             $K_{0}$: Assumed sparsity level.
-5:
-Outputs:
-6:
-
-             $\mathbf{h}^{*}$: Dictionary coefficients.
-7:
-
-             $\mathbf{S}^{*}$: Sparse representations.
-8:
-
-             $\mathbf{p}^{*}$: Upper Laplacian parameters.
-9:
-procedure TDL(Inputs)
-10:
-
-              Initialize $\mathbf{p}^{[0]}=\underline{\mathbf{1}}$
-11:
-
-              Initialize $\mathbf{h}^{[0]}$, $\mathbf{S}^{[0]}$ at random.
-12:
-
-              for $t=0$ to $I_{\text{max}}$ do
-13: Get $\mathbf{h}^{[t+1]}$ from solving
-
-                          P
-                          1
-
-                        ′
-
-14: Get $\mathbf{S}^{[t+1]}$ from solving
-
-                      P
-                      2
-
-15: $\mathbf{p}^{[t+1]}\leftarrow\mathcal{H}^{[0,1]}_{\lambda}\left(\mathbf{p}^{[t]}-\mu\nabla f\left(\mathbf{h}^{[t+1]},\mathbf{S}^{[t+1]},\mathbf{p}^{[t]}\right)\right)$
-16: Evaluate $\mathbf{L}_{k}^{(u)}$ from $\mathbf{p}^{[t+1]}$ as in (21)
-17:
-
-              end for
-18:
-return
-19:
-
-              $\quad\mathbf{h}^{*}=\mathbf{h}^{[I_{\text{max}}]}$
-20:
-
-              $\quad\mathbf{S}^{*}=\mathbf{S}^{[I_{\text{max}}]}$
-21:
-
-              $\quad\mathbf{p}^{*}=\mathbf{p}^{[I_{\text{max}}]}$
-22:
-end procedure
+1: Inputs:
+2:   $\mathbf{Y}\in\mathbb{R}^{M\times N}$: Training signals.
+3:   $I_{\text{max}}$: Number of iterations (stopping criterion).
+4:   $K_{0}$: Assumed sparsity level.
+5: Outputs:
+6:   $\mathbf{h}^{*}$: Dictionary coefficients.
+7:   $\mathbf{S}^{*}$: Sparse representations.
+8:   $\mathbf{p}^{*}$: Upper Laplacian parameters.
+9: procedure TDL(Inputs)
+10:   Initialize $\mathbf{p}^{[0]}=\underline{\mathbf{1}}$
+11:   Initialize $\mathbf{h}^{[0]}$, $\mathbf{S}^{[0]}$ at random.
+12:   for $t=0$ to $I_{\text{max}}$ do
+13:       Get $\mathbf{h}^{[t+1]}$ from solving P 1 ′
+14:       Get $\mathbf{S}^{[t+1]}$ from solving P 2
+15:       $\mathbf{p}^{[t+1]}\leftarrow\mathcal{H}^{[0,1]}_{\lambda}\left(\mathbf{p}^{[t]}-\mu\nabla f\left(\mathbf{h}^{[t+1]},\mathbf{S}^{[t+1]},\mathbf{p}^{[t]}\right)\right)$
+16:       Evaluate $\mathbf{L}_{k}^{(u)}$ from $\mathbf{p}^{[t+1]}$ as in (21)
+17:   end for
+18: return
+19:   $\quad\mathbf{h}^{*}=\mathbf{h}^{[I_{\text{max}}]}$
+20:   $\quad\mathbf{S}^{*}=\mathbf{S}^{[I_{\text{max}}]}$
+21:   $\quad\mathbf{p}^{*}=\mathbf{p}^{[I_{\text{max}}]}$
+22: end procedure
 ```
 
 **Algorithm 2 : Relaxed Topology Inference.** The greedy selection in Algorithm 1 for solving problem P 3 can be computationally expensive. To mitigate this, we relax the discrete constraint in P 3, reformulating it as a continuous optimization problem with respect to the polygon variable vector $\mathbf{p}$, which we also assume to be sparse. Thus, we obtain the following relaxed problem:
