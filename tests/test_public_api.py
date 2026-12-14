@@ -3,7 +3,7 @@ import inspect
 import paper_parser
 
 # The agreed public API. Changing it needs the user's confirmation and a CHANGELOG entry.
-EXPECTED_PUBLIC_API: list[str] = []
+EXPECTED_PUBLIC_API = ["Conversion", "convert"]
 
 
 def test_public_api_exports_exactly_the_agreed_names() -> None:

@@ -2,6 +2,8 @@
 
 from importlib.metadata import version
 
+from paper_parser._convert import Conversion, convert
+
 __version__ = version("paper-parser")
 
-__all__: list[str] = []
+__all__ = ["Conversion", "convert"]

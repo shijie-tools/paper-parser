@@ -22,11 +22,101 @@ Rasterising inline SVG figures needs the `svg` extra (PyMuPDF): `paper-parser[sv
 
 ## Public API
 
-None yet.
+```python
+from paper_parser import Conversion, convert
+
+result = convert(html, base_url="https://arxiv.org/html/2305.18290v3")
+result.markdown  # the Markdown text
+```
+
+### `convert(html, *, base_url=None) -> Conversion`
+
+Converts one LaTeXML-generated HTML document, given as a string, into Markdown. It never touches the network or the file system.
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `html` | | The whole HTML document. Empty or blank input gives empty Markdown. |
+| `base_url` | `None` | The http(s) URL the document came from. Relative image URLs resolve against it. A `<base href>` in the document is used instead only when it resolves to the same host without going from https to http; without `base_url` it is ignored. Without a usable `base_url`, images with relative URLs are left out. |
+
+### `Conversion`
+
+A frozen dataclass:
+
+- `markdown: str`: the Markdown described in "Output contract" below.
 
 ## Output contract
 
-The output format is part of the public API. This section will document every structure the Markdown contains and how it is marked; every change to it is recorded in `CHANGELOG.md` with the matching version bump.
+The output format is part of the public API: every change to it is recorded in `CHANGELOG.md` with the matching version bump.
+
+### Layout
+
+- The content is the `<article class="ltx_document">` (else `<div class="ltx_page_content">`, `<article>`, `<main>` or `<body>`), in document order.
+- Blocks are separated by exactly one blank line. Lines end in `\n`, carry no trailing whitespace, and the text has no leading or trailing blank lines and no final newline. This holds for the whole text, code blocks included.
+- Inside a heading, paragraph, list item, table cell or caption, whitespace collapses to single spaces, so a `<br>` becomes a space.
+
+### Headings
+
+- An `<hN>` becomes N `#` and the heading text, section number included: `# Title`, `## 1 Introduction`, `### 3.1 Setup`. LaTeXML gives theorem-like titles headings too: `###### Theorem 1.`.
+- The abstract heading is always `## Abstract`.
+
+### Paragraphs and inline formatting
+
+- `<strong>` and `<b>` become `**bold**`; `<em>` and `<i>` become `*italic*`. The markers go around the text without the spaces at its ends: `a<strong> b </strong>c` gives `a**b**c`. Where bold and italic nest, both show: `<strong><em>x</em></strong>` gives `***x***`.
+- `<code>` becomes inline code, fenced with enough backticks.
+- A link keeps only its text.
+
+### Math
+
+- Inline math is `$<latex>$`. The LaTeX comes from the `alttext` attribute, else the TeX annotation, else the element text. `$` or `$$` wrapping it is removed; a `$$` inside becomes `\$\$`.
+- `<math display="block">` is a display block: `$$`, the LaTeX, `$$`, each on its own line. Inside a paragraph, it splits the paragraph around it, but the `$$` fences are lost and the LaTeX stands as a plain paragraph (a known bug).
+- Equation tables (`ltx_equation`, `ltx_equationgroup`, `ltx_eqn_table`) give one display block per row:
+  - text in the row follows the block as separate paragraphs, the equation number too: `(1)` stands on its own line after the `$$` block;
+  - a row without math stays one line of text: `Subject to: x >= 0 (6)`.
+
+### Tables
+
+- Every other `<table>` becomes a pipe table: a header row, a `| --- |` separator row, then the body rows.
+- The first row is the header; every row after it is a body row.
+- Merged cells are expanded. A merged cell's text fills its first row and first column and leaves the other cells empty. Spans are capped at 100.
+- Short rows are padded with empty cells. A `|` in a cell is escaped as `\|`.
+- Cells keep inline formatting and math.
+
+### Images and captions
+
+- `<img>` becomes `![alt](url)`. The alt text comes from `alt` with `\`, `[` and `]` escaped, and is `Figure` when empty.
+- Absolute http(s) URLs are kept; relative ones are resolved as described under `base_url`. `\`, `(` and `)` in URLs are percent-encoded. Images with any other scheme (`data:`, `javascript:`, `file:` and so on), protocol-relative URLs (`//host/...`) or unresolvable relative URLs are left out.
+- `<object>` has no rule of its own: a figure file embedded with it (`<object type="image/svg+xml">`) is left out, and any fallback text inside it stays.
+- A caption (`<figcaption>`, `ltx_caption`) is a paragraph that starts with its bold label: `**Figure 1:** Overview.`, `**Table 2:** Results.`, `**(a)** Subset.`. Without a LaTeXML label, a leading `Figure`, `Fig.`, `Table`, `Algorithm` or `Listing` label is bolded the same way; a caption with no label at all is bold as a whole. Captions stay where LaTeXML puts them: after a figure's images, before or after a table.
+
+### Code and algorithms
+
+- A listing or algorithm (`ltx_listing`, `ltx_lstlisting`, `ltx_algorithm`) becomes its caption paragraph, if any, then a fenced code block.
+- The code is the listing's embedded base64 source when that decodes to UTF-8 text. Otherwise it is the text of each `ltx_listingline`, one per line; failing that, the element text.
+- The fence is backticks: at least three, one more than the longest backtick run in the code.
+- The info string is `python` or `cpp` when the listing's classes or its code point to the language, `algorithm` for algorithms and pseudo-code (lines such as `Input:`, `Require:`, `for ... do`), and empty otherwise.
+- `<pre>` becomes a fenced code block with no info string.
+
+### Lists and quotes
+
+- `<ul>` items become `- item`; `<ol>` items become `1. item`, `2. item`, numbered from 1.
+- LaTeXML's own item labels (`ltx_tag_item`) stay at the start of the item, after the Markdown marker: `- • item`, `1. 1. item`.
+- Each item is one line: its content, nested blocks included, is flattened into it. Empty items are skipped.
+- `<blockquote>` lines start with `> `; blank lines inside it become `>`.
+
+### Footnotes
+
+- A LaTeXML footnote (`ltx_note`) has no rule of its own: its marks, its label and its text stay inline, as plain text, where its mark was.
+
+### References
+
+- The bibliography (`ltx_bibliography`) has no rule of its own: its heading is a heading like any other (`## References`) and its entries a list (`- [16] Jacob Devlin, ... In NAACL, 2019.`).
+- Citations in the text keep their printed form: `[34]`, `(Vaswani et al., 2017)`.
+
+### Left out
+
+- Page chrome: `<script>`, `<style>`, `<noscript>`, `<nav>`, `<footer>`, `<button>`, and LaTeXML's page header, navigation bar and footer.
+- Inline `<svg>` elements, LaTeXML's TikZ and pgfplots figures (`<svg class="ltx_picture">`) included.
+- Empty headings, paragraphs, quotes and code blocks.
 
 ## Development
 

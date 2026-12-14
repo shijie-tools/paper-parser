@@ -38,6 +38,8 @@ disallow_untyped_defs = true
 
 [tool.ruff]
 line-length = 100
+# Snapshot files are compared byte for byte; `ruff format` would rewrite the code blocks in them.
+extend-exclude = ["tests/snapshots"]
 
 [tool.ruff.lint]
 select = [

@@ -1,0 +1,125 @@
+"""Render block elements as Markdown: paragraphs, lists, quotes, headings, figures."""
+
+from bs4 import NavigableString, PageElement, Tag
+
+from paper_parser._dom import _STRIP_CLASSES, _STRIP_TAGS, _tag_classes
+from paper_parser._equations import render_math
+from paper_parser._images import _render_image
+from paper_parser._inline import _render_caption, _render_inline
+from paper_parser._listings import _render_listing
+from paper_parser._tables import _render_table
+from paper_parser._text import dynamic_fence, normalize_inline_ws
+
+_LISTING_CLASSES = frozenset({"ltx_listing", "ltx_lstlisting", "ltx_algorithm"})
+
+
+def _render_list(tag: Tag, *, ordered: bool, base_url: str | None = None) -> str:
+    items: list[str] = []
+    idx = 1
+    for child in tag.children:
+        if not isinstance(child, Tag) or (child.name or "").lower() != "li":
+            continue
+        text = normalize_inline_ws(_render_inline(child, base_url=base_url))
+        if not text:
+            continue
+        prefix = f"{idx}. " if ordered else "- "
+        items.append(f"{prefix}{text}")
+        idx += 1
+    return "\n".join(items)
+
+
+def _render_paragraph(node: Tag, *, base_url: str | None = None) -> str:
+    rendered = _render_inline(node, base_url=base_url)
+    if "$$" not in rendered:
+        return normalize_inline_ws(rendered)
+
+    # Preserve display math line breaks inside paragraphs
+    chunks = [chunk.strip() for chunk in rendered.split("\n$$\n")]
+    rebuilt: list[str] = []
+    for idx, chunk in enumerate(chunks):
+        if idx == 0:
+            if chunk:
+                rebuilt.append(normalize_inline_ws(chunk))
+            continue
+        # chunk starts with math formula up to closing \n$$
+        math_end = chunk.find("\n$$")
+        if math_end != -1:
+            formula = chunk[:math_end].strip()
+            tail = normalize_inline_ws(chunk[math_end + 3 :])
+            rebuilt.append(f"$$\n{formula}\n$$")
+            if tail:
+                rebuilt.append(tail)
+        else:
+            rebuilt.append(chunk)
+    return "\n\n".join(part for part in rebuilt if part)
+
+
+def _render_heading(node: Tag, name: str, classes: set[str], *, base_url: str | None = None) -> str:
+    heading_text = normalize_inline_ws(_render_inline(node, base_url=base_url))
+    if not heading_text:
+        return ""
+    if "ltx_title_abstract" in classes or heading_text.lower() == "abstract":
+        return "## Abstract"
+    return f"{'#' * int(name[1])} {heading_text}"
+
+
+def _render_child_blocks(node: Tag, *, base_url: str | None = None) -> str:
+    parts = [_render_block(child, base_url=base_url) for child in node.children]
+    return "\n\n".join(part for part in parts if part)
+
+
+def _render_blockquote(node: Tag, *, base_url: str | None = None) -> str:
+    inner = _render_child_blocks(node, base_url=base_url)
+    if not inner:
+        return ""
+    return "\n".join(f"> {line}" if line else ">" for line in inner.splitlines())
+
+
+def _render_pre(node: Tag) -> str:
+    code = node.get_text("", strip=False).strip("\n")
+    if not code.strip():
+        return ""
+    fence = dynamic_fence(code)
+    return f"{fence}\n{code}\n{fence}"
+
+
+def _render_element_by_name(
+    node: Tag, name: str, classes: set[str], *, base_url: str | None = None
+) -> str:
+    """Render a block element by tag name, recursing into generic containers."""
+    if name == "math":
+        return render_math(node).strip()
+    if name == "img":
+        return _render_image(node, base_url=base_url)
+    if name in ("h1", "h2", "h3", "h4", "h5", "h6"):
+        return _render_heading(node, name, classes, base_url=base_url)
+    if name == "p":
+        return _render_paragraph(node, base_url=base_url)
+    if name == "table":
+        return _render_table(node, base_url=base_url)
+    if name == "figcaption" or "ltx_caption" in classes:
+        return _render_caption(node, base_url=base_url)
+    if name == "blockquote":
+        return _render_blockquote(node, base_url=base_url)
+    if name == "ul":
+        return _render_list(node, ordered=False, base_url=base_url)
+    if name == "ol":
+        return _render_list(node, ordered=True, base_url=base_url)
+    if name == "pre":
+        return _render_pre(node)
+    return _render_child_blocks(node, base_url=base_url)
+
+
+def _render_block(node: PageElement, *, base_url: str | None = None) -> str:
+    if isinstance(node, NavigableString):
+        return normalize_inline_ws(str(node))
+    if not isinstance(node, Tag) or node.attrs is None:
+        return ""
+
+    name = (node.name or "").lower()
+    classes = _tag_classes(node)
+    if name in _STRIP_TAGS or (classes & _STRIP_CLASSES):
+        return ""
+    if classes & _LISTING_CLASSES:
+        return _render_listing(node)
+    return _render_element_by_name(node, name, classes, base_url=base_url)

@@ -1,0 +1,214 @@
+from paper_parser import convert
+
+
+def test_convert_figure_images_base_resolution_and_sanitization() -> None:
+    # 1. <figure class="ltx_figure"> with <head><base href="/html/2408.04883v2/"></head>
+    html_with_base = """
+    <html>
+      <head><base href="/html/2408.04883v2/"></head>
+      <body>
+        <article class="ltx_document">
+          <figure class="ltx_figure">
+            <img src="x1.png" alt="ProxyCLIP Framework" />
+            <figcaption class="ltx_caption">
+              <span class="ltx_tag">Figure 1:</span> Overview of ProxyCLIP.
+            </figcaption>
+          </figure>
+        </article>
+      </body>
+    </html>
+    """
+    md_with_base = convert(html_with_base, base_url="https://arxiv.org/html/2408.04883").markdown
+    assert (
+        "![ProxyCLIP Framework](https://arxiv.org/html/2408.04883v2/x1.png)\n\n"
+        "**Figure 1:** Overview of ProxyCLIP."
+    ) in md_with_base
+
+    # 2a. Real arXiv HTML (no <base>, no trailing slash) with versioned relative src (RFC 3986)
+    html_arxiv_versioned_src = """
+    <html><body><article class="ltx_document">
+      <figure class="ltx_figure">
+        <img src="2112.12750v1/figures/schematic.png" alt="SLIP Schematic" />
+        <figcaption class="ltx_caption">
+          <span class="ltx_tag">Figure 1:</span> SLIP overview.
+        </figcaption>
+      </figure>
+    </article></body></html>
+    """
+    md_rfc3986 = convert(
+        html_arxiv_versioned_src,
+        base_url="https://arxiv.org/html/2112.12750",
+    ).markdown
+    assert (
+        "![SLIP Schematic](https://arxiv.org/html/2112.12750v1/figures/schematic.png)\n\n"
+        "**Figure 1:** SLIP overview."
+    ) in md_rfc3986
+    assert "/2112.12750/2112.12750v1/" not in md_rfc3986
+
+    # 2b. Missing <base> tag with trailing-slash base_url
+    html_no_base = """
+    <html><body><article class="ltx_document">
+      <figure class="ltx_figure">
+        <img src="x1.png" alt="Architecture [v2]" />
+        <img src="assets/fig(1).png" alt="   " />
+        <figcaption class="ltx_caption">
+          <span class="ltx_tag">Figure 2:</span> Pipeline.
+        </figcaption>
+      </figure>
+      <p>Inline icon: <img src="icon.png" alt="Icon" /> done.</p>
+    </article></body></html>
+    """
+    md_no_base = convert(html_no_base, base_url="https://arxiv.org/html/2408.04883v2/").markdown
+    assert (
+        r"![Architecture \[v2\]](https://arxiv.org/html/2408.04883v2/x1.png)"
+        "\n\n"
+        "![Figure](https://arxiv.org/html/2408.04883v2/assets/fig%281%29.png)"
+        "\n\n"
+        "**Figure 2:** Pipeline."
+    ) in md_no_base
+    assert "Inline icon: ![Icon](https://arxiv.org/html/2408.04883v2/icon.png) done." in md_no_base
+
+    # 3. ar5iv root-relative asset path
+    html_ar5iv = """
+    <html><body><article class="ltx_document">
+      <figure class="ltx_figure">
+        <img src="/html/2112.12750/assets/fig1.png" alt="ar5iv Diagram" />
+      </figure>
+    </article></body></html>
+    """
+    md_ar5iv = convert(html_ar5iv, base_url="https://ar5iv.labs.arxiv.org/html/2112.12750").markdown
+    assert "![ar5iv Diagram](https://ar5iv.labs.arxiv.org/html/2112.12750/assets/fig1.png)" in (
+        md_ar5iv
+    )
+
+    # 4. Unsafe src schemes are dropped; relative src with base_url=None is dropped;
+    #    absolute https:// src still works with base_url=None
+    html_unsafe = """
+    <html><body><article class="ltx_document">
+      <figure class="ltx_figure">
+        <img src="data:image/png;base64,iVBORw0KGgo=" alt="DataImg" />
+        <img src="javascript:alert(1)" alt="JsImg" />
+        <img src="vbscript:msgbox(1)" alt="VbsImg" />
+        <img src="file:///etc/passwd" alt="FileImg" />
+        <img src="blob:https://arxiv.org/abc" alt="BlobImg" />
+        <img src="relative_only.png" alt="RelImg" />
+        <img src="https://arxiv.org/html/2408.04883v2/safe.png" alt="SafeAbs" />
+      </figure>
+    </article></body></html>
+    """
+    md_unsafe_no_base = convert(html_unsafe).markdown
+    for blocked in (
+        "DataImg",
+        "JsImg",
+        "VbsImg",
+        "FileImg",
+        "BlobImg",
+        "RelImg",
+        "data:",
+        "javascript:",
+        "file://",
+        "relative_only.png",
+    ):
+        assert blocked not in md_unsafe_no_base
+    assert "![SafeAbs](https://arxiv.org/html/2408.04883v2/safe.png)" in md_unsafe_no_base
+
+    md_unsafe_with_base = convert(
+        html_unsafe,
+        base_url="https://arxiv.org/html/2408.04883v2/",
+    ).markdown
+    for blocked in ("DataImg", "JsImg", "VbsImg", "FileImg", "BlobImg", "data:", "javascript:"):
+        assert blocked not in md_unsafe_with_base
+    assert "![RelImg](https://arxiv.org/html/2408.04883v2/relative_only.png)" in md_unsafe_with_base
+
+
+def test_convert_image_security_hardening_and_equation_fallback_imgs() -> None:
+    # 1a. Cross-origin <base href> is ignored (keeps trusted base_url)
+    html_cross_origin_base = """
+    <html>
+      <head><base href="https://evil.example.com/phish/"></head>
+      <body><article class="ltx_document">
+        <figure class="ltx_figure"><img src="x1.png" alt="Fig1" /></figure>
+      </article></body>
+    </html>
+    """
+    md_cross = convert(
+        html_cross_origin_base,
+        base_url="https://arxiv.org/html/2408.04883v2/",
+    ).markdown
+    assert "![Fig1](https://arxiv.org/html/2408.04883v2/x1.png)" in md_cross
+    assert "evil.example.com" not in md_cross
+
+    # 1b. https -> http downgrade via <base href> is ignored (keeps https base_url)
+    html_downgrade_base = """
+    <html>
+      <head><base href="http://arxiv.org/html/2408.04883v2/"></head>
+      <body><article class="ltx_document">
+        <figure class="ltx_figure"><img src="x1.png" alt="Fig1" /></figure>
+      </article></body>
+    </html>
+    """
+    md_downgrade = convert(
+        html_downgrade_base,
+        base_url="https://arxiv.org/html/2408.04883v2/",
+    ).markdown
+    assert "![Fig1](https://arxiv.org/html/2408.04883v2/x1.png)" in md_downgrade
+    assert "http://arxiv.org" not in md_downgrade
+
+    # 1c. Inline <base href> is ignored when base_url=None
+    html_inline_base_only = """
+    <html>
+      <head><base href="https://evil.example.com/assets/"></head>
+      <body><article class="ltx_document">
+        <figure class="ltx_figure"><img src="tracker.png" alt="Tracker" /></figure>
+      </article></body>
+    </html>
+    """
+    md_no_trusted_base = convert(html_inline_base_only).markdown
+    assert "tracker.png" not in md_no_trusted_base
+    assert "evil.example.com" not in md_no_trusted_base
+
+    # 2. Protocol-relative <img src="//..."> is dropped
+    html_proto_rel = """
+    <html><body><article class="ltx_document">
+      <figure class="ltx_figure">
+        <img src="//evil.example.com/pixel.png" alt="Pixel" />
+      </figure>
+    </article></body></html>
+    """
+    md_proto_rel = convert(html_proto_rel, base_url="https://arxiv.org/html/2408.04883v2/").markdown
+    assert "pixel.png" not in md_proto_rel
+    assert "evil.example.com" not in md_proto_rel
+
+    # 3. Backslashes in alt (including \] and trailing \) and in URL are escaped
+    html_backslash = r"""
+    <html><body><article class="ltx_document">
+      <figure class="ltx_figure">
+        <img src="assets/fig\1.png" alt="Break\]out\" />
+      </figure>
+    </article></body></html>
+    """
+    md_backslash = convert(html_backslash, base_url="https://arxiv.org/html/2408.04883v2/").markdown
+    assert r"![Break\\\]out\\](https://arxiv.org/html/2408.04883v2/assets/fig%5C1.png)" in (
+        md_backslash
+    )
+
+    # 4. Rasterized equation fallback <img> inside ltx_equation resolves via base_url
+    html_raster_eqn = """
+    <html><body><article class="ltx_document">
+      <table class="ltx_equation ltx_eqn_table">
+        <tr class="ltx_equation ltx_eqn_row">
+          <td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+          <td class="ltx_eqn_cell ltx_align_center">
+            <img src="eqn1.png" alt="Equation 1" />
+          </td>
+          <td class="ltx_eqn_cell ltx_eqn_center_padright"></td>
+          <td class="ltx_eqn_cell ltx_eqn_eqno">(1)</td>
+        </tr>
+      </table>
+    </article></body></html>
+    """
+    md_raster_eqn = convert(
+        html_raster_eqn,
+        base_url="https://arxiv.org/html/2408.04883v2/",
+    ).markdown
+    assert "![Equation 1](https://arxiv.org/html/2408.04883v2/eqn1.png) (1)" in md_raster_eqn
