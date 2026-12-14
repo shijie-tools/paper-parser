@@ -282,6 +282,8 @@ We scraped free programming books compiled in the Free Programming Books project
 
 Finally, we have employed a dual approach to identify the main programming language used by each document. We leverage predefined rules when the source of the document unequivocally corresponds to a specific programming language and resort to the `guesslang` (9 https://github.com/yoeo/guesslang) library in cases where such correspondence is not explicit. The resultant programming language distribution is graphically represented in Figure 2.
 
+![Figure](https://arxiv.org/html/2402.19173v1/doc_lang_distribution.svg)
+
 **Figure 2:** The distribution of the top $20$ programming languages in our crawled documentation collection.
 
 **Table 2:** The websites scraped for the code documentation dataset.

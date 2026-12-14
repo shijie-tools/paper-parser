@@ -212,3 +212,39 @@ def test_convert_image_security_hardening_and_equation_fallback_imgs() -> None:
         base_url="https://arxiv.org/html/2408.04883v2/",
     ).markdown
     assert "![Equation 1](https://arxiv.org/html/2408.04883v2/eqn1.png) (1)" in md_raster_eqn
+
+
+def test_convert_extracts_svg_object_figures_and_ignores_non_image_objects() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <h2>1 Introduction</h2>
+      <figure class="ltx_figure" id="S1.F1">
+        <object class="ltx_graphics" data="2112.12750v1/teaser.svg" type="image/svg+xml"></object>
+        <figcaption class="ltx_caption">
+          <span class="ltx_tag ltx_tag_figure">Figure 1:</span> SLIP teaser.
+        </figcaption>
+      </figure>
+      <figure class="ltx_figure" id="S1.F2">
+        <object
+          class="ltx_graphics"
+          data="2112.12750v1/main.svg"
+          type="image/svg+xml; charset=utf-8"
+          aria-label="Main results"
+        ></object>
+        <figcaption class="ltx_caption">
+          <span class="ltx_tag ltx_tag_figure">Figure 3:</span> ImageNet results.
+        </figcaption>
+      </figure>
+      <object data="2112.12750v1/supplement.pdf" type="application/pdf">PDF fallback</object>
+      <object data="javascript:alert(1)" type="image/svg+xml"></object>
+    </article></body></html>
+    """
+    md = convert(html, base_url="https://arxiv.org/html/2112.12750").markdown
+
+    assert "![Figure](https://arxiv.org/html/2112.12750v1/teaser.svg)" in md
+    assert "**Figure 1:** SLIP teaser." in md
+    assert "![Main results](https://arxiv.org/html/2112.12750v1/main.svg)" in md
+    assert "**Figure 3:** ImageNet results." in md
+    assert "supplement.pdf" not in md
+    assert "PDF fallback" not in md
+    assert "javascript:" not in md

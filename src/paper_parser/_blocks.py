@@ -6,7 +6,7 @@ from bs4 import NavigableString, PageElement, Tag
 
 from paper_parser._dom import _STRIP_CLASSES, _STRIP_TAGS, _tag_classes
 from paper_parser._equations import render_math
-from paper_parser._images import _render_image
+from paper_parser._images import _render_image, _render_image_object
 from paper_parser._inline import _render_caption, _render_inline, _render_ltx_note
 from paper_parser._listings import _render_listing
 from paper_parser._tables import _render_table
@@ -112,6 +112,8 @@ def _render_element_by_name(
         return render_math(node).strip()
     if name == "img":
         return _render_image(node, base_url=base_url)
+    if name == "object":
+        return _render_image_object(node, base_url=base_url)
     if name in ("h1", "h2", "h3", "h4", "h5", "h6"):
         return _render_heading(node, name, classes, base_url=base_url)
     if name == "p":

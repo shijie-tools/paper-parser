@@ -46,6 +46,8 @@ In other words, Definition 2 states that the boundary of a cell $\sigma_{j}^{k}$
 
 Definition 3 ($k$-skeleton).The k-skeleton of a regular cell complex $\mathcal{X}$ is the subcomplex of $\mathcal{X}$ consisting of cells of dimension at most $k$.
 
+![Figure](https://arxiv.org/html/2503.11470v1/gluing.svg)
+
 **Fig. 1:** Hierarchical gluing, starting from a set of nodes and deriving edges (center) and polygons (right) as $1$- and $2$-cells.
 
 Cell Complexes via Hierarchical Gluing. Very often, regular cell complexes are constructed through a hierarchical gluing procedure starting from a finite set of vertices $\mathcal{V}$ [48]. In this case, a cell complex of order one $\mathcal{X}_{1}$ is equivalent to a graph, as it is made by the set $\mathcal{V}$ of 0-cells –the vertices– and a set $\mathcal{E}$ of 1-cells –pairs of vertices, i.e., the edges–. There are several possible ways to define 2-cells –that we refer to as polygons and we collect in a set $\mathcal{P}$– to obtain a cell complex of order two $\mathcal{X}_{2}$ [49]. For example, polygons can be attached to the/a set/subset of simple/induced cycles of the underlying graphs, i.e. the 1-skeleton of $\mathcal{X}_{2}$, as shown in Fig. 1. Cells of order greater than 2 can be defined using the same gluing procedure [50, 47], but there is usually little interest in them.
@@ -86,6 +88,8 @@ $$
 $$
 \mathbf{L}_{K}=\mathbf{B}_{K}^{T}\mathbf{B}_{K}. \tag{6}
 $$
+
+![Figure](https://arxiv.org/html/2503.11470v1/adjacency.svg)
 
 **Fig. 2:** In the left panel, the blue edges are lower-adjacent to the edge $(1,4)$, while the right panel displays the red edges, which are upper-adjacent to the same edge. We denote the lower and upper neighborhoods of the edge $(1,4)$ by $\mathcal{N}^{(d)}_{(1,4)}$ and $\mathcal{N}^{(u)}_{(1,4)}$, respectively.
 
@@ -683,6 +687,8 @@ $$
 
 In our case, we set $J=2$ and $M=3$.
 
+![Figure](https://arxiv.org/html/2503.11470v1/SignalError.svg)
+
 **Fig. 3:** NMSE versus number of non-zero coefficients, for different sparse representation strategies.
 
 In the sequel, we assess the sparse representation capabilities of our algorithms for several sparsity levels, highlighting the trade-off between accuracy and signal compressibility. Figure 3 presents the signal reconstruction error for various sparse representation techniques, averaged over 10 datasets of signals. These signals are generated with a fixed number of non-zero coefficients (i.e., 25) and are defined over the edges of a topology containing 70% of the possible triangles. We use a regularization term of $\gamma=10^{-7}$ for all the dictionary learning methods, and a $\lambda=0.045$ for the proximal operator of the RTDL procedure. Given the signal reconstructions of the test set $\mathbf{\widehat{Y}}=[\mathbf{\widehat{y}}_{1},\ldots,\mathbf{\widehat{y}}_{N}]\in\mathbb{R}^{M\times T_{te}}$, the sparse approximation error is evaluated using the Normalized Mean-Squared Error (NMSE), defined as:
@@ -699,7 +705,11 @@ As observed in Fig. 3, learnable dictionaries achieve a significant improvement 
 
 In this paragraph, we analyze the convergence properties of our dictionary learning procedures. The proposed algorithms demonstrate favorable convergence behavior, driven by the decreasing trend of the objective function in $\mathbf{P}_{0}$ over time. Specifically, every step of the GTDL and RTDL procedures ensures a reduction in the objective value at each iteration. The dictionary coefficient update involves solving the strongly convex problem $\mathbf{P}^{\prime}_{1}$, achieving the minimum objective value while keeping other variables fixed. For GTDL, the topology update is explicitly designed to reduce the objective value at each iteration. Similarly, in RTDL, selecting a sufficiently small step size $\mu$ (smaller than $2/L_{t}$, where $L_{t}$ is the Lipschitz constant of the objective with respect to $\mathbf{t}$) in (29) guarantees a decrease in the objective value at each iteration. Finally, the sparse coding step in $\mathbf{P}_{2}$ is updated using OMP, with the update applied only if it results in a reduction of the objective value; otherwise, the previous $K_{0}$-sparse solution is retained. Since the objective of $\mathbf{P}_{0}$ is coercive and therefore bounded from below, the sequence of algorithm iterates is guaranteed to converge. An example of the convergence behavior of the proposed GTDL and RTDL methods is shown in Fig. 4 (top), considering a sparsity value of $K_{0}=5$ and varying percentages $q_{tr}$ of triangles present in the true topology. As observed in Fig. 4 (top), both methods exhibit a smooth and well-controlled convergence in all tested conditions.
 
+![Figure](https://arxiv.org/html/2503.11470v1/LaplacianError.svg)
+
 **Fig. 4:** (Top) Objective versus iteration index, for different algorithms and upper topological structure. (Bottom) Topology approximation error versus percentage of triangles in the true topology, for different algorithms and sparsity levels.
+
+![Figure](https://arxiv.org/html/2503.11470v1/TopologyInference.svg)
 
 **Fig. 5:** Visualization of topology inference performance using the GTDL algorithm, considering three distinct learning scenarios.
 
@@ -718,6 +728,8 @@ A pictorial example of the results of topology inference with GTDL is shown in F
 ### VI-D Application to real data
 
 In this section, we present an empirical evaluation of our proposed topological dictionary learning framework using a real-world dataset. Specifically, we employ a dataset of real edge signals obtained from the German National Research and Education Network, which is operated by the DFN-Verein (DFN) [63]. In this real-world scenario, we analyze a second-order cell complex comprising $50$ vertices, $89$ edges, and $39$ potential polygons. The signals represent traffic data that have been aggregated on a daily basis during February 2005, with each measurement expressed in Mbit/sec and collected from each network link. As a result, we obtain a collection of edge signals denoted by $\mathbf{Y}\in\mathbb{R}^{89\times 28}$. The dataset is partitioned into a training set $\mathbf{Y}_{tr}$ containing $21$ signals and a testing set $\mathbf{Y}_{te}$ comprising $7$ signals. Figure 6 illustrates the sparse representation capabilities of our algorithms in comparison with several analytic-dictionary-based methodologies available in the literaure, including: Topological Slepians [45], Hodgelets [44], Topological Fourier [12], and the classical discrete Fourier transform. As shown in Fig. 7, the proposed GTDL and RTDL methods achieve a significant performance improvement compared to competing strategies. Furthermore, Fig. 7 illustrates the inferred second-order cell complexes derived from the application of the GTDL procedure, for different values of assumed sparsity $K_{0}$ equal to 13, 17, and 21. Interestingly, a consistent set of polygons (depicted in red) appears in all cases shown in Fig. 7, highlighting their significance in representing the signal across different sparsity levels. These findings underscore the effectiveness of our approach in both signal representation and topology inference, thereby validating its potential for real-world applications where precise modeling of complex network structures is essential.
+
+![Figure](https://arxiv.org/html/2503.11470v1/SignalErrorReal.svg)
 
 **Fig. 6:** NMSE versus representation coefficients in a real-data scenario, considering different compression algorithms.
 
@@ -762,6 +774,8 @@ $$
 $$
 
 where in $(a)$ we used (15), and in $(b)$ we exploited the definitions in (24)-(25). Clearly, $f(\mathbf{h})$ is a strongly convex quadratic function with $\mathbf{Q}$ being positive definite.
+
+![Figure](https://arxiv.org/html/2503.11470v1/RealTopos.svg)
 
 **Fig. 7:** Examples of topologies inferred by the GTDL algorithm applied to real data from the DFN network.
 

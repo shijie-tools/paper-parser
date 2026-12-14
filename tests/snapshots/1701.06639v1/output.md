@@ -713,7 +713,11 @@ We next establish a complexity result.
 
 Computing $\chi_{mcc_{t}}(G;2)$ is $\#{\mathbf{P}}$-complete for $t\geq 2$.
 
+![Figure](https://ar5iv.labs.arxiv.org/html/1701.06639/assets/gadget1gen-base.svg)
+
 **(a)** Clause gadget
+
+![Figure](https://ar5iv.labs.arxiv.org/html/1701.06639/assets/gadget2gen-base.svg)
 
 **(b)** Bridge
 

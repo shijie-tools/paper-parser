@@ -6,7 +6,7 @@ from bs4 import NavigableString, PageElement, Tag
 
 from paper_parser._dom import _STRIP_CLASSES, _STRIP_TAGS, _tag_classes
 from paper_parser._equations import render_math
-from paper_parser._images import _render_image
+from paper_parser._images import _render_image, _render_image_object
 from paper_parser._text import inline_code_ticks, normalize_inline_ws
 
 _LTX_NOTE_META_CLASSES = frozenset({"ltx_note_mark", "ltx_note_type"})
@@ -49,6 +49,8 @@ def _render_special_inline(
         return render_math(node)
     if name == "img":
         return _render_image(node, base_url=base_url)
+    if name == "object":
+        return _render_image_object(node, base_url=base_url)
     if name == "br":
         return "\n"
     return None

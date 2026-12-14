@@ -31,6 +31,8 @@ Feedforward deep neural networks have proven effective in modeling and predictin
 
 Self-attention mechanisms have recently become a pivotal component in deep learning models, especially in natural language processing and increasingly in computer vision tasks (Vaswani et al., 2023; Zhao et al., 2020; Kim et al., 2021). In computer vision, self-attention performs a weighted average operation based on the context of input features, computing attention weights dynamically through a similarity function between pixel pairs (Vaswani et al., 2023; Pan et al., 2022). This flexibility allows the attention module to adaptively focus on different regions and capture informative features (Ramachandran et al., 2019). Self-attention has also been integrated with CNNs to enhance their representational power (Pan et al., 2022; Yang et al., 2019; Bello et al., 2020). By enabling CNNs to consider distant spatial relationships within an image, self-attention improves the network’s ability to capture global context. This mechanism overcomes the limitations of traditional CNNs, which primarily concentrate on local features because of their convolutional structure. Taking the complementary properties of convolution and self-attention, the benefits of each paradigm can be extracted by integrating the two and using self-attention to augment convolution modules (Dai et al., 2021; Yang et al., 2019; Pan et al., 2022; Cordonnier et al., 2020).
 
+![Figure](https://arxiv.org/html/2406.07843v3/z_arch.svg)
+
 **Figure 2:** Models explored in this study. Models are constructed from two types of convolutional processing blocks (CPB): $\alpha$CPB and $\beta$CPB. $\alpha$CPB has a fixed convolution kernel size $=5$ and max pooling kernel size $=2$. $\beta$CPB takes an input convolution kernel size of $k$, and has no pooling layers. The two final layer readout modes are fully connected (FCL) and center hypercolumn only (CTL). Self-attention (SA) takes as input a boolean $\gamma$ that determines whether the value (V) vector is transformed; if $\gamma=$True then V is mapped, otherwise V is equal to the input. All models with SA utilize single-headed attention. (a) shows the feedforward CNN. (b) shows the feedforward CNN augmented with self-attention. (c) shows the receptive field CNN. (d) shows the receptive field CNN augmented with self-attention.
 
 ## 3 Approach
@@ -63,6 +65,8 @@ See Figure 2(d) for the architecture. We add self-attention to rf-CNN prior to t
 
 ### 3.3 Incremental learning: factorizing the learning process
 
+![Figure](https://arxiv.org/html/2406.07843v3/z_incmodeltall.svg)
+
 **Figure 3:** Incremental learning models. (a) shows the baseline receptive field CNN, equivalent to Figure 2(c). (b) shows (a) augmented with SA and learned incrementally; the $\alpha$CPBs are taken from (a) and the remaining layers are learned. The ∗ denotes slight modification from rf+sa-CNN, Figure 2(d), namely $\gamma$ is changed to True. (c), (d) show the result of replacing the CTL in (b) with a FCL, and learned incrementally; (c) freezes only the center hypercolumn in the FCL (FC1) whereas (d) allows the FCL to learn freely (FC2). (c) and (d) have all other layers taken from (b). The ∗ denotes slight modification from ff+sa-CNN, Figure 2(b), namely $k$ in $\beta$CPB is changed to $k=1$. (Simul.) models are equivalent in architecture, except all blocks are learned.
 
 Discussed in Section 4.2, comparing the four models above reveals that contextual modulation introduced in rf+sa-CNN via SA did not produce better performance relative to rf+CNN, despite ff+sa-CNN having clear performance improvements over ff-CNN. This is not due to the difference in channel mixing (the $\gamma$ parameter in SA). We hypothesize that bottle-necking all the gradient signals solely through the center hypercolumn during backpropagation makes it difficult for the network to properly learn the $\alpha$CPB layers and the SA layer simultaneously. Thus, we investigate an incremental learning paradigm where we allow the receptive fields of the $\alpha$CPBs to be learned before incorporating any context mechanisms. We then incrementally add and learn a self-attention layer followed by a fully connected readout layer.
@@ -78,6 +82,12 @@ The primary objective of this project is to demonstrate that self-attention can 
 ### 3.5 Model evaluation metrics
 
 To quantify performance, models were evaluated on two criteria, Pearson correlation and peak tuning index. Pearson correlation represents the overall tuning similarity between a model’s predicted responses and the real neuron’s recorded responses. The peak tuning index is used to quantify how well a model can predict and match in magnitude the strongest responses recorded by the real neuron. This lets us evaluate how well a model can discriminate between, as well as model the response magnitude of, images that are strongly excitatory and images that incite a weak response.
+
+![Figure](https://arxiv.org/html/2406.07843v3/z_tc1.svg)
+
+![Figure](https://arxiv.org/html/2406.07843v3/z_tc2.svg)
+
+![Figure](https://arxiv.org/html/2406.07843v3/z_tc3.svg)
 
 **Figure 4:** Neuronal tuning curves of ff-CNN, ff+sa-cnn, and rf-CNN. Pearson correlation does not reflect peak tuning. Despite rf-CNN having the better correlation, it is clear that ff+sa-CNN is able to capture the peak significantly better, at the cost of a noisier overall tuning. Example shown is M1S1 neuron 238. See Appendix A.8 for population averages.
 
@@ -137,6 +147,14 @@ To test this hypothesis, we explored whether an incremental learning approach, w
 | ff+sa-CNN∗(Incr.FC1) | $\mathbf{0.430}$ | $+3.0\%$ | $\mathbf{0.494}$ | $-0.1\%$ |
 | ff+sa-CNN∗(Incr.FC2) | $0.414$ | $-1.3\%$ | $0.488$ | $-1.1\%$ |
 
+![Figure](https://arxiv.org/html/2406.07843v3/z_incptjm1s1.svg)
+
+![Figure](https://arxiv.org/html/2406.07843v3/z_incptsm1s1.svg)
+
+![Figure](https://arxiv.org/html/2406.07843v3/z_incptjm2s1.svg)
+
+![Figure](https://arxiv.org/html/2406.07843v3/z_incptsm2s1.svg)
+
 **Figure 5:** Average peak tuning indices for incrementally and simultaneously trained models. Top row: bar charts for M1S1. Bot row: bar charts for M2S1. Left col: average PTJ values. Right col: average PTs values. Error bars are SEM.
 
 Incremental learning offers a valuable approach for accurately assessing the potential of each spatial integration mechanism in modeling contextual modulation and evaluating their interdependence in generating an effective model. Table 2 highlights several incremental models we tested and their relative improvements. Learning the receptive field first, followed by learning self-attention in rf+SA-CNN∗(Incr.), outperforms learning both simultaneously in rf+SA-CNN∗(Simul.) (see second and third rows of Table 2, and middle pairs in Figure 5). This supports our hypothesis that jointly learning the $\alpha$CPB receptive fields and self-attention may overwhelm the system when gradients are constrained to propagate through the center hypercolumn alone. Incremental learning can improve rf+sa-CNN∗ to match the peak prediction performance of rf-CNN, but not beyond. This suggests that, when used with a CTL readout, self-attention alone is insufficient to fully capture peak tuning.
@@ -148,6 +166,12 @@ A reoccurring observation is that focusing on receptive field information tends 
 The ff+sa-CNN∗ models saw an improvement in PTJ and PTS over the rf+sa-CNN∗ models. This suggests that either the fully connected layer (FCL) plays a critical role in predicting peak responses, or that constraining the readout to the center hypercolumn (CTL) in rf+sa-CNN∗ limits error propagation to the self-attention block during training. As a result, self-attention may be inadequately learned in these cases, impairing the model’s ability to effectively implement contextual modulation.
 
 ### 4.3 Incremental learning emphasizes the contribution of the classical receptive field
+
+![Figure](https://arxiv.org/html/2406.07843v3/z_fdsimul.svg)
+
+![Figure](https://arxiv.org/html/2406.07843v3/z_fdfc1.svg)
+
+![Figure](https://arxiv.org/html/2406.07843v3/z_fdfc2.svg)
 
 **Figure 6:** Average FCL decomposition of ff+sa-CNN∗ when trained differently. The center contribution (green) and the total surround contribution (pink) sum to the prediction tuning curve (orange). Plots are rank ordered with respect to predicted responses. Averages are calculated by plotting rank ordered decomposed tuning curve for each neuron, then averaging across each image. Individual contributions from hypercolumns can be found in Appendix A.5.
 
@@ -289,6 +313,8 @@ Comparing the attention highlighting between self-attention models from the incr
 We trained baseline feedforward CNN models and their counterparts with self-attention at various training dataset sizes. We conclude that percentage improvements over ff-CNN are furthered at lower data constraints (as shown in Table 3), alluding to the potential efficiency of SA in accumulating surround information compared to other context mechanisms. We note that rf-CNN is the most data efficient when evaluated solely on Pearson correlation. However, it is important to see from Table 3 that at $25\%$ and $50\%$data, rf-CNN and rf+sa-CNN completely fail in the peak tuning index, indicating that the models were entirely unable to model the response magnitude of the highest excitatory images. This lends to our claim that although rf-CNN does well in correlation, contextual information (as is present in ff-CNN and ff+sa-CNN) is necessary to capture peak responses.
 
 ### A.8 Population tuning curves
+
+![Figure](https://arxiv.org/html/2406.07843v3/z_tcavg.svg)
 
 **Figure 13:** Population average tuning curves for M1S1.
 

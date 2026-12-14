@@ -1,4 +1,4 @@
-"""Render images as Markdown image links with safe, resolved URLs."""
+"""Render images and image objects as Markdown image links with safe, resolved URLs."""
 
 from urllib.parse import urljoin, urlsplit
 
@@ -52,3 +52,12 @@ def _render_image_url(
 
 def _render_image(tag: Tag, *, base_url: str | None = None) -> str:
     return _render_image_url(tag.get("src"), raw_alt=tag.get("alt"), base_url=base_url)
+
+
+def _render_image_object(tag: Tag, *, base_url: str | None = None) -> str:
+    raw_type = tag.get("type")
+    media_type = raw_type.split(";", 1)[0].strip().lower() if isinstance(raw_type, str) else ""
+    if not media_type.startswith("image/"):
+        return ""
+    raw_alt = tag.get("aria-label") or tag.get("title")
+    return _render_image_url(tag.get("data"), raw_alt=raw_alt, base_url=base_url)
