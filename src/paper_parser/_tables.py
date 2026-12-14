@@ -14,6 +14,8 @@ _MAX_TABLE_SPAN = 100
 
 # LaTeXML marks a horizontal rule above a cell (\midrule, \hline, \toprule) with these classes.
 _RULE_ABOVE_CLASSES = frozenset({"ltx_border_t", "ltx_border_tt"})
+# A table cell holding one number ("52.3", "-0.5", "12%"), emphasis markers aside.
+_NUMERIC_CELL_RE = re.compile(r"^[-+±−]?\d[\d.,]*%?$")
 # The two halves of a number a table splits on its decimal point to align it: "12" | ".5".
 _INTEGER_PART_RE = re.compile(r"^[-+±−]?\d+$")
 _FRACTION_PART_RE = re.compile(r"^[.,]\d")
@@ -201,6 +203,29 @@ def _is_below_full_rule(row: list[_TableSlot | None], row_idx: int, max_cols: in
     )
 
 
+def _holds_numbers(row: list[_TableSlot | None], row_idx: int) -> bool:
+    """True when a cell starting in this row holds one number: a body row, not labels."""
+    return any(
+        slot is not None
+        and slot.origin_row == row_idx
+        and bool(_NUMERIC_CELL_RE.match(slot.text.replace("*", "").strip()))
+        for slot in row
+    )
+
+
+def _label_row_count(grid: list[list[_TableSlot | None]], max_cols: int) -> int:
+    """How many leading rows read as labels: the first, then each next row while the row above
+    groups columns and the row holds no numbers."""
+    count = 1
+    while count < len(grid) - 1:
+        if not _groups_columns(grid[count - 1], count - 1, max_cols):
+            break
+        if _holds_numbers(grid[count], count):
+            break
+        count += 1
+    return count
+
+
 def _header_row_count(grid: list[list[_TableSlot | None]], max_cols: int) -> int:
     """How many leading rows form the header: the first, then each next row while the row above
     groups columns under one label (a colspan narrower than the table) and no rule across the
@@ -210,7 +235,14 @@ def _header_row_count(grid: list[list[_TableSlot | None]], max_cols: int) -> int
     table, having a single header row, can only show merged. The rules come from LaTeXML's
     `ltx_border_t` classes (arXiv 2308.12950v3, #A7.T17.3: two rows of numeric sub-labels above
     the rule).
+
+    A table ruled across above every one of its leading label rows, from the top, has no rule
+    that marks the header's end (arXiv 2602.00735v1, #Ch0.T3.5.1). There the label rows are the
+    header.
     """
+    labels = _label_row_count(grid, max_cols)
+    if labels > 1 and all(_is_below_full_rule(grid[idx], idx, max_cols) for idx in range(labels)):
+        return labels
     count = 1
     while count < len(grid) - 1:
         if not _groups_columns(grid[count - 1], count - 1, max_cols):

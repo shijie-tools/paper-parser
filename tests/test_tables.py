@@ -135,6 +135,53 @@ def test_convert_joins_numeric_sub_header_rows_above_the_header_rule() -> None:
     )
 
 
+def test_convert_joins_label_rows_to_the_header_when_every_header_row_is_ruled() -> None:
+    # The structure of arXiv 2602.00735v1 (#Ch0.T3.5.1), with invented text: a rule across the
+    # table above every row down to the first body row, so the rules cannot mark the header's end.
+    html = """
+    <html><body><article class="ltx_document">
+<table class="ltx_tabular ltx_centering ltx_align_middle" id="T3">
+<tr class="ltx_tr">
+<th class="ltx_td ltx_th ltx_th_column ltx_border_r ltx_border_tt" colspan="2"></th>
+<th class="ltx_td ltx_th ltx_th_column ltx_border_tt" colspan="4">Mixed seeds</th></tr>
+<tr class="ltx_tr">
+<th class="ltx_td ltx_th ltx_th_column ltx_border_tt">Plot</th>
+<th class="ltx_td ltx_th ltx_th_column ltx_border_r ltx_border_tt">Soil</th>
+<th class="ltx_td ltx_th ltx_th_column ltx_border_r ltx_border_tt" colspan="2">Spring</th>
+<th class="ltx_td ltx_th ltx_th_column ltx_border_tt" colspan="2">Autumn</th></tr>
+<tr class="ltx_tr">
+<th class="ltx_td ltx_th ltx_th_column ltx_border_t"></th>
+<th class="ltx_td ltx_th ltx_th_column ltx_border_r ltx_border_t"></th>
+<th class="ltx_td ltx_th ltx_th_column ltx_border_t">rows</th>
+<th class="ltx_td ltx_th ltx_th_column ltx_border_r ltx_border_t">yield</th>
+<th class="ltx_td ltx_th ltx_th_column ltx_border_t">rows</th>
+<th class="ltx_td ltx_th ltx_th_column ltx_border_t">yield</th></tr>
+<tr class="ltx_tr">
+<td class="ltx_td ltx_border_t">North</td>
+<td class="ltx_td ltx_border_r ltx_border_t">clay</td>
+<td class="ltx_td ltx_border_t">12</td>
+<td class="ltx_td ltx_border_r ltx_border_t">3.4</td>
+<td class="ltx_td ltx_border_t">10</td>
+<td class="ltx_td ltx_border_t">2.9</td></tr>
+<tr class="ltx_tr">
+<td class="ltx_td">South</td>
+<td class="ltx_td ltx_border_r">sand</td>
+<td class="ltx_td">14</td>
+<td class="ltx_td ltx_border_r">3.1</td>
+<td class="ltx_td">11</td>
+<td class="ltx_td">2.5</td></tr>
+</table>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "| Plot | Soil | Mixed seeds Spring rows | Mixed seeds Spring yield "
+        "| Mixed seeds Autumn rows | Mixed seeds Autumn yield |\n"
+        "| --- | --- | --- | --- | --- | --- |\n"
+        "| North | clay | 12 | 3.4 | 10 | 2.9 |\n"
+        "| South | sand | 14 | 3.1 | 11 | 2.5 |"
+    )
+
+
 def test_convert_keeps_a_full_width_first_row_as_the_only_header_row() -> None:
     # Trimmed from arXiv 2308.12950v3 (#A11.T26.3), a model card: each section opens with a label
     # spanning every column, which titles the rows below it rather than grouping columns.
