@@ -51,12 +51,26 @@ def _render_list(tag: Tag, *, ordered: bool, base_url: str | None = None) -> str
     return "\n".join(items)
 
 
+def _is_citation_only(node: Tag) -> bool:
+    """True for a paragraph of nothing but citations: how LaTeXML renders a \\nocite list (works
+    put in the bibliography without being cited), a run of bare reference numbers like "2417"."""
+    has_citation = False
+    for child in node.children:
+        if isinstance(child, Tag) and (child.name or "").lower() == "cite":
+            has_citation = True
+        elif not isinstance(child, NavigableString) or child.strip():
+            return False
+    return has_citation
+
+
 def _render_paragraph(
     node: Tag,
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
 ) -> str:
+    if _is_citation_only(node):
+        return ""
     rendered = _render_inline(node, base_url=base_url, figure_collector=figure_collector)
     if "$$" not in rendered:
         return normalize_inline_ws(rendered)

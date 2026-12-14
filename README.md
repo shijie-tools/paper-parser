@@ -143,7 +143,7 @@ LaTeXML draws TikZ and pgfplots figures as inline `<svg class="ltx_picture">`.
 - The bibliography (`ltx_bibliography`) becomes `## References`, whatever its heading says, then one line per entry: `- [16] Jacob Devlin, ... In NAACL, 2019.` or `- Ahmad et al. (2021) Wasi Uddin Ahmad, ...`. Font spans in entries stay plain; `<em>` becomes `*...*`.
 - It stays at its place in the document, so appendices after it follow it.
 - A bibliography without LaTeXML entries (`ltx_bibitem`) is left out.
-- Citations in the text keep their printed form: `[34]`, `(Vaswani et al., 2017)`.
+- Citations in the text keep their printed form: `[34]`, `(Vaswani et al., 2017)`. A paragraph of nothing but citations (a `\nocite` list) is left out.
 
 ### Left out
 

@@ -3,6 +3,24 @@ from support import read_fixture
 from paper_parser import convert
 
 
+def test_convert_drops_paragraphs_of_only_citations() -> None:
+    # LaTeXML renders a \\nocite list as a paragraph of bare reference numbers; a paragraph with
+    # citations among its words stays.
+    html = """
+    <html><body><article class="ltx_document">
+      <div class="ltx_para"><p class="ltx_p">Leaves stay attached to their stems.</p></div>
+      <div class="ltx_para"><p class="ltx_p"><cite class="ltx_cite"><a class="ltx_ref">9</a
+        ></cite><cite class="ltx_cite"><a class="ltx_ref">31</a></cite>
+        <cite class="ltx_cite"><a class="ltx_ref">5</a></cite></p></div>
+      <div class="ltx_para"><p class="ltx_p">As shown in <cite class="ltx_cite"><a
+        class="ltx_ref">Moreau et al., 2015</a></cite>.</p></div>
+    </article></body></html>
+    """
+    md = convert(html).markdown
+
+    assert md == "Leaves stay attached to their stems.\n\nAs shown in Moreau et al., 2015."
+
+
 def test_convert_renders_numeric_bibliography_as_references_list() -> None:
     md = convert(read_fixture("arxiv_latexml_bibliography.html")).markdown
 

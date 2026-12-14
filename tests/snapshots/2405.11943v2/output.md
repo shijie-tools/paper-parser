@@ -1204,5 +1204,3 @@ Sorbonne Université and Université Paris Cité, CNRS, IMJ-PRG, F-75005 Paris, 
 Department of Pure Mathematics *&* Mathematical Statistics, University of Cambridge, Cambridge, UK
 
 *e-mail address:* aa2099@cam.ac.uk
-
-*
