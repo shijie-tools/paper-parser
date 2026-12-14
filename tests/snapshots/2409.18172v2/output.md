@@ -81,7 +81,7 @@ and, to simplify notation, it will be dropped from the lowest-weight states, $\k
 
 ### II.1 Singular Vectors
 
-Verma modules are irreducible representations of the Virasoro algebra when they do not contain singular (a.k.a. null) vectors. Singular vectors occur for specific lowest-weight conformal dimensions dictated by
+Verma modules are irreducible representations of the Virasoro algebra when they do not contain singular (*a.k.a.* null) vectors. Singular vectors occur for specific lowest-weight conformal dimensions dictated by
 
 $$
 h_{\expectationvalue{r,s}}=\frac{t(r+1)-(s+1)}{2}\frac{(r-1)-t^{-1}(s-1)}{2}, \tag{8}
@@ -415,7 +415,7 @@ which generates $L_{0}$, followed by a second formal expansion of $M_{0}$ around
 
 ### V.2 Local
 
-Since the Killing procedure failed, there is a priori no obvious natural choice for the independent Casimir for the Virasoro algebra. To make progress, it is enlightening to first introduce the Fock space representation of the local algebra (1). It is constructed from the infinite Heisenberg algebra $\{a_{n}|n\in\mathbb{Z}\}$ with commutation relations
+Since the Killing procedure failed, there is *a priori* no obvious natural choice for the independent Casimir for the Virasoro algebra. To make progress, it is enlightening to first introduce the Fock space representation of the local algebra (1). It is constructed from the infinite Heisenberg algebra $\{a_{n}|n\in\mathbb{Z}\}$ with commutation relations
 
 $$
 [a_{n},a_{m}]=n\delta_{n+m,0}, \tag{39}

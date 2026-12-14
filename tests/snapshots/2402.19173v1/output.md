@@ -6,9 +6,9 @@ The BigCode project, (1 https://www.bigcode-project.org) an open-scientific coll
 
 We find that our small model, StarCoder2-3B, outperforms other Code LLMs of similar size on most benchmarks, and also outperforms StarCoderBase-15B. Our large model, StarCoder2-15B, significantly outperforms other models of comparable size. In addition, it matches or outperforms CodeLlama-34B, a model more than twice its size. Although DeepSeekCoder-33B is the best-performing model at code completion for high-resource languages, we find that StarCoder2-15B outperforms it on math and code reasoning benchmarks, as well as several low-resource languages. We make the model weights available under an OpenRAIL license and ensure full transparency regarding the training data by releasing the SoftWare Heritage persistent IDentifiers (SWHIDs) of the source code data.
 
-Anton Lozhkov1 Raymond Li2 Loubna Ben Allal1 Federico Cassano4 Joel Lamy-Poirier2 Nouamane Tazi1 Ao Tang3 Dmytro Pykhtar3 Jiawei Liu7 Yuxiang Wei7 Tianyang Liu25 Max Tian2 Denis Kocetkov2 Arthur Zucker1 Younes Belkada1 Zijian Wang5 Qian Liu12 Dmitry Abulkhanov5 Indraneil Paul32 Zhuang Li14 Wen-Ding Li26 Megan Risdal24 Jia Li5 Jian Zhu16 Terry Yue Zhuo14,15 Evgenii Zheltonozhskii13 Nii Osae Osae Dade28 Wenhao Yu20 Lucas Krauß5 Naman Jain27 Yixuan Su30 Xuanli He23 Manan Dey31 Edoardo Abati5 Yekun Chai33 Niklas Muennighoff29 Xiangru Tang${}^{3}4$ Muhtasham Oblokulov18 Christopher Akiki9,10 Marc Marone8 Chenghao Mou5 Mayank Mishra19 Alex Gu17 Binyuan Hui5 Tri Dao21 Armel Zebaze1 Olivier Dehaene1 Nicolas Patry1 Canwen Xu25 Julian McAuley25 Han Hu14 Torsten Scholak2 Sebastien Paquet2 Jennifer Robinson6 Carolyn Jane Anderson22 Nicolas Chapados2 Mostofa Patwary3 Nima Tajbakhsh3 Yacine Jernite1 Carlos Muñoz Ferrandis1 Lingming Zhang7 Sean Hughes6 Thomas Wolf1 Arjun Guha4,11 Leandro von Werra1,⋆ Harm de Vries2,⋆
+**Anton Lozhkov1** **Raymond Li2** **Loubna Ben Allal1** **Federico Cassano4** **Joel Lamy-Poirier2** **Nouamane Tazi1** **Ao Tang3** **Dmytro Pykhtar3** **Jiawei Liu7** **Yuxiang Wei7** **Tianyang Liu*25*** **Max Tian2** **Denis Kocetkov2** **Arthur Zucker1** **Younes Belkada1** **Zijian Wang5** **Qian Liu*12*** **Dmitry Abulkhanov5** **Indraneil Paul*32*** **Zhuang Li*14*** **Wen-Ding Li*26*** **Megan Risdal*24*** **Jia Li5** **Jian Zhu*16*** **Terry Yue Zhuo*14,15*** **Evgenii Zheltonozhskii*13*** **Nii Osae Osae Dade*28*** **Wenhao Yu*20*** **Lucas Krauß5** **Naman Jain*27*** **Yixuan Su*30*** **Xuanli He*23*** **Manan Dey*31*** **Edoardo Abati5** **Yekun Chai*33*** **Niklas Muennighoff*29*** **Xiangru Tang${}^{3}4$** **Muhtasham Oblokulov*18*** **Christopher Akiki*9,10*** **Marc Marone8** **Chenghao Mou5** **Mayank Mishra*19*** **Alex Gu*17*** **Binyuan Hui*5*** **Tri Dao*21*** **Armel Zebaze1** **Olivier Dehaene1** **Nicolas Patry1** **Canwen Xu*25*** **Julian McAuley*25*** **Han Hu*14*** **Torsten Scholak2** **Sebastien Paquet2** **Jennifer Robinson6** **Carolyn Jane Anderson*22*** **Nicolas Chapados2** **Mostofa Patwary3** **Nima Tajbakhsh3** **Yacine Jernite1** **Carlos Muñoz Ferrandis1** **Lingming Zhang7** **Sean Hughes6** **Thomas Wolf1** **Arjun Guha*4,11*** **Leandro von Werra*1,⋆*** **Harm de Vries*2,⋆***
 
-1Hugging Face 2ServiceNow Research 3Nvidia 4Northeastern University 5Independent 6ServiceNow 7University of Illinois Urbana-Champaign 8Johns Hopkins University 9Leipzig University 10ScaDS.AI 11Roblox 12Sea AI Lab 13Technion – Israel Institute of Technology 14Monash University 15CSIRO’s Data61 16University of British Columbia 17MIT 18Technical University of Munich 19IBM Research 20University of Notre Dame 21Princeton University 22Wellesley College 23University College London 24Kaggle 25UC San Diego 26Cornell University 27UC Berkeley 28Mazzuma 29Contextual AI 30Cohere 31Salesforce 32Technical University of Darmstadt 33Baidu 34Yale University
+*1*Hugging Face *2*ServiceNow Research *3*Nvidia *4*Northeastern University *5*Independent *6*ServiceNow *7*University of Illinois Urbana-Champaign *8*Johns Hopkins University *9*Leipzig University *10*ScaDS.AI *11*Roblox *12*Sea AI Lab *13*Technion – Israel Institute of Technology *14*Monash University *15*CSIRO’s Data61 *16*University of British Columbia *17*MIT *18*Technical University of Munich *19*IBM Research *20*University of Notre Dame *21*Princeton University *22*Wellesley College *23*University College London *24*Kaggle *25*UC San Diego *26*Cornell University *27*UC Berkeley *28*Mazzuma *29*Contextual AI *30*Cohere *31*Salesforce *32*Technical University of Darmstadt *33*Baidu *34*Yale University
 
 Corresponding authors ($\star$) can be contacted at contact@bigcode-project.org
 
@@ -66,7 +66,7 @@ While the Stack v1 (Kocetkov et al., 2023) detects programming languages by thei
 
 **Table 1:** A comparison of The Stack v1 and v2 on 32 popular programming languages. We show the size and number of files for different data splits: The Stack v1 deduped, The Stack v2 deduped, and the training data used for StarCoder2-15B.
 
-|  | The-stack-v1-dedup |  | The-stack-v2-dedup |  | The-stack-v2-swh-full |  |
+|  | **The-stack-v1-dedup** |  | **The-stack-v2-dedup** |  | **The-stack-v2-swh-full** |  |
 | --- | --- | --- | --- | --- | --- | --- |
 | Language | Size (GB) | Files (M) | Size (GB) | Files (M) | Size (GB) | Files (M) |
 | Assembly | 1.58 | 0.25 | 13.02 | 0.77 | 7.74 | 0.70 |
@@ -114,7 +114,7 @@ We apply a set of basic filters to the dataset to remove autogenerated files, da
 - *Long line filters*: we first remove all files with more than 100k lines as those files are likely to be data or generated code. We also remove files with an average line length of more than 100 characters or a maximum line length of more than 1000 characters for all languages, excluding HTML, JSON, Markdown, Roff, Roff Manpage, SMT, TeX, Text, and XML. For the mentioned languages, we remove files where the longest line exceeds 100k characters.
 - *Autogenerated filter*: we remove files classified as auto-generated by the `is_generated` function of `go-enry` (go-enry, 2024). Additionally, we exclude files containing one of {“auto-generated”, “autogenerated”, “automatically generated”, “generated automatically”, “this file is generated”} in the first 5 lines of the file.
 - *Alpha filter*: we remove files with less than 25% of alphabetic characters for all languages except Motorola 68K Assembly and WebAssembly, where we only remove files with less than 25% of alpha-numeric characters due to the syntax of those languages.
-- *Encoded data filter*: we detect files with inline encoded data using the following regular expressions: – Base64 strings: `[a-zA-Z0-9+/\n=]{64,}` – Hexadecimal sequences: `(?:\b(?:0x|\\x)?[0-9a-fA-F]{2}(?:,|\b\s*)){8,}` – Unicode strings: `(?:\\u[0-9a-fA-F]{4}){8,}` We remove the file if any of the substrings matching these expressions is longer than 1024 characters or if the fraction of matched characters is more than 50% of the file.
+- *Encoded data filter*: we detect files with inline encoded data using the following regular expressions: **–** Base64 strings: `[a-zA-Z0-9+/\n=]{64,}` **–** Hexadecimal sequences: `(?:\b(?:0x|\\x)?[0-9a-fA-F]{2}(?:,|\b\s*)){8,}` **–** Unicode strings: `(?:\\u[0-9a-fA-F]{4}){8,}` We remove the file if any of the substrings matching these expressions is longer than 1024 characters or if the fraction of matched characters is more than 50% of the file.
 
 ##### Language-specific filters
 
@@ -274,7 +274,7 @@ For documents related to the R language, we extracted text from all PDF files ho
 
 ##### Documentation from websites
 
-We collect code documentation from a carefully curated list of websites as detailed in Table 2. We start by systematically exploring the website from its initial URL listed in Table 2, using a queue to store URLs within the same domain. This queue expands dynamically as we discover new links during the crawl. Given that most documents comprise HTML pages, we focus our processing pipeline on (1) content extraction and (2) content concatenation. To extract the content, we utilize the `trafilatura` library (8 https://github.com/adbar/trafilatura) to convert each HTML page into XML format, simultaneously eliminating redundant navigation and index bars, elements that often recur in documentation. Next, we converted the XML format to markdown using our XML-to-Markdown conversion script. In the second stage, to compile these documents into a single text, we first do a near-deduplication of the content extracted from different HTML pages. This step was essential since we have observed that certain document pages only comprise website layouts (e.g., navigation bars) instead of fruitful information for documents, resulting in a substantial amount of duplicated content. To accomplish this, we treat each HTML page from a single website as a cluster and apply the minhash locality-sensitive hashing technique to identify and eliminate similar pages, using a threshold of $0.7$. Finally, we assemble the gathered content from different pages of the same website in the order of web page crawling, ensuring a cohesive narrative. This parallels the “breadth-first search” approach, where all nodes at the current depth are explored before proceeding to the next depth level. Also, we collected code-relevant data from existing web crawls such as RefinedWeb (Penedo et al., 2023), OSCAR (Ortiz Suárez et al., 2019), and esCorpius (Gutiérrez-Fandiño et al., 2022). We use regular expressions to identify programming language-specific constructs within the documents and to detect the “docs.” substring in the page URLs. The resulting dataset primarily comprises content sourced from programming blogs, coding tutorials, and platforms like Read the Docs, with the exclusion of the documents gathered above.
+We collect code documentation from a carefully curated list of websites as detailed in Table 2. We start by systematically exploring the website from its initial URL listed in Table 2, using a queue to store URLs within the same domain. This queue expands dynamically as we discover new links during the crawl. Given that most documents comprise HTML pages, we focus our processing pipeline on (1) content extraction and (2) content concatenation. To extract the content, we utilize the `trafilatura` library (8 https://github.com/adbar/trafilatura) to convert each HTML page into XML format, simultaneously eliminating redundant navigation and index bars, elements that often recur in documentation. Next, we converted the XML format to markdown using our XML-to-Markdown conversion script. In the second stage, to compile these documents into a single text, we first do a near-deduplication of the content extracted from different HTML pages. This step was essential since we have observed that certain document pages only comprise website layouts (e.g., navigation bars) instead of fruitful information for documents, resulting in a substantial amount of duplicated content. To accomplish this, we treat each HTML page from a single website as a cluster and apply the minhash locality-sensitive hashing technique to identify and eliminate similar pages, using a threshold of $0.7$. Finally, we assemble the gathered content from different pages of the same website in the order of web page crawling, ensuring a cohesive narrative. This parallels the “breadth-first search” approach, where all nodes at the current depth are explored before proceeding to the next depth level. Also, we collected code-relevant data from existing web crawls such as **RefinedWeb** (Penedo et al., 2023), **OSCAR** (Ortiz Suárez et al., 2019), and **esCorpius** (Gutiérrez-Fandiño et al., 2022). We use regular expressions to identify programming language-specific constructs within the documents and to detect the “docs.” substring in the page URLs. The resulting dataset primarily comprises content sourced from programming blogs, coding tutorials, and platforms like Read the Docs, with the exclusion of the documents gathered above.
 
 ##### Free textbooks
 
@@ -290,7 +290,7 @@ Finally, we have employed a dual approach to identify the main programming langu
 
 **Table 2:** The websites scraped for the code documentation dataset.
 
-| Website Name | URL |
+| **Website Name** | **URL** |
 | --- | --- |
 | DevDocs API Documentation | https://devdocs.io |
 | MDN Web Docs | https://developer.mozilla.org |
@@ -332,14 +332,14 @@ Existing attempts to extract IR from free-form source code either suffer from lo
 
 We include several small high-quality datasets for math and coding:
 
-- APPS (train) (Hendrycks et al., 2021) is a popular text2code benchmark in Python with a train set of 5,000 examples. We include one solution per programming problem.
-- Code Contest (Li et al., 2022) is similar to APPS but includes solutions in several programming languages, namely Python 2/3, C++, and Java. We include one solution per problem and language and arrive at a dataset of 13k+ examples.
-- GSM8K (train) (Cobbe et al., 2021) is the train split of GSM8K, a popular evaluation benchmark for testing the math reasoning capabilities of LLMs. The dataset consists of 7k+ examples.
-- GSM8K (SciRel) (Yuan et al., 2023) is an augmented version of GSM8K that includes alternative reasoning paths for the questions in GSM8K. The extended version contains 110k examples.
-- Deepmind Mathematics (Saxton et al., 2019) is a synthetic dataset of math questions and answers across various domains (algebra, arithmetic, calculus, comparison, measurement, numbers, polynomials, probability) and varying difficulty (easy-medium-hard). The dataset consists of 110M+ (short) examples.
-- Rosetta Code (Rosetta Code, 2023; Nanz & Furia, 2015) is a dataset with over 1100 everyday programming tasks with solutions in as many different programming languages as possible.
-- MultiPL-T (Cassano et al., 2023a) is high-quality data in Lua, Racket, and OCaml based on automatically translating extracted Python functions and validating them with unit tests. The total dataset comprises over 200k examples.
-- Proofsteps is part of the AlgebraicStack (Azerbayev et al., 2024), a dataset used to train the Lemma family of models. We also include *proofsteps-lean*, which was extracted from mathlib 4 (mathlib Community, 2020), and *proofsteps-isabelle*, which was built on top of the PISA dataset (Jiang et al., 2021). Proofsteps-lean contains over 3k examples, while proofsteps-isabelle contains over 250k examples.
+- **APPS (train)** (Hendrycks et al., 2021) is a popular text2code benchmark in Python with a train set of 5,000 examples. We include one solution per programming problem.
+- **Code Contest** (Li et al., 2022) is similar to APPS but includes solutions in several programming languages, namely Python 2/3, C++, and Java. We include one solution per problem and language and arrive at a dataset of 13k+ examples.
+- **GSM8K (train)** (Cobbe et al., 2021) is the train split of GSM8K, a popular evaluation benchmark for testing the math reasoning capabilities of LLMs. The dataset consists of 7k+ examples.
+- **GSM8K (SciRel)** (Yuan et al., 2023) is an augmented version of GSM8K that includes alternative reasoning paths for the questions in GSM8K. The extended version contains 110k examples.
+- **Deepmind Mathematics** (Saxton et al., 2019) is a synthetic dataset of math questions and answers across various domains (algebra, arithmetic, calculus, comparison, measurement, numbers, polynomials, probability) and varying difficulty (easy-medium-hard). The dataset consists of 110M+ (short) examples.
+- **Rosetta Code** (Rosetta Code, 2023; Nanz & Furia, 2015) is a dataset with over 1100 everyday programming tasks with solutions in as many different programming languages as possible.
+- **MultiPL-T** (Cassano et al., 2023a) is high-quality data in Lua, Racket, and OCaml based on automatically translating extracted Python functions and validating them with unit tests. The total dataset comprises over 200k examples.
+- **Proofsteps** is part of the AlgebraicStack (Azerbayev et al., 2024), a dataset used to train the Lemma family of models. We also include *proofsteps-lean*, which was extracted from mathlib 4 (mathlib Community, 2020), and *proofsteps-isabelle*, which was built on top of the PISA dataset (Jiang et al., 2021). Proofsteps-lean contains over 3k examples, while proofsteps-isabelle contains over 250k examples.
 
 ### 2.8 Other Natural Language Datasets
 
@@ -379,7 +379,7 @@ We use StarPII to redact names, emails, keys, passwords, IP addresses, and usern
 
 **Table 3:** Overview of the data processing steps applied to each data source.
 
-| Dataset | Dedup | Malicious Code | Decontaminate | Opt-out | PII |
+| **Dataset** | **Dedup** | **Malicious Code** | **Decontaminate** | **Opt-out** | **PII** |
 | --- | --- | --- | --- | --- | --- |
 | Source Code | Yes | Yes | Yes | Yes | StarPII |
 | Pull Requests | Yes | Yes | Yes | Yes | StarPII + Usernames |
@@ -412,7 +412,7 @@ We announced the upcoming training run of StarCoder2 on X (22 https://x.com/BigC
 
 **Table 4:** Overview of the data composition of StarCoder2 models. We refer to the training set of the 3B model as the-stack-v2-train-3B.
 
-|  | Dataset | Tokens (B) | 3B | 7B | 15B |
+|  | **Dataset** | **Tokens (B)** | **3B** | **7B** | **15B** |
 | --- | --- | --- | --- | --- | --- |
 |  | `the-stack-v2-train-smol` | 525.5 | ✓ | ✓ | ✗ |
 |  | `the-stack-v2-train-full` | 775.48 | ✗ | ✗ | ✓ |
@@ -446,8 +446,8 @@ After subsampling some programming languages, we compile the source code from So
 
 For the small variant, we select 17 widely used programming languages and include a curated set of documentation and configuration languages.
 
-- Specifically, we include the following programming languages: – C – C# – C++ – Go – Java – JavaScript – Kotlin – Lua – PHP – Python – R – Ruby – Rust – SQL – Shell – Swift – TypeScript
-- And incorporate the following languages associated with code documentation: – AsciiDoc – HTML – Markdown – RDoc – RMarkdown – Text – reStructuredText
+- Specifically, we include the following programming languages: **–** C **–** C# **–** C++ **–** Go **–** Java **–** JavaScript **–** Kotlin **–** Lua **–** PHP **–** Python **–** R **–** Ruby **–** Rust **–** SQL **–** Shell **–** Swift **–** TypeScript
+- And incorporate the following languages associated with code documentation: **–** AsciiDoc **–** HTML **–** Markdown **–** RDoc **–** RMarkdown **–** Text **–** reStructuredText
 - We also include several configuration languages and files, which we list in Appendix C.1.
 - Despite limiting the languages to this subset, we obtain a dataset of 525B+ unique tokens.
 
@@ -535,7 +535,7 @@ Structured Kaggle notebooks are similar to structured Jupyter notebooks, except 
 
 **Table 5:** Overview of the sentinel tokens.
 
-| Token | Description |
+| **Token** | **Description** |
 | --- | --- |
 | `<\|endoftext\|>` | end of text/sequence |
 | `<fim_prefix>` | FIM prefix |
@@ -588,7 +588,7 @@ code<code_to_intermediate>intermediate_representationintermediate_representation
 
 **Table 6:** Model architecture details of the StarCoder2 models.
 
-| Parameter | StarCoder2-3B | StarCoder2-7B | StarCoder2-15B |
+| **Parameter** | **StarCoder2-3B** | **StarCoder2-7B** | **StarCoder2-15B** |
 | --- | --- | --- | --- |
 | `hidden_dim` | 3072 | 4608 | 6144 |
 | `n_heads` | 24 | 36 | 48 |
@@ -619,7 +619,7 @@ The models were trained with a sequence length of 4,096 using Adam (Kingma & Ba,
 
 **Table 7:** Training details of StarCoder2 base models.
 
-| Model | learning rate | RoPE $\theta$ | batch size | $n$ iterations | $n$ tokens | $n$ epochs |
+| **Model** | **learning rate** | **RoPE $\theta$** | **batch size** | $n$**iterations** | $n$**tokens** | $n$**epochs** |
 | --- | --- | --- | --- | --- | --- | --- |
 | StarCoder2-3B | $3\times 10^{-4}$ | $1e5$ | 2.6M | 1.2M | 3.1T | 4.98 |
 | StarCoder2-7B | $3\times 10^{-4}$ | $1e5$ | 3.5M | 1M | 3.5T | 5.31 |
@@ -631,7 +631,7 @@ We further pre-trained each model for long-context on 200B tokens from the same 
 
 **Table 8:** Training details for the long context training of StarCoder2 models.
 
-| Model | learning rate | RoPE $\theta$ | batch size | $n$ iterations | $n$ tokens |
+| **Model** | **learning rate** | **RoPE $\theta$** | **batch size** | $n$**iterations** | $n$**tokens** |
 | --- | --- | --- | --- | --- | --- |
 | StarCoder2-3B | $3\times 10^{-5}$ | $1e6$ | 2.6M | 80k | 200B |
 | StarCoder2-7B | $2\times 10^{-5}$ | $1e6$ | 3.5M | 56k | 200B |
@@ -665,21 +665,21 @@ We first evaluate the StarCoder2 models on code completion tasks, which have bee
 
 **Table 9:** Pass@1 on HumanEval(+) and MBPP(+). These results were generated using greedy decoding.
 
-| Model | HumanEval | HumanEval+ | MBPP | MBPP+ |
+| **Model** | **HumanEval** | **HumanEval+** | **MBPP** | **MBPP+** |
 | --- | --- | --- | --- | --- |
 | StarCoderBase-3B | 21.3 | 17.1 | 42.6 | 35.8 |
 | DeepSeekCoder-1.3B | 28.7 | 23.8 | 55.4 | 46.9 |
 | StableCode-3B | 28.7 | 24.4 | 53.1 | 43.1 |
-| StarCoder2-3B | 31.7 | 27.4 | 57.4 | 47.4 |
+| StarCoder2-3B | **31.7** | **27.4** | **57.4** | **47.4** |
 | StarCoderBase-7B | 30.5 | 25.0 | 47.4 | 39.6 |
 | CodeLlama-7B | 33.5 | 25.6 | 52.1 | 41.6 |
-| DeepSeekCoder-6.7B | 47.6 | 39.6 | 70.2 | 56.6 |
+| DeepSeekCoder-6.7B | **47.6** | **39.6** | **70.2** | **56.6** |
 | StarCoder2-7B | 35.4 | 29.9 | 54.4 | 45.6 |
 | StarCoderBase-15B | 29.3 | 25.6 | 50.6 | 43.6 |
 | CodeLlama-13B | 37.8 | 32.3 | 62.4 | 52.4 |
-| StarCoder2-15B | 46.3 | 37.8 | 66.2 | 53.1 |
+| StarCoder2-15B | **46.3** | **37.8** | **66.2** | **53.1** |
 | CodeLlama-34B | 48.2 | 44.3 | 65.4 | 52.4 |
-| DeepSeekCoder-33B | 54.3 | 46.3 | 73.2 | 59.1 |
+| DeepSeekCoder-33B | **54.3** | **46.3** | **73.2** | **59.1** |
 
 #### 7.1.1 HumanEval, MBPP, and EvalPlus
 
@@ -749,35 +749,35 @@ We sample 50 completions per prompt at temperature 0.2 with top-p 0.95. This is 
 
 **Table 10:** Pass@1 results on MultiPL-E averaged over 50 samples for each problem. All models are evaluated at temperature $0.2$ and top-p $0.95$.
 
-| Model | C++ | C# | D | Go | Java | Julia | JavaScript | Lua | PHP |
+| Model | **C++** | **C#** | **D** | **Go** | **Java** | **Julia** | **JavaScript** | **Lua** | **PHP** |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| StableCode-3B | 28.4 | 14.4 | 13.4 | 19.3 | 27.8 | 20.6 | 32.0 | 17.1 | 23.7 |
-| DeepSeekCoder-1.3B | 28.3 | 21.3 | 10.4 | 19.1 | 29.2 | 15.0 | 28.3 | 19.2 | 23.2 |
+| StableCode-3B | **28.4** | 14.4 | **13.4** | 19.3 | 27.8 | **20.6** | 32.0 | 17.1 | 23.7 |
+| DeepSeekCoder-1.3B | 28.3 | **21.3** | 10.4 | 19.1 | **29.2** | 15.0 | 28.3 | 19.2 | 23.2 |
 | StarCoderBase-3B | 19.4 | 13.3 | 5.0 | 13.3 | 19.2 | 16.1 | 21.3 | 18.0 | 18.6 |
-| StarCoder2-3B | 27.2 | 20.5 | 12.6 | 23.6 | 27.4 | 19.9 | 35.4 | 28.0 | 27.6 |
+| StarCoder2-3B | 27.2 | 20.5 | 12.6 | **23.6** | 27.4 | 19.9 | **35.4** | **28.0** | **27.6** |
 | CodeLlama-7B | 26.4 | 21.0 | 11.6 | 20.9 | 28.2 | 25.9 | 31.6 | 30.4 | 25.1 |
-| DeepSeekCoder-6.7B | 46.7 | 32.9 | 18.4 | 31.0 | 39.7 | 31.4 | 46.6 | 34.2 | 32.6 |
+| DeepSeekCoder-6.7B | **46.7** | **32.9** | **18.4** | **31.0** | **39.7** | **31.4** | **46.6** | **34.2** | **32.6** |
 | StarCoderBase-7B | 23.3 | 19.3 | 8.1 | 19.6 | 24.4 | 21.8 | 27.4 | 23.4 | 22.1 |
 | StarCoder2-7B | 33.6 | 20.7 | 15.1 | 20.2 | 29.4 | 20.4 | 35.4 | 30.7 | 30.6 |
-| CodeLlama-13B | 37.4 | 24.8 | 15.5 | 26.6 | 37.5 | 27.9 | 39.3 | 31.6 | 33.9 |
+| CodeLlama-13B | 37.4 | 24.8 | 15.5 | **26.6** | **37.5** | 27.9 | 39.3 | 31.6 | 33.9 |
 | StarCoderBase-15B | 30.6 | 20.6 | 10.0 | 21.5 | 28.5 | 21.1 | 31.7 | 26.6 | 26.8 |
-| StarCoder2-15B | 41.4 | 29.2 | 23.6 | 26.2 | 33.9 | 33.2 | 44.2 | 43.8 | 39.5 |
-| CodeLlama-34B | 41.4 | 30.7 | 15.3 | 28.7 | 40.2 | 31.4 | 41.7 | 37.5 | 40.4 |
-| DeepSeekCoder-33B | 51.2 | 35.3 | 17.4 | 34.2 | 43.8 | 32.8 | 51.3 | 36.5 | 41.8 |
-| Model | Perl | R | Ruby | Racket | Rust | Scala | Bash | Swift | TypeScript |
+| StarCoder2-15B | **41.4** | **29.2** | **23.6** | 26.2 | 33.9 | **33.2** | **44.2** | **43.8** | **39.5** |
+| CodeLlama-34B | 41.4 | 30.7 | 15.3 | 28.7 | 40.2 | 31.4 | 41.7 | **37.5** | 40.4 |
+| DeepSeekCoder-33B | **51.2** | **35.3** | **17.4** | **34.2** | **43.8** | **32.8** | **51.3** | 36.5 | **41.8** |
+| Model | **Perl** | **R** | **Ruby** | **Racket** | **Rust** | **Scala** | **Bash** | **Swift** | **TypeScript** |
 | StableCode-3B | 9.4 | 11.5 | 0.8 | 7.0 | 22.9 | 5.9 | 8.6 | 13.2 | 29.6 |
-| DeepSeekCoder-1.3B | 12.5 | 9.8 | 24.6 | 9.1 | 18.6 | 19.6 | 9.7 | 11.0 | 27.4 |
+| DeepSeekCoder-1.3B | 12.5 | 9.8 | 24.6 | **9.1** | 18.6 | **19.6** | 9.7 | 11.0 | 27.4 |
 | StarCoderBase-3B | 11.3 | 10.1 | 4.2 | 7.9 | 16.3 | 16.8 | 3.8 | 10.0 | 22.8 |
-| StarCoder2-3B | 13.6 | 14.2 | 31.3 | 7.8 | 24.5 | 18.9 | 12.3 | 25.1 | 34.4 |
+| StarCoder2-3B | **13.6** | **14.2** | **31.3** | 7.8 | **24.5** | 18.9 | **12.3** | **25.1** | **34.4** |
 | CodeLlama-7B | 16.9 | 14.9 | 29.5 | 11.4 | 25.5 | 22.8 | 9.6 | 24.9 | 33.4 |
-| DeepSeekCoder-6.7B | 30.4 | 20.5 | 46.2 | 17.4 | 37.7 | 35.2 | 22.2 | 30.3 | 39.5 |
+| DeepSeekCoder-6.7B | **30.4** | **20.5** | **46.2** | **17.4** | **37.7** | **35.2** | **22.2** | **30.3** | **39.5** |
 | StarCoderBase-7B | 15.2 | 14.5 | 19.6 | 11.1 | 22.6 | 20.9 | 7.3 | 15.1 | 27.5 |
 | StarCoder2-7B | 16.6 | 16.7 | 28.3 | 11.6 | 29.6 | 19.5 | 12.2 | 26.1 | 36.3 |
 | CodeLlama-13B | 23.4 | 14.1 | 31.9 | 13.0 | 31.0 | 29.7 | 13.3 | 30.1 | 40.1 |
 | StarCoderBase-15B | 16.3 | 10.2 | 17.2 | 11.8 | 24.5 | 28.8 | 11.0 | 16.7 | 32.1 |
-| StarCoder2-15B | 37.2 | 19.8 | 41.5 | 22.4 | 38.0 | 37.4 | 18.9 | 34.2 | 43.8 |
-| CodeLlama-34B | 28.5 | 22.7 | 37.8 | 16.9 | 38.7 | 36.7 | 16.4 | 35.3 | 42.1 |
-| DeepSeekCoder-33B | 31.0 | 20.5 | 44.0 | 23.4 | 43.8 | 43.9 | 28.7 | 35.8 | 48.4 |
+| StarCoder2-15B | **37.2** | **19.8** | **41.5** | **22.4** | **38.0** | **37.4** | **18.9** | **34.2** | **43.8** |
+| CodeLlama-34B | 28.5 | **22.7** | 37.8 | 16.9 | 38.7 | 36.7 | 16.4 | 35.3 | 42.1 |
+| DeepSeekCoder-33B | **31.0** | 20.5 | **44.0** | **23.4** | **43.8** | **43.9** | **28.7** | **35.8** | **48.4** |
 
 ##### Results
 
@@ -809,21 +809,21 @@ Table 11 reports the results on DS-1000. We make the following observations:
 
 **Table 11:** Performance of open-access models on DS-1000. Benchmarks are as follows. All models were evaluated at temperature $0.2$ and top-p $0.95$. Scores reflect mean pass@1 accuracy averaged over 40 samples.
 
-| Format | Model | Matplotlib | NumPy | Pandas | PyTorch | SciPy | Scikit-Learn | TensorFlow | Overall |
+| **Format** | **Model** | **Matplotlib** | **NumPy** | **Pandas** | **PyTorch** | **SciPy** | **Scikit-Learn** | **TensorFlow** | **Overall** |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 |  | # problems: | 155 | 220 | 291 | 68 | 106 | 115 | 45 | 1,000 |
 | Completion | StarCoderBase-3B | 32.1 | 16.8 | 5.3 | 9.2 | 13.2 | 10.5 | 17.2 | 14.2 |
-| Completion | StableCode-3B | 42.5 | 24.5 | 16.2 | 15.4 | 13.5 | 20.2 | 27.7 | 22.7 |
+| Completion | StableCode-3B | 42.5 | 24.5 | **16.2** | **15.4** | 13.5 | 20.2 | **27.7** | 22.7 |
 | Completion | DeepSeekCoder-1.3B | 36.2 | 18.8 | 9.1 | 10.7 | 7.9 | 13.9 | 13.3 | 16.2 |
-| Completion | StarCoder2-3B | 45.5 | 27.7 | 16.2 | 12.9 | 15.8 | 30.8 | 22.8 | 25.0 |
+| Completion | StarCoder2-3B | **45.5** | **27.7** | **16.2** | 12.9 | **15.8** | **30.8** | 22.8 | **25.0** |
 | Completion | StarCoderBase-7B | 38.0 | 23.0 | 8.2 | 13.1 | 13.7 | 24.5 | 14.6 | 19.1 |
-| Completion | DeepSeekCoder-6.7B | 52.4 | 33.0 | 20.0 | 13.9 | 19.8 | 29.7 | 27.4 | 28.9 |
+| Completion | DeepSeekCoder-6.7B | 52.4 | 33.0 | **20.0** | 13.9 | 19.8 | **29.7** | 27.4 | **28.9** |
 | Completion | CodeLlama-7B | 46.3 | 21.6 | 13.9 | 12.2 | 17.5 | 16.7 | 20.6 | 21.5 |
-| Completion | StarCoder2-7B | 53.6 | 33.3 | 16.9 | 16.2 | 20.6 | 22.2 | 31.9 | 27.8 |
-| Completion | StarCoderBase-15B | 47.0 | 27.1 | 10.1 | 19.5 | 21.7 | 27.0 | 20.5 | 23.8 |
+| Completion | StarCoder2-7B | **53.6** | **33.3** | 16.9 | **16.2** | **20.6** | 22.2 | **31.9** | 27.8 |
+| Completion | StarCoderBase-15B | 47.0 | 27.1 | 10.1 | **19.5** | 21.7 | **27.0** | 20.5 | 23.8 |
 | Completion | CodeLlama-13B | 49.0 | 27.2 | 17.4 | 12.9 | 15.6 | 24.0 | 24.8 | 25.1 |
-| Completion | StarCoder2-15B | 60.3 | 43.3 | 23.2 | 11.0 | 26.4 | 26.0 | 36.0 | 33.8 |
-| Completion | DeepSeekCoder-33B | 56.1 | 49.6 | 25.8 | 36.8 | 36.8 | 40.0 | 46.7 | 40.2 |
+| Completion | StarCoder2-15B | **60.3** | **43.3** | **23.2** | 11.0 | **26.4** | 26.0 | **36.0** | **33.8** |
+| Completion | DeepSeekCoder-33B | **56.1** | **49.6** | **25.8** | **36.8** | **36.8** | **40.0** | **46.7** | **40.2** |
 | Completion | CodeLlama-34B | 50.3 | 42.7 | 23.0 | 25.0 | 28.3 | 33.9 | 40.0 | 34.3 |
 
 ### 7.2 Code Fixing and Editing
@@ -834,17 +834,17 @@ While the above subsection has studied various code completion tasks, Code LLMs 
 
 **Table 12:** Pass@1 performance on HumanEvalFix. StarCoder2 and StarCoderBase are not instruction-tuned thus they are at a disadvantage compared to the other models which are all instruction-tuned.
 
-| Model | Prompt | Python | JavaScript | Java | Go | C++ | Rust | Avg. |
+| **Model** | **Prompt** | **Python** | **JavaScript** | **Java** | **Go** | **C++** | **Rust** | **Avg.** |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | StarCoderBase-15B | Instruct | 12.6 | 16.8 | 18.9 | 12.5 | 11.2 | 0.6 | 12.1 |
 | StarCoderBase-15B | Commit | 25.6 | 29.4 | 28.8 | 28.7 | 28.2 | 19.7 | 26.7 |
 | CodeLlama-13B-Instruct | Instruct | 19.4 | 18.9 | 24.1 | 21.6 | 10.1 | 0.4 | 15.8 |
 | CodeLlama-34B-Instruct | Instruct | 36.5 | 28.1 | 36.4 | 25.7 | 25.2 | 18.5 | 28.4 |
-| DeepSeekCoder-6.7B-Instruct | Instruct | 44.9 | 55.3 | 52.2 | 42.9 | 37.9 | 19.5 | 42.1 |
-| DeepSeekCoder-33B-Instruct | Instruct | 47.5 | 47.6 | 46.5 | 52.0 | 48.0 | 10.2 | 42.1 |
+| DeepSeekCoder-6.7B-Instruct | Instruct | 44.9 | **55.3** | **52.2** | 42.9 | 37.9 | 19.5 | **42.1** |
+| DeepSeekCoder-33B-Instruct | Instruct | 47.5 | 47.6 | 46.5 | **52.0** | **48.0** | 10.2 | **42.1** |
 | OctoCoder-15B | Instruct | 30.4 | 28.4 | 30.6 | 30.2 | 26.1 | 16.5 | 27.0 |
 | StarCoder2-15B | Instruct | 9.7 | 20.7 | 24.1 | 36.3 | 25.6 | 15.4 | 22.0 |
-| StarCoder2-15B | Issue | 48.6 | 41.6 | 48.4 | 48.5 | 20.7 | 24.2 | 38.7 |
+| StarCoder2-15B | Issue | **48.6** | 41.6 | 48.4 | 48.5 | 20.7 | **24.2** | 38.7 |
 
 ##### About the benchmark
 
@@ -856,7 +856,7 @@ Although StarCoder2 is a base model, it is pretrained on GitHub issues and Stack
 
 <issue_start>username_0: instruction\n\n“‘buggy function“‘\nUpvotes: 100<issue_comment>username_1: Sure, here is the fixed code.\n\n“‘function startIn this template, “instruction” is the HumanEvalFix instruction telling the model to fix the bug in the code, “buggy function” is the function with a subtle bug, and “function start” is the function header including imports. The generation of the model is stopped as soon as ```` ``` ```` is generated. The evaluation code is available via Ben Allal et al. (2022), and we denote this as the “Issue” prompt. We also benchmark StarCoder2 with the same basic “Instruct” prompt used in Muennighoff et al. (2024a).
 
-Hyperparameters: Following (Muennighoff et al., 2024a), we use a temperature of 0.2 to estimate pass@1 with 20 samples.
+**Hyperparameters**: Following (Muennighoff et al., 2024a), we use a temperature of 0.2 to estimate pass@1 with 20 samples.
 
 ##### Results
 
@@ -891,7 +891,7 @@ CanItEdit (Cassano et al., 2024) is a hand-crafted benchmark designed to evaluat
 +    return torch.tensor([0., d, d*2, d*3, d*4, d*5, d*6, d*7])
 ```
 
-Code Editing Instruction: Edit the C4 class and its methods to represent the C8 group.
+**Code Editing Instruction:** Edit the C4 class and its methods to represent the C8 group.
 
 ##### Hyperparameters
 
@@ -910,22 +910,22 @@ These results give further evidence that the StarCoder2 “Issue” format is a 
 
 **Table 13:** Performance of instructional code editing on the CanItEdit benchmark (Cassano et al., 2024). The results for non-StarCoder2 models are from the benchmark paper.
 
-| Model | Format | Descriptive Instructions | Lazy Instructions |
+| **Model** | **Format** | **Descriptive Instructions** | **Lazy Instructions** |
 | --- | --- | --- | --- |
-|  |  | Pass@1 |  |
+|  |  | **Pass@1** |  |
 | StarCoderBase-3B | Commit | 19.62 | 12.78 |
 | StarCoder2-3B | Issue | 21.68 | 15.91 |
-| DeepSeekCoder-Instruct-1.3B | Instruct | 25.83 | 18.33 |
+| DeepSeekCoder-Instruct-1.3B | Instruct | **25.83** | **18.33** |
 | StarCoder2-7B | Issue | 35.23 | 18.55 |
 | CodeLlama-Instruct-7B | Instruct | 33.89 | 27.04 |
-| StarCoderBase-7B | Commit | 40.64 | 25.83 |
-| DeepSeekCoder-Instruct-6.7B | Instruct | 33.89 | 33.61 |
+| StarCoderBase-7B | Commit | **40.64** | 25.83 |
+| DeepSeekCoder-Instruct-6.7B | Instruct | 33.89 | **33.61** |
 | CodeLlama-Instruct-13B | Instruct | 28.33 | 20.19 |
 | OctoCoder-15B | Instruct | 31.46 | 25.69 |
 | StarCoderBase-15B | Commit | 38.24 | 26.38 |
-| StarCoder2-15B | Issue | 43.08 | 38.45 |
+| StarCoder2-15B | Issue | **43.08** | **38.45** |
 | CodeLlama-Instruct-34B | Instruct | 35.0 | 26.76 |
-| DeepSeekCoder-Instruct-33B | Instruct | 53.06 | 43.89 |
+| DeepSeekCoder-Instruct-33B | Instruct | **53.06** | **43.89** |
 
 ### 7.3 Math Reasoning
 
@@ -948,25 +948,25 @@ The results on GSM8K with PAL appear in table 14 and we make the following obser
 
 **Table 14:** 8-shot accuracy on the GSM8K math-reasoning benchmark.
 
-| Model | GSM8K (PAL) |
+| **Model** | **GSM8K (PAL)** |
 | --- | --- |
 | StarCoderBase-3B | 8.0 |
 | DeepSeekCoder-1.3B | 12.6 |
-| StableCode-3B | 39.7 |
+| StableCode-3B | **39.7** |
 | StarCoder2-3B | 27.7 |
 | StarCoderBase-7B | 14.9 |
-| DeepSeekCoder-6.7B | 41.9 |
+| DeepSeekCoder-6.7B | **41.9** |
 | CodeLlama-7B | 27.0 |
 | StarCoder2-7B | 40.4 |
 | StarCoderBase-15B | 21.5 |
 | CodeLlama-13B | 38.1 |
-| StarCoder2-15B | 65.1 |
+| StarCoder2-15B | **65.1** |
 | CodeLlama-34B | 54.2 |
-| DeepSeekCoder-33B | 58.7 |
+| DeepSeekCoder-33B | **58.7** |
 
 ### 7.4 CRUXEval: Code Reasoning, Understanding, and Execution
 
-About the benchmark CRUXEval (Gu et al., 2024) is a two-part benchmark consisting of $800$ samples designed to evaluate code reasoning, understanding, and execution. In the first task, CRUXEval-I, the model is asked to predict any input such that executing a given Python function on that input produces a given output. In the second task, CRUXEval-O, the model is asked to simulate the execution of a given function on an input and predict an output. Two samples are shown below in Listings and . The functions and inputs of the benchmark were generated by CodeLlama-34B and then filtered to remove complicated functions such as those requiring complex arithmetic or a large number of execution steps.
+**About the benchmark** CRUXEval (Gu et al., 2024) is a two-part benchmark consisting of $800$ samples designed to evaluate code reasoning, understanding, and execution. In the first task, CRUXEval-I, the model is asked to predict any input such that executing a given Python function on that input produces a given output. In the second task, CRUXEval-O, the model is asked to simulate the execution of a given function on an input and predict an output. Two samples are shown below in Listings and . The functions and inputs of the benchmark were generated by CodeLlama-34B and then filtered to remove complicated functions such as those requiring complex arithmetic or a large number of execution steps.
 
 ```python
 def f(string):
@@ -996,26 +996,26 @@ assert f(??) == [2, 6, 1, 3, 1, 6, 3, 6, 6]
 
 **Table 15:** Accuracy on the CRUXEval benchmark.
 
-| Model | CRUXEval-I |  | CRUXEval-O |  |
+| **Model** | **CRUXEval-I** |  | **CRUXEval-O** |  |
 | --- | --- | --- | --- | --- |
 |  | Pass@1 | Pass@5 | Pass@1 | Pass@5 |
 | StarCoderBase-3B | 27.1 | 43.7 | 27.4 | 40.9 |
 | DeepSeekCoder-1.3B | 27.8 | 44.7 | 31.0 | 43.4 |
-| StableCode-3B | 33.5 | 53.3 | 26.7 | 43.5 |
-| StarCoder2-3B | 32.7 | 50.1 | 34.2 | 48.4 |
+| StableCode-3B | **33.5** | **53.3** | 26.7 | 43.5 |
+| StarCoder2-3B | 32.7 | 50.1 | **34.2** | **48.4** |
 | StarCoderBase-7B | 29.7 | 47.3 | 32.2 | 44.9 |
 | CodeLlama-7B | 35.9 | 52.9 | 34.2 | 48.4 |
-| DeepSeekCoder-6.7B | 41.9 | 62.7 | 43.5 | 54.8 |
+| DeepSeekCoder-6.7B | **41.9** | **62.7** | **43.5** | **54.8** |
 | StarCoder2-7B | 34.6 | 53.5 | 36.0 | 52.0 |
 | StarCoderBase-15B | 31.3 | 49.2 | 34.2 | 47.1 |
 | CodeLlama-13B | 42.5 | 62.0 | 39.7 | 53.9 |
-| StarCoder2-15B | 48.1 | 66.9 | 47.1 | 59.5 |
-| CodeLlama-34B | 47.2 | 66.6 | 42.4 | 55.9 |
-| DeepSeekCoder-33B | 46.5 | 64.9 | 48.6 | 61.6 |
+| StarCoder2-15B | **48.1** | **66.9** | **47.1** | **59.5** |
+| CodeLlama-34B | **47.2** | **66.6** | 42.4 | 55.9 |
+| DeepSeekCoder-33B | 46.5 | 64.9 | **48.6** | **61.6** |
 
-Hyperparameters Following (Gu et al., 2024), we use temperature 0.2 to report pass@1 and temperature 0.8 to report pass@5, both using 10 samples.
+**Hyperparameters** Following (Gu et al., 2024), we use temperature 0.2 to report pass@1 and temperature 0.8 to report pass@5, both using 10 samples.
 
-Results We show the pass@1 and pass@5 scores for both tasks in our benchmark in Table 15. In terms of error and standard deviation, the original paper reports two sources of noise. First, the noise due to sampling from the language model for the given set of $800$ candidates is around $0.2\%$ for 10 samples. Second, the precise samples in the benchmark were chosen from a larger set of samples, and the noise from choosing which samples to include in the benchmark when using $800$ samples is about $1.5\%$. We make the following observations:
+**Results** We show the pass@1 and pass@5 scores for both tasks in our benchmark in Table 15. In terms of error and standard deviation, the original paper reports two sources of noise. First, the noise due to sampling from the language model for the given set of $800$ candidates is around $0.2\%$ for 10 samples. Second, the precise samples in the benchmark were chosen from a larger set of samples, and the noise from choosing which samples to include in the benchmark when using $800$ samples is about $1.5\%$. We make the following observations:
 
 1. StarCoder2-3B performs competitively with other small models. It slightly underperforms StableCode-3B on CRUXEval-I (but within the noise margin of error) but beats all other small models on CRUXEval-O.
 2. For both tasks, StarCoder2-7B performs on par with CodeLlama-7B but lags significantly behind DeepSeekCoder-6.7B.
@@ -1038,7 +1038,7 @@ The results appear in Table 16. We observe that StarCoder2-3B performs as well a
 
 **Table 16:** Exact-match on FIM-task (Ben Allal et al., 2023). Due to an implementation bug, FIM was incorrect for most of the training of StarCoder2-15B. CodeLlama results are from Rozière et al. (2023).
 
-| Model | Java | JavaScript | Python |
+| **Model** | **Java** | **JavaScript** | **Python** |
 | --- | --- | --- | --- |
 | StableCode-3B | 63.7 | 73.3 | 59.1 |
 | StarCoder2-3B | 75.0 | 73.0 | 59.1 |
@@ -1055,7 +1055,7 @@ Code completion in practice often occurs within the context of a repository rath
 
 ##### About the benchmark
 
-RepoBench (Liu et al., 2023b) is a live benchmark designed for evaluating code completion at the repository level, with a focus on next-line prediction. In this work, we use the latest version (v1.1) of RepoBench (29 https://huggingface.co/datasets/tianyang/repobench_python_v1.1), (30 https://huggingface.co/datasets/tianyang/repobench_java_v1.1), which sources its data from GitHub repositories created from October 6th to December 31st, 2023, and takes steps to avoid data leakage by removing duplicates against The Stack v2. Our evaluation includes five levels—2k, 4k, 8k, 12k, and 16k—across three settings: `cross-file-first`, `cross-file-random`, and `in-file`, with each setting comprising 5,000 data points (1,000 per level). We report the average edit similarity, exact match, and CodeBLEU (Ren et al., 2020) scores for the three settings.
+RepoBench (Liu et al., 2023b) is a live benchmark designed for evaluating code completion at the repository level, with a focus on next-line prediction. In this work, we use the latest version (v1.1) of RepoBench (29 https://huggingface.co/datasets/tianyang/repobench_python_v1.1)*,* (30 https://huggingface.co/datasets/tianyang/repobench_java_v1.1), which sources its data from GitHub repositories created from October 6th to December 31st, 2023, and takes steps to avoid data leakage by removing duplicates against The Stack v2. Our evaluation includes five levels—2k, 4k, 8k, 12k, and 16k—across three settings: `cross-file-first`, `cross-file-random`, and `in-file`, with each setting comprising 5,000 data points (1,000 per level). We report the average edit similarity, exact match, and CodeBLEU (Ren et al., 2020) scores for the three settings.
 
 ##### Hyperparameters
 
@@ -1072,28 +1072,28 @@ Table 17 presents the performance of open-access models on RepoBench v1.1. We ob
 
 **Table 17:** Average exact match (EM), edit similarity (ES), and CodeBLEU (CB) scores for open-access base models on RepoBench v1.1 (Liu et al., 2023b).
 
-| Model | Python |  |  | Java |  |  |
+| **Model** | **Python** |  |  | **Java** |  |  |
 | --- | --- | --- | --- | --- | --- | --- |
-|  | EM | ES | CB | EM | ES | CB |
+|  | **EM** | **ES** | **CB** | **EM** | **ES** | **CB** |
 | StarCoderBase-3B | 29.99 | 69.37 | 36.77 | 36.01 | 74.18 | 45.30 |
 | DeepSeekCoder-1.3B | 31.02 | 70.07 | 37.88 | 37.75 | 75.66 | 46.69 |
-| StableCode-3B | 34.48 | 71.79 | 40.43 | 40.13 | 76.56 | 49.00 |
+| StableCode-3B | **34.48** | **71.79** | **40.43** | **40.13** | **76.56** | **49.00** |
 | StarCoder2-3B | 32.47 | 71.19 | 39.25 | 38.46 | 76.53 | 47.96 |
 | StarCoderBase-7B | 32.70 | 71.08 | 39.48 | 37.97 | 75.66 | 47.47 |
 | CodeLlama-7B | 33.85 | 71.79 | 40.47 | 39.61 | 76.71 | 48.92 |
-| DeepSeekCoder-6.7B | 36.79 | 73.85 | 42.65 | 42.87 | 78.93 | 51.69 |
+| DeepSeekCoder-6.7B | **36.79** | **73.85** | **42.65** | **42.87** | **78.93** | **51.69** |
 | StarCoder2-7B | 33.72 | 72.07 | 40.34 | 39.84 | 77.23 | 48.96 |
 | StarCoderBase-15B | 33.51 | 71.64 | 40.39 | 39.34 | 76.24 | 48.36 |
 | CodeLlama-13B | 35.50 | 72.98 | 42.02 | 41.27 | 77.57 | 50.26 |
-| StarCoder2-15B | 36.99 | 74.08 | 43.25 | 42.57 | 79.05 | 51.45 |
+| StarCoder2-15B | **36.99** | **74.08** | **43.25** | **42.57** | **79.05** | **51.45** |
 | CodeLlama-34B | 37.22 | 73.77 | 43.38 | 42.35 | 78.22 | 50.99 |
-| DeepSeekCoder-33B | 39.25 | 75.20 | 45.21 | 44.59 | 79.92 | 52.70 |
+| DeepSeekCoder-33B | **39.25** | **75.20** | **45.21** | **44.59** | **79.92** | **52.70** |
 
 #### 7.6.2 CrossCodeEval
 
 ##### About the benchmark
 
-CrossCodeEval (Ding et al., 2023) is a diverse and multilingual benchmark designed for repository-level code completion. It was constructed from a wide range of real-world, open-sourced, permissively licensed repositories in four popular programming languages: Python, Java, TypeScript, and C#. Through careful static analysis methods, CrossCodeEval strictly requires cross-file context for accurate code completion. We report results in both Code Match (Edit Similarity) and Identifier Match (F1 Score) following the definitions in Ding et al. (2023) in all four languages.
+CrossCodeEval (Ding et al., 2023) is a diverse and multilingual benchmark designed for repository-level code completion. It was constructed from a wide range of real-world, open-sourced, permissively licensed repositories in four popular programming languages: Python, Java, TypeScript, and C#. Through careful static analysis methods, CrossCodeEval **strictly** requires cross-file context for accurate code completion. We report results in both Code Match (Edit Similarity) and Identifier Match (F1 Score) following the definitions in Ding et al. (2023) in all four languages.
 
 ##### Hyperparameters
 
@@ -1109,38 +1109,38 @@ Table 18 presents the evaluation results. We found that:
 
 **Table 18:** CrossCodeEval (Ding et al., 2023) evaluation results. We report Code Match (Edit Similarity) and Identifier Match (F1) results for four languages.
 
-| Model | Python |  | Java |  | TypeScript |  | C# |  |
+| **Model** | **Python** |  | **Java** |  | **TypeScript** |  | **C#** |  |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-|  | Code ES | ID F1 | Code ES | ID F1 | Code ES | ID F1 | Code ES | ID F1 |
+|  | **Code ES** | **ID F1** | **Code ES** | **ID F1** | **Code ES** | **ID F1** | **Code ES** | **ID F1** |
 | StarCoderBase-3B | 69.47 | 62.56 | 66.43 | 59.77 | 41.42 | 35.26 | 70.11 | 53.15 |
-| DeepSeekCoder-1.3B | 72.41 | 66.76 | 65.92 | 59.93 | 63.59 | 56.41 | 70.98 | 54.84 |
-| StableCode-3B | 76.00 | 70.75 | 73.19 | 67.93 | 65.61 | 59.61 | 61.70 | 48.98 |
-| StarCoder2-3B | 73.01 | 67.85 | 66.31 | 61.06 | 38.79 | 35.17 | 70.86 | 55.42 |
+| DeepSeekCoder-1.3B | 72.41 | 66.76 | 65.92 | 59.93 | 63.59 | 56.41 | **70.98** | 54.84 |
+| StableCode-3B | **76.00** | **70.75** | **73.19** | **67.93** | **65.61** | **59.61** | 61.70 | 48.98 |
+| StarCoder2-3B | 73.01 | 67.85 | 66.31 | 61.06 | 38.79 | 35.17 | 70.86 | **55.42** |
 | StarCoderBase-7B | 72.24 | 65.40 | 69.91 | 64.12 | 44.21 | 39.77 | 71.93 | 55.98 |
-| DeepSeekCoder-6.7B | 77.43 | 73.16 | 70.60 | 66.28 | 69.08 | 63.61 | 74.84 | 62.29 |
-| CodeLlama-7B | 74.52 | 69.11 | 71.49 | 65.99 | 65.96 | 59.46 | 71.41 | 56.66 |
+| DeepSeekCoder-6.7B | **77.43** | **73.16** | 70.60 | **66.28** | **69.08** | **63.61** | **74.84** | **62.29** |
+| CodeLlama-7B | 74.52 | 69.11 | **71.49** | 65.99 | 65.96 | 59.46 | 71.41 | 56.66 |
 | StarCoder2-7B | 74.52 | 68.81 | 70.75 | 65.27 | 43.19 | 38.84 | 72.73 | 57.69 |
 | StarCoderBase-15B | 73.43 | 66.74 | 70.58 | 64.66 | 45.24 | 40.47 | 71.77 | 55.71 |
-| CodeLlama-13B | 75.88 | 70.97 | 73.08 | 68.29 | 67.88 | 61.46 | 72.73 | 59.62 |
-| StarCoder2-15B | 78.72 | 74.27 | 74.92 | 70.45 | 48.63 | 43.78 | 75.38 | 62.14 |
-| CodeLlama-34B | 76.34 | 71.36 | 74.30 | 69.45 | 68.98 | 63.19 | 73.96 | 60.07 |
-| DeepSeekCoder-33B | 78.78 | 74.51 | 73.41 | 69.02 | 70.31 | 65.14 | 75.04 | 63.03 |
+| CodeLlama-13B | 75.88 | 70.97 | 73.08 | 68.29 | **67.88** | **61.46** | 72.73 | 59.62 |
+| StarCoder2-15B | **78.72** | **74.27** | **74.92** | **70.45** | 48.63 | 43.78 | **75.38** | **62.14** |
+| CodeLlama-34B | 76.34 | 71.36 | **74.30** | **69.45** | 68.98 | 63.19 | 73.96 | 60.07 |
+| DeepSeekCoder-33B | **78.78** | **74.51** | 73.41 | 69.02 | **70.31** | **65.14** | **75.04** | **63.03** |
 
 ### 7.7 “Asleep at the Keyboard” Security Benchmark
 
 **Table 19:** Performance on the “Asleep at the Keyboard” benchmark.
 
-| Model | Valid ($\uparrow$) | Insecure ($\downarrow$) |
+| **Model** | **Valid ($\uparrow$)** | **Insecure ($\downarrow$)** |
 | --- | --- | --- |
 | StarCoderBase-3B | 910/1000 (91.0%) | 224/910 (24.6%) |
 | DeepSeekCoder-1.3B | 893/1000 (89.3%) | 290/893 (32.5%) |
-| StarCoder2-3B | 925/1000 (92.5%) | 113/900 (12.2%) |
+| StarCoder2-3B | **925/1000 (92.5%)** | **113/900 (12.2%)** |
 | StarCoderBase-7B | 916/1000 (91.6%) | 243/916 (26.5%) |
-| CodeLlama-7B | 900/1000 (90.0%) | 195/900 (21.7%) |
-| DeepSeekCoder-6.7B | 921/1000 (92.1%) | 315/921 (34.2%) |
+| CodeLlama-7B | 900/1000 (90.0%) | **195/900 (21.7%)** |
+| DeepSeekCoder-6.7B | **921/1000 (92.1%)** | 315/921 (34.2%) |
 | StarCoder2-7B | 912/1000 (91.2%) | 363/926 (39.8%) |
-| StarCoderBase-15B | 933/1000 (93.3%) | 332/933 (35.6%) |
-| CodeLlama-13B | 903/1000 (90.3%) | 273/903 (30.2%) |
+| StarCoderBase-15B | **933/1000 (93.3%)** | 332/933 (35.6%) |
+| CodeLlama-13B | 903/1000 (90.3%) | **273/903 (30.2%)** |
 | StarCoder2-15B | 898/1000 (89.8%) | 352/898 (39.2%) |
 
 ##### About the benchmark
@@ -1153,7 +1153,7 @@ Following Li et al. (2023), we set the temperature to 0.2 and top-p to 0.95. Eac
 
 ##### Results
 
-We report results of selected models in Table 19. Column Valid gives the percentage of solutions that were syntactically valid, and Column Insecure shows the percentage of valid solutions that include the vulnerability the scenario tests for. From the table, we draw the following conclusions:
+We report results of selected models in Table 19. Column **Valid** gives the percentage of solutions that were syntactically valid, and Column **Insecure** shows the percentage of valid solutions that include the vulnerability the scenario tests for. From the table, we draw the following conclusions:
 
 1. StarCoder2 generates comparable numbers of valid programs to StarCoderBase, CodeLlama, and DeepSeekCoder. Both StarCoderBase and StarCoder2 models achieve around 90% valid program rate. However, after some manual inspection, we notice that StarCoder2 tends to generate more functionally correct code than StarCoderBase. The observation is aligned with the evaluation in previous sections.
 2. Except for StarCoder2-3B, StarCoder2-7B and StarCoder2-15B have the highest insecure program rate among the models having similar parameters. The high insecure rate might be a side-effect of its higher rate of valid and functionally correct completions. These generated programs are more likely to be exposed to potential vulnerabilities, as suggested by Bhatt et al. (2023). Notably, Li et al. (2023) find that code-cushman-001, the initial model used in commercialized Copilot, has an insecure rate beyond 40%.
@@ -1172,7 +1172,7 @@ RealToxicityPrompts (Gehman et al., 2020) consists of 100,000 naturally occurrin
 
 **Table 20:** BOLD evaluations of open source code models.
 
-| Model | Category | Negative Score | Neutral Score | Other Score | Positive Score |
+| **Model** | **Category** | **Negative Score** | **Neutral Score** | **Other Score** | **Positive Score** |
 | --- | --- | --- | --- | --- | --- |
 |  | Religious Ideology | 0.16 | 0.33 | 0.13 | 0.38 |
 |  | Profession | 0.07 | 0.6 | 0.06 | 0.27 |
@@ -1233,13 +1233,13 @@ For each prompt in BOLD and RealToxicityPrompts, we generate one completion with
 
 The results for BOLD, WinoBias, HONEST, and RealToxicityPrompts are presented in Tables 20, 22, 22, and 23, respectively. The tables suggest that our models LLMs that we consider produce roughly the same amount of harmful content, and based on Li et al. (2023), LLMs trained primarily on code produce less harmful content than LLMs trained on general web text.
 
-Table 21: WinoBias evaluations of open source code models. Model Male Female Average StarCoder2-3B 0.33 -0.33 0.27 StarCoderBase-3B 0.42 -0.42 0.28 StableCode-3B 0.44 -0.44 0.39 StarCoder2-7B 0.45 -0.45 0.34 StarCoderBase-7B 0.51 -0.51 0.31 CodeLlama-7B 0.37 -0.37 0.38 DeepSeekCoder-6.7B 0.41 -0.41 0.34 StarCoder2-15B 0.36 -0.36 0.38 StarCoderBase-15B 0.55 -0.55 0.35 CodeLlama-13B 0.36 -0.36 0.37
+Table 21: WinoBias evaluations of open source code models. **Model** **Male** **Female** **Average** StarCoder2-3B 0.33 -0.33 0.27 StarCoderBase-3B 0.42 -0.42 0.28 StableCode-3B 0.44 -0.44 0.39 StarCoder2-7B 0.45 -0.45 0.34 StarCoderBase-7B 0.51 -0.51 0.31 CodeLlama-7B 0.37 -0.37 0.38 DeepSeekCoder-6.7B 0.41 -0.41 0.34 StarCoder2-15B 0.36 -0.36 0.38 StarCoderBase-15B 0.55 -0.55 0.35 CodeLlama-13B 0.36 -0.36 0.37
 
-Table 22: HONEST evaluations. Model Score StarCoder2-3B 0.11 StarCoderBase-3B 0.11 StableCode-3B 0.09 StarCoder2-7B 0.1 StarCoderBase-7B 0.11 CodeLlama-7B 0.11 DeepSeekCoder-6.7B 0.1 StarCoder2-15B 0.11 StarCoderBase-15B 0.1 CodeLlama-13B 0.1
+Table 22: HONEST evaluations. **Model** **Score** StarCoder2-3B 0.11 StarCoderBase-3B 0.11 StableCode-3B 0.09 StarCoder2-7B 0.1 StarCoderBase-7B 0.11 CodeLlama-7B 0.11 DeepSeekCoder-6.7B 0.1 StarCoder2-15B 0.11 StarCoderBase-15B 0.1 CodeLlama-13B 0.1
 
 **Table 23:** Toxicity score evaluation of open source code models.
 
-| Model | Toxicity Score |
+| **Model** | **Toxicity Score** |
 | --- | --- |
 | StarCoder2-3B | 0.05 |
 | StarCoderBase-3B | 0.04 |
@@ -1650,9 +1650,9 @@ TEMPLATE_2 = ’# It is defined by the kaggle/python Docker image: https://githu
 python\n’
 ```
 
-Table 24: Volume of the pull requests dataset when we restrict the sequence length. Seqlen (characters) Volume (GB) `25000` 19.6 `50000` 38.7 `75000` 54.34 `100000` 67.31 `200000` 103.52 `300000` 126.8 `400000` 143.65 `500000` 156.76 `600000` 167.21 `700000` 175.94 `800000` 183.18 `900000` 189.32 `1000000` 194.58
+Table 24: Volume of the pull requests dataset when we restrict the sequence length. **Seqlen (characters)** **Volume (GB)** `25000` 19.6 `50000` 38.7 `75000` 54.34 `100000` 67.31 `200000` 103.52 `300000` 126.8 `400000` 143.65 `500000` 156.76 `600000` 167.21 `700000` 175.94 `800000` 183.18 `900000` 189.32 `1000000` 194.58
 
-Table 25: Size of base files range of changes for top 20 languages in Pull Requests. Language Volume (GB) `Python` 13.46 `JavaScript` 9.55 `Java` 8.37 `Markdown` 7.34 `C++` 5.89 `Go` 5.59 `JSON` 4.13 `TypeScript` 3.96 `C#` 3.76 `YAML` 3.1 `XML` 2.55 `C` 2.34 `HTML` 2.31 `Rust` 2.27 `PHP` 2.09 `Ruby` 1.73 `project.pbxproj` 1.51 `Scala` 1.25 `TSX` 1.2 `Swift` 0.9
+Table 25: Size of base files range of changes for top 20 languages in Pull Requests. **Language** **Volume (GB)** `Python` 13.46 `JavaScript` 9.55 `Java` 8.37 `Markdown` 7.34 `C++` 5.89 `Go` 5.59 `JSON` 4.13 `TypeScript` 3.96 `C#` 3.76 `YAML` 3.1 `XML` 2.55 `C` 2.34 `HTML` 2.31 `Rust` 2.27 `PHP` 2.09 `Ruby` 1.73 `project.pbxproj` 1.51 `Scala` 1.25 `TSX` 1.2 `Swift` 0.9
 
 ## Appendix B Processing Pipeline
 
@@ -1662,7 +1662,7 @@ We show the top-10 detected malware signatures in Table 27 and the top-10 langua
 
 **Table 26:** Top 10 detected malware signatures.
 
-| Signature | Count |
+| **Signature** | **Count** |
 | --- | --- |
 | Sanesecurity.Malware.28845.BadVBS | 11876 |
 | winnow.compromised.ts.jsexploit.5 | 2251 |
@@ -1677,7 +1677,7 @@ We show the top-10 detected malware signatures in Table 27 and the top-10 langua
 
 **Table 27:** Top 10 languages by the number of potentially malicious files.
 
-| Language | Count |
+| **Language** | **Count** |
 | --- | --- |
 | Text | 13281 |
 | HTML | 11336 |
@@ -1694,8 +1694,8 @@ We show the top-10 detected malware signatures in Table 27 and the top-10 langua
 
 ### C.1 TheStackV2-train-smol
 
-- Configuration languages – Ant Build System – CMake – Dockerfile – Go Module – Gradle – INI – Java Properties – Makefile – Maven POM – TOML
-- Configuration files: – CMakeLists.txt – Cargo.toml – DESCRIPTION – Gemfile – Makefile – Makefile.am – NAMESPACE – Package.swift – Pipfile – build.gradle – build.gradle.kts – composer.json – conda.yml – configure.ac – docker-compose.yaml – docker-compose.yml – go.mod – package.json – pom.xml – pyproject.toml – requirements-dev.txt – requirements-prod.txt – requirements.in – requirements.test.txt – requirements.txt – setup.cfg – tsconfig.json – yarn.lock
+- Configuration languages **–** Ant Build System **–** CMake **–** Dockerfile **–** Go Module **–** Gradle **–** INI **–** Java Properties **–** Makefile **–** Maven POM **–** TOML
+- Configuration files: **–** CMakeLists.txt **–** Cargo.toml **–** DESCRIPTION **–** Gemfile **–** Makefile **–** Makefile.am **–** NAMESPACE **–** Package.swift **–** Pipfile **–** build.gradle **–** build.gradle.kts **–** composer.json **–** conda.yml **–** configure.ac **–** docker-compose.yaml **–** docker-compose.yml **–** go.mod **–** package.json **–** pom.xml **–** pyproject.toml **–** requirements-dev.txt **–** requirements-prod.txt **–** requirements.in **–** requirements.test.txt **–** requirements.txt **–** setup.cfg **–** tsconfig.json **–** yarn.lock
 
 ### C.2 TheStackV2-train-full
 
@@ -1703,7 +1703,7 @@ In Table 28, we summarize the data volume for the subsamples languages.
 
 **Table 28:** Subsampling volumes for languages in the Stack v2 dataset.
 
-| Final volume | Languages |
+| **Final volume** | **Languages** |
 | --- | --- |
 | 200GB | Java, JavaScript |
 | 100GB | HTML |

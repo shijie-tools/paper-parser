@@ -42,13 +42,13 @@ So despite many efforts, there is no algorithm known for stochastic scheduling t
 
 ###### Theorem 1.1.
 
-There exists a PTAS for stochastic parallel machine scheduling of Bernoulli jobs to minimize the total expected completion times, given that there is a constant upper bound on the number of different size parameters $p_{j}$.
+*There exists a PTAS for stochastic parallel machine scheduling of Bernoulli jobs to minimize the total expected completion times, given that there is a constant upper bound on the number of different size parameters $p_{j}$.*
 
 That means that we show how to compute a (non-anticipatory) scheduling policy in polynomial time that achieves an expected cost at most a factor $(1+\varepsilon)$ more than that of an optimal non-anticipatory scheduling policy, for any $\varepsilon>0$. Moreover, adapting some of the techniques of [5], our main result can also be shown to yield the following.
 
 ###### Theorem 1.2.
 
-There exists a quasi-polynomial time algorithm to compute a scheduling policy with performance guarantee $\textup{O}(\,\log N\,)$ for stochastic parallel machine scheduling of Bernoulli jobs to minimize the total expected completion times.
+*There exists a quasi-polynomial time algorithm to compute a scheduling policy with performance guarantee $\textup{O}(\,\log N\,)$ for stochastic parallel machine scheduling of Bernoulli jobs to minimize the total expected completion times.*
 
 With the caveat that our result is only quasi-polynomial time, this latter performance bound substantially improves the earlier $\textup{\~{O}}(\,\sqrt{m}\,)$ bound of [5], as the latter also includes $\log N$ terms, suppressed by $\textup{\~{O}}(\,\cdot\,)$.
 
@@ -89,13 +89,13 @@ It is generally not known under which conditions an optimal scheduling policy ma
 
 ###### Lemma 2.1.
 
-If processing times follow Bernoulli distributions, an optimal scheduling policy must be non-idling, and in particular it starts jobs only at time $0$ or at completion times of other jobs.
+*If processing times follow Bernoulli distributions, an optimal scheduling policy must be non-idling, and in particular it starts jobs only at time $0$ or at completion times of other jobs.*
 
 The second property, namely starting jobs only at time $0$ or at other jobs’ completion times is also known as *elementary* scheduling policies [12]. Note that the same proof no longer works once we leave the regime of Bernoulli distributions, because of the potential information gain while processing jobs. In addition, the following lemma from [5] exhibits in which order the jobs with identical size parameter $p_{J}$ have to be scheduled. The proof is an exchange argument and can be found (for a slightly weaker statement) in [5].
 
 ###### Lemma 2.2 (Lemma 2.2 in [5]).
 
-Consider an instance in which processing times follow Bernoulli distributions and some scheduling policy $\Pi$. Let $\Pi^{\prime}$ arise from $\Pi$ by, for each type $j$, reordering jobs $J$ of type $j$ to be started in non-decreasing order of probability $q_{J}$. Then $\mathrm{Cost}(\Pi^{\prime})\leq\mathrm{Cost}(\Pi)$.
+*Consider an instance in which processing times follow Bernoulli distributions and some scheduling policy $\Pi$. Let $\Pi^{\prime}$ arise from $\Pi$ by, for each type $j$, reordering jobs $J$ of type $j$ to be started in non-decreasing order of probability $q_{J}$. Then $\mathrm{Cost}(\Pi^{\prime})\leq\mathrm{Cost}(\Pi)$.*
 
 #### Filling.
 
@@ -103,7 +103,7 @@ One approach, which we frequently use, is the following greedy scheduling of a g
 
 ###### Definition 2.3 (Filling).
 
-A type-$j$ space is an idle period of length $p_{j}$ located on some machine. To fill a (set of) type-$j$ space(s) across the machines, type-$j$ spaces are considered in time, that is, in order of increasing left endpoints. For any given type-$j$ space, a type-$j$ job $J$ with minimum $q_{J}$ among the unscheduled jobs is started at the left endpoint. If the job is short, we continue considering the same space and iterate. Once a job turns out long, the space is filled. We then move on to the next type-$j$ space. This continues either until all type-$j$ spaces are filled, or until there are no more type-$j$ jobs.
+*A type-$j$ space is an idle period of length $p_{j}$ located on some machine. To fill a (set of) type-$j$ space(s) across the machines, type-$j$ spaces are considered in time, that is, in order of increasing left endpoints. For any given type-$j$ space, a type-$j$ job $J$ with minimum $q_{J}$ among the unscheduled jobs is started at the left endpoint. If the job is short, we continue considering the same space and iterate. Once a job turns out long, the space is filled. We then move on to the next type-$j$ space. This continues either until all type-$j$ spaces are filled, or until there are no more type-$j$ jobs.*
 
 We note that in all stochastic schedules described in this paper, we always ensure that strictly more type-$j$ spaces are created than there are long type-$j$ jobs. In turn, filling always runs out of jobs before all the respective spaces are filled.
 
@@ -121,7 +121,7 @@ Clearly, the set of all possible machine profiles $\mathbf{m}$ may be exponentia
 
 ###### Theorem 2.4.
 
-The above dynamic program yields an optimal non-anticipatory scheduling policy for scheduling Bernoulli jobs.
+*The above dynamic program yields an optimal non-anticipatory scheduling policy for scheduling Bernoulli jobs.*
 
 Note that other, maybe simpler dynamic programming formulations are also possible, yet the above presentation lends itself for the necessary adjustments later in the paper when we assume a bounded number of job types; see Section 6. Also note that the computation time is polynomial for a constant number of jobs. Using Lemma 2.2, one can also argue that the computation time of the above dynamic program is polynomial if there is only a constant number of job types and a constant number of machines. However the sole assumption of a constant number of job types does not suffice to get an efficient algorithm.
 
@@ -151,11 +151,11 @@ Let $\Pi$ be an optimal non-anticipatory policy. By Lemma 2.1, it is non-idling,
 
 ###### Definition 3.1 (Stratified policy for two types).
 
-Given time points $Q_{2}\supseteq Q_{1}\ni 0$ and *threshold time points* $p_{1}^{\circ}\in Q_{1},p_{2}^{\circ}\in Q_{2}$, we say policy $\Pi$ is *stratified with respect to $(Q_{1},Q_{2})$ and $(p^{\circ}_{1},p_{2}^{\circ})$* if it satisfies the following two properties for all times $t$.
+*Given time points $Q_{2}\supseteq Q_{1}\ni 0$ and *threshold time points* $p_{1}^{\circ}\in Q_{1},p_{2}^{\circ}\in Q_{2}$, we say policy $\Pi$ is *stratified with respect to $(Q_{1},Q_{2})$ and $(p^{\circ}_{1},p_{2}^{\circ})$* if it satisfies the following two properties for all times $t$.*
 
-1. If $\Pi$ starts a job $J$ of type $j$ at time $t$, then $t\in Q_{j}$.
-2. If $\Pi$ starts a job $J$ of type $j$ and $J$ is long, then $\Pi$ starts no job on the same machine between $c_{J}$, the completion time of $J$, and $t^{\prime}:=\min\{t\in Q_{j}\mid t\geq\max\{p_{j}^{\circ},c_{J}\}\}$, the next time point from $Q_{j}$ not before $p_{j}^{\circ}$.
-3. $\Pi$ starts jobs of the same type in order of index.
+1. *If*$\Pi$*starts a job*$J$*of type*$j$*at time*$t$*, then*$t\in Q_{j}$*.*
+2. *If*$\Pi$*starts a job*$J$*of type*$j$*and*$J$*is long, then*$\Pi$*starts no job on the same machine between*$c_{J}$*, the completion time of*$J$*, and*$t^{\prime}:=\min\{t\in Q_{j}\mid t\geq\max\{p_{j}^{\circ},c_{J}\}\}$*, the next time point from*$Q_{j}$*not before*$p_{j}^{\circ}$*.*
+3. $\Pi$*starts jobs of the same type in order of index.*
 
 For two job types we will use $p_{j}^{\circ}=p_{j}$, but in the next section with more than two types we will need to adapt the choice of the $p^{\circ}_{j}$’s. For simplicity we therefore omit the superscript ∘ in this section. The time points $Q_{1},Q_{2}$ will be defined at the end of the following sequence of four transformations. In each of the four phases that follow, we define a certain stochastic schedule. For the first and last, we will also argue that there exists a policy that computes this stochastic schedule. The first stochastic schedule is $\mbox{${\mathcal{S}}$}=\mbox{${\mathcal{S}}$}(\Pi)$.
 
@@ -163,7 +163,7 @@ For two job types we will use $p_{j}^{\circ}=p_{j}$, but in the next section wit
 
 In this phase, we insert idle intervals that will be filled with a number of type-2 jobs in the subsequent phase. To formally describe this phase, consider any job $J$ of type $j$.
 
-Stochastic schedule $\mbox{${\mathcal{S}}$}^{1}$: For $J$, let $S_{J}^{1}=S_{J}$ if $S_{J}<p_{1}$, and $S_{J}^{1}=S_{J}+3(1+\varepsilon)\varepsilon p_{1}$ otherwise. Every job is started on the same machine as in ${\mathcal{S}}$.
+**Stochastic schedule $\mbox{${\mathcal{S}}$}^{1}$:** For $J$, let $S_{J}^{1}=S_{J}$ if $S_{J}<p_{1}$, and $S_{J}^{1}=S_{J}+3(1+\varepsilon)\varepsilon p_{1}$ otherwise. Every job is started on the same machine as in ${\mathcal{S}}$.
 
 *[Inline SVG figure not rendered]*
 
@@ -173,13 +173,13 @@ For a particular machine, $\mbox{${\mathcal{S}}$}^{1}$ is shown in Figure 1. Not
 
 ###### Lemma 3.2.
 
-Stochastic schedule $S^{1}$ is feasible, there exists a policy $\Pi^{1}$ such that $S(\Pi^{1})=S^{1}$, and for every job $J$, $S_{J}^{1}\leq(1+\varepsilon_{1})S_{J}$ where $\varepsilon_{1}\in\mbox{$\textup{O}(\,\varepsilon\,)$}$.
+*Stochastic schedule $S^{1}$ is feasible, there exists a policy $\Pi^{1}$ such that $S(\Pi^{1})=S^{1}$, and for every job $J$, $S_{J}^{1}\leq(1+\varepsilon_{1})S_{J}$ where $\varepsilon_{1}\in\mbox{$\textup{O}(\,\varepsilon\,)$}$.*
 
 ### 3.2 Phase $2$: (Partially) filling the idle time
 
 In this phase, we transform $\mbox{${\mathcal{S}}$}^{1}$ into $\mbox{${\mathcal{S}}$}^{2}$ by partially filling the newly created idle intervals $[C_{i}^{+},S_{i}^{+})$ with jobs of type $2$ of a specific total volume. This results in a policy that, after some specific time point, has an information surplus regarding the realizations of such jobs, which in turn will allow us to “rearrange” some jobs later.
 
-Stochastic schedule $\mbox{${\mathcal{S}}$}^{2}$: For each machine $i$, copy $\mbox{${\mathcal{S}}$}^{1}$ up to time $C_{i}^{+}$. If $C_{i}^{+}<\infty$, reserve $(\lfloor\frac{\varepsilon p_{1}}{p_{2}}\rfloor+1)$ consecutive *type $2$-spaces* in the interval $[C_{i}^{+}+(1+\varepsilon)\varepsilon p_{1},C_{i}^{+}+(1+\varepsilon)\varepsilon p_{1}+(\lfloor\frac{\varepsilon p_{1}}{p_{2}}\rfloor+1)p_{2})$ on machine $i$. Now suppose $\Pi^{1}$ starts job $J$ on machine $i$ at time $t\geq S_{i}^{+}$. There are three cases: • If $J$ is of type $1$, then in $\mbox{${\mathcal{S}}$}^{2}$, job $J$ is also started on machine $i$ at time $t$. • If $J$ is of type $2$ and long, then in $\mbox{${\mathcal{S}}$}^{2}$, reserve a type-$2$ space $[t,t+p_{2})$ on machine $i$. • If $J$ is of type $2$ and short, then we ignore it (for now). The stochastic schedule $\mbox{${\mathcal{S}}$}^{2}$ is then obtained by filling the type-$2$ spaces with the unscheduled type-$2$ jobs according to Definition 2.3, plus one additional dummy job of type $2$ that is always long. This dummy job is the last job to be filled and its completion time does not contribute to the objective function.
+**Stochastic schedule $\mbox{${\mathcal{S}}$}^{2}$:** For each machine $i$, copy $\mbox{${\mathcal{S}}$}^{1}$ up to time $C_{i}^{+}$. If $C_{i}^{+}<\infty$, reserve $(\lfloor\frac{\varepsilon p_{1}}{p_{2}}\rfloor+1)$ consecutive *type $2$-spaces* in the interval $[C_{i}^{+}+(1+\varepsilon)\varepsilon p_{1},C_{i}^{+}+(1+\varepsilon)\varepsilon p_{1}+(\lfloor\frac{\varepsilon p_{1}}{p_{2}}\rfloor+1)p_{2})$ on machine $i$. Now suppose $\Pi^{1}$ starts job $J$ on machine $i$ at time $t\geq S_{i}^{+}$. There are three cases: • If $J$ is of type $1$, then in $\mbox{${\mathcal{S}}$}^{2}$, job $J$ is also started on machine $i$ at time $t$. • If $J$ is of type $2$ and long, then in $\mbox{${\mathcal{S}}$}^{2}$, reserve a type-$2$ space $[t,t+p_{2})$ on machine $i$. • If $J$ is of type $2$ and short, then we ignore it (for now). The stochastic schedule $\mbox{${\mathcal{S}}$}^{2}$ is then obtained by filling the type-$2$ spaces with the unscheduled type-$2$ jobs according to Definition 2.3, plus one additional dummy job of type $2$ that is always long. This dummy job is the last job to be filled and its completion time does not contribute to the objective function.
 
 *[Inline SVG figure not rendered]*
 
@@ -193,21 +193,21 @@ Next, we note some straightforward properties of $\mbox{${\mathcal{S}}$}^{2}$.
 
 ###### Lemma 3.3.
 
-Stochastic schedule $\mbox{${\mathcal{S}}$}^{2}$ is feasible.
+*Stochastic schedule $\mbox{${\mathcal{S}}$}^{2}$ is feasible.*
 
 In this phase and the next one, we do not specifically argue that there is a (non-anticipatory) policy that computes $\mbox{${\mathcal{S}}$}^{2}$, or that the cost of $\mbox{${\mathcal{S}}$}^{2}$ is reasonably bounded, even though these statements hold. We later argue that analogous statements hold after Phase $4$. To this end, we prove another lemma, for which we let $V_{2}(t,i,\mbox{${\mathcal{S}}$})$ be the (stochastic) total type-$2$ volume processed up to time $t$ on machine $i$ by schedule ${\mathcal{S}}$.
 
 ###### Lemma 3.4.
 
-Consider any machine $i$. The following hold:
+*Consider any machine $i$. The following hold:*
 
-1. For any time $t\geq 0$, the number of type-$1$ jobs that $\mbox{${\mathcal{S}}$}^{2}$ has started on machine $i$ by time $t$ is equal to the number of type-$1$ jobs that $\mbox{${\mathcal{S}}$}^{1}$ has started on machine $i$ by time $t$.
-2. For any $t\geq S_{i}^{+}$: if $\mbox{${\mathcal{S}}$}^{2}$ has not started all type-$2$ jobs by $t$, then $V_{2}(t,i,\mbox{${\mathcal{S}}$}^{2})>V_{2}(t,i,\mbox{${\mathcal{S}}$}^{1})+\varepsilon p_{1}$.
-3. Machine $i$ is idle throughout $[C_{i}^{+},C_{i}^{+}+(1+\varepsilon)\varepsilon p_{1})$ and $[C^{+}_{i}+2(1+\varepsilon)\varepsilon p_{1},S_{i}^{+})$.
+1. *For any time*$t\geq 0$*, the number of type-*$1$*jobs that*$\mbox{${\mathcal{S}}$}^{2}$*has started on machine*$i$*by time*$t$*is equal to the number of type-*$1$*jobs that*$\mbox{${\mathcal{S}}$}^{1}$*has started on machine*$i$*by time*$t$*.*
+2. *For any*$t\geq S_{i}^{+}$*: if*$\mbox{${\mathcal{S}}$}^{2}$*has not started all type-*$2$*jobs by*$t$*, then*$V_{2}(t,i,\mbox{${\mathcal{S}}$}^{2})>V_{2}(t,i,\mbox{${\mathcal{S}}$}^{1})+\varepsilon p_{1}$*.*
+3. *Machine*$i$*is idle throughout*$[C_{i}^{+},C_{i}^{+}+(1+\varepsilon)\varepsilon p_{1})$*and*$[C^{+}_{i}+2(1+\varepsilon)\varepsilon p_{1},S_{i}^{+})$*.*
 
 ###### Lemma 3.5.
 
-The total volume of type-$2$ jobs started on a machine $i$ under $\mbox{${\mathcal{S}}$}^{2}$ in an interval $I_{k}$ for $k\geq 1$ is strictly less than $(1+\varepsilon)\varepsilon p_{1}$ and, if $\mbox{${\mathcal{S}}$}^{2}$ starts a long type-1 job on $i$ within $I_{k}$, then it is strictly less than $\varepsilon p_{1}$.
+*The total volume of type-$2$ jobs started on a machine $i$ under $\mbox{${\mathcal{S}}$}^{2}$ in an interval $I_{k}$ for $k\geq 1$ is strictly less than $(1+\varepsilon)\varepsilon p_{1}$ and, if $\mbox{${\mathcal{S}}$}^{2}$ starts a long type-1 job on $i$ within $I_{k}$, then it is strictly less than $\varepsilon p_{1}$.*
 
 ### 3.3 Phase $3$: Extending intervals
 
@@ -227,7 +227,7 @@ $$
 
 Clearly, all of these functions are non-decreasing.
 
-Stochastic schedule $\mbox{${\mathcal{S}}$}^{3}$: Every job started in $\mbox{${\mathcal{S}}$}^{2}$ at time $t$ is started in $\mbox{${\mathcal{S}}$}^{3}$ at time $f^{2\to 3}(t)$ on the same machine.
+**Stochastic schedule $\mbox{${\mathcal{S}}$}^{3}$:** Every job started in $\mbox{${\mathcal{S}}$}^{2}$ at time $t$ is started in $\mbox{${\mathcal{S}}$}^{3}$ at time $f^{2\to 3}(t)$ on the same machine.
 
 *[Inline SVG figure not rendered]*
 
@@ -239,31 +239,31 @@ We argue that schedule $\mbox{${\mathcal{S}}$}^{3}$ is feasible, that type-$2$ j
 
 ###### Lemma 3.6.
 
-Stochastic schedule $\mbox{${\mathcal{S}}$}^{3}$ is feasible.
+*Stochastic schedule $\mbox{${\mathcal{S}}$}^{3}$ is feasible.*
 
 ###### Lemma 3.7.
 
-Consider any long type-$1$ job $J$ with $S_{J}^{3}\notin I_{0}^{\prime}$. Let $i$ be the machine on which $J$ is scheduled in $\mbox{${\mathcal{S}}$}^{3}$, and let $k,\ell$ be so that $C^{2}_{J}\in I_{k}$ and $C^{3}_{J}\in I_{\ell}^{\prime}$. Then $\ell<k-1$, and in $\mbox{${\mathcal{S}}$}^{3}$ machine $i$ is idle during the interval $[C^{3}_{J},f^{2\to 3}(C^{2}_{J}))$. This implies that interval $I^{\prime}_{\ell+1}$ is idle.
+*Consider any long type-$1$ job $J$ with $S_{J}^{3}\notin I_{0}^{\prime}$. Let $i$ be the machine on which $J$ is scheduled in $\mbox{${\mathcal{S}}$}^{3}$, and let $k,\ell$ be so that $C^{2}_{J}\in I_{k}$ and $C^{3}_{J}\in I_{\ell}^{\prime}$. Then $\ell<k-1$, and in $\mbox{${\mathcal{S}}$}^{3}$ machine $i$ is idle during the interval $[C^{3}_{J},f^{2\to 3}(C^{2}_{J}))$. This implies that interval $I^{\prime}_{\ell+1}$ is idle.*
 
 ###### Lemma 3.8.
 
-Consider any machine $i$. The following hold:
+*Consider any machine $i$. The following hold:*
 
-1. For any time $t\geq 0$, the number of type-$1$ jobs that $\mbox{${\mathcal{S}}$}^{3}$ has started on machine $i$ by time $t$ is equal to the number of type-$1$ jobs that $\mbox{${\mathcal{S}}$}^{1}$ has started on machine $i$ by time $f^{3\to 1}(t)$.
-2. For any $t\geq f^{1\to 3}(S_{i}^{+})$: if $\mbox{${\mathcal{S}}$}^{3}$ has not started all type-$2$ jobs by $t$, then $$ V_{2}(t,i,\mbox{${\mathcal{S}}$}^{3})>V_{2}(f^{3\rightarrow 1}(t),i,\mbox{${\mathcal{S}}$}^{1})+\varepsilon p_{1}\,. $$
-3. Let $k,\ell$ be so that $C_{i}^{+}\in I_{k}$ and $S_{i}^{+}\in I_{\ell}$. Note that by construction $\ell\geq k+3$. Then $\mbox{${\mathcal{S}}$}^{3}$ does not start any jobs on machine $i$ in $I_{k}^{\prime}$ or $I_{\ell-1}^{\prime}$.
+1. *For any time*$t\geq 0$*, the number of type-*$1$*jobs that*$\mbox{${\mathcal{S}}$}^{3}$*has started on machine*$i$*by time*$t$*is equal to the number of type-*$1$*jobs that*$\mbox{${\mathcal{S}}$}^{1}$*has started on machine*$i$*by time*$f^{3\to 1}(t)$*.*
+2. *For any*$t\geq f^{1\to 3}(S_{i}^{+})$*: if*$\mbox{${\mathcal{S}}$}^{3}$*has not started all type-*$2$*jobs by*$t$*, then* $$ V_{2}(t,i,\mbox{${\mathcal{S}}$}^{3})>V_{2}(f^{3\rightarrow 1}(t),i,\mbox{${\mathcal{S}}$}^{1})+\varepsilon p_{1}\,. $$
+3. *Let*$k,\ell$*be so that*$C_{i}^{+}\in I_{k}$*and*$S_{i}^{+}\in I_{\ell}$*. Note that by construction*$\ell\geq k+3$*. Then*$\mbox{${\mathcal{S}}$}^{3}$*does not start any jobs on machine*$i$*in*$I_{k}^{\prime}$*or*$I_{\ell-1}^{\prime}$*.*
 
 The following lemma follows directly from Lemma 3.5 and the fact that any job is started in the same interval and machine under $\mbox{${\mathcal{S}}$}^{3}$ as it was under $\mbox{${\mathcal{S}}$}^{2}$.
 
 ###### Lemma 3.9.
 
-The volume of type-2 jobs started on machine $i$ within an interval $I_{k}^{\prime}$ with $k^{\prime}\geq 1$ under $\mbox{${\mathcal{S}}$}^{3}$ is strictly less than $(1+\varepsilon)\varepsilon p_{1}$, and, if a long type-1 job starts on $i$ within $I_{k}^{\prime}$, then it is even strictly less than $\varepsilon p_{j}$.
+*The volume of type-2 jobs started on machine $i$ within an interval $I_{k}^{\prime}$ with $k^{\prime}\geq 1$ under $\mbox{${\mathcal{S}}$}^{3}$ is strictly less than $(1+\varepsilon)\varepsilon p_{1}$, and, if a long type-1 job starts on $i$ within $I_{k}^{\prime}$, then it is even strictly less than $\varepsilon p_{j}$.*
 
 ### 3.4 Phase $4$: Reordering jobs
 
 Define $f^{3\to 4}=f^{4\to 3}$ as the identity. To obtain $\mbox{${\mathcal{S}}$}^{4}$ from $\mbox{${\mathcal{S}}$}^{3}$, we reorder jobs so that every type-$1$ job $J$ with $S^{3}_{J}\in I^{\prime}_{k}$, $k\geq 1$, is started at the left endpoint of $I^{\prime}_{k}$, i.e., $S^{4}_{J}=l_{k}^{\prime}$, and type-2 jobs, if any, follow it.
 
-Stochastic schedule $\mbox{${\mathcal{S}}$}^{4}$: Stochastic schedule $\mbox{${\mathcal{S}}$}^{4}$ starts jobs in the same way as $\mbox{${\mathcal{S}}$}^{3}$ in $I_{0}^{\prime}$. Consider any other interval $I^{\prime}_{k}$ with $k\geq 1$. For all machines $i$, let $\mathcal{J}_{k}^{1}(i)$ and $\mathcal{J}_{k}^{2}(i)$ be the sets of jobs of type $1$ and $2$, respectively, that are started on machine $i$ under $\mbox{${\mathcal{S}}$}^{3}$ with $S^{3}_{J}\in I_{k}^{\prime}$. Then $\mbox{${\mathcal{S}}$}^{4}$ starts all jobs of $\mathcal{J}_{k}^{1}(i)$ on machine $i$ at $l_{k}^{\prime}$, the left endpoint of $I_{k}^{\prime}$. Let $n(\mathcal{J}_{k}^{2}(i))$ be the number of long type-$2$ jobs contained in $\mathcal{J}_{k}^{2}(i)$. There are two cases for handling $\mathcal{J}_{k}^{2}(i)$: (i) If $\mathcal{J}_{k}^{1}(i)$ contains no long job, then, in $\mbox{${\mathcal{S}}$}^{4}$, we create $n(\mathcal{J}_{k}^{2}(i))$ type-$2$-spaces on machine $i$ as early as possible in the interval $I_{k}^{\prime}$, namely during $[l_{k}^{\prime},l_{k}^{\prime}+n(\mathcal{J}_{k}^{2}(i))p_{2})$. (ii) Otherwise, let $J^{*}$ be the (only) long type-1 job in $\mathcal{J}^{1}_{k}(i)$. Note that this is the last job that $\mbox{${\mathcal{S}}$}^{3}$ starts in $I^{\prime}_{k}$ on machine $i$. Let $\ell$ be such that $C_{J^{*}}^{4}\in I_{\ell}^{\prime}$. In $\mbox{${\mathcal{S}}$}^{4}$, we create $n(\mathcal{J}_{k}^{2}(i))$ type-$2$-spaces on machine $i$ as early as possible in the interval *after* $I_{\ell}^{\prime}$, namely during $[l_{\ell+1}^{\prime},l_{\ell+1}^{\prime}+n(\mathcal{J}_{k}^{2}(i))p_{2})$. Finally, $\mbox{${\mathcal{S}}$}^{4}$ is obtained by filling the type-2 spaces, as per Definition 2.3.
+**Stochastic schedule $\mbox{${\mathcal{S}}$}^{4}$:** Stochastic schedule $\mbox{${\mathcal{S}}$}^{4}$ starts jobs in the same way as $\mbox{${\mathcal{S}}$}^{3}$ in $I_{0}^{\prime}$. Consider any other interval $I^{\prime}_{k}$ with $k\geq 1$. For all machines $i$, let $\mathcal{J}_{k}^{1}(i)$ and $\mathcal{J}_{k}^{2}(i)$ be the sets of jobs of type $1$ and $2$, respectively, that are started on machine $i$ under $\mbox{${\mathcal{S}}$}^{3}$ with $S^{3}_{J}\in I_{k}^{\prime}$. Then $\mbox{${\mathcal{S}}$}^{4}$ starts all jobs of $\mathcal{J}_{k}^{1}(i)$ on machine $i$ at $l_{k}^{\prime}$, the left endpoint of $I_{k}^{\prime}$. Let $n(\mathcal{J}_{k}^{2}(i))$ be the number of long type-$2$ jobs contained in $\mathcal{J}_{k}^{2}(i)$. There are two cases for handling $\mathcal{J}_{k}^{2}(i)$: (i) If $\mathcal{J}_{k}^{1}(i)$ contains no long job, then, in $\mbox{${\mathcal{S}}$}^{4}$, we create $n(\mathcal{J}_{k}^{2}(i))$ type-$2$-spaces on machine $i$ as early as possible in the interval $I_{k}^{\prime}$, namely during $[l_{k}^{\prime},l_{k}^{\prime}+n(\mathcal{J}_{k}^{2}(i))p_{2})$. (ii) Otherwise, let $J^{*}$ be the (only) long type-1 job in $\mathcal{J}^{1}_{k}(i)$. Note that this is the last job that $\mbox{${\mathcal{S}}$}^{3}$ starts in $I^{\prime}_{k}$ on machine $i$. Let $\ell$ be such that $C_{J^{*}}^{4}\in I_{\ell}^{\prime}$. In $\mbox{${\mathcal{S}}$}^{4}$, we create $n(\mathcal{J}_{k}^{2}(i))$ type-$2$-spaces on machine $i$ as early as possible in the interval *after* $I_{\ell}^{\prime}$, namely during $[l_{\ell+1}^{\prime},l_{\ell+1}^{\prime}+n(\mathcal{J}_{k}^{2}(i))p_{2})$. Finally, $\mbox{${\mathcal{S}}$}^{4}$ is obtained by filling the type-2 spaces, as per Definition 2.3.
 
 *[Inline SVG figure not rendered]*
 
@@ -273,13 +273,13 @@ The reservation of type-2 spaces *after* interval $I_{\ell}^{\prime}$ is done to
 
 ###### Lemma 3.10.
 
-In $\mbox{${\mathcal{S}}$}^{4}$, the execution of any type-2 job is completely in an interval $I_{k}^{\prime}$.
+*In $\mbox{${\mathcal{S}}$}^{4}$, the execution of any type-2 job is completely in an interval $I_{k}^{\prime}$.*
 
 We come to the crucial part of the analysis of Phase 4. For any machine $i$, we define a number of time points: Let $x_{i,k}$ be the start time of the $k$-th long type-$1$ job, say $J$, that is started in $\mbox{${\mathcal{S}}$}^{4}$ on machine $i$ at a time $t\geq f^{1\to 4}(S_{i}^{+})$. Further, let $\ell$ be such that $C_{J}^{4}\in I_{\ell}^{\prime}$, and define $y_{i,k}$ to be $l_{\ell+2}^{\prime}$. (If no such job exists, $x_{i,k}=y_{i,k}=\infty$.) Note that Lemma 3.7 implies $x_{i,k+1}\geq y_{i,k}$. Also note that Lemma 3.7, Lemma 3.9, and the construction of $\mbox{${\mathcal{S}}$}^{4}$ imply the following.
 
 ###### Fact 3.11.
 
-For any machine $i$ and $k\geq 1$, it holds that
+*For any machine $i$ and $k\geq 1$, it holds that*
 
 $$
 V_{2}(y_{i,k},i,\mbox{${\mathcal{S}}$}^{4})-V_{2}(x_{i,k},i,\mbox{${\mathcal{S}}$}^{4})<\varepsilon p_{1}\,.
@@ -289,10 +289,10 @@ We have the following crucial lemma on processing type-1 jobs and on processing 
 
 ###### Lemma 3.12.
 
-Consider any machine $i$. The following hold.
+*Consider any machine $i$. The following hold.*
 
-1. For any time $t\geq 0$, the number of type-$1$ jobs that $\mbox{${\mathcal{S}}$}^{4}$ has started on machine $i$ by time $t$ is at least the number of type-$1$ jobs that $\mbox{${\mathcal{S}}$}^{1}$ has started on machine $i$ by time $f^{4\to 1}(t)$.
-2. For any $t\geq f^{1\to 4}(S_{i}^{+})$ with $t\notin(x_{i,k},y_{i,k})$ for all $k\geq 1$ and $t=l_{\ell}^{\prime}$ (for some $\ell\geq 1$), if $\mbox{${\mathcal{S}}$}^{4}$ has not started all type-$2$ jobs by time $t$, then $$ V_{2}(t,i,\mbox{${\mathcal{S}}$}^{4})>V_{2}(f^{4\to 1}(t),i,\mbox{${\mathcal{S}}$}^{1})+\varepsilon p_{1}\,. $$
+1. *For any time*$t\geq 0$*, the number of type-*$1$*jobs that*$\mbox{${\mathcal{S}}$}^{4}$*has started on machine*$i$*by time*$t$*is at least the number of type-*$1$*jobs that*$\mbox{${\mathcal{S}}$}^{1}$*has started on machine*$i$*by time*$f^{4\to 1}(t)$*.*
+2. *For any*$t\geq f^{1\to 4}(S_{i}^{+})$*with*$t\notin(x_{i,k},y_{i,k})$*for all*$k\geq 1$*and*$t=l_{\ell}^{\prime}$*(for some*$\ell\geq 1$*), if*$\mbox{${\mathcal{S}}$}^{4}$*has not started all type-*$2$*jobs by time*$t$*, then* $$ V_{2}(t,i,\mbox{${\mathcal{S}}$}^{4})>V_{2}(f^{4\to 1}(t),i,\mbox{${\mathcal{S}}$}^{1})+\varepsilon p_{1}\,. $$
 
 ###### Proof.
 
@@ -310,7 +310,7 @@ This lemma allows us to show the following central lemma about Phase 4.
 
 ###### Lemma 3.13.
 
-Stochastic schedule $\mbox{${\mathcal{S}}$}^{4}$ is feasible, there exists a non-anticipatory policy $\Pi^{4}$ such that $S(\Pi^{4})=\mbox{${\mathcal{S}}$}^{4}$, and $S_{J}^{4}\leq(1+5\varepsilon)S_{J}^{1}$ for each job $J$.
+*Stochastic schedule $\mbox{${\mathcal{S}}$}^{4}$ is feasible, there exists a non-anticipatory policy $\Pi^{4}$ such that $S(\Pi^{4})=\mbox{${\mathcal{S}}$}^{4}$, and $S_{J}^{4}\leq(1+5\varepsilon)S_{J}^{1}$ for each job $J$.*
 
 ###### Proof.
 
@@ -341,19 +341,19 @@ By construction we also have the following property.
 
 ###### Lemma 3.14.
 
-Consider a long type-1 job $J$ on machine $i$ with $C_{J}^{4}\in I_{k}^{\prime}$. Then $\mbox{${\mathcal{S}}$}^{4}$ starts no jobs on $i$ during $I_{k}^{\prime}$, and no type-$1$ job during $I_{k+1}^{\prime}$.
+*Consider a long type-1 job $J$ on machine $i$ with $C_{J}^{4}\in I_{k}^{\prime}$. Then $\mbox{${\mathcal{S}}$}^{4}$ starts no jobs on $i$ during $I_{k}^{\prime}$, and no type-$1$ job during $I_{k+1}^{\prime}$.*
 
 We are now ready to define the time points $Q_{1},Q_{2}$, which are the time points at which a stratified policy can start jobs of type 1 and 2, respectively. They are later needed to define the dynamic program to solve for an optimal stratified policy. For $Q_{2}$, we allow time points that are a multiple of $\varepsilon p_{2}$ to the right of the left endpoint in an interval $I_{k}^{\prime}$ such that the corresponding type-2 job would still be fully contained in that interval. For $Q_{1}$, we include all of $Q_{2}^{0}$ as well, but only the left endpoint of $I_{k}^{\prime}$ for $k\geq 1$.
 
 ###### Definition 3.15.
 
-Let $Q_{2}:=\bigcup_{k\geq 0}Q_{2}^{k}$ where, for all $k\geq 0$,
+*Let $Q_{2}:=\bigcup_{k\geq 0}Q_{2}^{k}$ where, for all $k\geq 0$,*
 
 $$
 Q_{2}^{k} :=\{l_{k}^{\prime}+i\varepsilon\cdot p_{2}\mid(i\in\mathbb{N}_{0})\wedge(l_{k}^{\prime}+i\varepsilon\cdot p_{2}\leq l_{k+1}^{\prime}-p_{2})\}.
 $$
 
-Moreover,
+*Moreover,*
 
 $$
 Q_{1}:=Q_{2}^{0}\cup\{l_{k}^{\prime}\mid k\geq 1\}\,.
@@ -363,17 +363,17 @@ Within the definition of stratified policies and in Section 6, $Q_{j}$ is the se
 
 ###### Lemma 3.16.
 
-Let $t\in Q_{2}$. If there is a $t^{\prime}\in Q_{1}$ such that $t<t^{\prime}<t+p_{2}$, then $t\in Q_{1}$.
+*Let $t\in Q_{2}$. If there is a $t^{\prime}\in Q_{1}$ such that $t<t^{\prime}<t+p_{2}$, then $t\in Q_{1}$.*
 
 Note that, by construction of $\mbox{${\mathcal{S}}$}^{4}$ and $Q_{1}$, any type-$1$ job starts at a timepoint in $Q_{1}$. In fact, it is not difficult to see that also jobs of type $2$ start at timepoints in $Q_{2}$.
 
 ###### Lemma 3.17.
 
-In $\mbox{${\mathcal{S}}$}^{4}$, any job of type $j\in\{1,2\}$ starts at a timepoint in $Q_{j}$.
+*In $\mbox{${\mathcal{S}}$}^{4}$, any job of type $j\in\{1,2\}$ starts at a timepoint in $Q_{j}$.*
 
 ###### Lemma 3.18.
 
-$\mbox{${\mathcal{S}}$}^{4}$ is stratified with respect to $(Q_{1},Q_{2})$ and $(p_{1},p_{2})$.
+$\mbox{${\mathcal{S}}$}^{4}$*is stratified with respect to $(Q_{1},Q_{2})$ and $(p_{1},p_{2})$.*
 
 We remark that using a grid of width $p_{2}$ would be sufficient, but using a grid of width $\varepsilon p_{2}$ allows us to generalize our approach more smoothly.
 
@@ -383,7 +383,7 @@ The main theorem of this section now follows by combining Lemma 3.2, and Lemma 3
 
 ###### Theorem 3.19.
 
-Let $\varepsilon\leq 3/10$. Consider an input where jobs come from two distinct types with size parameters $p_{1}>p_{2}$ and $p_{2}\leq\varepsilon^{2}p_{1}$. Then for any non-anticipatory and non-idling policy $\Pi$, there exists a corresponding non-anticipatory (possibly idling) stratified policy $\Pi^{\prime}$ such that for each realization on which the policies produce respective schedules $\mbox{${\mathcal{S}}$}=\mbox{${\mathcal{S}}$}(\Pi)$ and $\mbox{${\mathcal{S}}$}^{\prime}=\mbox{${\mathcal{S}}$}(\Pi^{\prime})$, for each job $J$ holds that
+*Let $\varepsilon\leq 3/10$. Consider an input where jobs come from two distinct types with size parameters $p_{1}>p_{2}$ and $p_{2}\leq\varepsilon^{2}p_{1}$. Then for any non-anticipatory and non-idling policy $\Pi$, there exists a corresponding non-anticipatory (possibly idling) stratified policy $\Pi^{\prime}$ such that for each realization on which the policies produce respective schedules $\mbox{${\mathcal{S}}$}=\mbox{${\mathcal{S}}$}(\Pi)$ and $\mbox{${\mathcal{S}}$}^{\prime}=\mbox{${\mathcal{S}}$}(\Pi^{\prime})$, for each job $J$ holds that*
 
 $$
 S_{J}^{\prime}\leq(1+3(1+\varepsilon)\varepsilon)(1+5\varepsilon)S_{J}=(1+O(\varepsilon))S_{J}\,.
@@ -401,7 +401,7 @@ which we call *$\varepsilon^{2}$-separated types*. We show how to get rid of thi
 
 ###### Lemma 4.1.
 
-When types are $\varepsilon^{2}$-separated, at an increase in expected cost of a factor at most $(1+\varepsilon)$, one may assume that $p_{j}$ divides $p_{j-1}$ for all $j\in\{2,\dots,n\}$.
+*When types are $\varepsilon^{2}$-separated, at an increase in expected cost of a factor at most $(1+\varepsilon)$, one may assume that $p_{j}$ divides $p_{j-1}$ for all $j\in\{2,\dots,n\}$.*
 
 We next define *stratified policies* for $n$ types as a generalization of stratified policies for two types. Then, we show how to construct a policy $\Pi^{\prime}$ from $\Pi$, again in four consecutive phases, such that $\Pi^{\prime}$ is stratified and has total expected cost not much higher than policy $\Pi$. Before giving the technical details, let us sketch the general idea and nomenclature.
 
@@ -409,11 +409,11 @@ With more than two job types, more than two time discretizations are necessary. 
 
 ###### Definition 4.2 (Stratified policy for $\varepsilon^{2}$-separated job types).
 
-Given point sets $Q_{n}\supseteq\dots\supseteq Q_{1}\ni 0$ and *threshold points* $p_{1}^{\circ}\in Q_{1},\dots,p_{n}^{\circ}\in Q_{n}$, we say policy $\Pi$ is *stratified with respect to $(Q_{1},\dots,Q_{n})$ and $(p^{\circ}_{1},\dots,p^{\circ}_{n})$* if it satisfies the following properties.
+*Given point sets $Q_{n}\supseteq\dots\supseteq Q_{1}\ni 0$ and *threshold points* $p_{1}^{\circ}\in Q_{1},\dots,p_{n}^{\circ}\in Q_{n}$, we say policy $\Pi$ is *stratified with respect to $(Q_{1},\dots,Q_{n})$ and $(p^{\circ}_{1},\dots,p^{\circ}_{n})$* if it satisfies the following properties.*
 
-1. If $\Pi$ starts a job $J$ of type $j$ at time $t$, then $t\in Q_{j}$.
-2. If $\Pi$ starts a job $J$ of type $j$, and $J$ is long, then $\Pi$ starts no job on the same machine between $c_{J}$, the completion time of $J$, and $t^{\prime}:=\min\{t\in Q_{j}\mid t\geq\max\{p_{j}^{\circ},c_{J}\}\}$, the next time point from $Q_{j}$ after $p_{j}^{\circ}$.
-3. $\Pi$ starts jobs of the same type in order of index.
+1. *If*$\Pi$*starts a job*$J$*of type*$j$*at time*$t$*, then*$t\in Q_{j}$*.*
+2. *If*$\Pi$*starts a job*$J$*of type*$j$*, and*$J$*is long, then*$\Pi$*starts no job on the same machine between*$c_{J}$*, the completion time of*$J$*, and*$t^{\prime}:=\min\{t\in Q_{j}\mid t\geq\max\{p_{j}^{\circ},c_{J}\}\}$*, the next time point from*$Q_{j}$*after*$p_{j}^{\circ}$*.*
+3. $\Pi$*starts jobs of the same type in order of index.*
 
 We define the time points $Q_{1},\dots,Q_{n}$ in the last of the four phases. In each of the four phases, we again first define a stochastic schedule and only later argue that there exists a non-anticipatory policy that computes this stochastic schedule. The first stochastic schedule is $\mbox{${\mathcal{S}}$}=\mbox{${\mathcal{S}}$}(\Pi)$, $\Pi$ being an optimal scheduling policy.
 
@@ -423,7 +423,7 @@ In this phase, we insert an idle interval on every machine around time $p_{j}$ f
 
 Consider job $J$ of type $j$ and let $S_{J}$ be its stochastic start time in ${\mathcal{S}}$.
 
-Stochastic schedule $\mbox{${\mathcal{S}}$}^{1}$: Start job $J$ at time
+**Stochastic schedule $\mbox{${\mathcal{S}}$}^{1}$:** Start job $J$ at time
 
 S_{J}^{1}=\begin{cases}S_{J}&\text{if $S_{J}<p_{n-1}$}\\
 S_{J}+(1+\varepsilon)\varepsilon\sum_{j^{\prime}=j}^{n-1}(n-j^{\prime}+3)p_{j^{\prime}}&\text{if $j\in\{2,\dots,n-1\}$, s.t.\ $p_{j}\leq S_{J}<p_{j-1}$}\\
@@ -451,7 +451,7 @@ Next, we argue about the properties of the corresponding policy.
 
 ###### Lemma 4.3.
 
-Stochastic schedule $\mbox{${\mathcal{S}}$}^{1}$ is feasible, and there exists a policy $\Pi^{1}$ such that $\mbox{${\mathcal{S}}$}(\Pi^{1})=\mbox{${\mathcal{S}}$}^{1}$, and for every job $J$, $S_{J}^{1}\leq(1+(2n+4)(1+\varepsilon)\varepsilon)S_{J}$.
+*Stochastic schedule $\mbox{${\mathcal{S}}$}^{1}$ is feasible, and there exists a policy $\Pi^{1}$ such that $\mbox{${\mathcal{S}}$}(\Pi^{1})=\mbox{${\mathcal{S}}$}^{1}$, and for every job $J$, $S_{J}^{1}\leq(1+(2n+4)(1+\varepsilon)\varepsilon)S_{J}$.*
 
 ### 4.2 Phase $2$: (Partially) filling the idle time
 
@@ -463,9 +463,9 @@ For each machine $i$, let $\mathcal{J}_{i}=\{j\in\{1,\dots,n-1\}\;|\;\nexists j^
 
 ###### Definition 4.4 (Ahead and on-par types).
 
-At time $t$, we say that type $j\in\{2,\dots,n\}$ is an *ahead type* if $t\geq p_{j-1}^{*}$. All types that are not ahead types at $t$ are *on-par types* at $t$. Additionally, we say that a job $J$ of type $j$ is an *ahead job* if $j$ is an ahead type at time $S^{1}_{J}$, the start time of $J$, and, similarly, that it is an *on-par job* if $j$ is on-par at time $S^{1}_{J}$.
+*At time $t$, we say that type $j\in\{2,\dots,n\}$ is an *ahead type* if $t\geq p_{j-1}^{*}$. All types that are not ahead types at $t$ are *on-par types* at $t$. Additionally, we say that a job $J$ of type $j$ is an *ahead job* if $j$ is an ahead type at time $S^{1}_{J}$, the start time of $J$, and, similarly, that it is an *on-par job* if $j$ is on-par at time $S^{1}_{J}$.*
 
-Stochastic schedule $\mbox{${\mathcal{S}}$}^{2}$: For each machine $i$, copy $\mbox{${\mathcal{S}}$}^{1}$ up to time $C^{+}_{i}(n-1)$. For each $j\in\mathcal{J}_{i}$, we reserve spaces in the interval of length $\sum_{k=j+1}^{n}\lfloor\frac{\varepsilon p_{j}}{p_{k}}+1\rfloor p_{k}$ that starts at $C^{+}_{i}(j)+2(1+\varepsilon)\varepsilon p_{j}$ on machine $i$. Specifically, for all $k\in\{j+1,\dots,n\}$ (in that order and without gaps), we place $\lfloor\frac{\varepsilon p_{j}}{p_{k}}+1\rfloor$ consecutive type-$k$ spaces, i.e., all ahead types. Now, consider a time $t\geq C^{+}_{i}(n-1)$, s.t. $t\notin\bigcup_{j=1}^{n-1}[C^{+}_{i}(j),S^{+}_{i}(j))$, where $\mbox{${\mathcal{S}}$}^{1}$ starts a job $J$ on machine $i$. There are three cases: • If $J$’s type is on-par at time $t$, then in $\mbox{${\mathcal{S}}$}^{2}$, job $J$ is also started on machine $i$ at time $t$. • If $J$’s type is ahead at time $t$ and long, then in $\mbox{${\mathcal{S}}$}^{2}$, we reserve a type-$k$-space $[t,t+p_{k})$ on machine $i$. • If $J$’s type is ahead at time $t$ and short, then we ignore it (for now). The stochastic schedule $\mbox{${\mathcal{S}}$}^{2}$ is then obtained by filling, for all $j\in\{1,\dots,n\}$, the type-$j$ spaces with the unscheduled type-$j$ jobs and one additional dummy job of type $j$ that is always long, i.e., it is last among type-$j$ jobs to be filled, and its completion time does not contribute to the objective function.
+**Stochastic schedule $\mbox{${\mathcal{S}}$}^{2}$:** For each machine $i$, copy $\mbox{${\mathcal{S}}$}^{1}$ up to time $C^{+}_{i}(n-1)$. For each $j\in\mathcal{J}_{i}$, we reserve spaces in the interval of length $\sum_{k=j+1}^{n}\lfloor\frac{\varepsilon p_{j}}{p_{k}}+1\rfloor p_{k}$ that starts at $C^{+}_{i}(j)+2(1+\varepsilon)\varepsilon p_{j}$ on machine $i$. Specifically, for all $k\in\{j+1,\dots,n\}$ (in that order and without gaps), we place $\lfloor\frac{\varepsilon p_{j}}{p_{k}}+1\rfloor$ consecutive type-$k$ spaces, i.e., all ahead types. Now, consider a time $t\geq C^{+}_{i}(n-1)$, s.t. $t\notin\bigcup_{j=1}^{n-1}[C^{+}_{i}(j),S^{+}_{i}(j))$, where $\mbox{${\mathcal{S}}$}^{1}$ starts a job $J$ on machine $i$. There are three cases: • If $J$’s type is on-par at time $t$, then in $\mbox{${\mathcal{S}}$}^{2}$, job $J$ is also started on machine $i$ at time $t$. • If $J$’s type is ahead at time $t$ and long, then in $\mbox{${\mathcal{S}}$}^{2}$, we reserve a type-$k$-space $[t,t+p_{k})$ on machine $i$. • If $J$’s type is ahead at time $t$ and short, then we ignore it (for now). The stochastic schedule $\mbox{${\mathcal{S}}$}^{2}$ is then obtained by filling, for all $j\in\{1,\dots,n\}$, the type-$j$ spaces with the unscheduled type-$j$ jobs and one additional dummy job of type $j$ that is always long, i.e., it is last among type-$j$ jobs to be filled, and its completion time does not contribute to the objective function.
 
 Note that no jobs start in the interval $[C^{+}_{i}(j),S^{+}_{i}(j))$ in $\mbox{${\mathcal{S}}$}^{1}$ for any $i$ or $j$, so the definition of $\mbox{${\mathcal{S}}$}^{2}$ considers all jobs started by $\mbox{${\mathcal{S}}$}^{1}$. Moreover, if several idle intervals are nested, $\mbox{${\mathcal{S}}$}^{2}$ only fills the smallest one.
 
@@ -475,20 +475,20 @@ In this phase and the next one, we do not specifically argue that there is a (no
 
 ###### Lemma 4.5.
 
-Stochastic schedule $\mbox{${\mathcal{S}}$}^{2}$ is feasible.
+*Stochastic schedule $\mbox{${\mathcal{S}}$}^{2}$ is feasible.*
 
 ###### Lemma 4.6.
 
-The following hold:
+*The following hold:*
 
-1. For any time $t\geq 0$, the number of on-par jobs of type $j$ that $\mbox{${\mathcal{S}}$}^{2}$ has started on machine $i$ at time $t$ is equal to the number of on-par jobs of type $j$ that $\mbox{${\mathcal{S}}$}^{1}$ has started on machine $i$ by time $t$.
-2. For any $t\geq S^{+}_{i}(k)$ and type $j$ that is ahead at $p^{*}_{k}$: if $\mbox{${\mathcal{S}}$}^{2}$ has not started all type-$j$ jobs by $t$, then $V_{j}(t,i,\mbox{${\mathcal{S}}$}^{2})>V_{j}(t,i,\mbox{${\mathcal{S}}$}^{1})+\varepsilon p_{k}$.
-3. In $\mbox{${\mathcal{S}}$}^{2}$, machine $i$ is idle throughout $[C^{+}_{i}(j),C^{+}_{i}(j)+2(1+\varepsilon)\varepsilon p_{j})$ and $[S^{+}_{i}(j)-(1+\varepsilon)\varepsilon p_{j},S^{+}_{i}(j))$, for all $j\in\{1,\dots,n-1\}$.
-4. In $\mbox{${\mathcal{S}}$}^{2}$, machine $i$ does not start any jobs in $[p_{j}^{*},C^{+}_{i}(j))$, for all $j\in\{1,\dots,n-1\}$.
+1. *For any time*$t\geq 0$*, the number of on-par jobs of type*$j$*that*$\mbox{${\mathcal{S}}$}^{2}$*has started on machine*$i$*at time*$t$*is equal to the number of on-par jobs of type*$j$*that*$\mbox{${\mathcal{S}}$}^{1}$*has started on machine*$i$*by time*$t$*.*
+2. *For any*$t\geq S^{+}_{i}(k)$*and type*$j$*that is ahead at*$p^{*}_{k}$*: if*$\mbox{${\mathcal{S}}$}^{2}$*has not started all type-*$j$*jobs by*$t$*, then*$V_{j}(t,i,\mbox{${\mathcal{S}}$}^{2})>V_{j}(t,i,\mbox{${\mathcal{S}}$}^{1})+\varepsilon p_{k}$*.*
+3. *In*$\mbox{${\mathcal{S}}$}^{2}$*, machine*$i$*is idle throughout*$[C^{+}_{i}(j),C^{+}_{i}(j)+2(1+\varepsilon)\varepsilon p_{j})$*and*$[S^{+}_{i}(j)-(1+\varepsilon)\varepsilon p_{j},S^{+}_{i}(j))$*, for all*$j\in\{1,\dots,n-1\}$*.*
+4. *In*$\mbox{${\mathcal{S}}$}^{2}$*, machine*$i$*does not start any jobs in*$[p_{j}^{*},C^{+}_{i}(j))$*, for all*$j\in\{1,\dots,n-1\}$*.*
 
 ###### Lemma 4.7.
 
-The total volume of ahead jobs started on a machine $i$ under $\mbox{${\mathcal{S}}$}^{2}$ in an interval $I_{k}$ of type $j$ is strictly less than $(1+\varepsilon)\varepsilon p_{j}$ and, if $\mbox{${\mathcal{S}}$}^{2}$ starts a long on-par job on $i$ within $I_{k}$, then it is strictly less than $\varepsilon p_{j}$.
+*The total volume of ahead jobs started on a machine $i$ under $\mbox{${\mathcal{S}}$}^{2}$ in an interval $I_{k}$ of type $j$ is strictly less than $(1+\varepsilon)\varepsilon p_{j}$ and, if $\mbox{${\mathcal{S}}$}^{2}$ starts a long on-par job on $i$ within $I_{k}$, then it is strictly less than $\varepsilon p_{j}$.*
 
 ### 4.3 Phase $3$: Extending Intervals
 
@@ -514,43 +514,43 @@ Clearly, all of these functions are non-decreasing. We now generalize Definition
 
 ###### Definition 4.8 ((Generalization of) Ahead and on-par types).
 
-In $\mbox{${\mathcal{S}}$}^{i}$, at time $t$, we say that type $j\in\{1,\dots,n\}$ is an *ahead type* if $f^{i\to 1}(t)\geq p_{j-1}^{*}$, otherwise it is an *on-par type*. Additionally, we say that a job $J$ of type $j$ is an *ahead job* if $j$ is an ahead type at time $S^{i}_{J}$, the start time of $J$, and, similarly, that it is an *on-par job* if $j$ is on-par at time $S^{i}_{J}$.
+*In $\mbox{${\mathcal{S}}$}^{i}$, at time $t$, we say that type $j\in\{1,\dots,n\}$ is an *ahead type* if $f^{i\to 1}(t)\geq p_{j-1}^{*}$, otherwise it is an *on-par type*. Additionally, we say that a job $J$ of type $j$ is an *ahead job* if $j$ is an ahead type at time $S^{i}_{J}$, the start time of $J$, and, similarly, that it is an *on-par job* if $j$ is on-par at time $S^{i}_{J}$.*
 
-Stochastic schedule $\mbox{${\mathcal{S}}$}^{3}$: Every job started in $\mbox{${\mathcal{S}}$}^{2}$ at time $t$ is started in $\mbox{${\mathcal{S}}$}^{3}$ at time $f^{2\to 3}(t)$ on the same machine.
+**Stochastic schedule $\mbox{${\mathcal{S}}$}^{3}$:** Every job started in $\mbox{${\mathcal{S}}$}^{2}$ at time $t$ is started in $\mbox{${\mathcal{S}}$}^{3}$ at time $f^{2\to 3}(t)$ on the same machine.
 
 We argue that the resulting schedule $\mbox{${\mathcal{S}}$}^{3}$ is still feasible, that ahead jobs are processed completely within a single interval, and that after the completion time of each long on-par job there is a specific period of idleness on that machine. Furthermore, we show that an adapted version of Lemma 4.6 still holds.
 
 ###### Lemma 4.9.
 
-Stochastic schedule $\mbox{${\mathcal{S}}$}^{3}$ is feasible.
+*Stochastic schedule $\mbox{${\mathcal{S}}$}^{3}$ is feasible.*
 
 ###### Lemma 4.10.
 
-Consider any long job $J$ of an on-par type $j$. Let $i$ be the machine on which $J$ is scheduled in $\mbox{${\mathcal{S}}$}^{3}$, and let $C^{3}_{J}\in I_{\ell}^{\prime}$. If $C_{J}^{3}<f^{2\to 3}(p_{j}^{*})$, under $\mbox{${\mathcal{S}}$}^{3}$, machine $i$ does not start any jobs in $[C_{J}^{3},\max\{l_{\ell+1}^{\prime},f^{2\to 3}(p_{j}^{*})\})$ and neither in the interval after that (this is the interval starting at $\max\{l_{\ell+1}^{\prime},f^{2\to 3}(p_{j}^{*})\}$).
+*Consider any long job $J$ of an on-par type $j$. Let $i$ be the machine on which $J$ is scheduled in $\mbox{${\mathcal{S}}$}^{3}$, and let $C^{3}_{J}\in I_{\ell}^{\prime}$. If $C_{J}^{3}<f^{2\to 3}(p_{j}^{*})$, under $\mbox{${\mathcal{S}}$}^{3}$, machine $i$ does not start any jobs in $[C_{J}^{3},\max\{l_{\ell+1}^{\prime},f^{2\to 3}(p_{j}^{*})\})$ and neither in the interval after that (this is the interval starting at $\max\{l_{\ell+1}^{\prime},f^{2\to 3}(p_{j}^{*})\}$).*
 
 ###### Lemma 4.11.
 
-Consider any machine $i$ in $\mbox{${\mathcal{S}}$}^{3}$. The following hold:
+*Consider any machine $i$ in $\mbox{${\mathcal{S}}$}^{3}$. The following hold:*
 
-1. For any time $t\geq 0$, and any on-par type $j$, $\mbox{${\mathcal{S}}$}^{3}$ has started exactly the same number of type $j$ jobs at time $t$ on machine $i$ as $\mbox{${\mathcal{S}}$}^{1}$ has started at time $f^{3\to 1}(t)$ on machine $i$.
-2. For any $t\geq f^{2\to 3}(S_{i}^{+}(k))$ and type $j$ that is ahead at $p^{*}_{k}$: if $\mbox{${\mathcal{S}}$}^{3}$ has not started all type-$j$ jobs by $t$, then $$ V_{j}(t,i,\mbox{${\mathcal{S}}$}^{3})>V_{j}(f^{3\rightarrow 1}(t),i,\mbox{${\mathcal{S}}$}^{1})+\varepsilon p_{k}\,. $$
-3. Let $S_{i}^{+}(k)\in I_{\ell}$. Schedule $\mbox{${\mathcal{S}}$}^{3}$ does not start any jobs on machine $i$ in $I_{\ell-1}^{\prime}$.
+1. *For any time*$t\geq 0$*, and any on-par type*$j$*,*$\mbox{${\mathcal{S}}$}^{3}$*has started exactly the same number of type*$j$*jobs at time*$t$*on machine*$i$*as*$\mbox{${\mathcal{S}}$}^{1}$*has started at time*$f^{3\to 1}(t)$*on machine*$i$*.*
+2. *For any*$t\geq f^{2\to 3}(S_{i}^{+}(k))$*and type*$j$*that is ahead at*$p^{*}_{k}$*: if*$\mbox{${\mathcal{S}}$}^{3}$*has not started all type-*$j$*jobs by*$t$*, then* $$ V_{j}(t,i,\mbox{${\mathcal{S}}$}^{3})>V_{j}(f^{3\rightarrow 1}(t),i,\mbox{${\mathcal{S}}$}^{1})+\varepsilon p_{k}\,. $$
+3. *Let*$S_{i}^{+}(k)\in I_{\ell}$*. Schedule*$\mbox{${\mathcal{S}}$}^{3}$*does not start any jobs on machine*$i$*in*$I_{\ell-1}^{\prime}$*.*
 
 The following lemma directly follows by Lemma 4.7 and the fact that any job is started in the same interval and machine under $\mbox{${\mathcal{S}}$}^{3}$ as it was under $\mbox{${\mathcal{S}}$}^{2}$.
 
 ###### Lemma 4.12.
 
-The volume of ahead jobs started on machine $i$ within an interval $I_{k}^{\prime}$ of type $j$ under $\mbox{${\mathcal{S}}$}^{3}$ is strictly less than $(1+\varepsilon)\varepsilon p_{j}$, and if a long on-par job starts on $i$ within $I_{k}^{\prime}$, then it is even strictly less than $\varepsilon p_{j}$.
+*The volume of ahead jobs started on machine $i$ within an interval $I_{k}^{\prime}$ of type $j$ under $\mbox{${\mathcal{S}}$}^{3}$ is strictly less than $(1+\varepsilon)\varepsilon p_{j}$, and if a long on-par job starts on $i$ within $I_{k}^{\prime}$, then it is even strictly less than $\varepsilon p_{j}$.*
 
 ### 4.4 Phase $4$: Reordering jobs
 
 We define $f^{3\to 4}=f^{4\to 3}$ as the identity. To obtain $\mbox{${\mathcal{S}}$}^{4}$ from $\mbox{${\mathcal{S}}$}^{3}$, we reorder jobs so that every on-par job $J$ with $S^{3}_{J}\in I^{\prime}_{k}$, $k\geq 1$, starts at the left endpoint of the corresponding interval, i.e., $S^{4}_{J}=l_{k}^{\prime}$. Intuitively the reason behind this is that it allows us to align start times to times $Q_{1},\dots,Q_{n}$ (yet to be defined) to satisfy the definition of a stratified schedule. When all long ahead jobs have the same size, as was the case in the previous section, then it is easy to make the correct reservations for spaces for the ahead jobs. When long ahead jobs can have different sizes, we need to be careful on how we schedule those so that they still align to the points in $Q_{1},\dots Q_{n}$ (to be defined shortly). We resolve this by greedily reserving the corresponding spaces from largest to smallest across all machines. This may result in volume of some type being processed on different machines under $\mbox{${\mathcal{S}}$}^{3}$ and $\mbox{${\mathcal{S}}$}^{4}$ within an interval, which additionally exacerbates the proofs.
 
-Stochastic schedule $\mbox{${\mathcal{S}}$}^{4}$: Stochastic schedule $\mbox{${\mathcal{S}}$}^{4}$ is identical to $\mbox{${\mathcal{S}}$}^{3}$ in $I_{0}^{\prime}$. Consider any other interval $I^{\prime}_{k}$ with $k\geq 1$. For any machine $i$, let $\mathcal{J}_{k}^{o}(i)$ and $\mathcal{J}_{k}^{a}(i)$ be the sets of jobs of on-par and ahead types, respectively, that $\mbox{${\mathcal{S}}$}^{3}$ starts in $I_{k}^{\prime}$ on $i$. Then, $\mbox{${\mathcal{S}}$}^{4}$ starts all jobs of $\mathcal{J}_{k}^{o}(i)$ on machine $i$ at $l_{k}^{\prime}$, the left endpoint of $I_{k}^{\prime}$. Let $n_{j}(\mathcal{J}_{k}^{a}(i))$ be the number of long type-$j$ jobs contained in $\mathcal{J}_{k}^{a}(i)$. There are two cases for handling $\mathcal{J}_{k}^{a}(i)$: (i) If $\mathcal{J}_{k}^{o}(i)$ contains no long on-par job, then for each ahead type $j$, we reserve $n_{j}(\mathcal{J}_{k}^{a}(i))$ many type-$j$ spaces in $I_{k}^{\prime}$. (ii) Otherwise, let $J^{*}$ be the (only) long on-par job in $\mathcal{J}^{o}_{k}(i)$. (Note that this is the last job that $\mbox{${\mathcal{S}}$}^{3}$ starts in $I^{\prime}_{k}$ on machine $i$.) Let $\ell$ be the index of the interval such that $C_{J^{*}}^{4}\in I_{\ell}^{\prime}$. For each ahead type $j$, we reserve $n_{j}(\mathcal{J}_{k}^{a}(i))$ type-$j$ spaces in $I_{\ell+1}^{\prime}$. Now, for each interval $I_{k}^{\prime}$, consider the subset of machines $M^{*}_{k}$ on which no long on-par jobs are processed after the above shift of their start times, and consider the total number of reserved spaces for each type of ahead jobs in $I_{k}^{\prime}$ over all machines. We greedily schedule these reserved spaces in order of size, large to small, on the machines in $M^{*}_{k}$. This is known as LPT scheduling. That is, at the earliest time where nothing is reserved on the machines in $M^{*}_{k}$, we reserve the next largest space. We repeat this until all spaces have been reserved on the machines in $M^{*}_{k}$. Finally, $\mbox{${\mathcal{S}}$}^{4}$ is obtained by filling the type-$j$ spaces for each ahead type $j$, as per Definition 2.3.
+**Stochastic schedule $\mbox{${\mathcal{S}}$}^{4}$:** Stochastic schedule $\mbox{${\mathcal{S}}$}^{4}$ is identical to $\mbox{${\mathcal{S}}$}^{3}$ in $I_{0}^{\prime}$. Consider any other interval $I^{\prime}_{k}$ with $k\geq 1$. For any machine $i$, let $\mathcal{J}_{k}^{o}(i)$ and $\mathcal{J}_{k}^{a}(i)$ be the sets of jobs of on-par and ahead types, respectively, that $\mbox{${\mathcal{S}}$}^{3}$ starts in $I_{k}^{\prime}$ on $i$. Then, $\mbox{${\mathcal{S}}$}^{4}$ starts all jobs of $\mathcal{J}_{k}^{o}(i)$ on machine $i$ at $l_{k}^{\prime}$, the left endpoint of $I_{k}^{\prime}$. Let $n_{j}(\mathcal{J}_{k}^{a}(i))$ be the number of long type-$j$ jobs contained in $\mathcal{J}_{k}^{a}(i)$. There are two cases for handling $\mathcal{J}_{k}^{a}(i)$: (i) If $\mathcal{J}_{k}^{o}(i)$ contains no long on-par job, then for each ahead type $j$, we reserve $n_{j}(\mathcal{J}_{k}^{a}(i))$ many type-$j$ spaces in $I_{k}^{\prime}$. (ii) Otherwise, let $J^{*}$ be the (only) long on-par job in $\mathcal{J}^{o}_{k}(i)$. (Note that this is the last job that $\mbox{${\mathcal{S}}$}^{3}$ starts in $I^{\prime}_{k}$ on machine $i$.) Let $\ell$ be the index of the interval such that $C_{J^{*}}^{4}\in I_{\ell}^{\prime}$. For each ahead type $j$, we reserve $n_{j}(\mathcal{J}_{k}^{a}(i))$ type-$j$ spaces in $I_{\ell+1}^{\prime}$. Now, for each interval $I_{k}^{\prime}$, consider the subset of machines $M^{*}_{k}$ on which no long on-par jobs are processed after the above shift of their start times, and consider the total number of reserved spaces for each type of ahead jobs in $I_{k}^{\prime}$ over all machines. We greedily schedule these reserved spaces in order of size, large to small, on the machines in $M^{*}_{k}$. This is known as LPT scheduling. That is, at the earliest time where nothing is reserved on the machines in $M^{*}_{k}$, we reserve the next largest space. We repeat this until all spaces have been reserved on the machines in $M^{*}_{k}$. Finally, $\mbox{${\mathcal{S}}$}^{4}$ is obtained by filling the type-$j$ spaces for each ahead type $j$, as per Definition 2.3.
 
 ###### Lemma 4.13.
 
-In $\mbox{${\mathcal{S}}$}^{4}$, the execution of any ahead job is completely in an interval $I_{k}^{\prime}$.
+*In $\mbox{${\mathcal{S}}$}^{4}$, the execution of any ahead job is completely in an interval $I_{k}^{\prime}$.*
 
 ###### Proof.
 
@@ -569,19 +569,19 @@ In fact, if no long on-par jobs are processed by machine $i$ in $I_{k}^{\prime}$
 
 ###### Corollary 4.14.
 
-If machine $i$ does not process any long on-par jobs in a type-$j$ interval $I_{k}^{\prime}$ under $\mbox{${\mathcal{S}}$}^{4}$, then $i$ is idle during the interval $(l_{k+1}^{\prime}-3\varepsilon^{2}p_{j},l_{k+1}^{\prime})$.
+*If machine $i$ does not process any long on-par jobs in a type-$j$ interval $I_{k}^{\prime}$ under $\mbox{${\mathcal{S}}$}^{4}$, then $i$ is idle during the interval $(l_{k+1}^{\prime}-3\varepsilon^{2}p_{j},l_{k+1}^{\prime})$.*
 
 We further analyze Phase 4. For any machine $i$, we define a number of time points: Let $x_{i,h}$ be the start time of the $h$-th long on-par job, $J$, that $\mbox{${\mathcal{S}}$}^{4}$ starts on machine $i$. Note that since at time $0$ all jobs are on-par, $x_{i,1}=0$. Furthermore, recall that $\ell$ is the index such that $C_{J}^{4}\in I_{\ell}^{\prime}$. Define $y_{i,h}$ to be $l_{\ell+2}^{\prime}$. If less than $h$ many long on-par jobs start on machine $i$ in $\mbox{${\mathcal{S}}$}^{4}$, define $x_{i,h}=y_{i,h}=\infty$. Let $j$ be the type of the interval that $J$ starts in, i.e., the interval of which $x_{i,h}$ is the left endpoint. By Lemma 4.10 and 4.12, and the construction of $\mbox{${\mathcal{S}}$}^{4}$, since the interval that ${J}$ starts in under $\mbox{${\mathcal{S}}$}^{4}$ contained a total volume of ahead jobs under $\mbox{${\mathcal{S}}$}^{3}$ of less than $\varepsilon p_{j}$ and thus also under $\mbox{${\mathcal{S}}$}^{1}$, the following holds.
 
 ###### Fact 4.15.
 
-For any machine $i$, ahead (at $x_{i,h}$) type $j$, and $h\geq 1$, it holds that
+*For any machine $i$, ahead (at $x_{i,h}$) type $j$, and $h\geq 1$, it holds that*
 
 $$
 V_{j}(f^{4\to 1}(y_{i,h}),i,\mbox{${\mathcal{S}}$}^{1})-V_{j}(f^{4\to 1}(x_{i,h}),i,\mbox{${\mathcal{S}}$}^{1})<\varepsilon p_{k}\,,
 $$
 
-where $k$ is the type of the interval of which $x_{i,h}$ is the left endpoint.
+*where $k$ is the type of the interval of which $x_{i,h}$ is the left endpoint.*
 
 For all time points $t$, all types $j$, and any machine $i$, define $V^{*}_{j}(t,i,\mbox{${\mathcal{S}}$}^{4})$ as the volume that $\mbox{${\mathcal{S}}$}^{4}$ processed by $t$ of type-$j$ jobs that $\mbox{${\mathcal{S}}$}^{3}$ processed on machine $i$.
 
@@ -589,10 +589,10 @@ We have the following crucial lemma.
 
 ###### Lemma 4.16.
 
-The following hold:
+*The following hold:*
 
-1. For any machine $i$ and any time $t\geq 0$, the number of on-par type-$j$ jobs that start on machine $i$ by time $t$ under $\mbox{${\mathcal{S}}$}^{4}$ is at least the number of type-$j$ jobs that start on machine $i$ by time $f^{4\to 1}(t)$ under $\mbox{${\mathcal{S}}$}^{1}$.
-2. For any $t\geq f^{1\to 4}(S_{i}^{+}(k))$, such that $t=l_{\ell}^{\prime}$ for some $\ell\geq 1$, and $t\notin(x_{i,h},y_{i,h})$ for any $h\geq 1$, and type $j$ that is ahead at $p^{*}_{k}$, if $\mbox{${\mathcal{S}}$}^{4}$ has not started all type-$j$ jobs by $t$, then $$ V^{*}_{j}(t,i,\mbox{${\mathcal{S}}$}^{4})>V_{j}(f^{4\rightarrow 1}(t),i,\mbox{${\mathcal{S}}$}^{1})+\varepsilon p_{k}\,. $$
+1. *For any machine*$i$*and any time*$t\geq 0$*, the number of on-par type-*$j$*jobs that start on machine*$i$*by time*$t$*under*$\mbox{${\mathcal{S}}$}^{4}$*is at least the number of type-*$j$*jobs that start on machine*$i$*by time*$f^{4\to 1}(t)$*under*$\mbox{${\mathcal{S}}$}^{1}$*.*
+2. *For any*$t\geq f^{1\to 4}(S_{i}^{+}(k))$*, such that*$t=l_{\ell}^{\prime}$*for some*$\ell\geq 1$*, and*$t\notin(x_{i,h},y_{i,h})$*for any*$h\geq 1$*, and type*$j$*that is ahead at*$p^{*}_{k}$*, if*$\mbox{${\mathcal{S}}$}^{4}$*has not started all type-*$j$*jobs by*$t$*, then* $$ V^{*}_{j}(t,i,\mbox{${\mathcal{S}}$}^{4})>V_{j}(f^{4\rightarrow 1}(t),i,\mbox{${\mathcal{S}}$}^{1})+\varepsilon p_{k}\,. $$
 
 ###### Proof.
 
@@ -630,7 +630,7 @@ Lemma 4.16 allows us to show the following central lemma.
 
 ###### Lemma 4.17.
 
-Stochastic schedule $\mbox{${\mathcal{S}}$}^{4}$ is feasible, there exists a non-anticipatory policy $\Pi^{4}$ such that $S(\Pi^{4})=\mbox{${\mathcal{S}}$}^{4}$, and for each job $J$ it holds that $S_{J}^{4}\leq(1+5\varepsilon)S_{J}^{1}$.
+*Stochastic schedule $\mbox{${\mathcal{S}}$}^{4}$ is feasible, there exists a non-anticipatory policy $\Pi^{4}$ such that $S(\Pi^{4})=\mbox{${\mathcal{S}}$}^{4}$, and for each job $J$ it holds that $S_{J}^{4}\leq(1+5\varepsilon)S_{J}^{1}$.*
 
 ###### Proof.
 
@@ -674,27 +674,27 @@ By construction we have the following property.
 
 ###### Lemma 4.18.
 
-Consider a long on-par job $J$ on machine $i$ with $C_{J}^{4}\in I_{k}^{\prime}$. Then $\Pi^{4}$ starts no jobs on $i$ during $I_{k}^{\prime}$.
+*Consider a long on-par job $J$ on machine $i$ with $C_{J}^{4}\in I_{k}^{\prime}$. Then $\Pi^{4}$ starts no jobs on $i$ during $I_{k}^{\prime}$.*
 
 We are now ready to define the sets of time points $Q_{1},\dots,Q_{n}$, which are the time points at which a stratified policy can start jobs of the respective types. They are needed to define the dynamic program to solve for an optimal stratified policy.
 
 ###### Definition 4.19.
 
-Let $p_{j}^{\circ}=f^{2\to 4}(p_{j}^{*})$ and note that, since for some $k\geq 1$, $p_{j}^{*}=l_{k}$, for that same $k$, $p_{j}^{\circ}=l_{k}^{\prime}$, the left endpoint of an interval $I_{k}^{\prime}$.
+*Let $p_{j}^{\circ}=f^{2\to 4}(p_{j}^{*})$ and note that, since for some $k\geq 1$, $p_{j}^{*}=l_{k}$, for that same $k$, $p_{j}^{\circ}=l_{k}^{\prime}$, the left endpoint of an interval $I_{k}^{\prime}$.*
 
-Now, let
+*Now, let*
 
 $$
 Q_{1}^{\prime}=\left\{l_{k}^{\prime}\geq p_{1}^{\circ}\,\middle|\,k\in\mathbb{N}_{0}\right\}\,,
 $$
 
-for all $j\in\{2,\dots,n-1\}$,
+*for all $j\in\{2,\dots,n-1\}$,*
 
 $$
 Q_{j}^{\prime}=\left\{l_{k}^{\prime}\in[p_{j}^{\circ},p_{j-1}^{\circ})\,\middle|\,k\in\mathbb{N}_{0}\right\}\cup\left\{l_{k}^{\prime}+i\varepsilon p_{j}\,\middle|\,(k,i\in\mathbb{N}_{0})\wedge(l_{k}^{\prime}\geq p_{j-1}^{\circ})\wedge(l_{k}^{\prime}+i\varepsilon p_{j}<l_{k+1}^{\prime}-p_{j})\right\}\,,
 $$
 
-and
+*and*
 
 $$
 \begin{align*}
@@ -703,7 +703,7 @@ Q_{n}^{\prime} & =\{0\}\cup\left\{l_{k}^{\prime}\in[p_{n}^{\circ},p_{n-1}^{\circ
 \end{align*}
 $$
 
-We are now ready to define the sets $Q_{j}$ recursively. Let
+*We are now ready to define the sets $Q_{j}$ recursively. Let*
 
 $$
 Q_{j}=\begin{cases}Q_{j}^{\prime}&\text{for $j=n$,}\\
@@ -714,17 +714,17 @@ Within the definition of stratified policies and in Section 6, $Q_{j}$ is the se
 
 ###### Lemma 4.20.
 
-Let $t\in Q_{j}$. If there is a $t^{\prime}\in Q_{j-1}$ such that $t<t^{\prime}<t+p_{j}$, then $t\in Q_{j-1}$.
+*Let $t\in Q_{j}$. If there is a $t^{\prime}\in Q_{j-1}$ such that $t<t^{\prime}<t+p_{j}$, then $t\in Q_{j-1}$.*
 
 Note that, by construction of $\mbox{${\mathcal{S}}$}^{4}$, any on-par type-$j$ job starts at a timepoint in $Q_{j}$. In fact, it is not difficult to see that the ahead jobs of type $j$ also start at timepoints in $Q_{j}$.
 
 ###### Lemma 4.21.
 
-In $\mbox{${\mathcal{S}}$}^{4}$, any job of type $j$ starts at a timepoint in $Q_{j}$.
+*In $\mbox{${\mathcal{S}}$}^{4}$, any job of type $j$ starts at a timepoint in $Q_{j}$.*
 
 ###### Lemma 4.22.
 
-$\mbox{${\mathcal{S}}$}^{4}$ is stratified with respect to $(Q_{1},\dots,Q_{n})$ and $(p^{\circ}_{1},\dots,p^{\circ}_{n})$.
+$\mbox{${\mathcal{S}}$}^{4}$*is stratified with respect to $(Q_{1},\dots,Q_{n})$ and $(p^{\circ}_{1},\dots,p^{\circ}_{n})$.*
 
 ### 4.5 Putting all phases together
 
@@ -732,7 +732,7 @@ Combining the transformations described in the four phases (Lemmas 4.3 and Lemma
 
 ###### Theorem 4.23.
 
-Let $\varepsilon\leq 1/13$. Consider an input where jobs come from $n$ distinct types with size parameters $p_{1}>\dots>p_{n}$ and $p_{j+1}\leq\varepsilon^{2}p_{j}$ for all $j\in\{1,\dots,n-1\}$. For any non-anticipatory and non-idling policy $\Pi$ there exists a corresponding non-anticipatory stratified policy $\Pi^{\prime}$ such that for each realization on which the policies produce respective schedules $\mbox{${\mathcal{S}}$},\mbox{${\mathcal{S}}$}^{\prime}$, for each job $J$, we have
+*Let $\varepsilon\leq 1/13$. Consider an input where jobs come from $n$ distinct types with size parameters $p_{1}>\dots>p_{n}$ and $p_{j+1}\leq\varepsilon^{2}p_{j}$ for all $j\in\{1,\dots,n-1\}$. For any non-anticipatory and non-idling policy $\Pi$ there exists a corresponding non-anticipatory stratified policy $\Pi^{\prime}$ such that for each realization on which the policies produce respective schedules $\mbox{${\mathcal{S}}$},\mbox{${\mathcal{S}}$}^{\prime}$, for each job $J$, we have*
 
 $$
 S_{J}^{\prime}\leq(1+(2n+4)(1+\varepsilon)\varepsilon)(1+5\varepsilon)S_{J}=(1+O(\varepsilon))S_{J}\,.
@@ -755,10 +755,10 @@ Note that, unlike in the $\varepsilon^{2}$-separated case (Lemma 4.1), we cannot
 
 ###### Lemma 5.1.
 
-At an increase in expected cost of a factor at most $(1+\varepsilon)$, one may assume that
+*At an increase in expected cost of a factor at most $(1+\varepsilon)$, one may assume that*
 
-1. $p_{G_{h}}$ divides $p_{G_{h-1}}$, for all $h\in\{2,\dots,\gamma\}$, and
-2. $\varepsilon p_{G_{h}}$ divides $p_{j}$, for all $j\in G_{h}$.
+1. $p_{G_{h}}$*divides*$p_{G_{h-1}}$*, for all*$h\in\{2,\dots,\gamma\}$*, and*
+2. $\varepsilon p_{G_{h}}$*divides*$p_{j}$*, for all*$j\in G_{h}$*.*
 
 In order to (re)define stratified policies, we redefine the sets of time points that are feasible for all jobs within a group of jobs $G_{h}$. We construct $Q_{G_{h}}$ for type groups $G_{h}$ similar to how we constructed $Q_{j}$ for types $j$, with the following notes.
 
@@ -769,23 +769,23 @@ This implies that, in the context of the structural theorem, all types in one ty
 
 ###### Definition 5.2 (Stratified policy for grouped types).
 
-Given size groups $G_{1},\dots,G_{\gamma}$, point sets $Q_{G_{\gamma}}\supseteq\dots\supseteq Q_{G_{1}}\ni 0$, and *threshold points* $p_{G_{1}}^{\circ}\in Q_{G_{1}},\dots,p_{G_{\gamma}}^{\circ}\in Q_{G_{\gamma}}$, we say policy $\Pi$ is *stratified with respect to $(Q_{G_{1}},\dots,Q_{G_{\gamma}})$ and $(p^{\circ}_{G_{1}},\dots,p^{\circ}_{G_{\gamma}})$* if it satisfies the following properties.
+*Given size groups $G_{1},\dots,G_{\gamma}$, point sets $Q_{G_{\gamma}}\supseteq\dots\supseteq Q_{G_{1}}\ni 0$, and *threshold points* $p_{G_{1}}^{\circ}\in Q_{G_{1}},\dots,p_{G_{\gamma}}^{\circ}\in Q_{G_{\gamma}}$, we say policy $\Pi$ is *stratified with respect to $(Q_{G_{1}},\dots,Q_{G_{\gamma}})$ and $(p^{\circ}_{G_{1}},\dots,p^{\circ}_{G_{\gamma}})$* if it satisfies the following properties.*
 
-1. If $\Pi$ starts a job $J$ of type $j$ at time $t$, then $t\in Q_{G(j)}$.
-2. If $\Pi$ starts a job $J$ of type $j$ and $J$ is long, then $\Pi$ starts no job on the same machine between $C_{J}$, the completion time of $J$, and $t^{\prime}:=\arg\min_{t\in Q_{G(j)}}\{t\geq\max\{p_{G(j)}^{\circ},C_{J}\}\}$, the next time point from $Q_{G(j)}$ after $p_{G(j)}^{\circ}$.
-3. $\Pi$ starts jobs of the same type in order of index.
+1. *If*$\Pi$*starts a job*$J$*of type*$j$*at time*$t$*, then*$t\in Q_{G(j)}$*.*
+2. *If*$\Pi$*starts a job*$J$*of type*$j$*and*$J$*is long, then*$\Pi$*starts no job on the same machine between*$C_{J}$*, the completion time of*$J$*, and*$t^{\prime}:=\arg\min_{t\in Q_{G(j)}}\{t\geq\max\{p_{G(j)}^{\circ},C_{J}\}\}$*, the next time point from*$Q_{G(j)}$*after*$p_{G(j)}^{\circ}$*.*
+3. $\Pi$*starts jobs of the same type in order of index.*
 
 The grouping of job sizes requires to modify some technical claims that we made earlier in the paper, namely whenever these claims were based on the $\varepsilon^{2}$ separation of size parameters, because this separation is now only true for the size parameters of different groups, but not within a group. The correspondingly modified claims and proofs are contained in Appendix C. We also need accordingly adapted time points $Q$ and threshold points $p^{\circ}$, which we give here for later reference.
 
 ###### Definition 5.3.
 
-We let the thresholds be $p_{G_{h}}^{\circ}=f^{2\to 4}(p_{G_{h}}^{*})$ for all $h=1,\dots\gamma$, and
+*We let the thresholds be $p_{G_{h}}^{\circ}=f^{2\to 4}(p_{G_{h}}^{*})$ for all $h=1,\dots\gamma$, and*
 
 $$
 Q_{G_{1}}^{\prime}=\left\{l_{k}^{\prime}\geq p_{G_{1}}^{\circ}\,\middle|\,k\in\mathbb{N}_{0}\right\}\,.
 $$
 
-For all $h\in\{2,\dots,\gamma-1\}$, let
+*For all $h\in\{2,\dots,\gamma-1\}$, let*
 
 $$
 \begin{align*}
@@ -794,7 +794,7 @@ Q_{G_{h}}^{\prime} & =\left\{l_{k}^{\prime}\in[p_{G_{h}}^{\circ},p_{G_{h-1}}^{\c
 \end{align*}
 $$
 
-and
+*and*
 
 $$
 \begin{align*}
@@ -803,7 +803,7 @@ Q_{G_{\gamma}}^{\prime} & =\{0\}\cup\left\{l_{k}^{\prime}\in[p_{G_{\gamma}}^{\ci
 \end{align*}
 $$
 
-We again define the sets $Q_{G_{h}}$ recursively. Let
+*We again define the sets $Q_{G_{h}}$ recursively. Let*
 
 $$
 Q_{G_{h}}=\begin{cases}Q_{G_{h}}^{\prime}&\text{for $h=\gamma$,}\\
@@ -814,7 +814,7 @@ The grouping of types results in the equivalent of Theorem 4.23, but now without
 
 ###### Theorem 5.4.
 
-Let $\varepsilon\leq 1/13$. Consider an input where jobs come from $n$ distinct types with size parameters $p_{1}>\dots>p_{n}$. For any non-anticipatory and non-idling policy $\Pi$ there exists a corresponding non-anticipatory stratified policy $\Pi^{\prime}$ such that for each realization on which the policies produce respective schedules $\mbox{${\mathcal{S}}$},\mbox{${\mathcal{S}}$}^{\prime}$, for each job $J$, we have
+*Let $\varepsilon\leq 1/13$. Consider an input where jobs come from $n$ distinct types with size parameters $p_{1}>\dots>p_{n}$. For any non-anticipatory and non-idling policy $\Pi$ there exists a corresponding non-anticipatory stratified policy $\Pi^{\prime}$ such that for each realization on which the policies produce respective schedules $\mbox{${\mathcal{S}}$},\mbox{${\mathcal{S}}$}^{\prime}$, for each job $J$, we have*
 
 $$
 S_{J}^{\prime}\leq(1+(2n+4)(1+\varepsilon)\varepsilon)(1+5\varepsilon)S_{J}=(1+O(\varepsilon))S_{J}\,.
@@ -860,53 +860,53 @@ The following lemma is the equivalent of Lemma 2.1 for optimal stratified polici
 
 ###### Lemma 6.1.
 
-At any time $t\in Q$, any optimal stratified policy $\Pi^{\prime}$ with respect to $(Q_{G_{1}},\dots,Q_{G_{\gamma}})$ and $(p^{\circ}_{G_{1}},\dots,p^{\circ}_{G_{\gamma}})$, starts a job of a type in $\mathcal{J}(t)$ until all machines are busy or no jobs of any type in $\mathcal{J}(t)$ are left.
+*At any time $t\in Q$, any optimal stratified policy $\Pi^{\prime}$ with respect to $(Q_{G_{1}},\dots,Q_{G_{\gamma}})$ and $(p^{\circ}_{G_{1}},\dots,p^{\circ}_{G_{\gamma}})$, starts a job of a type in $\mathcal{J}(t)$ until all machines are busy or no jobs of any type in $\mathcal{J}(t)$ are left.*
 
 ###### Definition 6.2 ($\mathbf{m}^{j}$ and $\mathbf{m}^{0}$).
 
-Machine-load profile $\mathbf{m}^{j}$ is the updated machine load profile when the started job of type $j$ has non-zero size, and $\mathbf{m}^{j}$ is constructed by replacing $\mathbf{m}_{1}$ with $\mathbf{m}_{1}+p_{j}$. Then, to comply with Definition 4.2, rounding up to the next smallest time point $t\geq\mathbf{m}_{1}+p_{j}$, $t\in Q_{G(j)}$, and finally reordering the resulting machine load vector lexicographically.
+*Machine-load profile $\mathbf{m}^{j}$ is the updated machine load profile when the started job of type $j$ has non-zero size, and $\mathbf{m}^{j}$ is constructed by replacing $\mathbf{m}_{1}$ with $\mathbf{m}_{1}+p_{j}$. Then, to comply with Definition 4.2, rounding up to the next smallest time point $t\geq\mathbf{m}_{1}+p_{j}$, $t\in Q_{G(j)}$, and finally reordering the resulting machine load vector lexicographically.*
 
-Machine load profile $\mathbf{m}^{0}$ is the updated machine load profile when no job is started. Let $j^{*}=\max\left\{j\;\middle|\;\nu_{j}>0\right\}$ be the index of the smallest size of the remaining job types, and denote by $t(j^{*})=\min\left\{t\in Q_{G(j^{*})}\;\middle|\;t\geq t^{*}(\mathbf{m})\right\}$ the next time point when a job can be started. Note $t(j^{*})>t^{*}(\mathbf{m})$. We construct $\mathbf{m}^{0}$ by setting $\mathbf{m}^{0}_{i}=t(j^{*})$ for all machines $i$ such that $\mathbf{m}_{i}<t(j^{*})$ and $\mathbf{m}^{0}_{i}=\mathbf{m}_{i}$ otherwise (no reordering is necessary).
+*Machine load profile $\mathbf{m}^{0}$ is the updated machine load profile when no job is started. Let $j^{*}=\max\left\{j\;\middle|\;\nu_{j}>0\right\}$ be the index of the smallest size of the remaining job types, and denote by $t(j^{*})=\min\left\{t\in Q_{G(j^{*})}\;\middle|\;t\geq t^{*}(\mathbf{m})\right\}$ the next time point when a job can be started. Note $t(j^{*})>t^{*}(\mathbf{m})$. We construct $\mathbf{m}^{0}$ by setting $\mathbf{m}^{0}_{i}=t(j^{*})$ for all machines $i$ such that $\mathbf{m}_{i}<t(j^{*})$ and $\mathbf{m}^{0}_{i}=\mathbf{m}_{i}$ otherwise (no reordering is necessary).*
 
 ###### Definition 6.3 (Relevant parameter values).
 
-We say that a combination of values $(\mathbf{m},{\boldsymbol{\nu}})$ is *relevant* if that combination of values is necessary to recursively compute $\textup{cost}({\boldsymbol{0}},\mathbf{N})$. Additionally, we say that a time point $t$ is relevant if $t=t^{*}(\mathbf{m})$ for some relevant $(\mathbf{m},{\boldsymbol{\nu}})$.
+*We say that a combination of values $(\mathbf{m},{\boldsymbol{\nu}})$ is *relevant* if that combination of values is necessary to recursively compute $\textup{cost}({\boldsymbol{0}},\mathbf{N})$. Additionally, we say that a time point $t$ is relevant if $t=t^{*}(\mathbf{m})$ for some relevant $(\mathbf{m},{\boldsymbol{\nu}})$.*
 
 It may seem that the definition of relevant time point depends on the relevant machine loads. However, both are in fact governed by the recursion that computes $\textup{cost}({\boldsymbol{0}},\mathbf{N})$. To bound the overall computation time, we divide the proof into three lemmas. First the number of vectors of leftover jobs is easily bounded. Then we bound the number of relevant time points $t^{*}$. Finally, we bound the number of relevant machine load profiles $\mathbf{m}$ with $t^{*}=t^{*}(\mathbf{m})$. Combining these three lemmas, gives us the desired bound on the total number of relevant values $(\mathbf{m},{\boldsymbol{\nu}})$.
 
 ###### Lemma 6.4.
 
-There are $\textup{O}(\,N^{n}\,)$ vectors of leftover jobs per type, ${\boldsymbol{\nu}}$.
+*There are $\textup{O}(\,N^{n}\,)$ vectors of leftover jobs per type, ${\boldsymbol{\nu}}$.*
 
 Note that it is generally not true that the number of *all* time points in $Q$ can be polynomially bounded. Therefore, we bound the number of *relevant* time points in $Q$.
 
 ###### Lemma 6.5.
 
-There are at most $N^{n}\varepsilon^{-2n}$ relevant time points in $Q$.
+*There are at most $N^{n}\varepsilon^{-2n}$ relevant time points in $Q$.*
 
 We next argue about the total number of relevant machine load profiles $\mathbf{m}$, and count them by their corresponding (relevant) time points $t^{*}=t^{*}(\mathbf{m})$. For convenience in what follows, let us define a parameter for the group sizes.
 
 ###### Definition 6.6.
 
-Let $z:=\max_{\ell\in\{1,\dots,\gamma\}}|G_{\ell}|$ be the maximum size of any of the groups.
+*Let $z:=\max_{\ell\in\{1,\dots,\gamma\}}|G_{\ell}|$ be the maximum size of any of the groups.*
 
 Note that $z\leq n$ is a constant, and we have $z=1$ for the case that the job sizes are separated as in (2).
 
 ###### Lemma 6.7.
 
-For each relevant time point $t^{*}$ in $Q$ there are $\textup{O}\left(m^{n\varepsilon^{-2z}}\right)$ relevant machine load profiles $\mathbf{m}$ so that $t^{*}=t^{*}(\mathbf{m})$.
+*For each relevant time point $t^{*}$ in $Q$ there are $\textup{O}\left(m^{n\varepsilon^{-2z}}\right)$ relevant machine load profiles $\mathbf{m}$ so that $t^{*}=t^{*}(\mathbf{m})$.*
 
 Bringing Lemma 6.4, Lemma 6.5 and Lemma 6.7 together, we conclude that the number of different parameter values of the dynamic program that need to be computed to calculate $\textup{cost}({\boldsymbol{0}},\mathbf{N})$ is bounded by a polynomial in $N$ and $m$, if $n\in\mbox{$\textup{O}(\,1\,)$}$, since $z\leq n$.
 
 ###### Lemma 6.8.
 
-The number of parameter values $(\mathbf{m},{\boldsymbol{\nu}})$ in the dynamic program that need to be computed to recursively calculate $\textup{cost}({\boldsymbol{0}},\mathbf{N})$ is bounded by $\textup{O}\left(N^{2n}\varepsilon^{-2n}m^{n\varepsilon^{-2z}}\right)$.
+*The number of parameter values $(\mathbf{m},{\boldsymbol{\nu}})$ in the dynamic program that need to be computed to recursively calculate $\textup{cost}({\boldsymbol{0}},\mathbf{N})$ is bounded by $\textup{O}\left(N^{2n}\varepsilon^{-2n}m^{n\varepsilon^{-2z}}\right)$.*
 
 We conclude with the main theorem of this section.
 
 ###### Theorem 6.9.
 
-An optimal stratified scheduling policy according to Definition 5.2, and with the time points $Q_{G_{1}}$, …, $Q_{G_{\gamma}}$ and thresholds $p_{G_{1}}^{\circ}$, …, $p_{G_{\gamma}}^{\circ}$ as in Definition 5.3, can be computed in polynomial time, given that the number $n$ of different size parameters $p_{j}$ is constant.
+*An optimal stratified scheduling policy according to Definition 5.2, and with the time points $Q_{G_{1}}$, …, $Q_{G_{\gamma}}$ and thresholds $p_{G_{1}}^{\circ}$, …, $p_{G_{\gamma}}^{\circ}$ as in Definition 5.3, can be computed in polynomial time, given that the number $n$ of different size parameters $p_{j}$ is constant.*
 
 We conclude with a proof of the main theorem of this paper. See 1.1
 
@@ -971,7 +971,7 @@ Here we argue, analogous to [5], that we can reduce the general problem without 
 
 ###### Lemma A.1 (Cp. Lemma 3.3 in [5]).
 
-Suppose we can compute, in (quasi-)polynomial time, a policy $\Pi$ for scheduling $N$ Bernoulli jobs with $n=\mbox{$\textup{O}(\,\log N\,)$}$ different size parameters, all powers of some $c\geq 2$, and with performance guarantee $\alpha\geq 1$. Then we can compute, in (quasi-)polynomial time, a policy for scheduling $N$ Bernoulli jobs without any restrictions on the size parameters and with performance guarantee $(c^{2}+c\alpha)$.
+*Suppose we can compute, in (quasi-)polynomial time, a policy $\Pi$ for scheduling $N$ Bernoulli jobs with $n=\mbox{$\textup{O}(\,\log N\,)$}$ different size parameters, all powers of some $c\geq 2$, and with performance guarantee $\alpha\geq 1$. Then we can compute, in (quasi-)polynomial time, a policy for scheduling $N$ Bernoulli jobs without any restrictions on the size parameters and with performance guarantee $(c^{2}+c\alpha)$.*
 
 The proof follows exactly the same lines as that of [5, Appendix C]; it is given here for the sake of completeness, and with only small adaptations.
 
@@ -1314,7 +1314,7 @@ By Lemma 6.1, the dynamic program described by (5) computes an optimal stratifie
 
 The first modification is necessary in Phase 1 when generating enough idle time for subsequent phases, and in the proof of Lemma 4.3 which reconfirms the existence of a corresponding scheduling policy $\Pi^{1}$ that leaves enough idle time. With job sizes separated into groups $G_{1},\dots,G_{\gamma}$, define
 
-Stochastic schedule $\mbox{${\mathcal{S}}$}^{1}$: Start job $J$ at time
+**Stochastic schedule $\mbox{${\mathcal{S}}$}^{1}$:** Start job $J$ at time
 
 S_{J}^{1}=\begin{cases}S_{J}&\text{if $S_{J}<p_{G_{\gamma-1}}$}\\
 S_{J}+(1+\varepsilon)\varepsilon\sum\limits_{k=h}^{\gamma-1}\left(\sum\limits_{i=k+1}^{\gamma}|G_{i}|+3\right)p_{G_{k}}&\text{if $h\in\{2,\dots,\gamma-1\}$, s.t.\ $p_{G_{h}}\leq S_{J}<p_{G_{h-1}}$}\\
@@ -1340,7 +1340,7 @@ Where, $C^{\star}_{i}(h)$ is the first completion time at or after $p_{G_{h}}$ o
 
 ###### Lemma C.1 (Corresponding to Lemma 4.3).
 
-Stochastic schedule $\mbox{${\mathcal{S}}$}^{1}$ is feasible, and there exists a policy $\Pi^{1}$ such that $\mbox{${\mathcal{S}}$}(\Pi^{1})=\mbox{${\mathcal{S}}$}^{1}$, and for every job $J$, $S_{J}^{1}\leq(1+(2n+4)(1+\varepsilon)\varepsilon)S_{J}$.
+*Stochastic schedule $\mbox{${\mathcal{S}}$}^{1}$ is feasible, and there exists a policy $\Pi^{1}$ such that $\mbox{${\mathcal{S}}$}(\Pi^{1})=\mbox{${\mathcal{S}}$}^{1}$, and for every job $J$, $S_{J}^{1}\leq(1+(2n+4)(1+\varepsilon)\varepsilon)S_{J}$.*
 
 ### C.2 Phase 2
 
@@ -1354,7 +1354,7 @@ and
 
 ###### Definition C.2 (Ahead and on-par types).
 
-In $\mbox{${\mathcal{S}}$}^{i}$, at time $t$, we say that type $j\in\{1,\dots,n\}$ from group $G_{h}$ is an *ahead type* if $f^{i\to 1}(t)\geq p_{G_{h}}^{*}$, otherwise it is an *on-par type*. Additionally, we say that a job $J$ of type $j$ is an *ahead job* if $j$ is an ahead type at time $S^{i}_{J}$, the start time of $J$, and, similarly, that it is an *on-par job* if $j$ is on-par at time $S^{i}_{J}$.
+*In $\mbox{${\mathcal{S}}$}^{i}$, at time $t$, we say that type $j\in\{1,\dots,n\}$ from group $G_{h}$ is an *ahead type* if $f^{i\to 1}(t)\geq p_{G_{h}}^{*}$, otherwise it is an *on-par type*. Additionally, we say that a job $J$ of type $j$ is an *ahead job* if $j$ is an ahead type at time $S^{i}_{J}$, the start time of $J$, and, similarly, that it is an *on-par job* if $j$ is on-par at time $S^{i}_{J}$.*
 
 The functions $f^{i\to j}$ are defined analogously to how they are defined in Section 4.
 
@@ -1362,16 +1362,16 @@ Now, the definition of Stochastic schedule $\mbox{${\mathcal{S}}$}^{2}$ is exact
 
 ###### Lemma C.3 (Corresponding to Lemma 4.5).
 
-Stochastic schedule $\mbox{${\mathcal{S}}$}^{2}$ is feasible.
+*Stochastic schedule $\mbox{${\mathcal{S}}$}^{2}$ is feasible.*
 
 ###### Lemma C.4 (Corresponding to Lemma 4.6).
 
-The following hold:
+*The following hold:*
 
-1. For any time $t\geq 0$, the number of on-par jobs of type $j$ that $\mbox{${\mathcal{S}}$}^{2}$ has started on machine $i$ at time $t$ is equal to the number of on-par jobs of type $j$ that $\mbox{${\mathcal{S}}$}^{1}$ has started on machine $i$ by time $t$.
-2. For any $t\geq S^{+}_{i}(h)$ and type $j$ that is ahead at $p^{*}_{G_{h}}$: if $\mbox{${\mathcal{S}}$}^{2}$ has not started all type-$j$ jobs by $t$, then $V_{j}(t,i,\mbox{${\mathcal{S}}$}^{2})>V_{j}(t,i,\mbox{${\mathcal{S}}$}^{1})+\varepsilon p{G_{h}}$.
-3. In $\mbox{${\mathcal{S}}$}^{2}$, machine $i$ is idle throughout the intervals $[C^{+}_{i}(h),C^{+}_{i}(h)+2(1+\varepsilon)\varepsilon p_{G_{h}})$ and $[S^{+}_{i}(h)-(1+\varepsilon)\varepsilon p_{G_{h}},S^{+}_{i}(h))$, for all $h\in\{1,\dots,\gamma-1\}$.
-4. In $\mbox{${\mathcal{S}}$}^{2}$, machine $i$ does not start any jobs in $[p_{G_{h}}^{*},C^{+}_{i}(h))$, for all $h\in\{1,\dots,\gamma-1\}$.
+1. *For any time*$t\geq 0$*, the number of on-par jobs of type*$j$*that*$\mbox{${\mathcal{S}}$}^{2}$*has started on machine*$i$*at time*$t$*is equal to the number of on-par jobs of type*$j$*that*$\mbox{${\mathcal{S}}$}^{1}$*has started on machine*$i$*by time*$t$*.*
+2. *For any*$t\geq S^{+}_{i}(h)$*and type*$j$*that is ahead at*$p^{*}_{G_{h}}$*: if*$\mbox{${\mathcal{S}}$}^{2}$*has not started all type-*$j$*jobs by*$t$*, then*$V_{j}(t,i,\mbox{${\mathcal{S}}$}^{2})>V_{j}(t,i,\mbox{${\mathcal{S}}$}^{1})+\varepsilon p{G_{h}}$*.*
+3. *In*$\mbox{${\mathcal{S}}$}^{2}$*, machine*$i$*is idle throughout the intervals*$[C^{+}_{i}(h),C^{+}_{i}(h)+2(1+\varepsilon)\varepsilon p_{G_{h}})$*and*$[S^{+}_{i}(h)-(1+\varepsilon)\varepsilon p_{G_{h}},S^{+}_{i}(h))$*, for all*$h\in\{1,\dots,\gamma-1\}$*.*
+4. *In*$\mbox{${\mathcal{S}}$}^{2}$*, machine*$i$*does not start any jobs in*$[p_{G_{h}}^{*},C^{+}_{i}(h))$*, for all*$h\in\{1,\dots,\gamma-1\}$*.*
 
 ### C.3 Phase 3
 
@@ -1379,7 +1379,7 @@ We define time points $l_{0},\dots$ and the corresponding intervals $I_{0},\dots
 
 ###### Lemma C.5 (Corresponding to Lemma 4.12).
 
-The total volume of ahead jobs started on a machine $i$ under $\mbox{${\mathcal{S}}$}^{2}$ in a group-$h$ interval $I_{k}$ is strictly less $(1+\varepsilon)\varepsilon p_{G_{h}}$ and if $\mbox{${\mathcal{S}}$}^{2}$ starts a long on-par job on $i$ within $I_{k}$ then it is strictly less than $\varepsilon p_{G_{h}}$.
+*The total volume of ahead jobs started on a machine $i$ under $\mbox{${\mathcal{S}}$}^{2}$ in a group-$h$ interval $I_{k}$ is strictly less $(1+\varepsilon)\varepsilon p_{G_{h}}$ and if $\mbox{${\mathcal{S}}$}^{2}$ starts a long on-par job on $i$ within $I_{k}$ then it is strictly less than $\varepsilon p_{G_{h}}$.*
 
 The remainder of Phase 3 is identical to Phase 3 without groups, i.e., ignoring the groups completely.
 
@@ -1389,7 +1389,7 @@ Phase 4 with groups is identical to Phase 4 without groups, i.e., ignoring the g
 
 ###### Lemma C.6 (Corresponding to Lemma 4.20).
 
-Let $t\in Q_{G_{h}}$, if there is a $t^{\prime}\in Q_{G_{h-1}}$ such that $t<t^{\prime}<t+p^{\text{max}}_{G_{h}}$, then $t\in Q_{G_{h-1}}$.
+*Let $t\in Q_{G_{h}}$, if there is a $t^{\prime}\in Q_{G_{h-1}}$ such that $t<t^{\prime}<t+p^{\text{max}}_{G_{h}}$, then $t\in Q_{G_{h-1}}$.*
 
 ###### Proof.
 
@@ -1403,7 +1403,7 @@ and therefore $t_{1}<t<t_{2}-p^{\text{max}}_{G_{h}}$ for two consecutive timepoi
 
 ###### Lemma C.7 (Corresponding to Lemma 4.21).
 
-In $\mbox{${\mathcal{S}}$}^{4}$, any job of type $j$ starts at a timepoint in $Q_{G(j)}$.
+*In $\mbox{${\mathcal{S}}$}^{4}$, any job of type $j$ starts at a timepoint in $Q_{G(j)}$.*
 
 ###### Proof.
 
@@ -1411,7 +1411,7 @@ For on-par jobs that start in $I_{k}^{\prime}$, for $k\geq 1$,, the lemma follow
 
 ###### Lemma C.8 (Corresponding to Lemma 4.22).
 
-$\mbox{${\mathcal{S}}$}^{4}$ is stratified with respect to $(Q_{G_{1}},\dots,Q_{G_{\gamma}})$ and $(p_{G_{1}}^{\circ},\dots,p_{G_{\gamma}}^{\circ})$.
+$\mbox{${\mathcal{S}}$}^{4}$*is stratified with respect to $(Q_{G_{1}},\dots,Q_{G_{\gamma}})$ and $(p_{G_{1}}^{\circ},\dots,p_{G_{\gamma}}^{\circ})$.*
 
 ###### Proof.
 

@@ -19,7 +19,7 @@ In this paper, we demonstrate that a simple self-attention layer coupled with a 
 
 ![Refer to caption](https://arxiv.org/html/2406.07843v3/fig1_2.png)
 
-**Figure 1:** Macaque neuronal response dataset. (a) shows a two-photon image with cells. (b) shows a feedforward CNN used to model neural response. (c) shows the response of one neuron to $50$k stimuli and the top 20 images that induced the strongest responses. On average, less than 0.5% of the images induce responses greater than half peak height. Each site contains around 300 neurons.
+**Figure 1:** Macaque neuronal response dataset. **(a)** shows a two-photon image with cells. **(b)** shows a feedforward CNN used to model neural response. **(c)** shows the response of one neuron to $50$k stimuli and the top 20 images that induced the strongest responses. On average, less than 0.5% of the images induce responses greater than half peak height. Each site contains around 300 neurons.
 
 ## 2 Related works
 
@@ -33,7 +33,7 @@ Self-attention mechanisms have recently become a pivotal component in deep learn
 
 ![Figure](https://arxiv.org/html/2406.07843v3/z_arch.svg)
 
-**Figure 2:** Models explored in this study. Models are constructed from two types of convolutional processing blocks (CPB): $\alpha$CPB and $\beta$CPB. $\alpha$CPB has a fixed convolution kernel size $=5$ and max pooling kernel size $=2$. $\beta$CPB takes an input convolution kernel size of $k$, and has no pooling layers. The two final layer readout modes are fully connected (FCL) and center hypercolumn only (CTL). Self-attention (SA) takes as input a boolean $\gamma$ that determines whether the value (V) vector is transformed; if $\gamma=$True then V is mapped, otherwise V is equal to the input. All models with SA utilize single-headed attention. (a) shows the feedforward CNN. (b) shows the feedforward CNN augmented with self-attention. (c) shows the receptive field CNN. (d) shows the receptive field CNN augmented with self-attention.
+**Figure 2:** Models explored in this study. Models are constructed from two types of convolutional processing blocks (CPB): $\alpha$CPB and $\beta$CPB. $\alpha$CPB has a fixed convolution kernel size $=5$ and max pooling kernel size $=2$. $\beta$CPB takes an input convolution kernel size of $k$, and has no pooling layers. The two final layer readout modes are fully connected (FCL) and center hypercolumn only (CTL). Self-attention (SA) takes as input a boolean $\gamma$ that determines whether the value (V) vector is transformed; if $\gamma=$True then V is mapped, otherwise V is equal to the input. All models with SA utilize single-headed attention. **(a)** shows the feedforward CNN. **(b)** shows the feedforward CNN augmented with self-attention. **(c)** shows the receptive field CNN. **(d)** shows the receptive field CNN augmented with self-attention.
 
 ## 3 Approach
 
@@ -61,13 +61,13 @@ See Figure 2(c) for the architecture. We first construct the rf-CNN model, which
 
 #### Receptive field with self-attention model (rf+sa-CNN)
 
-See Figure 2(d) for the architecture. We add self-attention to rf-CNN prior to the $\beta$CPBs to construct rf+sa-CNN. Self-attention is the only mechanism for incorporating surround context in this model. The parameter counts are again controlled by reducing the number of channels from $c=32$ (in rf-CNN) to $c=30$ (see Appendix A.10 for more details). We compare the performance of the two receptive field models, alongside the feedforward models. Note that in rf+sa-CNN, $\gamma$ is False in the SA layer, meaning SA operates exclusively on the horizontal spatial interactions between hypercolumns without any inter-channel mixing. In contrast, $\gamma$ is True in the SA layer of ff+sa-CNN, which allows channel mixing in SA. Channel mixing potentially provides self-attention greater flexibility (see Appendix A.9 and A.11).
+See Figure 2(d) for the architecture. We add self-attention to rf-CNN prior to the $\beta$CPBs to construct rf+sa-CNN. Self-attention is the **only** mechanism for incorporating surround context in this model. The parameter counts are again controlled by reducing the number of channels from $c=32$ (in rf-CNN) to $c=30$ (see Appendix A.10 for more details). We compare the performance of the two receptive field models, alongside the feedforward models. Note that in rf+sa-CNN, $\gamma$ is False in the SA layer, meaning SA operates exclusively on the horizontal spatial interactions between hypercolumns without any inter-channel mixing. In contrast, $\gamma$ is True in the SA layer of ff+sa-CNN, which allows channel mixing in SA. Channel mixing potentially provides self-attention greater flexibility (see Appendix A.9 and A.11).
 
 ### 3.3 Incremental learning: factorizing the learning process
 
 ![Figure](https://arxiv.org/html/2406.07843v3/z_incmodeltall.svg)
 
-**Figure 3:** Incremental learning models. (a) shows the baseline receptive field CNN, equivalent to Figure 2(c). (b) shows (a) augmented with SA and learned incrementally; the $\alpha$CPBs are taken from (a) and the remaining layers are learned. The ∗ denotes slight modification from rf+sa-CNN, Figure 2(d), namely $\gamma$ is changed to True. (c), (d) show the result of replacing the CTL in (b) with a FCL, and learned incrementally; (c) freezes only the center hypercolumn in the FCL (FC1) whereas (d) allows the FCL to learn freely (FC2). (c) and (d) have all other layers taken from (b). The ∗ denotes slight modification from ff+sa-CNN, Figure 2(b), namely $k$ in $\beta$CPB is changed to $k=1$. (Simul.) models are equivalent in architecture, except all blocks are learned.
+**Figure 3:** Incremental learning models. **(a)** shows the baseline receptive field CNN, equivalent to Figure 2(c). **(b)** shows (a) augmented with SA and learned incrementally; the $\alpha$CPBs are taken from (a) and the remaining layers are learned. The ∗ denotes slight modification from rf+sa-CNN, Figure 2(d), namely $\gamma$ is changed to True. **(c), (d)** show the result of replacing the CTL in (b) with a FCL, and learned incrementally; (c) freezes only the center hypercolumn in the FCL (FC1) whereas (d) allows the FCL to learn freely (FC2). (c) and (d) have all other layers taken from (b). The ∗ denotes slight modification from ff+sa-CNN, Figure 2(b), namely $k$ in $\beta$CPB is changed to $k=1$. (Simul.) models are equivalent in architecture, except all blocks are learned.
 
 Discussed in Section 4.2, comparing the four models above reveals that contextual modulation introduced in rf+sa-CNN via SA did not produce better performance relative to rf+CNN, despite ff+sa-CNN having clear performance improvements over ff-CNN. This is not due to the difference in channel mixing (the $\gamma$ parameter in SA). We hypothesize that bottle-necking all the gradient signals solely through the center hypercolumn during backpropagation makes it difficult for the network to properly learn the $\alpha$CPB layers and the SA layer simultaneously. Thus, we investigate an incremental learning paradigm where we allow the receptive fields of the $\alpha$CPBs to be learned before incorporating any context mechanisms. We then incrementally add and learn a self-attention layer followed by a fully connected readout layer.
 
@@ -101,7 +101,7 @@ $$
 \text{PT}=\frac{\texttt{\# of top 1\% predictions}\geq\texttt{min(top 1\% real responses)}}{\texttt{\# of responses in the top 1\%}}\times\texttt{100\%}
 $$
 
-PT is divided into PTJ and PTS, based on how # of top 1% predictions is defined. PTJ is when predictions are jointly rank ordered with respect to the real responses. PTS is when predictions are separately rank ordered independently of the real responses. PTJ is a stricter measure. Note that because we train with MSE loss, models are incentivized to minimize the absolute difference between predictions and real responses, rather than match the curvature of the tuning curve. This minimizes the risk of PT being misrepresentative due to lateral shifts in the tuning curve.
+PT is divided into PT*J* and PT*S*, based on how # of top 1% predictions is defined. PT*J* is when predictions are jointly rank ordered with respect to the real responses. PT*S* is when predictions are separately rank ordered independently of the real responses. PT*J* is a stricter measure. Note that because we train with MSE loss, models are incentivized to minimize the absolute difference between predictions and real responses, rather than match the curvature of the tuning curve. This minimizes the risk of PT being misrepresentative due to lateral shifts in the tuning curve.
 
 ## 4 Results
 
@@ -111,7 +111,7 @@ PT is divided into PTJ and PTS, based on how # of top 1% predictions is defined.
 
 |  | M1S1 |  |  |  | M2S1 |  |  |  |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Model | CORR. | $\Delta$ ff-CNN | PTJ | PTS | CORR. | $\Delta$ ff-CNN | PTJ | PTS |
+| Model | CORR. | $\Delta$ ff-CNN | PT*J* | PT*S* | CORR. | $\Delta$ ff-CNN | PT*J* | PT*S* |
 | ff-CNN | $0.393$ | $0.0\%$ | $3.3\pm 0.5$ | $5.6\pm 0.9$ | $0.477$ | $0.0\%$ | $8.6\pm 0.9$ | $16.2\pm 1.6$ |
 | ff+sa-CNN | $\mathbf{0.416}$ | $+6.6\%$ | $\mathbf{5.6}\pm 0.6$ | $\mathbf{10.5}\pm 1.1$ | $\mathbf{0.491}$ | $+3.3\%$ | $\mathbf{11.5}\pm 0.9$ | $\mathbf{23.5}\pm 1.8$ |
 | rf-CNN | $\mathbf{0.420}$ | $+8.6\%$ | $\mathbf{1.1}\pm 0.3$ | $\mathbf{1.8}\pm 0.5$ | $\mathbf{0.496}$ | $+4.3\%$ | $\mathbf{4.4}\pm 0.6$ | $\mathbf{6.6}\pm 1.0$ |
@@ -147,7 +147,7 @@ To test this hypothesis, we explored whether an incremental learning approach, w
 
 ![Figure](https://arxiv.org/html/2406.07843v3/z_incptjm2s1.svg) ![Figure](https://arxiv.org/html/2406.07843v3/z_incptsm2s1.svg)
 
-**Figure 5:** Average peak tuning indices for incrementally and simultaneously trained models. Top row: bar charts for M1S1. Bot row: bar charts for M2S1. Left col: average PTJ values. Right col: average PTs values. Error bars are SEM.
+**Figure 5:** Average peak tuning indices for incrementally and simultaneously trained models. **Top row:** bar charts for M1S1. **Bot row:** bar charts for M2S1. **Left col:** average PT*J* values. **Right col:** average PT*s* values. Error bars are SEM.
 
 Incremental learning offers a valuable approach for accurately assessing the potential of each spatial integration mechanism in modeling contextual modulation and evaluating their interdependence in generating an effective model. Table 2 highlights several incremental models we tested and their relative improvements. Learning the receptive field first, followed by learning self-attention in rf+SA-CNN∗(Incr.), outperforms learning both simultaneously in rf+SA-CNN∗(Simul.) (see second and third rows of Table 2, and middle pairs in Figure 5). This supports our hypothesis that jointly learning the $\alpha$CPB receptive fields and self-attention may overwhelm the system when gradients are constrained to propagate through the center hypercolumn alone. Incremental learning can improve rf+sa-CNN∗ to match the peak prediction performance of rf-CNN, but not beyond. This suggests that, when used with a CTL readout, self-attention alone is insufficient to fully capture peak tuning.
 
@@ -155,7 +155,7 @@ Table 2 and Figure 5 demonstrate that removing the CTL restriction–i.e., allow
 
 A reoccurring observation is that focusing on receptive field information tends to improve overall correlation, while emphasizing contextual information enables the network to better model peak tuning. This pattern is evident when comparing rf-CNN with ff+sa+CNN in Table 1. A similar contrast exists between ff+sa-CNN∗(Incr.FC1) and ff+sa-CNN∗(Incr.FC2). In ff+sa-CNN∗(Incr.FC1), the model inherits the center hypercolumn weights and then learns the surrounding hypercolumn contributions through the FCL. In contrast, ff+sa-CNN∗(Incr.FC2) learns the weights of all hypercolumns in the FCL simultaneously. While the former excels in correlation, the latter performs better in peak tuning. This suggests that the receptive field is most important towards overall tuning, whereas surround-center interactions are key to capturing peak tuning.
 
-The ff+sa-CNN∗ models saw an improvement in PTJ and PTS over the rf+sa-CNN∗ models. This suggests that either the fully connected layer (FCL) plays a critical role in predicting peak responses, or that constraining the readout to the center hypercolumn (CTL) in rf+sa-CNN∗ limits error propagation to the self-attention block during training. As a result, self-attention may be inadequately learned in these cases, impairing the model’s ability to effectively implement contextual modulation.
+The ff+sa-CNN∗ models saw an improvement in PT*J* and PT*S* over the rf+sa-CNN∗ models. This suggests that either the fully connected layer (FCL) plays a critical role in predicting peak responses, or that constraining the readout to the center hypercolumn (CTL) in rf+sa-CNN∗ limits error propagation to the self-attention block during training. As a result, self-attention may be inadequately learned in these cases, impairing the model’s ability to effectively implement contextual modulation.
 
 ### 4.3 Incremental learning emphasizes the contribution of the classical receptive field
 
@@ -238,7 +238,7 @@ During each fixation task, a blank screen was presented for 1500 ms after the mo
 
 ![Refer to caption](https://arxiv.org/html/2406.07843v3/shang_poster_fig.png)
 
-**Figure 7:** V1 neuron exhibit diversity and complexity in preferred features. Individual CNNs were used to model neurons’ responses to a large set of natural images. Mid row: visualizations of the optimal stimuli for ff-CNN models for 28 neurons. Neurons are clustered into 7 equally sized classes representing preferences for curves, rings (eyes), textures, grating, bars, corners, and other more complex higher order features. Top row: top 5 natural images in the validation set that elicited the largest response from real neurons in each class. Bot row: top 5 artificial stimuli that elicited the largest response from ff-CNN models of neurons in each class. The artificial stimuli preferences are consistent with the optimal stimuli seen in the middle row.
+**Figure 7:** V1 neuron exhibit diversity and complexity in preferred features. Individual CNNs were used to model neurons’ responses to a large set of natural images. **Mid row:** visualizations of the optimal stimuli for ff-CNN models for 28 neurons. Neurons are clustered into 7 equally sized classes representing preferences for curves, rings (eyes), textures, grating, bars, corners, and other more complex higher order features. **Top row:** top 5 natural images in the validation set that elicited the largest response from real neurons in each class. **Bot row:** top 5 artificial stimuli that elicited the largest response from ff-CNN models of neurons in each class. The artificial stimuli preferences are consistent with the optimal stimuli seen in the middle row.
 
 A driving motivation of our study was to identify the natural image features that V1 neurons prefer, which include corners, curvatures, junctions, rings and other higher order features, rather than the traditional orientation and frequency tunings. While traditional artificial stimuli produce a tuning curve, these stimuli rarely represent the neuron’s most preferred stimulus. The studies referenced above show that the neurons’ true preferences are not necessarily a specific orientation or spatial frequency, and may not be well modeled by Gabor functions and traditional linear/nonlinear models. Rather, the preferred features, which are encoded by the peak responses of neurons as visualized in Figure 7, exhibited diversity and complexity in the tuned features. The objective of this study is not to prove or argue for the diversity and complexity of V1 neural codes, but to explore the mechanisms contributing to them. A key finding of this paper is that the surround contextual mechanism, implemented by a non-local network (i.e. self-attention), positively contributes to the generation of the response peak, and is related to the encoding of preferred higher-order features in neurons. As such,this study aims to model the peak response of neurons and develop a novel metric to evaluate the model’s accuracy in capturing the peak of each neuron’s ”natural image tuning curve.”
 
@@ -246,7 +246,7 @@ A driving motivation of our study was to identify the natural image features tha
 
 ![Refer to caption](https://arxiv.org/html/2406.07843v3/big3.png)
 
-**Figure 8:** Comparing the performance of ff-CNN. (A), (C) shows the Pearson correlation comparisons of ff-CNN with the ”what and where” (shared core factorized) model and the transfer learning (goal driven VGG) model, respectively. (B), (D) show CC norm squared comparisons between models. (E) shows hyperparameter experiments on a subset of 50 neurons from M2S1. (F) Comparison between ff-CNN and the ”what and where” model on the ability to capture M2S1 tuning peaks. All results on M1S1 are similar.
+**Figure 8:** Comparing the performance of ff-CNN. **(A), (C)** shows the Pearson correlation comparisons of ff-CNN with the ”what and where” (shared core factorized) model and the transfer learning (goal driven VGG) model, respectively. **(B), (D)** show CC norm squared comparisons between models. **(E)** shows hyperparameter experiments on a subset of 50 neurons from M2S1. **(F)** Comparison between ff-CNN and the ”what and where” model on the ability to capture M2S1 tuning peaks. All results on M1S1 are similar.
 
 Four major classes of models are found in neural response prediction literature: (1) transfer learning models, (2) single CNN feedforward models, the (3) shared core factorized (“what and where”) model (Klindt et al., 2018; Lurz et al., 2021), and more recently a (4) transformer based model for mouse V1. The first three types of models have been used in macaque V1, whereas the transformer based model has only been used in mouse V1. We experimented with the first three classes of models and found that for our dataset, the performance of our baseline feedforward models (ff-CNN) are comparable, and at times better, to the transfer learning model and the shared core factorized mode (see Figure 8). Thus, we used the single CNN feedforward model as our baseline model. We did not compare our model with transformer based models such as ViT (Li et al., 2023), which use deep and complex layers to achieve SOTA neural response prediction. The focus of our research and our contributions are different. We demonstrate that surround contextual modulation is critical in predicting the peak responses of macaque V1 neurons in response to natural images. Towards this, we used self-attention to model horizontal interactions, rather than just using an entire transformer module to achieve SOTA performance.
 
@@ -284,7 +284,7 @@ Comparing the attention highlighting between self-attention models from the incr
 
 |  | 25% of M1S1 |  |  | 50% of M1S1 |  |  |
 | --- | --- | --- | --- | --- | --- | --- |
-| Model | $\Delta$ CORR. of ff-CNN | PTJ | PTS | $\Delta$CORR. of ff-CNN | PTJ | PTS |
+| Model | $\Delta$ CORR. of ff-CNN | PT*J* | PT*S* | $\Delta$CORR. of ff-CNN | PT*J* | PT*S* |
 | ff-CNN | $0.0\%$ | $0.232$ | $1.026$ | $0.0\%$ | $0.762$ | $1.556$ |
 | ff+sa-CNN | $+7.2\%$ | $0.927$ | $1.656$ | $+7.6\%$ | $1.026$ | $2.715$ |
 | rf-CNN | $+26.9\%$ | $0.000$ | $0.000$ | $+21.1\%$ | $0.000$ | $0.000$ |
@@ -302,7 +302,7 @@ Differences in peak tuning can also be observed in the population tuning curves 
 
 ### A.9 V mapping parameter $\gamma$ in self-attention
 
-In the self-attention layer (as shown in Figure 2), the V mapping parameter $\gamma$ allows further factorization of inter-channel mixing and spatial interactions. Toggling $\gamma=$ False removes the transformed value vector, and attention weights instead directly on the input representation. Note that the $\gamma$ parameter does make a difference performance wise. The only difference between rf+sa-CNN∗ and rf+sa-CNN is the presence of a SA with $\gamma$ = True block in the former and a SA with $\gamma$ = False block in the latter. rf+sa-CNN∗ has better correlation, PTJ, and PTS values, meaning allowing for the V mapping in SA allows for more flexibility, despite the lack of a $3\times 3$ convolution and FCL layer in these models.
+In the self-attention layer (as shown in Figure 2), the V mapping parameter $\gamma$ allows further factorization of inter-channel mixing and spatial interactions. Toggling $\gamma=$ False removes the transformed value vector, and attention weights instead directly on the input representation. Note that the $\gamma$ parameter does make a difference performance wise. The only difference between rf+sa-CNN∗ and rf+sa-CNN is the presence of a SA with $\gamma$ = True block in the former and a SA with $\gamma$ = False block in the latter. rf+sa-CNN∗ has better correlation, PT*J*, and PT*S* values, meaning allowing for the V mapping in SA allows for more flexibility, despite the lack of a $3\times 3$ convolution and FCL layer in these models.
 
 ### A.10 CTL channel number bottleneck
 
@@ -322,7 +322,7 @@ We mapped the neural networks’ receptive fields using optimally oriented short
 
 ![Refer to caption](https://arxiv.org/html/2406.07843v3/shang0.png) ![Refer to caption](https://arxiv.org/html/2406.07843v3/shang1.png) ![Refer to caption](https://arxiv.org/html/2406.07843v3/shang2.png)
 
-**Figure 14:** Receptive field properties of neurons and their population-level distribution. Left and Center: two sample neurons’ response maps fitted with an elliptical Gaussian. Right: histogram showing the distribution of receptive field diameters (in degree visual angle) for 279 neurons.
+**Figure 14:** Receptive field properties of neurons and their population-level distribution. **Left and Center:** two sample neurons’ response maps fitted with an elliptical Gaussian. **Right:** histogram showing the distribution of receptive field diameters (in degree visual angle) for 279 neurons.
 
 ### A.13 Capturing Modulatory Properties of Extra-Classical Receptive Fields
 
@@ -334,13 +334,13 @@ Figure 15A shows four example neurons from Cavanaugh et al.’s study demonstrat
 
 ![Refer to caption](https://arxiv.org/html/2406.07843v3/comb.png)
 
-**Figure 15:** Capturing basic modulatory nature of extra-classical receptive fields. (A) shows four example neurons from (Cavanaugh et al., 2002) study demonstrating the classical surround suppression phenomena. (B), (C) shows the average population response to the center only stimuli and the surround only stimuli for two models, ff-CNN and ff+sa-CNN.
+**Figure 15:** Capturing basic modulatory nature of extra-classical receptive fields. **(A)** shows four example neurons from (Cavanaugh et al., 2002) study demonstrating the classical surround suppression phenomena. **(B), (C)** shows the average population response to the center only stimuli and the surround only stimuli for two models, ff-CNN and ff+sa-CNN.
 
 ### A.14 Performance comparison of different models at varying data sizes
 
 ![Refer to caption](https://arxiv.org/html/2406.07843v3/tab.png)
 
-**Figure 16:** Performance of ff-CNN, ff+sa-CNN, and recurrent CNN at varying data sizes. (A) shows performance metrics at 12.5% data. (B) shows performance metrics at 25% data. (C) shows performance metrics at 100% data
+**Figure 16:** Performance of ff-CNN, ff+sa-CNN, and recurrent CNN at varying data sizes. **(A)** shows performance metrics at 12.5% data. **(B)** shows performance metrics at 25% data. **(C)** shows performance metrics at 100% data
 
 Our results indicate that when the full training dataset (100% data) is utilized, the feedforward CNN augmented with self-attention (ff+SA-CNN) outperforms the recurrently augmented CNN across both overall tuning metrics and peak tuning metrics. However, consistent with the findings of Zhang et al. (2022), the recurrent augmented CNN exhibits superior data efficiency. Specifically, when the training dataset size is reduced to 25% or less, the recurrent augmented CNN surpasses both ff-CNN and the ff+sa-CNN in performance.
 

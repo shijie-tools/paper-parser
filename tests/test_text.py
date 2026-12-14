@@ -5,6 +5,50 @@ from support import read_fixture
 from paper_parser import convert
 
 
+def test_convert_renders_latexml_font_spans_as_emphasis() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <section class="ltx_section">
+        <h2 class="ltx_title ltx_title_section"><span class="ltx_tag ltx_tag_section">3 </span><span
+          class="ltx_text ltx_font_italic">TinyAdapt</span></h2>
+        <p class="ltx_p"><span class="ltx_text ltx_font_italic">TinyAdapt<span
+          class="ltx_text ltx_font_upright"> is demanding; the </span>TinyAdapt<span
+          class="ltx_text ltx_font_upright"> framework helps.</span></span></p>
+        <p class="ltx_p"><span class="ltx_text ltx_font_bold ltx_font_italic">Claim I<span
+          class="ltx_text ltx_font_medium">: heads split.</span></span></p>
+        <figure class="ltx_table">
+          <table class="ltx_tabular"><tbody>
+            <tr><td><span class="ltx_text ltx_font_bold">Prior<span
+              class="ltx_text ltx_font_medium"> [12]</span></span></td><td>Ours</td></tr>
+            <tr><td>52.3</td><td><span class="ltx_text ltx_font_bold">57.9</span></td></tr>
+          </tbody></table>
+          <figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_table"><span
+            class="ltx_text ltx_font_bold">Table 1</span>: </span>Results of <span
+            class="ltx_text ltx_font_italic">Ours</span>.</figcaption>
+        </figure>
+      </section>
+      <section id="bib" class="ltx_bibliography">
+        <h2 class="ltx_title ltx_title_bibliography">References</h2>
+        <ul class="ltx_biblist">
+          <li class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[1]</span>
+            <span class="ltx_bibblock">A. Author. In <span class="ltx_text ltx_font_italic">Proc.
+            ACL</span>, 2020.</span></li>
+        </ul>
+      </section>
+    </article></body></html>
+    """
+    md = convert(html).markdown
+
+    # Headings, caption labels and references stay plain.
+    assert "## 3 TinyAdapt\n" in md
+    assert "**Table 1:** Results of *Ours*." in md
+    assert "- [1] A. Author. In Proc. ACL, 2020." in md
+    # An upright or medium span inside switches italic or bold back off; bold italic shows bold.
+    assert "*TinyAdapt* is demanding; the *TinyAdapt* framework helps." in md
+    assert "**Claim I***: heads split.*" in md
+    assert "| **Prior** [12] | Ours |\n| --- | --- |\n| 52.3 | **57.9** |" in md
+
+
 def test_convert_strips_noise_and_formats_captions_lists_blockquotes_and_pre() -> None:
     html = """
     <html>

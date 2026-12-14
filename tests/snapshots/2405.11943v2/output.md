@@ -38,7 +38,7 @@ We express the pullbacks of the $\lambda$-classes and the $\delta$-class, given 
 
 Stacks of complete intersections have already been a subject of intensive study, for example, in Benoist [Ben12b, Ben12a, Ben13] in Asgarli-Inchiostro [AI19].
 
-In their work [BGK14], Berdnikov, Gorinov, and Konovalov computed the rational cohomology of the space of equations of nodal cubic and quartic plane curves, and of nodal cubic surfaces in the projective 3-space. Appendix A connects our work with theirs. As for Chow rings, Di Lorenzo [DL23] provided a general method for computing rational Chow rings for the moduli of smooth complete intersections in projective spaces.
+In their work [BGK14], Berdnikov, Gorinov, and Konovalov computed the rational cohomology of the space of equations of nodal cubic and quartic plane curves, and of nodal cubic surfaces in the projective 3-space. Appendix A connects our work with theirs. As for Chow rings, Di Lorenzo [DL23] provided a general method for computing rational Chow rings for the moduli of *smooth* complete intersections in projective spaces.
 
 In this paper, we restrict our consideration to plane curves but allow nodal singularities.
 
@@ -106,7 +106,7 @@ In the end, we study in §6 how the tautological classes on $\mathfrak{M}_{g}$ a
 
 ###### Theorem 3.
 
-For the morphism $\epsilon_{d}:\mathsf{PNC}_{d}\to\mathfrak{M}_{g}$, we have
+*For the morphism $\epsilon_{d}:\mathsf{PNC}_{d}\to\mathfrak{M}_{g}$, we have*
 
 $$
 \begin{align*}
@@ -121,7 +121,7 @@ $$
 \end{align*}
 $$
 
-Here $\delta$ is the boundary divisor class in $\mathfrak{M}_{g}$ given by nodal curves; $\lambda_{i}=c_{i}(\mathbb{E})\ (i=1,2,3)$ with $\mathbb{E}\rightarrow\mathfrak{M}_{g}$ the Hodge bundle.
+*Here $\delta$ is the boundary divisor class in $\mathfrak{M}_{g}$ given by nodal curves; $\lambda_{i}=c_{i}(\mathbb{E})\ (i=1,2,3)$ with $\mathbb{E}\rightarrow\mathfrak{M}_{g}$ the Hodge bundle.*
 
 ## 2 Acknowledgements
 
@@ -137,8 +137,8 @@ The next proposition provides a presentation for $\mathsf{PSC}_{d}$ and $\mathsf
 
 ###### Proposition 4.
 
-1. $\mathsf{PSC}_{d}$ is naturally isomorphic to the quotient stack $$ \Bigg[\frac{\mathbb{P}\big(\operatorname{Sym}^{d}(V^{\vee})\big)\smallsetminus\Delta_{\mathrm{sm}}}{\mathrm{PGL}_{3}}\Bigg] $$ where $\Delta_{\mathrm{sm}}$ is the (projective) locus of polynomials defining singular curves on $\mathbb{P}^{2}$.
-2. $\mathsf{PNC}_{d}$ is naturally isomorphic to the quotient stack $$ \Bigg[\frac{\mathbb{P}\big(\operatorname{Sym}^{d}(V^{\vee})\big)\smallsetminus\Delta_{\mathrm{node}}}{\mathrm{PGL}_{3}}\Bigg] $$ where $\Delta_{\mathrm{node}}$ is the (projective) locus of polynomials defining curves on $\mathbb{P}^{2}$ with at least one worse-than-nodal singularity.
+1. $\mathsf{PSC}_{d}$*is naturally isomorphic to the quotient stack* $$ \Bigg[\frac{\mathbb{P}\big(\operatorname{Sym}^{d}(V^{\vee})\big)\smallsetminus\Delta_{\mathrm{sm}}}{\mathrm{PGL}_{3}}\Bigg] $$ *where*$\Delta_{\mathrm{sm}}$*is the (projective) locus of polynomials defining singular curves on*$\mathbb{P}^{2}$*.*
+2. $\mathsf{PNC}_{d}$*is naturally isomorphic to the quotient stack* $$ \Bigg[\frac{\mathbb{P}\big(\operatorname{Sym}^{d}(V^{\vee})\big)\smallsetminus\Delta_{\mathrm{node}}}{\mathrm{PGL}_{3}}\Bigg] $$ *where*$\Delta_{\mathrm{node}}$*is the (projective) locus of polynomials defining curves on*$\mathbb{P}^{2}$*with at least one worse-than-nodal singularity.*
 
 ###### Proof.
 
@@ -164,13 +164,13 @@ where again $\widetilde{\Delta}_{\mathrm{sm}}$ contains degree-$d$ polynomials d
 
 ###### Lemma 5.
 
-The natural morphisms
+*The natural morphisms*
 
 $$
 \varphi_{d}:\ \widetilde{\mathsf{PNC}}_{d}\to\mathsf{PNC}_{d}\quad\text{ and }\quad\psi_{d}:\ \widetilde{\mathsf{PSC}}_{d}\to\mathsf{PSC}_{d}
 $$
 
-induce isomorphisms on the rational Chow rings
+*induce isomorphisms on the rational Chow rings*
 
 $$
 \begin{align*}
@@ -247,13 +247,13 @@ and morphisms are $\mathbb{Q}[c_{1},c_{2},c_{3}]$-module homomorphisms.
 
 ###### Lemma 6.
 
-The map
+*The map*
 
 $$
 r:\quad\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\mathbb{P}^{2})\xrightarrow{\sim}\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\widetilde{X}_{\mathrm{sm}})\twoheadrightarrow\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\widetilde{\Delta}_{\mathrm{sm}})\to\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\operatorname{Sym}^{d}(V^{\vee}))
 $$
 
-defined by composing $p_{1}^{*}$ and $(q_{1})_{*}=(i_{1})_{*}\circ(\widetilde{q}_{1})_{*}$, satisfies
+*defined by composing $p_{1}^{*}$ and $(q_{1})_{*}=(i_{1})_{*}\circ(\widetilde{q}_{1})_{*}$, satisfies*
 
 $$
 \begin{align*}
@@ -385,18 +385,18 @@ its projectivization. Note that $\mathbb{V}$ is a cone over $\overline{\mathbb{V
 
 ###### Remark 7.
 
-The fibers of $\psi:\mathbb{V}\rightarrow\mathbb{P}^{2}$ are all isomorphic to the locus
+*The fibers of $\psi:\mathbb{V}\rightarrow\mathbb{P}^{2}$ are all isomorphic to the locus*
 
 $$
 \left\{\mathrm{det}\begin{pmatrix}x_{1}&x_{3}\\
 x_{3}&x_{2}\end{pmatrix}=x_{1}x_{2}-x_{3}^{2}=0\right\}\subseteq\mathbb{A}^{3}
 $$
 
-of degenerate symmetric matrices. They are the affine cones of the $\mathbb{P}^{1}$-fibers of $\pi:\overline{\mathbb{V}}\rightarrow\mathbb{P}^{2}$, which are plane conics.
+*of degenerate symmetric matrices. They are the affine cones of the $\mathbb{P}^{1}$-fibers of $\pi:\overline{\mathbb{V}}\rightarrow\mathbb{P}^{2}$, which are plane conics.*
 
 ###### Lemma 8.
 
-$\overline{\mathbb{V}}$ is smooth and $\pi:\overline{\mathbb{V}}\to\mathbb{P}^{2}$ is Brauer-Severi of relative dimension $1$.
+$\overline{\mathbb{V}}$*is smooth and $\pi:\overline{\mathbb{V}}\to\mathbb{P}^{2}$ is Brauer-Severi of relative dimension $1$.*
 
 ###### Proof.
 
@@ -452,13 +452,13 @@ The following proposition provides a nice geometric description of $\widetilde{X
 
 ###### Proposition 9.
 
-The diagram below of $\mathrm{GL}_{3}$-equivariant maps commutes, where:
+*The diagram below of $\mathrm{GL}_{3}$-equivariant maps commutes, where:*
 
 *[Inline SVG figure not rendered]* (9)
 
-1. $\gamma_{2}$ as defined above gives $\widetilde{X}_{\mathrm{node}}$ the structure of a vector bundle over $\mathbb{V}$.
-2. $b$ is surjective and an isomorphism outside of the zero zection $0:\mathbb{P}^{2}\to\mathbb{V}\subseteq\mathsf{Tot}(\mathcal{K}_{d})$. It is defined given by $$ \ b(\ell,[B_{\ell}];\lambda B_{\ell})=(\ell;\lambda B_{\ell}) $$ for $(\ell,[B_{\ell}],\lambda B_{\ell})\in\mathsf{Tot}(\mathcal{O}_{\mathbb{P}(\mathcal{K}_{d})}(-1)_{|\overline{\mathbb{V}}})$, where $\ell\in\mathbb{P}^{2}$, $B_{\ell}\in\mathsf{Tot}(\mathcal{K}_{d})$ a degenerate bilinear form on $T_{\ell}\mathbb{P}^{2}$, and $\lambda\in\mathbb{C}$.
-3. $\widetilde{q}_{2}$, $i$, and $\pi$ are as defined earlier, and $\rho$ and $\psi$ are the obvious projections to the base space. In particular, $p_{2}$ and $q_{2}$ (see the beginning of this section) arise in the diagram as $p_{2}=\psi\circ\gamma_{2}$ and $q_{2}=i\circ\widetilde{q}_{2}$.
+1. $\gamma_{2}$*as defined above gives*$\widetilde{X}_{\mathrm{node}}$*the structure of a vector bundle over*$\mathbb{V}$*.*
+2. $b$*is surjective and an isomorphism outside of the zero zection*$0:\mathbb{P}^{2}\to\mathbb{V}\subseteq\mathsf{Tot}(\mathcal{K}_{d})$*. It is defined given by* $$ \ b(\ell,[B_{\ell}];\lambda B_{\ell})=(\ell;\lambda B_{\ell}) $$ *for*$(\ell,[B_{\ell}],\lambda B_{\ell})\in\mathsf{Tot}(\mathcal{O}_{\mathbb{P}(\mathcal{K}_{d})}(-1)_{|\overline{\mathbb{V}}})$*, where*$\ell\in\mathbb{P}^{2}$*,*$B_{\ell}\in\mathsf{Tot}(\mathcal{K}_{d})$*a degenerate bilinear form on*$T_{\ell}\mathbb{P}^{2}$*, and*$\lambda\in\mathbb{C}$*.*
+3. $\widetilde{q}_{2}$*,*$i$*, and*$\pi$*are as defined earlier, and*$\rho$*and*$\psi$*are the obvious projections to the base space. In particular,*$p_{2}$*and*$q_{2}$*(see the beginning of this section) arise in the diagram as*$p_{2}=\psi\circ\gamma_{2}$*and*$q_{2}=i\circ\widetilde{q}_{2}$*.*
 
 ###### Proof.
 
@@ -484,7 +484,7 @@ We first describe the generators of $\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\overline
 
 ###### Lemma 10.
 
-$\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\overline{\mathbb{V}})$ is generated by $\beta_{xy}:=\alpha^{x}\cdot\pi^{*}h^{y}\ (x=0,1;y=0,1,2)$ as a module over $\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\mathrm{Spec}(\mathbb{C}))=\mathbb{Q}[c_{1},c_{2},c_{3}]$, where $\alpha=c_{1}^{\mathrm{GL}_{3}}(\mathcal{O}_{\mathbb{P}(\mathcal{K}_{d})}(1)|_{\overline{\mathbb{V}}})$ and $h=c_{1}^{\mathrm{GL}_{3}}(\mathcal{O}_{\mathbb{P}^{2}}(1))$.
+$\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\overline{\mathbb{V}})$*is generated by $\beta_{xy}:=\alpha^{x}\cdot\pi^{*}h^{y}\ (x=0,1;y=0,1,2)$ as a module over $\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\mathrm{Spec}(\mathbb{C}))=\mathbb{Q}[c_{1},c_{2},c_{3}]$, where $\alpha=c_{1}^{\mathrm{GL}_{3}}(\mathcal{O}_{\mathbb{P}(\mathcal{K}_{d})}(1)|_{\overline{\mathbb{V}}})$ and $h=c_{1}^{\mathrm{GL}_{3}}(\mathcal{O}_{\mathbb{P}^{2}}(1))$.*
 
 Then we describe the images of the generators $\beta_{xy}\ (x=0,1;y=0,1,2)$ under $r$.
 
@@ -494,7 +494,7 @@ $$
 r=i_{*}\circ(\widetilde{q}_{2})_{*}\circ(\gamma_{2})^{*}\circ b_{*}\circ\rho^{*}:\quad\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\overline{\mathbb{V}})\rightarrow\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\operatorname{Sym}^{d}(V^{\vee}))
 $$
 
-satisfies
+*satisfies*
 
 $$
 r(\beta_{10})=r(\beta_{11})=r(\beta_{12})=0.
@@ -653,11 +653,11 @@ The lemma below shows that it gives indeed the universal curve.
 
 ###### Lemma 12.
 
-We have a cartesian diagram of stacks:
+*We have a cartesian diagram of stacks:*
 
 *[Inline SVG figure not rendered]*
 
-where $\mathcal{C}_{g}$ is the universal curve over $\mathfrak{M}_{g}$.
+*where $\mathcal{C}_{g}$ is the universal curve over $\mathfrak{M}_{g}$.*
 
 ###### Proof.
 
@@ -723,7 +723,7 @@ $$
 
 With respect to this basis, the map $d\pi_{2}$ at $p$ is given by the following ${{d+2}\choose{2}}\times\left({{d+2}\choose{2}}+1\right)$ matrix
 
-(pNiceArray (nicematrix))
+*(pNiceArray (nicematrix))*
 
 The degeneracy scheme of $d\pi_{2}$ is given by the zero locus of all ${{d+2}\choose{2}}$-minors of this matrix. But this is the same as
 
@@ -739,13 +739,13 @@ The relative dualizing sheaf of the universal curve over $\mathfrak{M}_{g}$ is a
 
 ###### Lemma 14.
 
-Let $\omega_{\pi_{2}}$ be the relative dualizing sheaf of $\pi_{2}$. Then
+*Let $\omega_{\pi_{2}}$ be the relative dualizing sheaf of $\pi_{2}$. Then*
 
 $$
 (\pi_{2})_{*}(\omega_{\pi_{2}})=\operatorname{Sym}^{d-3}(V^{\vee})\otimes\det(V^{\vee})\otimes\mathcal{O},
 $$
 
-as $\mathrm{GL}_{3}$-equivariant vector bundles, where $\mathcal{O}$ stands for the trivial bundle.
+*as $\mathrm{GL}_{3}$-equivariant vector bundles, where $\mathcal{O}$ stands for the trivial bundle.*
 
 ###### Proof.
 
@@ -823,7 +823,7 @@ $$
 
 ###### Proposition 15.
 
-We have the following equations:
+*We have the following equations:*
 
 $$
 \begin{align*}
@@ -933,19 +933,19 @@ In this setting we have the following:
 
 ###### Theorem 16.
 
-[Via13, Theorem 3.2]
+*[*Via13*, Theorem 3.2]*
 
-Let $l\in\mathbb{Z}_{\geq 0}$ and $f:X\to B$ be as above and let $\alpha$ be an hyperplane class on $X$. Then the map
+*Let $l\in\mathbb{Z}_{\geq 0}$ and $f:X\to B$ be as above and let $\alpha$ be an hyperplane class on $X$. Then the map*
 
 $$
 \Phi_{l}:=\bigoplus_{i=0}^{d_{X}-d_{B}}\alpha^{n-i}\circ f^{*}:\quad\bigoplus_{i=0}^{d_{B}-d_{X}}\mathrm{CH}_{l-i}(B)\longrightarrow\mathrm{CH}_{l}(X)
 $$
 
-is an isomorphism.
+*is an isomorphism.*
 
 ###### Remark 17.
 
-In the above, $\alpha$ could also be taken to be a relative hyperplane class.
+*In the above, $\alpha$ could also be taken to be a relative hyperplane class.*
 
 The primary example to keep in mind for the purposes of this paper is when $f$ is a Brauer-Severi morphism of relative dimension $n$. Specifically, a Brauer-Severi morphism of relative dimension $n$ is to a finitely presented, proper, and flat morphism of varieties $f:X\to B$, where the geometric fibers of $f$ are isomorphic to $\mathbb{P}^{n}$.
 
@@ -961,10 +961,10 @@ Consider a $G$-representation $V$ with $\dim V=v$ such that there exists an open
 
 ###### Lemma 18.
 
-We may choose $V$ and $U$ such that:
+*We may choose $V$ and $U$ such that:*
 
-1. $B_{G}$ is a quasi-projective variety (and it is smooth when $B$ is);
-2. $f_{G}$ satisfies the hypothesis of Theorem 16.
+1. $B_{G}$*is a quasi-projective variety (and it is smooth when*$B$*is);*
+2. $f_{G}$*satisfies the hypothesis of Theorem*16*.*
 
 ###### Proof.
 
@@ -998,13 +998,13 @@ We may thereby bootstrap Theorem 16 to the $G$-equivariant settings.
 
 ###### Proposition 19.
 
-Let $l\in\mathbb{Z}_{\geq 0}$ and $f:X\rightarrow B$ be as above. Then,
+*Let $l\in\mathbb{Z}_{\geq 0}$ and $f:X\rightarrow B$ be as above. Then,*
 
 $$
 \bigoplus_{i=0}^{d_{X}-d_{B}}\alpha^{i}\circ f^{*}:\quad\bigoplus_{i=0}^{d_{X}-d_{B}}\mathrm{CH}_{l-i}^{G}(B)\xrightarrow{\sim}\mathrm{CH}_{l}^{G}(X)
 $$
 
-is an isomorphism, where $f^{*}=f_{G}^{*}$ is the equivariant pullback and $\alpha=c_{1}^{G}(L)\in\mathrm{CH}^{1}_{G}(X)$ is the ($G$-equivariant) hyperplane section.
+*is an isomorphism, where $f^{*}=f_{G}^{*}$ is the equivariant pullback and $\alpha=c_{1}^{G}(L)\in\mathrm{CH}^{1}_{G}(X)$ is the ($G$-equivariant) hyperplane section.*
 
 ###### Proof.
 
@@ -1059,13 +1059,13 @@ we see that $\widetilde{\Delta}_{\mathrm{node}}$ consists precisely of those sec
 
 ###### Theorem 20 ([Aum21, Theorem 2.13]).
 
-Let $\Gamma_{\mathcal{C}^{0}}(-)$ denote the topological space (with the compact-open topology) of continuous sections of a bundle. The map
+*Let $\Gamma_{\mathcal{C}^{0}}(-)$ denote the topological space (with the compact-open topology) of continuous sections of a bundle. The map*
 
 $$
 \operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}}\to\Gamma_{\mathcal{C}^{0}}(\mathbb{P}^{2},\mathcal{P}^{2}(\mathcal{O}(d))\smallsetminus\mathfrak{T}_{\mathrm{node}}),
 $$
 
-sending a section of $\mathcal{O}(d)$ to its second order expansion, induces an isomorphism in cohomology in the range of degrees $*<d$.
+*sending a section of $\mathcal{O}(d)$ to its second order expansion, induces an isomorphism in cohomology in the range of degrees $*<d$.*
 
 ###### Proof.
 
@@ -1075,13 +1075,13 @@ The main advantage of the continuous section space resides in its amenability to
 
 ###### Corollary 21.
 
-There is an isomorphism of graded rings
+*There is an isomorphism of graded rings*
 
 $$
 H^{*}(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}};\mathbb{Q})\cong\Lambda(x_{3},x_{5},x_{7})
 $$
 
-in degrees $*<d$, where the right hand is an exterior algebra on generators in degrees $3,5$ and $7$.
+*in degrees $*<d$, where the right hand is an exterior algebra on generators in degrees $3,5$ and $7$.*
 
 The proof uses standard manipulations and facts from rational homotopy theory. We have tried to give many references for the unfamiliar reader.
 
@@ -1113,21 +1113,21 @@ We now turn our attention to the $\mathrm{GL}_{3}$-equivariant cohomology and th
 
 ###### Theorem 22.
 
-Let $d\geq 6$. Then the cycle class map
+*Let $d\geq 6$. Then the cycle class map*
 
 $$
 \mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}})\to H^{*}_{\mathrm{GL}_{3}}(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}})
 $$
 
-is injective. Furthermore, it is an isomorphism in the range of degrees $*<d$.
+*is injective. Furthermore, it is an isomorphism in the range of degrees $*<d$.*
 
 ###### Remark 23.
 
-When $d=4$, the cohomology groups of $\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}}$ are completely given by [BGK14, Theorem 2]. The proof below then shows that the cycle class map is an isomorphism in this case.
+*When $d=4$, the cohomology groups of $\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}}$ are completely given by [BGK14, Theorem 2]. The proof below then shows that the cycle class map is an isomorphism in this case.*
 
 ###### Remark 24.
 
-It is very plausible that the result also holds when $d=5$ as the bound of Theorem 20 is perhaps not optimal. In fact, one could wonder if the cycle class map is an isomorphism also for $d\geq 5$. However we do not have any evidence for this stronger claim, nor a reliable strategy to prove or disprove it.
+*It is very plausible that the result also holds when $d=5$ as the bound of Theorem 20 is perhaps not optimal. In fact, one could wonder if the cycle class map is an isomorphism also for $d\geq 5$. However we do not have any evidence for this stronger claim, nor a reliable strategy to prove or disprove it.*
 
 ###### Proof.
 
@@ -1191,18 +1191,18 @@ By the vanishing result above, there is no room for differentials hitting the $0
 
 Department of Mathematics, ETH Zürich, Rämistrasse 101, 8092 Zürich, Switzerland
 
-e-mail address: alessio.cela@math.ethz.ch
+*e-mail address:* alessio.cela@math.ethz.ch
 
-Department of Pure Mathematics & Mathematical Statistics, University of Cambridge, Cambridge, UK
+Department of Pure Mathematics *&* Mathematical Statistics, University of Cambridge, Cambridge, UK
 
-e-mail address: au270@cam.ac.uk
+*e-mail address:* au270@cam.ac.uk
 
 Sorbonne Université and Université Paris Cité, CNRS, IMJ-PRG, F-75005 Paris, France
 
-e-mail address: xiaohanyan@imj-prg.fr
+*e-mail address:* xiaohanyan@imj-prg.fr
 
-Department of Pure Mathematics & Mathematical Statistics, University of Cambridge, Cambridge, UK
+Department of Pure Mathematics *&* Mathematical Statistics, University of Cambridge, Cambridge, UK
 
-e-mail address: aa2099@cam.ac.uk
+*e-mail address:* aa2099@cam.ac.uk
 
 *

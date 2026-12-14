@@ -48,7 +48,7 @@ where $D$ is the diagonal matrix with entries $D_{ii}=\gamma_{i}(x^{i})^{-2}$, a
 
 The work Galkowski et al. (2024) analyzed Schwarz methods (both additive and multiplicative) with perfectly matched layer transmission conditions, and provided theoretical convergence results for these when applied to the high-frequency Helmholtz equation. In this paper, we implement a practical variant of the additive method and present numerical results to demonstrate that it is scalable to $\mathcal{O}(k^{d})$ pocessors. Earlier work with lower levels of parallel scaling can be found in Taus et al. (2020); Leng and Ju (2022); Dai et al. (2022). To keep the presentation self-contained, we summarize here the key components of the method.
 
-Cartesian covering. We cover the computational domain $\Omega$ with $N$ overlapping subdomains $\Omega_{j,\rm int}:=\prod_{i=1}^{d}(a^{i}_{j},b^{i}_{j}),j=1,\cdots,N$ obtained by extending a non-overlapping Cartesian partition in each coordinate direction. The overlap width is $\delta$. We then extend each interior boundary $\partial\Omega_{j,\rm int}\not\subset\partial\Omega$ by a PML layer to obtain $\Omega_{j}=\prod_{i=1}^{d}(a^{i}_{j}-\kappa_{j,l}^{i},b^{i}_{j}+\kappa_{j,u}^{i})$, where
+**Cartesian covering.** We cover the computational domain $\Omega$ with $N$ overlapping subdomains $\Omega_{j,\rm int}:=\prod_{i=1}^{d}(a^{i}_{j},b^{i}_{j}),j=1,\cdots,N$ obtained by extending a non-overlapping Cartesian partition in each coordinate direction. The overlap width is $\delta$. We then extend each interior boundary $\partial\Omega_{j,\rm int}\not\subset\partial\Omega$ by a PML layer to obtain $\Omega_{j}=\prod_{i=1}^{d}(a^{i}_{j}-\kappa_{j,l}^{i},b^{i}_{j}+\kappa_{j,u}^{i})$, where
 
 $$
 \kappa_{j,l}^{i}=\begin{cases}0,&a^{i}_{j}=a^{i}-\kappa_{\rm g}\\
@@ -66,7 +66,7 @@ $$
 
 For each $j=1,...,N$, we let $a_{j}$ denote the restriction of the sesquilinear form $a$ from (3) to $H^{1}_{0}(\Omega_{j})$. To combine local solutions into a global approximation, we introduce a set of non-negative partition of unity (PoU) functions $\{\chi_{j}\}$ on $\Omega$ based on the cover $\{\Omega_{j,\rm int}\}$, such that $\sum_{j=1}^{N}\chi_{j}\equiv 1$, and ${\rm supp}(\chi_{j})\subset\Omega_{j,\rm int}$ (i.e., $\chi_{j}$ vanishes on the extra PML of $\Omega_{j}$) and $\chi_{j}\equiv 1$ on the non-overlapped part of $\Omega_{j}$, namely $\Omega_{j,\rm novlp}:=\Omega_{j,\rm int}\backslash(\bigcup_{l\neq j}\Omega_{l,\rm int})$.
 
-Restricted additive Schwarz method (RAS). With the above definitions, the RAS-PML method, defined (before discretization) in Galkowski et al. (2024), is given in Algorithm 1.
+**Restricted additive Schwarz method (RAS).** With the above definitions, the RAS-PML method, defined (before discretization) in Galkowski et al. (2024), is given in Algorithm 1.
 
 **Algorithm 1** RAS_IterSolve
 
@@ -118,7 +118,7 @@ where $\mathcal{A}_{j}$ is the local operator corresponding to $a_{j}$.
 
 As shown in (Galkowski et al., 2024, §8), this is a restricted additive Schwarz (RAS) method, where each local subdomain problem is equipped with a PML and a Dirichlet boundary condition.
 
-Theoretical results. Suppose the PoU $\{\chi_{j}\}$ is $C^{\infty}$ and the Helmholtz problem is non-trapping, which means that all rays of geometric optics escape the domain in a finite time, avoiding closed cycles or infinite reflections (see (Galkowski et al., 2024, §1.7)). Then results from (Galkowski et al., 2024, Theorems 1.1-1.4 and 1.6) establish conditions, for which, given any $M>0$ and integer $s\geq 1$, there exist constants $\mathcal{N}\in\mathbb{N}$ and $k_{0}>0$ (both independent of $f$) such that
+**Theoretical results.** Suppose the PoU $\{\chi_{j}\}$ is $C^{\infty}$ and the Helmholtz problem is non-trapping, which means that all rays of geometric optics escape the domain in a finite time, avoiding closed cycles or infinite reflections (see (Galkowski et al., 2024, §1.7)). Then results from (Galkowski et al., 2024, Theorems 1.1-1.4 and 1.6) establish conditions, for which, given any $M>0$ and integer $s\geq 1$, there exist constants $\mathcal{N}\in\mathbb{N}$ and $k_{0}>0$ (both independent of $f$) such that
 
 $$
 \|u-u^{{(\mathcal{N})}}\|_{H_{k}^{s}(\Omega)}\leq k^{-M}\|u-u^{(0)}\|_{H_{k}^{1}(\Omega)},\ \text{for}\ k>k_{0}. \tag{8}
@@ -126,7 +126,7 @@ $$
 
 Here the weighted Sobolev norm is defined as $||v||^{2}_{H^{s}_{k}(\Omega)}:=\sum_{|\alpha|\leq s}||(k^{-1}\partial)^{\alpha}v||^{2}_{L^{2}(\Omega)}.$ In particular, (8) implies that the fixed-point iterations converge super-algebraically fast in the number of iterations for sufficiently-large $k$, and that the rate of convergence improves as $k$ increases. These theoretical results apply on arbitrary overlap $\delta$ and PML width $\kappa$, but these have to remain fixed as $k$ increases.
 
-Mesh refinement and number of subdomains. To resolve the oscillatory solutions of (1), the mesh size must decrease at least as fast as $h=\mathcal{O}(k^{-1})$ as $k\rightarrow\infty$, leading to a finite element system with at least $\mathcal{O}(k^{d})$ degrees of freedom (DoFs). To achieve efficient parallelization, we partition the domain first into $\mathcal{O}(k)$ non-overlapping subdomains along each coordinate direction, so that the number of DoFs within each remains approximately constant as $k$ grows. Then we add the overlap and PML layers of thickness $\delta,\kappa$ as described above. The case of meshes refined to avoid the pollution effect will also be discussed in future work.
+**Mesh refinement and number of subdomains.** To resolve the oscillatory solutions of (1), the mesh size must decrease at least as fast as $h=\mathcal{O}(k^{-1})$ as $k\rightarrow\infty$, leading to a finite element system with at least $\mathcal{O}(k^{d})$ degrees of freedom (DoFs). To achieve efficient parallelization, we partition the domain first into $\mathcal{O}(k)$ non-overlapping subdomains along each coordinate direction, so that the number of DoFs within each remains approximately constant as $k$ grows. Then we add the overlap and PML layers of thickness $\delta,\kappa$ as described above. The case of meshes refined to avoid the pollution effect will also be discussed in future work.
 
 Although the theory in Galkowski et al. (2024) assumes that $\delta,\kappa$ should be fixed with respect to $k$, the results here show that these parameters can be chosen to decrease quickly as $k$ increases, leading to a scalable algorithm with no loss of convergence rate. (Preliminary experiments were given in Galkowski et al. (2025).)
 
@@ -134,9 +134,9 @@ Although the theory in Galkowski et al. (2024) assumes that $\delta,\kappa$ shou
 
 We propose several practical improvements to Algorithm 1 which will be illustrated by the numerical experiments below. These include:
 
-- (i) Reducing communication by exploiting the sparsity of the residual term. It can be shown that the right-hand side of (5) is nonzero only in overlapping regions, and thus the communication of the local residuals can be restricted to these regions.
-- (ii) Combining PML and impedance boundary conditions for improved robustness. The fact that the local corrections (5) are computed in $V_{h,j}\subset H^{1}_{0}(\Omega_{j})$ implies that a Dirichlet condition is applied at the boundary $\partial\Omega_{j}$. (This is a common set-up when PML is used.) However it is simple to apply instead the impedance boundary condition $$ {\partial_{\nu_{j}}u}-\mathrm{i}ku=0\quad\text{on}\quad\partial\Omega_{j}, $$ (9) (as a natural boundary condition on subdomains), where $\partial_{\nu_{j}}$ denotes is the outward normal derivative on $\partial\Omega_{j}$, i.e. we use a hybrid of the PML with impedance boundary conditions. The local sesquilinear forms $a_{j}$ then incorporate (9) as a natural boundary condition. This improves robustness when the PML is thin (see Table 1). This hybrid treatment, also used for Maxwell’s equations Collino and Monk (1998), yields smaller errors than PML with Dirichlet boundary condition.
-- (iii) Scaling of width of overlap and PML layers as $k$ increases. To balance communication and convergence, we have found that it is advantageous to let the number of grid points in the overlap and PML layers grow logarithmically with $k$. Since the mesh diameter in these experiments is of the order of a wavelength $\lambda=2\pi/k$, we choose overlap $\delta$ and PML width $\kappa$ according to the formulae $$ \delta=C_{\delta}\,\ell(k)\,\frac{2\pi}{k}\quad\text{and}\quad\kappa=C_{\kappa}\,\ell(k)\,\frac{2\pi}{k}, $$ (10) where $\ell(k):=\frac{k}{k-k_{0}}\log_{2}(k/k_{0})$, for some constants $k_{0}$, $C_{\delta}$ and $C_{\kappa}$ to be chosen.
+- (i) **Reducing communication by exploiting the sparsity of the residual term.** It can be shown that the right-hand side of (5) is nonzero only in overlapping regions, and thus the communication of the local residuals can be restricted to these regions.
+- (ii) **Combining PML and impedance boundary conditions for improved robustness.** The fact that the local corrections (5) are computed in $V_{h,j}\subset H^{1}_{0}(\Omega_{j})$ implies that a Dirichlet condition is applied at the boundary $\partial\Omega_{j}$. (This is a common set-up when PML is used.) However it is simple to apply instead the impedance boundary condition $$ {\partial_{\nu_{j}}u}-\mathrm{i}ku=0\quad\text{on}\quad\partial\Omega_{j}, $$ (9) (as a natural boundary condition on subdomains), where $\partial_{\nu_{j}}$ denotes is the outward normal derivative on $\partial\Omega_{j}$, i.e. we use a hybrid of the PML with impedance boundary conditions. The local sesquilinear forms $a_{j}$ then incorporate (9) as a natural boundary condition. This improves robustness when the PML is thin (see Table 1). This hybrid treatment, also used for Maxwell’s equations Collino and Monk (1998), yields smaller errors than PML with Dirichlet boundary condition.
+- (iii) **Scaling of width of overlap and PML layers as $k$ increases.** To balance communication and convergence, we have found that it is advantageous to let the number of grid points in the overlap and PML layers grow logarithmically with $k$. Since the mesh diameter in these experiments is of the order of a wavelength $\lambda=2\pi/k$, we choose overlap $\delta$ and PML width $\kappa$ according to the formulae $$ \delta=C_{\delta}\,\ell(k)\,\frac{2\pi}{k}\quad\text{and}\quad\kappa=C_{\kappa}\,\ell(k)\,\frac{2\pi}{k}, $$ (10) where $\ell(k):=\frac{k}{k-k_{0}}\log_{2}(k/k_{0})$, for some constants $k_{0}$, $C_{\delta}$ and $C_{\kappa}$ to be chosen.
 
 ## 4 Numerical experiments
 
@@ -152,7 +152,7 @@ To further enhance convergence, we use the Algorithm 1 as a preconditioner for t
 
 **Table 1:** The performance of RAS-PML-Imp, RAS-PML-Drch and RAS-Imp.
 
-| $\kappa$, $\delta$ in (10) with $C_{\kappa}=3/8,\ C_{\delta}=1/6$ |  |  |  |  | RAS-PML-Imp |  | RAS-PML-Drch |  | RAS-Imp |  |
+| $\kappa$, $\delta$ in (10) with $C_{\kappa}=3/8,\ C_{\delta}=1/6$ |  |  |  |  | **RAS-PML-Imp** |  | **RAS-PML-Drch** |  | **RAS-Imp** |  |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | $k$ | grid | $N$ | pml | ovlp | iter | relres | iter | relres | iter | relres |
 | 300 | $600^{2}$ | 4 | 8 | 4 | 12 | 1.88E-11 | 13 | 2.29E-11 | 30 | 6.44E-11 |
@@ -164,7 +164,7 @@ To further enhance convergence, we use the Algorithm 1 as a preconditioner for t
 
 **Table 2:** Use GMRES to improve the performance of RAS-PML-Imp, RAS-PML-Drch and RAS-Imp with slightly thin PML thickness.
 
-| $\kappa$, $\delta$ in (10) with $C_{\kappa}=3/8,\ C_{\delta}=1/6$ |  |  |  |  | RAS-PML-Imp |  | RAS-PML-Drch |  | RAS-Imp |  |
+| $\kappa$, $\delta$ in (10) with $C_{\kappa}=3/8,\ C_{\delta}=1/6$ |  |  |  |  | **RAS-PML-Imp** |  | **RAS-PML-Drch** |  | **RAS-Imp** |  |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | $k$ | grid | $N$ | pml | ovlp | iter | relres | iter | relres | iter | relres |
 | 300 | $600^{2}$ | 4 | 8 | 4 | 11 | 7.86E-11 | 12 | 8.84E-11 | 29 | 6.71E-11 |
@@ -207,7 +207,7 @@ We next compare the convergence behavior of RAS-PML under different choices of P
 
 We describe several improvements of our previous work Gong et al. (2022); Galkowski et al. (2024); Galkowski et al. (2025) to develop a practical parallel RAS-PML method for solving high-frequency Helmholtz equations. We apply both PMLs and impedance boundary conditions for subdomains to make the method more robust. We show by experiment that allowing the PML width to contain a logarithmically growing number of grid points can yield good convergence rates without excessive computation and communication. Under a Cartesian covering with $\mathcal{O}(k^{2})$ subdomains for 2D problems with $\mathcal{O}(k^{2})$ DoFs, numerical experiments demonstrate that both iteration counts and total runtime grow nearly linearly for the increasing frequency $k$. Full details, analysis and extensions to variable wavespeed and 3D are given in future work.
 
-Acknowledgments. SG was supported by the National Natural Science Foundation of China (grant number 12201535) and Shenzhen Stability Science Program 2022. ES was supported by the ERC synergy grant “PSINumScat” 101167139.
+**Acknowledgments.** SG was supported by the National Natural Science Foundation of China (grant number 12201535) and Shenzhen Stability Science Program 2022. ES was supported by the ERC synergy grant “PSINumScat” 101167139.
 
 ## References
 

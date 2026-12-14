@@ -10,11 +10,11 @@ Hermite’s letters to Francisco Gomes Teixeira
 
 Francisco Gomes Teixeira (1851-1933) was one of the most important Portuguese mathematicians of the late 19th century and early 20th. Having graduated from the University of Coimbra in 1875, he got his doctorate later in the same year, and, in the next year, started teaching at this university. A few years later, in 1884, he moved to the Polytechnic Academy of Porto, which would later become the University of Porto, in 1911. At this time, he became Rector of the newly established university.
 
-In addition to his scientific works, mostly in analysis, published in both Portuguese and foreign journals, he innovated in the field of teaching, by writing college manuals with ambitious content, which elevated the level of rigour of his time, in Portugal. (1 The manuals were Curso de Análise infinitesimal, cálculo diferencial, Porto, Typ. Ocidental, 1887 and Cálculo integral, Porto: Typ. Occidental, 1889, edited and extended in later editions.)
+In addition to his scientific works, mostly in analysis, published in both Portuguese and foreign journals, he innovated in the field of teaching, by writing college manuals with ambitious content, which elevated the level of rigour of his time, in Portugal. (1 The manuals were *Curso de Análise infinitesimal, cálculo diferencial*, Porto, Typ. Ocidental, 1887 and *Cálculo integral*, Porto: Typ. Occidental, 1889, edited and extended in later editions.)
 
-One may say that Gomes Teixeira’s most relevant contribution for the evolution of mathematics in Portugal was the broadening of its scope, from the national to the international level. He received two prizes from the Royal Academy of Sciences of Madrid, in 1895 and 1897, which are representative of this interest in establishing contacts at an international level. The second of these prizes was attributed to a treatise on special curves, Tratado de las curvas especiales notables, tanto planas como alabeadas, which was later expanded, translated to French, and republished in 1917, after receiving another prize from the French Academy of Sciences. For more on his life and work, see for instance [Vi], [Al].
+One may say that Gomes Teixeira’s most relevant contribution for the evolution of mathematics in Portugal was the broadening of its scope, from the national to the international level. He received two prizes from the Royal Academy of Sciences of Madrid, in 1895 and 1897, which are representative of this interest in establishing contacts at an international level. The second of these prizes was attributed to a treatise on special curves, *Tratado de las curvas especiales notables, tanto planas como alabeadas*, which was later expanded, translated to French, and republished in 1917, after receiving another prize from the French Academy of Sciences. For more on his life and work, see for instance [Vi], [Al].
 
-Along with the activity we have mentioned, there were several aspects which are central to this internationalization of Portuguese mathematics achieved by Gomes Teixeira. One of these was the foundation, in 1877, of the scientific journal Jornal de Sciencias Matemáticas e Astronómicas, which we will simply refer to as JSMA. For more on this journal, see [Sa] and [Ka], a thesis that studies importance of the journal in its time. (2 The tomes of this journal are now fully digitized and can be found at www.fc.up.pt/fa/index.php?p=nav&f=html.fbib-Periodico-oa.)
+Along with the activity we have mentioned, there were several aspects which are central to this internationalization of Portuguese mathematics achieved by Gomes Teixeira. One of these was the foundation, in 1877, of the scientific journal *Jornal de Sciencias Matemáticas e Astronómicas*, which we will simply refer to as JSMA. For more on this journal, see [Sa] and [Ka], a thesis that studies importance of the journal in its time. (2 The tomes of this journal are now fully digitized and can be found at www.fc.up.pt/fa/index.php?p=nav&f=html.fbib-Periodico-oa.)
 
 The Journal benefited greatly from Gomes Teixeira’s intense correspondence with some of the most renowned mathematicians of his time. The letters that Gomes Teixeira received are kept in the Archive of the University of Coimbra, which includes more that two thousand letters, indexed and catalogued by Gomes Teixeira himself. As a contribution to the analysis of this estate, this paper focuses on his correspondence with Charles Hermite, one of the most represented authors: there are 19 letters from Hermite, some of them photographically reproduced in [Al] and [Ka], which we present here, and comment for the first time.
 
@@ -48,7 +48,7 @@ The paper contained in the letter is [H1], on the Frenet-Serret formulas for cur
 
 ### 2.2 June 10, 1875
 
-This is letter 140 in the archive. In this letter, Hermite thanks Gomes Teixeira for sending him his inaugural dissertation (this is the name used for the Ph.D. thesis, see [Al, pp. 34ff.]), entitled Integração das equações às derivadas parciais de 2a. ordem (Integration of 2nd order partial differential equations). He takes the opportunity to send some publications, without reference to its content.
+This is letter 140 in the archive. In this letter, Hermite thanks Gomes Teixeira for sending him his inaugural dissertation (this is the name used for the Ph.D. thesis, see [Al, pp. 34ff.]), entitled *Integração das equações às derivadas parciais de 2a. ordem* (Integration of 2nd order partial differential equations). He takes the opportunity to send some publications, without reference to its content.
 
 > Monsieur,
 >
@@ -64,7 +64,7 @@ This is letter 140 in the archive. In this letter, Hermite thanks Gomes Teixeira
 
 This is letter 765 in the archive, and contains an exercise given by Hermite to his students as a competition, on the subject of continued fractions, one of Teixeira’s interests. The exercise has some interest outside the context of student competitions: it provides a new proof to a result by Lambert, quoted in the letter. Lambert is credited with the first proof that $\pi$ is irrational (a proof which also uses continued fractions) in [Lb]. This paper also studies powers of $e$, so this is probably the paper Hermite refers to in the letter. (3 Hermite himself proved, in 1873, that $e$ is transcendental, the result appears in two letters, sent to Gordan and Borchardt.)
 
-We note that the exercise in this letter, with its resolution, does not appear among Hermite’s contributions to the Nouvelles Annalles de Mathématiques, nor is it published in Gomes Teixeira’s JSMA.
+We note that the exercise in this letter, with its resolution, does not appear among Hermite’s contributions to the *Nouvelles Annalles de Mathématiques*, nor is it published in Gomes Teixeira’s JSMA.
 
 > 3 Déc 1875
 >
@@ -146,7 +146,7 @@ We note that the exercise in this letter, with its resolution, does not appear a
 
 ### 2.4 November 19, 1879
 
-This is letter 142 in the archive, and contains the paper [H2], which can also be found at [H5, pp. 505–507]. It is a result about an integral involving trigonometric functions, which Hermite proves in his Cours d’Analyse. The paper contains a simpler proof of the result. The letter also contains some results about interpolating polynomials.
+This is letter 142 in the archive, and contains the paper [H2], which can also be found at [H5, pp. 505–507]. It is a result about an integral involving trigonometric functions, which Hermite proves in his *Cours d’Analyse*. The paper contains a simpler proof of the result. The letter also contains some results about interpolating polynomials.
 
 > Paris, 19 Novembre 1879
 >
@@ -190,7 +190,7 @@ This is letter 142 in the archive, and contains the paper [H2], which can also b
 
 ### 2.5 July 16, 1881
 
-This is letter 143 in the archive. In this letter, Hermite comments on a note Gomes Teixeira had sent him for presentation at the Académie des Sciences, stating that this result was already known. About this letter, Gomes Teixeira writes in the catalogue (see [Vi]) that he later sent a new result which was indeed published in the Comptes Rendues, namely [GT2]. The topic of this second note is the integration of a partial differential equation, the same topic of his thesis. Letter 764 (immediately below) acknowledges the reception of this second paper, and contains some more comments.
+This is letter 143 in the archive. In this letter, Hermite comments on a note Gomes Teixeira had sent him for presentation at the Académie des Sciences, stating that this result was already known. About this letter, Gomes Teixeira writes in the catalogue (see [Vi]) that he later sent a new result which was indeed published in the *Comptes Rendues*, namely [GT2]. The topic of this second note is the integration of a partial differential equation, the same topic of his thesis. Letter 764 (immediately below) acknowledges the reception of this second paper, and contains some more comments.
 
 It is remarkable that, after gracefully declining the publication of the first note, Hermite encourages Gomes Teixeira to send in a new one, acknowledging him as a representative of mathematics both for Portugal and Spain.
 
@@ -284,7 +284,7 @@ This is letter 770 in the archive. It refers to the same paper as the previous o
 
 ### 2.11 February 12, 1886
 
-This is letter 768 in the archive. The article this letter refers to is [GT4], which is a development of the result in paper [GT3], published the year before, also in the Annales de l’École Normale Supérieure.
+This is letter 768 in the archive. The article this letter refers to is [GT4], which is a development of the result in paper [GT3], published the year before, also in the *Annales de l’École Normale Supérieure*.
 
 > Monsieur,
 >
@@ -392,7 +392,7 @@ Teixeira compares this result with an inequality by Chebyschev, which provides a
 
 ### 2.14 March [17?], 1890
 
-This is letter 771 in the archive, and it refers to the paper [GT1] by Gomes Teixeira, which provides a new proof of a result in Hermite’s Cours d’Analyse, further developed in one of Hermite’s articles in the JSMA, namely [H2]. Hermite compliments this proof, stating he will actually use it in one of his lessons, and gives yet another proof of the result.
+This is letter 771 in the archive, and it refers to the paper [GT1] by Gomes Teixeira, which provides a new proof of a result in Hermite’s *Cours d’Analyse*, further developed in one of Hermite’s articles in the JSMA, namely [H2]. Hermite compliments this proof, stating he will actually use it in one of his lessons, and gives yet another proof of the result.
 
 > Monsieur,
 >
@@ -512,7 +512,7 @@ This is letter 775 in the archive. The letter refers to article [GT8], which is 
 
 ### 2.17 May 24, 1892
 
-This is letter 776 in the archive. In it, Hermite thanks Gomes Teixeira for having sent his Curso de análise, and makes very specific remarks about it, complementing the clarity and elegance of the text, which denotes a careful reading. Hermite also promises to send a note for publication, which is sent with letter 777.
+This is letter 776 in the archive. In it, Hermite thanks Gomes Teixeira for having sent his *Curso de análise*, and makes very specific remarks about it, complementing the clarity and elegance of the text, which denotes a careful reading. Hermite also promises to send a note for publication, which is sent with letter 777.
 
 > Paris 24 Mai 1892
 >
@@ -542,7 +542,7 @@ The paper concerns a property of elliptic functions and elliptic integrals, prov
 
 ### 2.19 January 28, 1896
 
-This is letter 30 in the archive. It contains a request from Hermite to add Gomes Teixeira’s name to a letter in support of Acta Mathematica, a journal founded in 1882 by Gösta Mittag-Leffler, which was going through difficult financial problems at the time. The request is so urgent that an absence of response is considered an affirmation of support. It is clearly a text that was sent to many scientists at the time: a very similar letter can be found in [Co], with the same date, addressed to Markov. This paper also transcribes the text of the circular letter from paper [No], where the names of 30 signatories, among which Gomes Teixeira, can be found. It adds that there are 370 more signatures, in a total of 400 mathematicians.
+This is letter 30 in the archive. It contains a request from Hermite to add Gomes Teixeira’s name to a letter in support of *Acta Mathematica*, a journal founded in 1882 by Gösta Mittag-Leffler, which was going through difficult financial problems at the time. The request is so urgent that an absence of response is considered an affirmation of support. It is clearly a text that was sent to many scientists at the time: a very similar letter can be found in [Co], with the same date, addressed to Markov. This paper also transcribes the text of the circular letter from paper [No], where the names of 30 signatories, among which Gomes Teixeira, can be found. It adds that there are 370 more signatures, in a total of 400 mathematicians.
 
 > Monsieur,
 >
@@ -564,7 +564,7 @@ This correspondence shows a notable personality trait of Hermite: his desire to 
 
 It is likewise remarkable that Gomes Teixeira started this correspondence at a very early age: he was still 21 years old when he first contacted Hermite, one of the leading names in mathematics, asking him to participate in a journal that was, at the time, only a project. It is equally remarkable that Hermite did send a paper in reply.
 
-The texts of the letters presented here may not show the same depth as the ones between Hermite and other of his numerous correspondents. To take only two examples, the correspondence with Mittag-Leffler (which can be found at the Cahiers du séminaire d’histoire des mathématiques, see [H7], [H8] and [H9]) denotes a more personal relationship, and the letters to Jacobi (some of which can be found at the Journal für die reine und angewandte Mathematik, see [H4]) show greater mathematical depth. However, this correspondence was maintained throughout 21 years, from 1872 to 1892, and tells of a persistent relationship maintained between the two mathematicians. Moreover, the nine letters addressed to Gomes Teixeira about the homage to Hermite in 1892 (not included in this paper) show that this proximity was acknowledged by the mathematical community of their time.
+The texts of the letters presented here may not show the same depth as the ones between Hermite and other of his numerous correspondents. To take only two examples, the correspondence with Mittag-Leffler (which can be found at the *Cahiers du séminaire d’histoire des mathématiques*, see [H7], [H8] and [H9]) denotes a more personal relationship, and the letters to Jacobi (some of which can be found at the *Journal für die reine und angewandte Mathematik*, see [H4]) show greater mathematical depth. However, this correspondence was maintained throughout 21 years, from 1872 to 1892, and tells of a persistent relationship maintained between the two mathematicians. Moreover, the nine letters addressed to Gomes Teixeira about the homage to Hermite in 1892 (not included in this paper) show that this proximity was acknowledged by the mathematical community of their time.
 
 This analysis of the correspondence from Hermite to Gomes Teixeira is, to the best of our knowledge, the first in-depth study of the material in the archive of the correspondence received by Gomes Teixeira. It focuses only on 18 letters, out of the more that 2000 that are extant in this archive. We hope to continue this work in following publications, focusing on other aspects of Gomes Teixeira’s correspondence.
 

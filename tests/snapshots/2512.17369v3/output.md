@@ -1,6 +1,6 @@
 hep-ph/***FTUAM-21-xx IFT-UAM/CSIC-21-96
 
-Generalized Kerr-Schild gauge.
+**Generalized Kerr-Schild gauge.**
 
 Enrique Álvarez and Jesús Anero.
 
@@ -8,7 +8,7 @@ Departamento de Física Teórica and Instituto de Física Teórica, IFT-UAM/CSIC
 
 Universidad Autónoma de Madrid, Cantoblanco, 28049, Madrid, Spain
 
-E-mail: enrique.alvarez@uam.es and jesusanero@gmail.com
+*E-mail:* enrique.alvarez@uam.es and jesusanero@gmail.com
 
 ## Abstract
 
@@ -376,7 +376,7 @@ $$
 \bar{\nabla}_{\mu}A_{\nu}=\bar{\nabla}_{\nu}A_{\mu} \tag{50}
 $$
 
-This means that the flow induced by $A_{\mu}$ is irrotational, and in fact geodesic (because $A^{2}$ is constant). Then
+This means that the flow induced by $A_{\mu}$ is *irrotational*, and in fact *geodesic* (because $A^{2}$ is constant). Then
 
 $$
 R_{\mu\nu}^{\text{\tiny{(1)}}}=\frac{\kappa^{2}}{2}\Big[FP_{\mu\nu}-(1+\xi)\left[\bar{\nabla}_{\lambda}[A^{\lambda}\bar{\nabla}_{\mu}A_{\nu}]+\bar{\nabla}_{\lambda}[A^{\lambda}\bar{\nabla}_{\nu}A_{\mu}]\right]\Big]=-\xi\frac{\kappa^{2}}{2}FP_{\mu\nu}=0 \tag{51}
@@ -517,7 +517,7 @@ $$
 A^{\lambda}A_{\lambda}=-\frac{1}{\kappa^{2}}\left(1+\frac{1}{\xi}\right) \tag{68}
 $$
 
-The curvature tensor is now given by a finite sum of terms, but in contraposition to the null case, however, the said Fierz-Pauli equation is not enough to map Ricci flat spaces amongst themselves.
+The curvature tensor is now given by a *finite* sum of terms, but in contraposition to the null case, however, the said Fierz-Pauli equation is not enough to map Ricci flat spaces amongst themselves.
 
 We have been able to prove a theorem however, that states that when the deformation is irrotational (which implies that it is also geodesic, because $A^{2}$ is constant) with respect to the background metric, that is when
 
@@ -531,7 +531,7 @@ $$
 \bar{R}_{\mu\nu}=R_{\mu\nu} \tag{70}
 $$
 
-Given a Ricci flat background seed metric any irrotational deformation will lead to a different spacetime, also Ricci flat. An amusing thing is the following. If we start with a constant curvature background metric, id est
+Given a Ricci flat background *seed* metric any irrotational deformation will lead to a different spacetime, also Ricci flat. An amusing thing is the following. If we start with a constant curvature background metric, *id est*
 
 $$
 \overline{R}_{\mu\nu}={1\over 4}\,\overline{R}\overline{g}_{\mu\nu} \tag{71}

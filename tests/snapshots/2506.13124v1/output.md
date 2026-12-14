@@ -72,7 +72,7 @@ The posterior, which is proportional to (likelihood $\times$ prior), is determin
 
 **Table 1:** Mock data configuration and corresponding specifications.
 
-| name | SNRa | log $\epsilon$b | $12+\text{log\,(O/H)}$c | log $q$d | $E(B-V)$e | modelled emission lines f |
+| name | SNR*a* | log $\epsilon$*b* | $12+\text{log\,(O/H)}$*c* | log $q$*d* | $E(B-V)$*e* | modelled emission lines *f* |
 | --- | --- | --- | --- | --- | --- | --- |
 | mock_snr100 | 100 | -$\infty$ | 8.8 | 7.1 | 0.1 | C ii 1335, C iv 1549, C iii] 1908, C ii] 2324, [O ii] 3726 |
 |  |  |  |  |  |  | [O ii] 3729, [Ne iii] 3869, [S ii] 4069, H $\gamma$, [O iii] 4363 |
@@ -88,48 +88,48 @@ The posterior, which is proportional to (likelihood $\times$ prior), is determin
 |  |  |  |  |  |  | [N ii] 6548, H $\alpha$, [N ii] 6584, He i 6678, [S ii] 6717 |
 |  |  |  |  |  |  | [S ii] 6731, [Ar iii] 7136, [O ii] 7318, [Ar iii] 7751, [S iii] 9068 |
 |  |  |  |  |  |  | [S iii] 9532 |
-| mock_snr010_b | 10 | 0.1‡ | 8.8 | 7.1 | 0.1 | C ii 1335, C iv 1549, C iii] 1908, C ii] 2324, [O ii] 3726 |
+| mock_snr010_b | 10 | 0.1*‡* | 8.8 | 7.1 | 0.1 | C ii 1335, C iv 1549, C iii] 1908, C ii] 2324, [O ii] 3726 |
 |  |  |  |  |  |  | [O ii] 3729, [Ne iii] 3869, [S ii] 4069, H $\gamma$, [O iii] 4363 |
 |  |  |  |  |  |  | He i 4471, [O iii] 4959, [O iii] 5007, He i 5016, [Ar iii] 5192 |
 |  |  |  |  |  |  | [N i] 5198, [N ii] 5755, He i 5875, [O i] 6300, [S iii] 6312 |
 |  |  |  |  |  |  | [N ii] 6548, H $\alpha$, [N ii] 6584, He i 6678, [S ii] 6717 |
 |  |  |  |  |  |  | [S ii] 6731, [Ar iii] 7136, [O ii] 7318, [Ar iii] 7751, [S iii] 9068 |
 |  |  |  |  |  |  | [S iii] 9532 |
-| mock_snr010_c | 10 | 0.1‡ | 8.8 | 7.1 | 0.1 | [O ii] 3726, [O ii] 3729, [O iii] 4959, [O iii] 5007, [N ii] 6548 |
+| mock_snr010_c | 10 | 0.1*‡* | 8.8 | 7.1 | 0.1 | [O ii] 3726, [O ii] 3729, [O iii] 4959, [O iii] 5007, [N ii] 6548 |
 |  |  |  |  |  |  | H $\alpha$, [N ii] 6584, [S ii] 6717, [S ii] 6731 |
 | mock_snr010_d | 10 | 0.1 | 8.8 | 7.1 | 0.1 | C ii] 2324, [O ii] 3726, [O ii] 3729, [Ne iii] 3869, [S ii] 4069 |
 |  |  |  |  |  |  | H $\gamma$, [O iii] 4363, He i 4471, [O iii] 4959, [O iii] 5007 |
 | mock_snr010_e | 10 | 0.1 | 8.8 | 7.1 | 0.1 | [O ii] 3726, [O ii] 3729, [O iii] 4959, [O iii] 5007 |
-| mock_snr020_a† | 20 | -$\infty$ | 8.8 | 7.1 | 0.1 | same as mock_snr010_a |
-| mock_snr020_b† | 20 | 0.1‡ | 8.8 | 7.1 | 0.1 | same as mock_snr010_b |
-| mock_snr020_c† | 20 | 0.1‡ | 8.8 | 7.1 | 0.1 | same as mock_snr010_c |
-| mock_snr020_d† | 20 | 0.1 | 8.8 | 7.1 | 0.1 | same as mock_snr010_d |
-| mock_snr020_e† | 20 | 0.1 | 8.8 | 7.1 | 0.1 | same as mock_snr010_e |
-| mock_snr003_a† | 3 | -$\infty$ | 8.8 | 7.1 | 0.1 | same as mock_snr010_a |
-| mock_snr003_b† | 3 | 0.1‡ | 8.8 | 7.1 | 0.1 | same as mock_snr010_b |
-| mock_snr003_c† | 3 | 0.1‡ | 8.8 | 7.1 | 0.1 | same as mock_snr010_c |
-| mock_snr003_d† | 3 | 0.1 | 8.8 | 7.1 | 0.1 | same as mock_snr010_d |
-| mock_snr003_e† | 3 | 0.1 | 8.8 | 7.1 | 0.1 | same as mock_snr010_e |
-| a The signal-to-noise ratio of the emission lines defined as the ratio of emission line flux to its uncertainty. |  |  |  |  |  |  |
-| b The logarithm of the systematic fractional error in the emission line flux predicted by the photoionisation model grid. This determines the amount of model error. |  |  |  |  |  |  |
-| c The metallicity expressed in terms of the oxygen abundance (Maiolino & Mannucci, 2019). |  |  |  |  |  |  |
-| d The logarithm of the ionisation parameter, which is defined as the ratio of ionising photon number flux (the number of ionising photon impinging a unit area per unit time) to particle (atom + ion) number density. See text for more details. |  |  |  |  |  |  |
-| e The colour excess for the emission lines. |  |  |  |  |  |  |
-| f The wavelength tags are quoted as those given in IZI. The H ${\beta}$ line is always included by default since all line fluxes are normalised by the H ${\beta}$ flux in the photoionisation model grid. The auroral lines (Peimbert et al., 2017; Pérez-Montero, 2017; Maiolino & Mannucci, 2019) are underlined. |  |  |  |  |  |  |
-| † The specification is the same with the corresponding ‘snr010’ case, except for the SNR; for example, the specifications for ‘mock_snr010_a’ and ‘mock_snr020_a’ are the same except for the SNR. The corner plots for the ‘snr020’ and ’snr003’ cases are given as online supplementary figures. |  |  |  |  |  |  |
-| ‡ The parameter $\text{log}\,\epsilon$ for H ${\alpha}$ was set as 0.01 following Mingozzi et al. (2020) (see the text). |  |  |  |  |  |  |
+| mock_snr020_a*†* | 20 | -$\infty$ | 8.8 | 7.1 | 0.1 | same as mock_snr010_a |
+| mock_snr020_b*†* | 20 | 0.1*‡* | 8.8 | 7.1 | 0.1 | same as mock_snr010_b |
+| mock_snr020_c*†* | 20 | 0.1*‡* | 8.8 | 7.1 | 0.1 | same as mock_snr010_c |
+| mock_snr020_d*†* | 20 | 0.1 | 8.8 | 7.1 | 0.1 | same as mock_snr010_d |
+| mock_snr020_e*†* | 20 | 0.1 | 8.8 | 7.1 | 0.1 | same as mock_snr010_e |
+| mock_snr003_a*†* | 3 | -$\infty$ | 8.8 | 7.1 | 0.1 | same as mock_snr010_a |
+| mock_snr003_b*†* | 3 | 0.1*‡* | 8.8 | 7.1 | 0.1 | same as mock_snr010_b |
+| mock_snr003_c*†* | 3 | 0.1*‡* | 8.8 | 7.1 | 0.1 | same as mock_snr010_c |
+| mock_snr003_d*†* | 3 | 0.1 | 8.8 | 7.1 | 0.1 | same as mock_snr010_d |
+| mock_snr003_e*†* | 3 | 0.1 | 8.8 | 7.1 | 0.1 | same as mock_snr010_e |
+| *a* The signal-to-noise ratio of the emission lines defined as the ratio of emission line flux to its uncertainty. |  |  |  |  |  |  |
+| *b* The logarithm of the systematic fractional error in the emission line flux predicted by the photoionisation model grid. This determines the amount of model error. |  |  |  |  |  |  |
+| *c* The metallicity expressed in terms of the oxygen abundance (Maiolino & Mannucci, 2019). |  |  |  |  |  |  |
+| *d* The logarithm of the ionisation parameter, which is defined as the ratio of ionising photon number flux (the number of ionising photon impinging a unit area per unit time) to particle (atom + ion) number density. See text for more details. |  |  |  |  |  |  |
+| *e* The colour excess for the emission lines. |  |  |  |  |  |  |
+| *f* The wavelength tags are quoted as those given in IZI. The H ${\beta}$ line is always included by default since all line fluxes are normalised by the H ${\beta}$ flux in the photoionisation model grid. The auroral lines (Peimbert et al., 2017; Pérez-Montero, 2017; Maiolino & Mannucci, 2019) are underlined. |  |  |  |  |  |  |
+| *†* The specification is the same with the corresponding ‘snr010’ case, except for the SNR; for example, the specifications for ‘mock_snr010_a’ and ‘mock_snr020_a’ are the same except for the SNR. The corner plots for the ‘snr020’ and ’snr003’ cases are given as online supplementary figures. |  |  |  |  |  |  |
+| *‡* The parameter $\text{log}\,\epsilon$ for H ${\alpha}$ was set as 0.01 following Mingozzi et al. (2020) (see the text). |  |  |  |  |  |  |
 
 To check the reliability of the parameter estimates of IZI, we ran IZI on several mock datasets with known parameter estimates. Those mock datasets were generated by IZI under different model configurations. Table 1 shows the designed mock data configurations. All parameter recovery tests used the photoionisation model grid of Dopita et al. (2013) with the Maxwell-Boltzmann electron energy distribution ($\kappa=\infty$), the model grid used in the MaNGA data analysis of Mingozzi et al. (2020). We varied the signal-to-noise ratio (SNR) value and the systematic fractional flux error of the model ($\text{log}\,\epsilon$, Eq. (3)) to examine how they affect the parameter recovery of IZI. The SNR values in Table 1 are the ratios of the emission line flux to its uncertainty for each line. We selected the values of the three model parameters as follows: [gas metallicity $12+\text{log\,(O/H)}$, ionisation parameter $\text{log}\,q$, nebular emission-line colour excess $E(B-V)$] = (8.8, 7.1, 0.1). The values for $12+\text{log\,(O/H)}$ and $\text{log}\,q$ were adopted considering the estimates of Mingozzi et al. (2020) for their MaNGA data of local ($z<0.08$) star-forming galaxies. The low $E(B-V)$ of 0.1 was deliberately selected to check the possibility of $E(B-V)$ overestimation. The combinations of the modelled emission lines were also varied to represent different datasets.
 
 **Table 2:** Adopted priors for the parameter recovery tests
 
-| Parameter | Prior distribution† |
+| Parameter | Prior distribution*†* |
 | --- | --- |
-| $12+\text{log\,(O/H)}$ | Uniform; (7.39, 9.39)a |
-| $\text{log}\,q$ | Uniform; (6.50, 8.50)a |
+| $12+\text{log\,(O/H)}$ | Uniform; (7.39, 9.39)*a* |
+| $\text{log}\,q$ | Uniform; (6.50, 8.50)*a* |
 | $E(B-V)$ | Uniform; (0.0, 1.0) |
-| † We followed the priors Mingozzi et al. (2020) used when applying IZI to their MaNGA data with a uniform $\text{log}\,q$ prior. |  |
-| a This corresponds to the full range of the adopted photoionisation model grid of Dopita et al. (2013). |  |
+| *†* We followed the priors Mingozzi et al. (2020) used when applying IZI to their MaNGA data with a uniform $\text{log}\,q$ prior. |  |
+| *a* This corresponds to the full range of the adopted photoionisation model grid of Dopita et al. (2013). |  |
 
 With the mock data ready, we performed a Bayesian parameter estimation on the mock data using IZI. The prior was set to be uniform on the allowed parameter range (Table 2). For more flexible analysis, we wrote our own scripts using functions and information provided by IZI. This script was written as a Jupyter notebook and was shared online including instructions (see the section ‘Data Availability’). We confirmed that our script and IZI returned consistent results for the same mock data. Our script additionally includes a procedure for monitoring the MCMC sampling convergence, which enables us to assess how close the obtained samples are to the target posterior. We considered the MCMC sampling to have converged enough when the sampling generated a suitable number of independent samples. The number of independent samples was estimated by the quantity called effective sample size (ESS), and we stopped the MCMC sampling when all parameters achieved ESSs of $>$ 2,000. The quantity ESS is defined as N/$\tau_{\text{int}}$, where N and $\tau_{\text{int}}$ represent the sample length and integrated autocorrelation time, respectively (Sharma, 2017). The integrated autocorrelation time ($\tau_{\text{int}}$) is expressed as follows:
 

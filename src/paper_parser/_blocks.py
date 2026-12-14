@@ -83,7 +83,7 @@ def _render_paragraph(
 
 
 def _render_heading(node: Tag, name: str, classes: set[str], *, base_url: str | None = None) -> str:
-    heading_text = normalize_inline_ws(_render_inline(node, base_url=base_url))
+    heading_text = normalize_inline_ws(_render_inline(node, base_url=base_url, font_spans=False))
     if not heading_text:
         return ""
     if "ltx_title_abstract" in classes or heading_text.lower() == "abstract":
@@ -100,7 +100,9 @@ def _render_bibliography(node: Tag, *, base_url: str | None = None) -> str:
     for item in node.find_all(class_="ltx_bibitem"):
         # Children are the tag span ("[13]" or "Ahmad et al. (2021)") followed by the bibblocks;
         # joining with spaces keeps adjacent blocks from running together.
-        parts = [_render_inline(child, base_url=base_url) for child in item.children]
+        parts = [
+            _render_inline(child, base_url=base_url, font_spans=False) for child in item.children
+        ]
         entry = normalize_inline_ws(" ".join(parts))
         if entry:
             entries.append(f"- {entry}")

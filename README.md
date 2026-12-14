@@ -64,10 +64,11 @@ The output format is part of the public API: every change to it is recorded in `
 
 - An `<hN>` becomes N `#` and the heading text, section number included: `# Title`, `## 1 Introduction`, `### 3.1 Setup`. LaTeXML gives theorem-like titles headings too: `###### Theorem 1.`.
 - The abstract heading is always `## Abstract`.
+- LaTeXML font spans (bold, italic) in headings stay plain text.
 
 ### Paragraphs and inline formatting
 
-- `<strong>` and `<b>` become `**bold**`; `<em>` and `<i>` become `*italic*`. The markers go around the text without the spaces at its ends: `a<strong> b </strong>c` gives `a**b**c`. Where bold and italic nest, both show: `<strong><em>x</em></strong>` gives `***x***`.
+- `<strong>`, `<b>` and LaTeXML bold spans become `**bold**`; `<em>`, `<i>` and italic spans become `*italic*`. The markers go around the text without the spaces at its ends: `a<strong> b </strong>c` gives `a**b**c`. Where bold and italic nest, both show: `<strong><em>x</em></strong>` gives `***x***`. A LaTeXML span that is both bold and italic shows as bold.
 - `<code>` becomes inline code, fenced with enough backticks.
 - A link keeps only its text.
 
@@ -138,7 +139,7 @@ LaTeXML draws TikZ and pgfplots figures as inline `<svg class="ltx_picture">`.
 
 ### References
 
-- The bibliography (`ltx_bibliography`) becomes `## References`, whatever its heading says, then one line per entry: `- [16] Jacob Devlin, ... In NAACL, 2019.` or `- Ahmad et al. (2021) Wasi Uddin Ahmad, ...`. `<em>` becomes `*...*`.
+- The bibliography (`ltx_bibliography`) becomes `## References`, whatever its heading says, then one line per entry: `- [16] Jacob Devlin, ... In NAACL, 2019.` or `- Ahmad et al. (2021) Wasi Uddin Ahmad, ...`. Font spans in entries stay plain; `<em>` becomes `*...*`.
 - It stays at its place in the document, so appendices after it follow it.
 - A bibliography without LaTeXML entries (`ltx_bibitem`) is left out.
 - Citations in the text keep their printed form: `[34]`, `(Vaswani et al., 2017)`.

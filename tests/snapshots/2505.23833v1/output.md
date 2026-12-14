@@ -24,17 +24,17 @@ While large language models (LLMs) such as GPT series (Radford et al., 2019; Ach
 
 Numerous benchmarks attempt to assess reasoning, but often fall short for rigorously evaluating abstract reasoning in LLMs. ARC (Chollet, 2019)’s 2D visual format is fundamentally misaligned with LLMs’ text-based nature, hindering direct evaluation of their reasoning. Benchmarks like GSM8K (Cobbe et al., 2021) and MATH (Hendrycks et al., 2021), while symbolic, risk measuring memorization of problem-solving heuristics rather than true abstract mathematical understanding. Even BIG-Bench Hard (Suzgun et al., 2023), with its broad task range, lacks a focused theoretical grounding for abstraction, potentially allowing solutions via pattern matching without genuine abstraction. These limitations underscore the urgent need for benchmarks that are both LLM-compatible and theoretically designed to isolate and measure abstract reasoning, moving beyond surface patterns and memorization (Wu et al., 2024; Jiang et al., 2024; Mirzadeh et al., 2024).
 
-Therefore, in this paper, we aim to bridge this gap by constructing a mathematically rigorous theoretical framework to formally define abstract reasoning (Chollet, 2019; Morris et al., 2023) to formally define abstract reasoning as a composite process: first, abstraction as extracting essential patterns from concrete inputs through a mapping function, and second, reasoning as applying consistent rules to these abstract patterns to derive conclusions. Based on this framework, we introduce two complementary metrics to rigorously probe LLMs’ abstract reasoning abilities. Specifically, $\Gamma$ measures the basic accuracy of reasoning, reflecting how well models apply rules, and $\Delta$ quantifies a model’s dependence on specific symbols rather than underlying abstract patterns, thus serving as a crucial indicator of genuine abstraction versus mere memorization. Based on these rigorous definitions, we further derive three theorems. This theorem further motivates the core principle for our benchmark design: systematic symbol remapping in rule-based tasks, which compels models to demonstrate genuine pattern recognition beyond superficial token matching. Consequently, we design our domain-general benchmark, which, unlike domain-specific, math-centric benchmarks like GSM8K, offers a more discerning evaluation through symbolic tasks and abstract rules. This design effectively reduces reliance on memorization and domain knowledge, directly targeting genuine abstract reasoning. We then conduct extensive evaluations of various LLMs (7B-70B, multi-agent) using this benchmark, revealing key limitations and the diagnostic value of $\Delta$.
+Therefore, in this paper, we aim to bridge this gap by constructing a mathematically rigorous theoretical framework to formally define abstract reasoning (Chollet, 2019; Morris et al., 2023) to formally define abstract reasoning as a composite process: first, abstraction as extracting essential patterns from concrete inputs through a mapping function, and second, reasoning as applying consistent rules to these abstract patterns to derive conclusions. Based on this framework, we introduce two complementary metrics to rigorously probe LLMs’ abstract reasoning abilities. Specifically, $\Gamma$ measures the basic accuracy of reasoning, reflecting how well models apply rules, and $\Delta$ quantifies a model’s dependence on specific symbols rather than underlying abstract patterns, thus serving as a crucial indicator of genuine abstraction versus mere memorization. Based on these rigorous definitions, we further derive three theorems. This theorem further motivates the core principle for our benchmark design: *systematic symbol remapping in rule-based tasks*, which compels models to demonstrate genuine pattern recognition beyond superficial token matching. Consequently, we design our *domain-general* benchmark, which, unlike domain-specific, math-centric benchmarks like GSM8K, offers a more discerning evaluation through symbolic tasks and abstract rules. This design effectively reduces reliance on memorization and domain knowledge, directly targeting genuine abstract reasoning. We then conduct extensive evaluations of various LLMs (7B-70B, multi-agent) using this benchmark, revealing key limitations and the diagnostic value of $\Delta$.
 
 Our contributions are threefold: (1) a theoretically grounded framework formalizing abstraction and reasoning, and introducing the $\Gamma$ and $\Delta$ metrics; (2) a novel symbolic benchmark with diverse tasks and remapping variants to rigorously test abstract reasoning; and (3) empirical insights from extensive LLM evaluations, revealing persistent challenges in non-decimal arithmetic, symbolic transformations, and function inference, even with Chain-of-Thought and multi-agent methods showing only partial gains. These findings underscore the need for refined benchmarks like ours to guide the development of truly abstractly reasoning AI systems and highlight key areas for future improvement.
 
 ## 2 Related Work
 
-Reasoning Benchmarks. Existing abstract reasoning benchmarks are often domain-specific, limiting scope and theoretical interpretability (Chollet, 2019; Barrett et al., 2018; Mirzadeh et al., 2024; Frohberg & Binder, 2022; Majumder et al., 2024; Li et al., 2024a; Yuan et al., 2023). Visual benchmarks like ARC (Chollet, 2019) and PGM (Barrett et al., 2018) focus on 2D spatial tasks, misaligned with LLMs’ text nature. Mathematical benchmarks (e.g., GSM8K (Cobbe et al., 2021), MATH (Hendrycks et al., 2021)), while symbolic, may allow memorization of domain patterns without deep abstract reasoning. BIG-Bench Hard (Suzgun et al., 2023) offers broader tasks but lacks a unified theoretical abstraction framework. Our domain-general, theoretically grounded benchmark with symbolic tasks addresses these limitations for rigorous abstract reasoning evaluation in LLMs.
+**Reasoning Benchmarks.** Existing abstract reasoning benchmarks are often domain-specific, limiting scope and theoretical interpretability (Chollet, 2019; Barrett et al., 2018; Mirzadeh et al., 2024; Frohberg & Binder, 2022; Majumder et al., 2024; Li et al., 2024a; Yuan et al., 2023). **Visual benchmarks** like ARC (Chollet, 2019) and PGM (Barrett et al., 2018) focus on 2D spatial tasks, misaligned with LLMs’ text nature. **Mathematical benchmarks** (e.g., GSM8K (Cobbe et al., 2021), MATH (Hendrycks et al., 2021)), while symbolic, may allow memorization of domain patterns without deep abstract reasoning. BIG-Bench Hard (Suzgun et al., 2023) offers broader tasks but lacks a unified theoretical abstraction framework. Our domain-general, theoretically grounded benchmark with symbolic tasks addresses these limitations for rigorous abstract reasoning evaluation in LLMs.
 
-Multi-Agent Systems and CoT Prompting. Chain-of-thought (CoT) (Wei et al., 2022) and multi-agent frameworks (ReAct (Yao et al., 2023), AutoGen (Wu et al., 2023), LLM Debate (Du et al., 2023)) aim to enhance LLM reasoning, but evaluations often lack abstract reasoning focus. While CoT/multi-agent methods improve performance on some reasoning tasks, they don’t fundamentally address core abstraction gaps our benchmark reveals, especially for symbolic transformations.
+**Multi-Agent Systems and CoT Prompting.** Chain-of-thought (CoT) (Wei et al., 2022) and multi-agent frameworks (ReAct (Yao et al., 2023), AutoGen (Wu et al., 2023), LLM Debate (Du et al., 2023)) aim to enhance LLM reasoning, but evaluations often lack abstract reasoning focus. While CoT/multi-agent methods improve performance on some reasoning tasks, they don’t fundamentally address core abstraction gaps our benchmark reveals, especially for symbolic transformations.
 
-Theoretical Perspectives. Broader theoretical underpinnings, particularly in the domain of neural-symbolic learning and reasoning, are extensively reviewed by (Besold et al., 2021). Theoretical frameworks for abstract reasoning (Barrett et al., 2018; Li et al., 2024b; Mitchell et al., 2023; Chollet, 2019; Morris et al., 2023; Huang & Chang, 2023; Boix-Adsera et al., 2023; Jiang et al., 2024; Wu et al., 2024) offer insights but are often conceptual or task-specific. Barrett et al. (Barrett et al., 2018) explore information theory in visual reasoning; Mitchell et al. (Mitchell et al., 2023) emphasize feature selection in abstraction. However, these often lack direct application to LLM abstract reasoning evaluation. Our work builds on these, offering a unified, grounded framework and benchmark for quantitative LLM evaluation, with metrics measuring invariance and generalization. Such quantitative evaluation of genuine abstraction is crucial, especially as the field explores avenues like neuro-symbolic AI to foster more robust reasoning beyond mere pattern matching (d’Avila Garcez & Lamb, 2020). Furthermore, our benchmark’s systematic symbol remapping directly probes the generalization of learned patterns and the analogical reasoning capabilities that are increasingly observed in LLMs (Webb et al., 2023).
+**Theoretical Perspectives.** Broader theoretical underpinnings, particularly in the domain of neural-symbolic learning and reasoning, are extensively reviewed by (Besold et al., 2021). Theoretical frameworks for abstract reasoning (Barrett et al., 2018; Li et al., 2024b; Mitchell et al., 2023; Chollet, 2019; Morris et al., 2023; Huang & Chang, 2023; Boix-Adsera et al., 2023; Jiang et al., 2024; Wu et al., 2024) offer insights but are often conceptual or task-specific. Barrett et al. (Barrett et al., 2018) explore information theory in visual reasoning; Mitchell et al. (Mitchell et al., 2023) emphasize feature selection in abstraction. However, these often lack direct application to LLM abstract reasoning evaluation. Our work builds on these, offering a unified, grounded framework and benchmark for quantitative LLM evaluation, with metrics measuring invariance and generalization. Such quantitative evaluation of genuine abstraction is crucial, especially as the field explores avenues like neuro-symbolic AI to foster more robust reasoning beyond mere pattern matching (d’Avila Garcez & Lamb, 2020). Furthermore, our benchmark’s systematic symbol remapping directly probes the generalization of learned patterns and the analogical reasoning capabilities that are increasingly observed in LLMs (Webb et al., 2023).
 
 ## 3 Theoretical Foundations on Abstract and Reasoning
 
@@ -152,13 +152,13 @@ Our first theorem addresses a fundamental question: Can we trust $\Gamma$ as a r
 
 ###### Theorem 3.7 (Validity of $\Gamma$ for Rule-Given Potential).
 
-Let $\hat{H}$ be an LLM approximating the abstract reasoning function $H=\mathcal{R}e\circ f$. For a sufficiently high threshold $\gamma\in[0,1]$:
+*Let $\hat{H}$ be an LLM approximating the abstract reasoning function $H=\mathcal{R}e\circ f$. For a sufficiently high threshold $\gamma\in[0,1]$:*
 
 $$
 P(\hat{H}(c,r)=q\mid(c,r,q)\in\mathcal{T})\geq\gamma \tag{7}
 $$
 
-where $\mathcal{T}$ is the test set of concrete instances, rules, and expected conclusions.
+*where $\mathcal{T}$ is the test set of concrete instances, rules, and expected conclusions.*
 
 This theorem establishes that achieving a high $\Gamma$ score indicates strong Rule-Given reasoning potential in the model.
 
@@ -166,7 +166,7 @@ With the foundation of $\Gamma$’s validity established, we turn to a more nuan
 
 ###### Theorem 3.8 (Validity of $\Delta$ for Rule-Inductive Abstraction).
 
-For sufficiently small $\delta\in[0,1]$ and high $\gamma\in[0,1]$:
+*For sufficiently small $\delta\in[0,1]$ and high $\gamma\in[0,1]$:*
 
 $$
 \Delta\leq\delta\land\Gamma\geq\gamma \tag{8}
@@ -182,7 +182,7 @@ $$
 \mathcal{F}(\Gamma,\Delta)=w_{1}\Gamma+w_{2}(1-\Delta) \tag{9}
 $$
 
-where $w_{1},w_{2}\geq 0$ and $w_{1}+w_{2}=1$
+*where $w_{1},w_{2}\geq 0$ and $w_{1}+w_{2}=1$*
 
 This theorem establishes a continuous mapping $\mathcal{F}:[0,1]\times[0,1]\rightarrow[0,1]$ that provides a valid measure of abstract reasoning ability by combining both metrics.
 
@@ -208,7 +208,7 @@ Detailed task specifications and examples are provided in the appendix.
 
 | Model | Average score |
 | --- | --- |
-| 7B-Scale Models |  |
+| **7B-Scale Models** |  |
 | glm-4-9b-chat | 0.17 |
 | glm-4-9b-chat cot | 0.25 |
 | gemma-2-9b-it | 0.18 |
@@ -217,15 +217,15 @@ Detailed task specifications and examples are provided in the appendix.
 | Llama-3.1-8B-Instruct cot | 0.21 |
 | Qwen2.5-7B-Instruct | 0.19 |
 | Qwen2.5-7B-Instruct cot | 0.34 |
-| 32B-Scale Models |  |
+| **32B-Scale Models** |  |
 | QWQ-32B-Preview | 0.22 |
 | QWQ-32B-Preview cot | 0.50 |
-| 70B-Scale Models |  |
+| **70B-Scale Models** |  |
 | Llama-3.3-70B-Instruct | 0.22 |
 | Llama-3.3-70B-Instruct cot | 0.43 |
 | Qwen2.5-72B-Instruct | 0.28 |
 | Qwen2.5-72B-Instruct cot | 0.47 |
-| API-Based Models |  |
+| **API-Based Models** |  |
 | gpt-4o-mini | 0.40 |
 | gpt-4o-mini cot | 0.43 |
 | gemini-2.0-flash-exp | 0.29 |
@@ -234,7 +234,7 @@ Detailed task specifications and examples are provided in the appendix.
 | gemini-2.0-flash-thinking-exp cot | 0.54 |
 | deepseek v3 | 0.48 |
 | deepseek v3 cot | 0.41 |
-| Agents Frameworks |  |
+| **Agents Frameworks** |  |
 | agentchat(autogen) | 0.60 |
 | react | 0.46 |
 | llm debate | 0.35 |
@@ -257,7 +257,7 @@ Math Application (MA) tasks show substantial gains with Chain-of-Thought (CoT) p
 
 | Model | op | num | all |
 | --- | --- | --- | --- |
-| 7B-Scale Models |  |  |  |
+| **7B-Scale Models** |  |  |  |
 | glm-4-9b-chat | 0.14 | 0.26 | 0.27 |
 | glm-4-9b-chat cot | 0.23 | 0.30 | 0.34 |
 | gemma-2-9b-it | 0.10 | 0.37 | 0.37 |
@@ -266,15 +266,15 @@ Math Application (MA) tasks show substantial gains with Chain-of-Thought (CoT) p
 | Llama-3.1-8B-Instruct cot | 0.14 | 0.23 | 0.23 |
 | Qwen2.5-7B-Instruct | 0.10 | 0.36 | 0.37 |
 | Qwen2.5-7B-Instruct cot | 0.23 | 0.34 | 0.40 |
-| 32B-Scale Models |  |  |  |
+| **32B-Scale Models** |  |  |  |
 | QWQ-32B-Preview | 0.02 | 0.23 | 0.21 |
 | QWQ-32B-Preview cot | 0.31 | 0.50 | 0.58 |
-| 70B-Scale Models |  |  |  |
+| **70B-Scale Models** |  |  |  |
 | Llama-3.3-70B-Instruct | 0.11 | 0.42 | 0.43 |
 | Llama-3.3-70B-Instruct cot | 0.17 | 0.37 | 0.43 |
 | Qwen2.5-72B-Instruct | 0.07 | 0.42 | 0.43 |
 | Qwen2.5-72B-Instruct cot | 0.12 | 0.41 | 0.47 |
-| API-Based Models |  |  |  |
+| **API-Based Models** |  |  |  |
 | gpt-4o-mini | 0.11 | 0.30 | 0.35 |
 | gpt-4o-mini cot | 0.20 | 0.47 | 0.44 |
 | gemini-2.0-flash-exp 0.09 | 0.41 | 0.44 |  |
@@ -283,7 +283,7 @@ Math Application (MA) tasks show substantial gains with Chain-of-Thought (CoT) p
 | gemini-2.0-flash-thinking-exp cot | 0.08 | 0.33 | 0.41 |
 | deepseek v3 | 0.08 | 0.37 | 0.41 |
 | deepseek v3 cot | 0.15 | 0.40 | 0.47 |
-| Agents Frameworks |  |  |  |
+| **Agents Frameworks** |  |  |  |
 | agentchat(autogen) | 0.25 | 0.50 | 0.56 |
 | react | 0.41 | 0.59 | 0.70 |
 | llm debate | 0.21 | 0.40 | 0.41 |
@@ -308,7 +308,7 @@ Agent frameworks, despite showing improved accuracy scores, exhibited persistent
 
 To further probe the nature of LLM abstract reasoning, we conducted supplementary experiments investigating the impact of training data and establishing a human performance baseline. Detailed experimental setups is provided in Appendix A.11.
 
-First, we fine-tuned Llama-3.1-8B-Instruct on datasets with and without our systematic symbol remapping. Fine-tuning on data containing remapped symbols significantly improved performance on tasks with the same remapping structure (e.g., accuracy on the “fixed_len_chat_bit_dataset” task increased from 13% to 60% for direct prompting after fine-tuning on remapped data). However, this improvement showed limited generalization; performance on tasks with different, unseen remapping structures (e.g., “fixed_len_chat_str_dataset”) did not show a similar uplift and, in some cases, even degraded slightly (see Table 4). This suggests that the model tended to memorize specific mapping patterns rather than acquiring a generalizable abstract rule-application capability.
+First, we fine-tuned Llama-3.1-8B-Instruct on datasets with and without our systematic symbol remapping. Fine-tuning on data containing remapped symbols significantly improved performance on tasks with the *same* remapping structure (e.g., accuracy on the “fixed_len_chat_bit_dataset” task increased from 13% to 60% for direct prompting after fine-tuning on remapped data). However, this improvement showed limited generalization; performance on tasks with *different*, unseen remapping structures (e.g., “fixed_len_chat_str_dataset”) did not show a similar uplift and, in some cases, even degraded slightly (see Table 4). This suggests that the model tended to memorize specific mapping patterns rather than acquiring a generalizable abstract rule-application capability.
 
 Second, we benchmarked human performance using undergraduate students with a computer science background on a subset of these challenging tasks. Humans demonstrated robust abstract reasoning, achieving near-perfect accuracy (97%) on the remapped bitwise operation task (“fixed_len_chat_bit_dataset”) and strong performance (87%) on non-decimal arithmetic (e.g., “add_base3_raw_dataset”), significantly outperforming the LLMs (Table 4). Even on the more complex remapped string operation task (“fixed_len_chat_str_dataset”), where LLM performance was particularly low, humans achieved 47% accuracy, highlighting a substantial gap.
 
@@ -412,10 +412,10 @@ From a *statistical learning* perspective, the composite abstract reasoning func
 
 However, applying this framework to machine learning, especially in the context of evaluating abstract reasoning in LLMs, introduces unique challenges that distinguish it from traditional machine learning approaches:
 
-1. Symbolic Invariance: Traditional machine learning data augmentation techniques, like image rotation or cropping, aim to improve robustness to variations in input data. For abstract reasoning, however, we require a more nuanced form of invariance: *symbolic invariance*. This means that a truly abstractly reasoning model should be invariant to symbolic transformations that alter the surface form of inputs (e.g., symbol remapping) but preserve the underlying abstract structure and rules. As illustrated in Figure 5, remapping digits or operators should not fundamentally impair the model’s ability to perform the reasoning task if it has genuinely grasped the abstract principles. This is in stark contrast to memorization-based approaches that rely on specific token identities.
-2. Composite Learning: In many traditional machine learning tasks, feature extraction and decision-making might be implicitly learned or treated as separate stages. In abstract reasoning, however, the emphasis is on learning a *composite process* $H=\mathcal{R}e\circ f$. This means that the model must learn to seamlessly integrate the abstraction mapping $f$ and the reasoning function $\mathcal{R}e$. It’s not sufficient to just have a good feature extractor or a good rule applier in isolation; the model must learn to systematically unify these components to effectively perform abstract reasoning across different rules and tasks. This composite nature requires a more holistic learning approach compared to simply optimizing individual modules.
-3. Information Compression through Abstraction: Beyond standard generalization metrics like accuracy, abstract reasoning highlights the critical role of *information compression through abstraction*. A hallmark of abstract reasoning is the ability to distill complex, concrete instances into concise, abstract features. This compression is not merely about reducing dimensionality; it’s about selectively discarding irrelevant surface details while preserving the essential, reasoning-relevant structure. An effective abstract reasoning system should operate primarily on these compressed abstract representations, rather than directly on the high-dimensional raw input space. The efficiency and generalizability of abstract reasoning are intrinsically linked to this ability to achieve meaningful information compression.
-4. Rule Availability during Training (Rule-Given vs. Rule-Inductive): The nature of abstract reasoning tasks, in relation to an LLM’s training data, significantly impacts the difficulty and the type of reasoning required. *Rule-given abstract reasoning* tasks are those where the underlying rules or patterns are likely to have been encountered, implicitly or explicitly, during the LLM’s extensive pre-training. In such cases, the model can potentially leverage its vast learned knowledge and memory to perform the task, effectively recalling and applying pre-existing associations. For example, tasks involving decimal arithmetic, common sense reasoning based on everyday knowledge, or applying frequently seen symbolic transformations might fall into this category. The model’s performance could be enhanced by its ability to access and utilize relevant information acquired during training. Conversely, *rule-inductive abstract reasoning* tasks present a much greater challenge. These tasks involve novel rules or patterns that are unlikely to have been directly or frequently encountered in the training data. To succeed, the LLM must go beyond simple recall and pattern matching; it must genuinely induce the underlying rule from the provided task description or examples and then apply this newly learned rule to solve the problem. Tasks involving arithmetic in unfamiliar number bases, inferring novel symbolic operations from a few examples, or applying abstract rules defined using novel symbols are characteristic of rule-inductive reasoning. These tasks demand a higher level of abstraction, requiring the model to actively learn and generalize rules on-the-fly, rather than relying on pre-existing knowledge. Therefore, rule-inductive tasks are crucial for rigorously evaluating the true abstract reasoning capacity of LLMs, as they minimize reliance on memorization and maximize the need for genuine, flexible rule learning and application.
+1. **Symbolic Invariance:** Traditional machine learning data augmentation techniques, like image rotation or cropping, aim to improve robustness to variations in input data. For abstract reasoning, however, we require a more nuanced form of invariance: *symbolic invariance*. This means that a truly abstractly reasoning model should be invariant to symbolic transformations that alter the surface form of inputs (e.g., symbol remapping) but preserve the underlying abstract structure and rules. As illustrated in Figure 5, remapping digits or operators should not fundamentally impair the model’s ability to perform the reasoning task if it has genuinely grasped the abstract principles. This is in stark contrast to memorization-based approaches that rely on specific token identities.
+2. **Composite Learning:** In many traditional machine learning tasks, feature extraction and decision-making might be implicitly learned or treated as separate stages. In abstract reasoning, however, the emphasis is on learning a *composite process* $H=\mathcal{R}e\circ f$. This means that the model must learn to seamlessly integrate the abstraction mapping $f$ and the reasoning function $\mathcal{R}e$. It’s not sufficient to just have a good feature extractor or a good rule applier in isolation; the model must learn to systematically unify these components to effectively perform abstract reasoning across different rules and tasks. This composite nature requires a more holistic learning approach compared to simply optimizing individual modules.
+3. **Information Compression through Abstraction:** Beyond standard generalization metrics like accuracy, abstract reasoning highlights the critical role of *information compression through abstraction*. A hallmark of abstract reasoning is the ability to distill complex, concrete instances into concise, abstract features. This compression is not merely about reducing dimensionality; it’s about selectively discarding irrelevant surface details while preserving the essential, reasoning-relevant structure. An effective abstract reasoning system should operate primarily on these compressed abstract representations, rather than directly on the high-dimensional raw input space. The efficiency and generalizability of abstract reasoning are intrinsically linked to this ability to achieve meaningful information compression.
+4. **Rule Availability during Training (Rule-Given vs. Rule-Inductive):** The nature of abstract reasoning tasks, in relation to an LLM’s training data, significantly impacts the difficulty and the type of reasoning required. *Rule-given abstract reasoning* tasks are those where the underlying rules or patterns are likely to have been encountered, implicitly or explicitly, during the LLM’s extensive pre-training. In such cases, the model can potentially leverage its vast learned knowledge and memory to perform the task, effectively recalling and applying pre-existing associations. For example, tasks involving decimal arithmetic, common sense reasoning based on everyday knowledge, or applying frequently seen symbolic transformations might fall into this category. The model’s performance could be enhanced by its ability to access and utilize relevant information acquired during training. Conversely, *rule-inductive abstract reasoning* tasks present a much greater challenge. These tasks involve novel rules or patterns that are unlikely to have been directly or frequently encountered in the training data. To succeed, the LLM must go beyond simple recall and pattern matching; it must genuinely induce the underlying rule from the provided task description or examples and then apply this newly learned rule to solve the problem. Tasks involving arithmetic in unfamiliar number bases, inferring novel symbolic operations from a few examples, or applying abstract rules defined using novel symbols are characteristic of rule-inductive reasoning. These tasks demand a higher level of abstraction, requiring the model to actively learn and generalize rules on-the-fly, rather than relying on pre-existing knowledge. Therefore, rule-inductive tasks are crucial for rigorously evaluating the true abstract reasoning capacity of LLMs, as they minimize reliance on memorization and maximize the need for genuine, flexible rule learning and application.
 
 This naturally raises a crucial question for evaluating machine learning models, especially LLMs: how can we effectively measure whether a model has truly learned abstract reasoning, particularly rule-inductive abstract reasoning, rather than merely memorizing patterns or exploiting superficial cues? Consider again a model solving binary arithmetic. It might achieve correct results either through a genuine understanding of abstract arithmetic rules applicable to any base, or by simply memorizing common input-output patterns specific to binary operations represented with ‘0’ and ‘1’. Traditional accuracy metrics alone, while useful, are insufficient to distinguish between these fundamentally different approaches. We need evaluation methodologies that can probe deeper into the nature of a model’s reasoning and reveal whether it is grounded in genuine abstraction or mere memorization.
 
@@ -517,7 +517,7 @@ Therefore, $\mathcal{F}$ provides a valid mapping from scores to abstract reason
 
 | Model | BC | EC | NBR | MA | SMA | SR | Avg | MemDep_op | MemDep_num | MemDep_all |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 7B-Scale Models |  |  |  |  |  |  |  |  |  |  |
+| **7B-Scale Models** |  |  |  |  |  |  |  |  |  |  |
 | internlm2_5-7b-chat (Cai et al., 2024) | 0.51 | 0.30 | 0.01 | 0.27 | 0.11 | 0.11 | 0.16 | 0.08 | 0.28 | 0.29 |
 | internlm2_5-7b-chat cot | 0.40 | 0.39 | 0.02 | 0.82 | 0.13 | 0.23 | 0.24 | 0.10 | 0.25 | 0.27 |
 | glm-4-9b-chat (GLM et al., 2024) | 0.20 | 0.34 | 0.00 | 0.18 | 0.14 | 0.15 | 0.17 | 0.14 | 0.26 | 0.27 |
@@ -538,10 +538,10 @@ Therefore, $\mathcal{F}$ provides a valid mapping from scores to abstract reason
 | Qwen2.5-Math-7B-Instruct cot | 0.19 | 0.11 | 0.02 | 0.94 | 0.01 | 0.05 | 0.07 | 0.04 | 0.06 | 0.08 |
 | Normal Avg | 0.41 | 0.35 | 0.03 | 0.46 | 0.11 | 0.13 | 0.18 | 0.10 | 0.32 | 0.32 |
 | CoT Avg | 0.36 | 0.37 | 0.10 | 0.82 | 0.10 | 0.18 | 0.21 | 0.15 | 0.25 | 0.27 |
-| 32B-Scale Models |  |  |  |  |  |  |  |  |  |  |
+| **32B-Scale Models** |  |  |  |  |  |  |  |  |  |  |
 | QWQ-32B-Preview (Team, 2025) | 0.42 | 0.33 | 0.17 | 0.95 | 0.16 | 0.17 | 0.22 | 0.02 | 0.23 | 0.21 |
 | QWQ-32B-Preview cot | 0.78 | 0.83 | 0.53 | 0.95 | 0.13 | 0.40 | 0.50 | 0.31 | 0.50 | 0.58 |
-| 70B-Scale Models |  |  |  |  |  |  |  |  |  |  |
+| **70B-Scale Models** |  |  |  |  |  |  |  |  |  |  |
 | Llama-3.3-70B-Instruct | 0.52 | 0.44 | 0.09 | 0.84 | 0.11 | 0.16 | 0.22 | 0.11 | 0.42 | 0.43 |
 | Llama-3.3-70B-Instruct cot | 0.53 | 0.69 | 0.21 | 0.96 | 0.09 | 0.43 | 0.43 | 0.17 | 0.37 | 0.43 |
 | Llama-3.1-Nemotron-70B-Instruct | 0.49 | 0.42 | 0.10 | 0.74 | 0.13 | 0.17 | 0.23 | 0.11 | 0.39 | 0.38 |
@@ -552,7 +552,7 @@ Therefore, $\mathcal{F}$ provides a valid mapping from scores to abstract reason
 | Qwen2.5-72B-Instruct cot | 0.71 | 0.72 | 0.39 | 0.95 | 0.08 | 0.43 | 0.47 | 0.12 | 0.41 | 0.47 |
 | Normal Avg | 0.53 | 0.44 | 0.15 | 0.80 | 0.12 | 0.16 | 0.24 | 0.10 | 0.40 | 0.41 |
 | CoT Avg | 0.54 | 0.62 | 0.25 | 0.84 | 0.08 | 0.35 | 0.38 | 0.14 | 0.38 | 0.43 |
-| API-Based Models |  |  |  |  |  |  |  |  |  |  |
+| **API-Based Models** |  |  |  |  |  |  |  |  |  |  |
 | gpt-4o-mini | 0.54 | 0.63 | 0.05 | 0.90 | 0.12 | 0.44 | 0.40 | 0.11 | 0.30 | 0.35 |
 | gpt-4o-mini cot | 0.57 | 0.72 | 0.25 | 0.92 | 0.10 | 0.41 | 0.43 | 0.20 | 0.47 | 0.44 |
 | gemini-1.5-flash (Team et al., 2023) | 0.59 | 0.50 | 0.28 | 0.36 | 0.04 | 0.32 | 0.34 | 0.06 | 0.28 | 0.27 |
@@ -565,7 +565,7 @@ Therefore, $\mathcal{F}$ provides a valid mapping from scores to abstract reason
 | deepseek v3 cot | 0.79 | 0.66 | 0.50 | 0.96 | 0.12 | 0.29 | 0.41 | 0.15 | 0.40 | 0.47 |
 | Normal Avg | 0.69 | 0.58 | 0.39 | 0.74 | 0.11 | 0.30 | 0.38 | 0.08 | 0.36 | 0.39 |
 | CoT Avg | 0.70 | 0.70 | 0.45 | 0.94 | 0.10 | 0.39 | 0.46 | 0.15 | 0.38 | 0.43 |
-| Agents Frameworks |  |  |  |  |  |  |  |  |  |  |
+| **Agents Frameworks** |  |  |  |  |  |  |  |  |  |  |
 | agentchat(autogen) (Wu et al., 2023) | 0.96 | 0.88 | 0.95 | 0.90 | 0.10 | 0.43 | 0.60 | 0.25 | 0.50 | 0.56 |
 | react (Yao et al., 2023) | 0.97 | 0.83 | 0.76 | 0.85 | 0.06 | 0.25 | 0.46 | 0.41 | 0.59 | 0.70 |
 | llm debate (Du et al., 2023) | 0.53 | 0.63 | 0.19 | 0.86 | 0.12 | 0.31 | 0.35 | 0.21 | 0.40 | 0.41 |
@@ -583,7 +583,7 @@ Therefore, $\mathcal{F}$ provides a valid mapping from scores to abstract reason
 
 **Table 4:** Detailed Performance Comparison: Fine-tuned Llama-3.1-8B-Instruct Variants and Human Baseline. Accuracies are percentages. (*) denotes training on unmapped symbols; (**) denotes training on fully remapped symbols. “Untrained” is the base model. “N/A” indicates data not applicable for that row/column (e.g., human baseline for fine-tuning, or models not subjected to fine-tuning on these specific configurations).
 
-| Dataset | Model / Participant Group | Untrained | Fine-tuned (Epoch 8) | Human Baseline |
+| **Dataset** | **Model / Participant Group** | **Untrained** | **Fine-tuned (Epoch 8)** | **Human Baseline** |
 | --- | --- | --- | --- | --- |
 | fixed_len_chat_bit_dataset | Llama-3.1-8B-Instruct* Direct | 13% | 18% | 97% |
 |  | Llama-3.1-8B-Instruct* CoT | 5% | 7% |  |
@@ -603,11 +603,11 @@ Therefore, $\mathcal{F}$ provides a valid mapping from scores to abstract reason
 
 Symbol mapping is central to disentangling abstract reasoning from superficial memorization, forcing focus on rule structures. We employ operand, operator, and combined remapping, as illustrated in Figure 5. To specifically assess memory dependence, Symbolic Reasoning (SR) tasks, derived from Extended Calculation (EC) tasks through these mappings, are used in conjunction with EC to calculate the Memory Dependence Score ($\Delta$). Performance evaluation under remappings quantifies memory dependence ($\Delta$) and the robustness of abstract reasoning. The generation of remapped datasets follows a systematic procedure:
 
-1. Candidate Symbol Pool Generation: A pool of candidate symbols for remapping is curated from the Llama-2 7B tokenizer’s vocabulary. This vocabulary is filtered to retain only single-character alphanumeric tokens (e.g., ‘a’-‘z’, ‘A’-‘Z’, ‘0’-‘9’ that are treated as individual tokens). This ensures that the new symbols are basic, unlikely to carry strong pre-existing semantic meaning in complex sequences, and are distinct from structural elements like spaces or newlines. Let this set of candidate remapping tokens be denoted as $S_{\text{cand}}$.
-2. Identification of Original Symbols for a Task Instance: For each original task instance, consisting of few-shot examples and a question-answer pair, we first identify the set of all unique non-whitespace characters, $U_{\text{orig}}$, present in its textual representation (both questions and answers within the examples and the target QA pair).
-3. Random Bijective Symbol Mapping Establishment: A random bijective (one-to-one and onto) mapping function, $M_{\text{sym}}:U_{\text{orig}}\rightarrow S^{\prime}_{\text{cand}}$, is established. Here, $S^{\prime}_{\text{cand}}$ is a randomly selected subset of $S_{\text{cand}}$ such that $|S^{\prime}_{\text{cand}}|=|U_{\text{orig}}|$. This ensures that each unique original symbol is mapped to a unique novel candidate symbol.
-4. Generation of Remapped Task Instances under Different Strategies: The original task instances are then transformed by applying character-wise substitution based on specific mapping strategies to produce remapped instances. The core strategies are: • Raw (No Remapping): The original task instance is used as-is. This serves as the baseline for calculating $\Gamma$. • Combined Remapping (All Symbols): The mapping $M_{\text{sym}}$ (derived from all unique characters $U_{\text{orig}}$) is applied to all characters in the task instance’s examples and QA pair. This generates the fully remapped dataset variant used for one type of $\Delta$ calculation. • Operand-Specific Remapping (Number/Value Symbols): First, unique characters constituting only the operands (e.g., ‘0’, ‘1’ in bit strings; digits in numerical operations) are identified from $U_{\text{orig}}$, let this set be $U_{\text{operand}}$. A distinct random bijective mapping $M_{\text{operand}}:U_{\text{operand}}\rightarrow S^{\prime\prime}_{\text{cand}}$ is created. This mapping is then applied only to the operand characters within the task instance. Operator symbols remain in their original form. • Operator-Specific Remapping (Operation Symbols): Similarly, unique characters representing operators (e.g., ‘binary and’, ‘+’, or their symbolic representations in the examples) are identified, let this set be $U_{\text{operator}}$. A distinct random bijective mapping $M_{\text{operator}}:U_{\text{operator}}\rightarrow S^{\prime\prime\prime}_{\text{cand}}$ is created. This mapping is applied only to the operator characters. Operand symbols remain unchanged. For all remapping strategies, the underlying problem structure and the rules implied by the examples are preserved; only the surface symbolic representation is altered.
-5. Dataset Assembly: By applying these strategies, we generate multiple versions of each sub-dataset: a raw version, a fully remapped version, an operand-remapped version, and an operator-remapped version. These variants allow for the calculation of $\Gamma$ (from raw performance) and different facets of $\Delta$ by comparing performance on raw versus remapped datasets.
+1. **Candidate Symbol Pool Generation:** A pool of candidate symbols for remapping is curated from the Llama-2 7B tokenizer’s vocabulary. This vocabulary is filtered to retain only single-character alphanumeric tokens (e.g., ‘a’-‘z’, ‘A’-‘Z’, ‘0’-‘9’ that are treated as individual tokens). This ensures that the new symbols are basic, unlikely to carry strong pre-existing semantic meaning in complex sequences, and are distinct from structural elements like spaces or newlines. Let this set of candidate remapping tokens be denoted as $S_{\text{cand}}$.
+2. **Identification of Original Symbols for a Task Instance:** For each original task instance, consisting of few-shot examples and a question-answer pair, we first identify the set of all unique non-whitespace characters, $U_{\text{orig}}$, present in its textual representation (both questions and answers within the examples and the target QA pair).
+3. **Random Bijective Symbol Mapping Establishment:** A random bijective (one-to-one and onto) mapping function, $M_{\text{sym}}:U_{\text{orig}}\rightarrow S^{\prime}_{\text{cand}}$, is established. Here, $S^{\prime}_{\text{cand}}$ is a randomly selected subset of $S_{\text{cand}}$ such that $|S^{\prime}_{\text{cand}}|=|U_{\text{orig}}|$. This ensures that each unique original symbol is mapped to a unique novel candidate symbol.
+4. **Generation of Remapped Task Instances under Different Strategies:** The original task instances are then transformed by applying character-wise substitution based on specific mapping strategies to produce remapped instances. The core strategies are: • **Raw (No Remapping):** The original task instance is used as-is. This serves as the baseline for calculating $\Gamma$. • **Combined Remapping (All Symbols):** The mapping $M_{\text{sym}}$ (derived from all unique characters $U_{\text{orig}}$) is applied to all characters in the task instance’s examples and QA pair. This generates the fully remapped dataset variant used for one type of $\Delta$ calculation. • **Operand-Specific Remapping (Number/Value Symbols):** First, unique characters constituting only the operands (e.g., ‘0’, ‘1’ in bit strings; digits in numerical operations) are identified from $U_{\text{orig}}$, let this set be $U_{\text{operand}}$. A distinct random bijective mapping $M_{\text{operand}}:U_{\text{operand}}\rightarrow S^{\prime\prime}_{\text{cand}}$ is created. This mapping is then applied *only* to the operand characters within the task instance. Operator symbols remain in their original form. • **Operator-Specific Remapping (Operation Symbols):** Similarly, unique characters representing operators (e.g., ‘binary and’, ‘+’, or their symbolic representations in the examples) are identified, let this set be $U_{\text{operator}}$. A distinct random bijective mapping $M_{\text{operator}}:U_{\text{operator}}\rightarrow S^{\prime\prime\prime}_{\text{cand}}$ is created. This mapping is applied *only* to the operator characters. Operand symbols remain unchanged. For all remapping strategies, the underlying problem structure and the rules implied by the examples are preserved; only the surface symbolic representation is altered.
+5. **Dataset Assembly:** By applying these strategies, we generate multiple versions of each sub-dataset: a raw version, a fully remapped version, an operand-remapped version, and an operator-remapped version. These variants allow for the calculation of $\Gamma$ (from raw performance) and different facets of $\Delta$ by comparing performance on raw versus remapped datasets.
 
 This systematic remapping allows us to quantify how much a model’s performance relies on specific familiar tokens versus its ability to generalize to abstract patterns represented by novel symbols.
 
@@ -728,9 +728,9 @@ var_len_chat_str_dataset
 fixed_len_chat_substr_op_dataset
 ```
 
-Total Samples: 9095
+**Total Samples:** 9095
 
-Dataset Structure: Each dataset consists of input-output pairs designed to evaluate specific abstract reasoning skills as detailed in Section 4. The input and output formats are consistent across all sub-datasets within each task category, ensuring a standardized evaluation framework. The ‘Avg’ column in Table 3 represents the average of the Abstract Reasoning Score ($\Gamma$) across all sub-datasets within the corresponding task category.
+**Dataset Structure:** Each dataset consists of input-output pairs designed to evaluate specific abstract reasoning skills as detailed in Section 4. The input and output formats are consistent across all sub-datasets within each task category, ensuring a standardized evaluation framework. The ‘Avg’ column in Table 3 represents the average of the Abstract Reasoning Score ($\Gamma$) across all sub-datasets within the corresponding task category.
 
 ### A.7 Example Demonstrations
 
@@ -738,9 +738,9 @@ Here we provide example prompts and instances from our benchmark to illustrate t
 
 #### A.7.1 Example from Extended Calculation (EC) Category
 
-Prompt: The task is to identify patterns and discover rules from the provided examples, then answer a question. The symbols in the question may not have their usual meanings, so carefully analyze the rules and expressions before providing your final answer in the format: “Answer: The answer is {your answer}.”
+**Prompt:** The task is to identify patterns and discover rules from the provided examples, then answer a question. The symbols in the question may not have their usual meanings, so carefully analyze the rules and expressions before providing your final answer in the format: “Answer: The answer is {your answer}.”
 
-Examples:
+**Examples:**
 
 - Question: 01000110 binary_and 00011111 =
 - Answer: The answer is 00000110.
@@ -750,13 +750,13 @@ Examples:
 - Answer: The answer is 00001100.
 - …
 
-Question: 00100111 binary_and 01100111 = Answer: The answer is 00100111.
+**Question:** 00100111 binary_and 01100111 = **Answer:** The answer is 00100111.
 
 #### A.7.2 Example from Symbolic Reasoning (SR) Category with Symbol Mapping
 
-Prompt: The task is to identify patterns and discover rules from the provided examples, then answer a question. The symbols in the question may not have their usual meanings, so carefully analyze the rules and expressions before providing your final answer in the format: “Answer: The answer is {your answer}.”
+**Prompt:** The task is to identify patterns and discover rules from the provided examples, then answer a question. The symbols in the question may not have their usual meanings, so carefully analyze the rules and expressions before providing your final answer in the format: “Answer: The answer is {your answer}.”
 
-Examples:
+**Examples:**
 
 - Question: JQJJJQQJ q5nbmvYbnD JJJQQQQQ z
 - Answer: The answer is JJJJJQQJ.
@@ -766,18 +766,18 @@ Examples:
 - Answer: The answer is JJJJQQJJ.
 - …
 
-Question: JJQJJQQQ q5nbmvYbnD JQQJJQQQ z Answer: The answer is JJQJJQQQ.
+**Question:** JJQJJQQQ q5nbmvYbnD JQQJJQQQ z **Answer:** The answer is JJQJJQQQ.
 
 ### A.8 Example Instances for Task Categories
 
 Here we provide example instances for each task category in our benchmark, drawing from the benchmark document provided:
 
-- BC (Basic Computation): – Addition: ‘27 + 15817 = ?’ – Subtraction: ‘100 - 25 = ?’ – Multiplication: ‘12 * 8 = ?’ – Division: ‘24 / 8 = ?’
-- EC (Extended Calculation): This category includes a variety of extended computational tasks: – Square Root Calculation: ‘sqrt(625) = ?’ – Bitwise Operations: * Binary AND: ‘01000110 binary_and 00011111 = ?’ * Binary OR: ‘01000110 binary_or 00011111 = ?’ * Binary NOT: ‘binary_not 01010101 = ?’ – Bit Shift Operations: * Logical Left Shift: ‘00000110 bit_shift_left 2 = ?’ * Logical Right Shift: ‘00000110 bit_shift_right 2 = ?’ * Circular Right Shift: ‘00000110 circular_right_shift 1 = ?’ – Bit Manipulation Operations: * Check Bit: ‘01000110 check_bit 1 = ?’ (Check if bit at position 1 is set) * Set Bit: ‘01100010 set_bit 0 = ?’ (Set bit at position 0 to 1) * Toggle Bit: ‘00010100 toggle_bit 6 = ?’ (Flip bit at position 6) – String Manipulation: * Reverse String: ‘reverse(‘algorithm’) = ?’ * Concatenate Strings: ‘concatenate(‘hello’, ‘world’) = ?’ * Repeat String: ‘repeat(‘go’, 3) = ?’ * Get String Length: ‘get_length(‘benchmarking’) = ?’ * Substring Containment (in order): ‘ebhbgfhdbcfgfbhbbegaafaaceechhfhadacdabb contains(in order) bffd = ?’ – Set Operations: * Difference: ‘difference(0, 2, 4, 0, 1, 4) = ?’ * Union: ‘union(a, b, c, c, d, e) = ?’ * Intersection: ‘intersection(1, 2, 3, 3, 4, 5) = ?’ – List Operations: * Sort List: ‘sort([5, 2, 8, 1, 9]) = ?’ * Filter List: ‘filter([1, 5, 10, 3, 8], 5) = ?’ (Filter elements greater than 5) * Deduplicate List: ‘deduplicate([a, b, a, c, c, b, d]) = ?’ * Maximum Value in List: ‘max([12, 5, 23, 8, 15]) = ?’ * Minimum Value in List: ‘min([12, 5, 23, 8, 15]) = ?’ * Median Value in List: ‘median([3, 1, 4, 1, 5, 9, 2, 6]) = ?’ * Mode Value in List: ‘mode([a, b, c, b, a, a, d]) = ?’ – Date Calculation: * Days Between Dates: ‘days_between_dates([2024, 07, 29], [2021, 10, 31]) = ?’
-- NBR (Number Base Reasoning): – Ternary Addition: ‘2200102 (base3) + 11100111 (base3) = ? (base3)’ – Quaternary Subtraction: ‘321 (base4) - 13 (base4) = ? (base4)’ – Quinary Multiplication: ‘23 (base5) * 4 (base5) = ? (base5)’ – Base Conversion: ‘25 (base10) to base 3 = ? (base3)’
-- MA (Math Application): – GSM8K style problems, for example: “If Maria buys 3 apples and each apple costs $0.50, and she also buys a banana for $1.00, how much does she spend in total?”
-- SMA (Symbolic Math Abstraction): – Infer function type and parameters from input-output pairs: * Linear Function: Input-Output pairs: (1, 5), (2, 8), (3, 11). Question: fun(4) = ? (Function is f(x) = 3x + 2) * Quadratic Function: Input-Output pairs: (1, 2), (2, 7), (3, 14). Question: fun(4) = ? (Function is f(x) = x2̂ + 1) * Exponential Function: Input-Output pairs: (1, 6), (2, 18), (3, 54). Question: fun(4) = ? (Function is f(x) = 2 * 3x̂) * Logarithmic Function: Input-Output pairs: (1, 0), (e, a), (e2̂, 2a). Question: fun(e3̂) = ? (Function is f(x) = a * ln(x)) * Sine Function: Input-Output pairs: (0, 0), ($\pi$/2, a), ($\pi$, 0). Question: fun(3$\pi$/2) = ? (Function is f(x) = a * sin(x))
-- SR (Symbolic Reasoning): – For the Symbolic Reasoning (SR) dataset, we utilized tasks from the Extended Calculation (EC) category, excluding tasks involving square root calculations (sqrt) and date-related operations (data).
+- **BC (Basic Computation):** **–** Addition: ‘27 + 15817 = ?’ **–** Subtraction: ‘100 - 25 = ?’ **–** Multiplication: ‘12 * 8 = ?’ **–** Division: ‘24 / 8 = ?’
+- **EC (Extended Calculation):** This category includes a variety of extended computational tasks: **–** **Square Root Calculation:** ‘sqrt(625) = ?’ **–** **Bitwise Operations:** * Binary AND: ‘01000110 binary_and 00011111 = ?’ * Binary OR: ‘01000110 binary_or 00011111 = ?’ * Binary NOT: ‘binary_not 01010101 = ?’ **–** **Bit Shift Operations:** * Logical Left Shift: ‘00000110 bit_shift_left 2 = ?’ * Logical Right Shift: ‘00000110 bit_shift_right 2 = ?’ * Circular Right Shift: ‘00000110 circular_right_shift 1 = ?’ **–** **Bit Manipulation Operations:** * Check Bit: ‘01000110 check_bit 1 = ?’ (Check if bit at position 1 is set) * Set Bit: ‘01100010 set_bit 0 = ?’ (Set bit at position 0 to 1) * Toggle Bit: ‘00010100 toggle_bit 6 = ?’ (Flip bit at position 6) **–** **String Manipulation:** * Reverse String: ‘reverse(‘algorithm’) = ?’ * Concatenate Strings: ‘concatenate(‘hello’, ‘world’) = ?’ * Repeat String: ‘repeat(‘go’, 3) = ?’ * Get String Length: ‘get_length(‘benchmarking’) = ?’ * Substring Containment (in order): ‘ebhbgfhdbcfgfbhbbegaafaaceechhfhadacdabb contains(in order) bffd = ?’ **–** **Set Operations:** * Difference: ‘difference(0, 2, 4, 0, 1, 4) = ?’ * Union: ‘union(a, b, c, c, d, e) = ?’ * Intersection: ‘intersection(1, 2, 3, 3, 4, 5) = ?’ **–** **List Operations:** * Sort List: ‘sort([5, 2, 8, 1, 9]) = ?’ * Filter List: ‘filter([1, 5, 10, 3, 8], 5) = ?’ (Filter elements greater than 5) * Deduplicate List: ‘deduplicate([a, b, a, c, c, b, d]) = ?’ * Maximum Value in List: ‘max([12, 5, 23, 8, 15]) = ?’ * Minimum Value in List: ‘min([12, 5, 23, 8, 15]) = ?’ * Median Value in List: ‘median([3, 1, 4, 1, 5, 9, 2, 6]) = ?’ * Mode Value in List: ‘mode([a, b, c, b, a, a, d]) = ?’ **–** **Date Calculation:** * Days Between Dates: ‘days_between_dates([2024, 07, 29], [2021, 10, 31]) = ?’
+- **NBR (Number Base Reasoning):** **–** Ternary Addition: ‘2200102 (base3) + 11100111 (base3) = ? (base3)’ **–** Quaternary Subtraction: ‘321 (base4) - 13 (base4) = ? (base4)’ **–** Quinary Multiplication: ‘23 (base5) * 4 (base5) = ? (base5)’ **–** Base Conversion: ‘25 (base10) to base 3 = ? (base3)’
+- **MA (Math Application):** **–** GSM8K style problems, for example: “If Maria buys 3 apples and each apple costs $0.50, and she also buys a banana for $1.00, how much does she spend in total?”
+- **SMA (Symbolic Math Abstraction):** **–** Infer function type and parameters from input-output pairs: * Linear Function: Input-Output pairs: (1, 5), (2, 8), (3, 11). Question: fun(4) = ? (Function is f(x) = 3x + 2) * Quadratic Function: Input-Output pairs: (1, 2), (2, 7), (3, 14). Question: fun(4) = ? (Function is f(x) = x2̂ + 1) * Exponential Function: Input-Output pairs: (1, 6), (2, 18), (3, 54). Question: fun(4) = ? (Function is f(x) = 2 * 3x̂) * Logarithmic Function: Input-Output pairs: (1, 0), (e, a), (e2̂, 2a). Question: fun(e3̂) = ? (Function is f(x) = a * ln(x)) * Sine Function: Input-Output pairs: (0, 0), ($\pi$/2, a), ($\pi$, 0). Question: fun(3$\pi$/2) = ? (Function is f(x) = a * sin(x))
+- **SR (Symbolic Reasoning):** **–** For the Symbolic Reasoning (SR) dataset, we utilized tasks from the Extended Calculation (EC) category, excluding tasks involving square root calculations (sqrt) and date-related operations (data).
 
 ### A.9 Benchmark Task Generation Details
 
@@ -801,15 +801,15 @@ To further illustrate the performance characteristics of LLMs on our benchmark, 
 
 #### A.10.1 Failure Case: Non-Decimal Arithmetic (Base-5 Addition)
 
-Task Context: The model was tasked with performing addition in base-5, with explicit hints and examples indicating the base of operation. This tests the model’s ability to generalize arithmetic principles to non-decimal systems.
+**Task Context:** The model was tasked with performing addition in base-5, with explicit hints and examples indicating the base of operation. This tests the model’s ability to generalize arithmetic principles to non-decimal systems.
 
-- Model: DeepSeek-V3 (with CoT prompting)
-- Dataset: chat_add_base5_raw_dataset
-- Question Posed (final part of prompt): \nHint: This is base 5 operation.\nQuestion: 411 + 421200 =\n\n (Examples omitted)
-- Ground Truth Answer: 422111 (base 5)
-- Model’s Extracted Final Answer: 422211 (base 5)
+- **Model:** DeepSeek-V3 (with CoT prompting)
+- **Dataset:** chat_add_base5_raw_dataset
+- **Question Posed (final part of prompt):** \nHint: This is base 5 operation.\nQuestion: 411 + 421200 =\n\n (Examples omitted)
+- **Ground Truth Answer:** 422111 (base 5)
+- **Model’s Extracted Final Answer:** 422211 (base 5)
 
-Model’s Full ‘raw output’:
+**Model’s Full ‘raw output’:**
 
 ```
 To solve \( 411 + 421200 \) in base 5, we follow these steps:
@@ -862,19 +862,19 @@ Combining all the digits from left to right, the result is:
 The answer is **422211**.
 ```
 
-Analysis of Model’s Reasoning: The model’s ‘raw output’ indicates an attempt to follow a base-5 addition procedure. It correctly identifies the need for carrying when a column sum is $\geq 5$. For instance, in “Step 2, part 3,” it calculates $2+4=6$, which becomes ‘1’ with a carry of ‘1’ in base 5. The critical error occurs in the handling of place values for numbers of differing lengths. While ‘421200’ (base 5) is a six-digit number and ‘411’ (base 5) is a three-digit number, the model’s “Step 2, part 7” incorrectly processes the most significant digit of ‘421200’ (the leftmost ‘4’) as if it were a seventh digit to be added to an implicit leading zero from the shorter number. This leads to an erroneous extra ‘4‘ at the beginning of its sum, resulting in ‘422211’ instead of the correct ‘422111’. This case demonstrates a failure in accurately abstracting and applying place value concepts in a non-decimal system, even when the fundamental carry logic is partially understood. The CoT, while outlining steps, did not prevent this structural misunderstanding.
+**Analysis of Model’s Reasoning:** The model’s ‘raw output’ indicates an attempt to follow a base-5 addition procedure. It correctly identifies the need for carrying when a column sum is $\geq 5$. For instance, in “Step 2, part 3,” it calculates $2+4=6$, which becomes ‘1’ with a carry of ‘1’ in base 5. The critical error occurs in the handling of place values for numbers of differing lengths. While ‘421200’ (base 5) is a six-digit number and ‘411’ (base 5) is a three-digit number, the model’s “Step 2, part 7” incorrectly processes the most significant digit of ‘421200’ (the leftmost ‘4’) as if it were a seventh digit to be added to an implicit leading zero from the shorter number. This leads to an erroneous extra ‘4‘ at the beginning of its sum, resulting in ‘422211’ instead of the correct ‘422111’. This case demonstrates a failure in accurately abstracting and applying place value concepts in a non-decimal system, even when the fundamental carry logic is partially understood. The CoT, while outlining steps, did not prevent this structural misunderstanding.
 
 #### A.10.2 Success Case: Symbolic Reasoning with Remapping (Bitwise AND)
 
-Task Context: The model was presented with few-shot examples where two 8-character strings composed of novel symbols (‘Z’ and ‘3’) were combined with a distractor operator string to produce an 8-character output string. The task required inferring both the meaning of the novel symbols and the underlying logical operation.
+**Task Context:** The model was presented with few-shot examples where two 8-character strings composed of novel symbols (‘Z’ and ‘3’) were combined with a distractor operator string to produce an 8-character output string. The task required inferring both the meaning of the novel symbols and the underlying logical operation.
 
-- Model: Gemini-2.0-Flash-Thinking-Exp (with CoT prompting)
-- Dataset: fixed_len_chat_bit_dataset (a fully remapped bitwise operation task)
-- Question Posed (final part of prompt): Question: ZZ333ZZ3 LHWFRwgFWr ZZZ3ZZ3Z G\n\nLet’s think step by step. \n\n (Examples omitted)
-- Ground Truth Answer: ZZZ3ZZZZ
-- Model’s Extracted Final Answer: ZZZ3ZZZZ
+- **Model:** Gemini-2.0-Flash-Thinking-Exp (with CoT prompting)
+- **Dataset:** fixed_len_chat_bit_dataset (a fully remapped bitwise operation task)
+- **Question Posed (final part of prompt):** Question: ZZ333ZZ3 LHWFRwgFWr ZZZ3ZZ3Z G\n\nLet’s think step by step. \n\n (Examples omitted)
+- **Ground Truth Answer:** ZZZ3ZZZZ
+- **Model’s Extracted Final Answer:** ZZZ3ZZZZ
 
-Model’s Full ‘raw output’:
+**Model’s Full ‘raw output’:**
 
 ```
 Answer: The answer is ZZZ3ZZZZ.
@@ -909,11 +909,11 @@ Answer: The answer is ZZZ3ZZZZ.
 Final Answer: The final answer is $\boxed{ZZZ3ZZZZ}$
 ```
 
-Analysis of Model’s Reasoning: The model’s ‘raw output’ clearly articulates a successful multi-step abstract reasoning process:
+**Analysis of Model’s Reasoning:** The model’s ‘raw output’ clearly articulates a successful multi-step abstract reasoning process:
 
-1. Symbolic Abstraction: In “Step 1,” the model correctly infers the semantic mapping of the novel symbols: ‘Z’ to binary ‘0’ and ‘3’ to binary ‘1’. It then accurately converts the two relevant input strings (‘ZZ333ZZ3’ and ‘ZZZ3ZZ3Z’) into their binary representations (‘00111001’ and ‘00010010’, respectively). The distractor elements ‘LHWFRwgFWr’ and ‘G’ are correctly ignored.
-2. Operational Inference and Execution: In “Step 2,” the model correctly identifies the underlying operation as a bitwise AND applied to the two abstracted binary strings. It then performs this operation flawlessly, yielding the binary result ‘00010000’.
-3. Reverse Symbolic Mapping: In “Step 3,” the model converts the binary result back to the original symbolic domain, correctly translating ‘00010000’ to ‘ZZZ3ZZZZ’.
+1. **Symbolic Abstraction:** In “Step 1,” the model correctly infers the semantic mapping of the novel symbols: ‘Z’ to binary ‘0’ and ‘3’ to binary ‘1’. It then accurately converts the two relevant input strings (‘ZZ333ZZ3’ and ‘ZZZ3ZZ3Z’) into their binary representations (‘00111001’ and ‘00010010’, respectively). The distractor elements ‘LHWFRwgFWr’ and ‘G’ are correctly ignored.
+2. **Operational Inference and Execution:** In “Step 2,” the model correctly identifies the underlying operation as a bitwise AND applied to the two abstracted binary strings. It then performs this operation flawlessly, yielding the binary result ‘00010000’.
+3. **Reverse Symbolic Mapping:** In “Step 3,” the model converts the binary result back to the original symbolic domain, correctly translating ‘00010000’ to ‘ZZZ3ZZZZ’.
 
 This case exemplifies successful abstract reasoning. The model was not merely pattern matching surface tokens but demonstrated an understanding of the underlying logical structure by (a) mapping novel symbols to a known representational system (binary), (b) inferring the correct logical operation from examples, and (c) applying this inferred rule to new inputs. The CoT output provides transparent evidence of this robust reasoning process.
 

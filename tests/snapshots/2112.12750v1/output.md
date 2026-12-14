@@ -12,7 +12,7 @@ Much of the recent progress in deep learning has been driven by the paradigm of 
 
 ![Figure](https://arxiv.org/html/2112.12750v1/teaser.svg)
 
-**Figure 1:** SLIP pre-training on YFCC15M. Combining image-only self-superivsion and image-text supervision simultaneously improves zero-shot transfer and linear classification on ImageNet.
+**Figure 1:** **SLIP pre-training on YFCC15M.** Combining image-only self-superivsion and image-text supervision simultaneously improves zero-shot transfer and linear classification on ImageNet.
 
 Both supervised and self-supervised pre-training today rely heavily on ImageNet (*i.e*. ImageNet-1K) [47], a highly curated dataset with particular idiosyncrasies and biases [55]. The YFCC100M dataset [53] was released in 2015 and remains the largest publicly-accessible collection of images. To date, the field of representation learning has found much less use for this dataset. On the other hand, the full ImageNet dataset of 14M images (*i.e*. ImageNet-22K) has become very popular for its role in training Vision Transformer models which require a larger amount of data than ImageNet-1K [17, 1]. Why are uncurated datasets not more common in the study of representation learning? There are a few possible reasons. Most immediately, uncurated datasets also lack labels and so long as supervised pre-training remains the simpler and more accessible option for most researchers, datasets like YFCC100M are a non-starter. As we confirm again later in this work, the standard self-supervised evaluation task of ImageNet classification from frozen features heavily biases results against models not also pre-trained on ImageNet [5]. Finally, while progress on ImageNet has been encouraging, there has not been strong evidence that current self-supervised methods scale well to larger uncurated datasets [54].
 
@@ -150,7 +150,7 @@ def simclr(z1, z2):
     return loss
 ```
 
-Notes: @ is the matrix multiplication operator. k.T is k’s transpose. eye constructs an identity matrix. cat concatenates two matrices.
+**Notes**: @ is the matrix multiplication operator. k.T is k’s transpose. eye constructs an identity matrix. cat concatenates two matrices.
 
 ## 5 Empirical Evaluations
 
@@ -158,7 +158,7 @@ Notes: @ is the matrix multiplication operator. k.T is k’s transpose. eye cons
 
 ![Figure](https://arxiv.org/html/2112.12750v1/main.svg)
 
-**Figure 3:** ImageNet results. We evaluate the representation quality by testing the performance on ImageNet under different settings: zero-shot transfer using text prompts, linear classification, and end-to-end finetuning. SLIP improves upon the zero-shot transfer and linear classification performance of CLIP by significant margin across all vision Transformer model sizes.
+**Figure 3:** **ImageNet results.** We evaluate the representation quality by testing the performance on ImageNet under different settings: zero-shot transfer using text prompts, linear classification, and end-to-end finetuning. SLIP improves upon the zero-shot transfer and linear classification performance of CLIP by significant margin across all vision Transformer model sizes.
 
 We evaluate performance on ImageNet under three distinct settings: zero-shot transfer, linear classification, and end-to-end finetuning. The zero-shot transfer task evaluates model performance on classification benchmarks directly after pre-training without updating any of the model weights. A model trained with contrastive language supervision can be used as an image classifier by simply selecting the class whose caption embedding aligns most closely with the input image. Linear classification, also called linear probing, is a standard evaluation method used to evaluate unsupervised or self-supervised representations. A randomly initialized final classification layer is trained while all other model weights are frozen. Finally, another way of evaluating representation quality is whether a pre-trained model can improve upon the performance of supervised learning when finetuning the model end-to-end.
 
@@ -179,13 +179,13 @@ In Table 2, we provide evaluation results for CLIP, SimCLR, and SLIP across thre
 | --- | --- | --- | --- | --- |
 | ViT-S/16 | CLIP | 32.7 | 59.3 | 78.2 |
 |  | SimCLR | - | 58.1 | 79.9 |
-|  | SLIP | 38.3 (+5.6) | 66.4 (+7.1) | 80.3 (+0.4) |
+|  | SLIP | **38.3** (+5.6) | **66.4** (+7.1) | **80.3** (+0.4) |
 | ViT-B/16 | CLIP | 37.6 | 66.5 | 80.5 |
 |  | SimCLR | - | 64.0 | 82.5 |
-|  | SLIP | 42.8 (+5.2) | 72.1 (+5.6) | 82.6 (+0.1) |
+|  | SLIP | **42.8** (+5.2) | **72.1** (+5.6) | **82.6** (+0.1) |
 | ViT-L/16 | CLIP | 40.4 | 70.5 | 81.0 |
 |  | SimCLR | - | 66.7 | 84.0 |
-|  | SLIP | 46.2 (+4.8) | 76.0 (+5.5) | 84.2 (+0.2) |
+|  | SLIP | **46.2** (+4.8) | **76.0** (+5.5) | **84.2** (+0.2) |
 
 **Table 2:** Full ImageNet results. SLIP significantly improves performance on ImageNet in the zero-shot transfer, linear classification, and end-to-end finetuning settings. Improvements over stronger baseline (underlined) shown in green.
 
@@ -231,17 +231,17 @@ We also investigate the scaling behavior of SLIP with more compute (longer train
 
 |  |  | Food-101 | CIFAR-10 | CIFAR-100 | CUB | SUN397 | Cars | Aircraft | DTD | Pets | Caltech-101 | Flowers | MNIST | FER-2013 | STL-10 | EuroSAT | RESISC45 | GTSRB | KITTI | Country211 | PCAM | UCF101 | Kinetics700 | CLEVR | HatefulMemes | SST2 | ImageNet | Average |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ViT-S | CLIP | 43.4 | 61.0 | 29.9 | 31.1 | 43.9 | 3.1 | 4.7 | 17.9 | 25.0 | 53.3 | 47.8 | 9.8 | 29.1 | 86.8 | 22.3 | 16.1 | 9.5 | 34.1 | 8.7 | 64.8 | 26.0 | 18.8 | 14.7 | 56.1 | 49.5 | 32.7 | 32.3 |
-|  | SLIP (25 ep) | 51.6 | 73.0 | 35.4 | 36.3 | 49.2 | 4.2 | 6.1 | 25.7 | 30.9 | 62.8 | 54.3 | 9.9 | 31.3 | 91.6 | 22.4 | 21.9 | 11.0 | 39.9 | 9.6 | 50.8 | 32.8 | 22.9 | 14.8 | 49.6 | 50.1 | 38.3 | 35.6 |
-|  | SLIP (100 ep) | 53.0 | 68.4 | 39.3 | 36.5 | 49.8 | 4.6 | 5.1 | 26.6 | 33.6 | 68.3 | 55.8 | 2.7 | 37.8 | 91.9 | 18.2 | 22.2 | 13.8 | 38.4 | 8.5 | 62.8 | 33.3 | 23.5 | 19.2 | 51.4 | 49.4 | 39.5 | 36.7 |
-| ViT-B | CLIP | 50.6 | 66.0 | 34.5 | 38.8 | 51.1 | 4.0 | 5.4 | 21.2 | 28.5 | 60.9 | 53.3 | 8.4 | 17.3 | 90.5 | 30.2 | 21.5 | 6.1 | 35.1 | 10.5 | 53.5 | 28.5 | 22.1 | 10.8 | 52.4 | 50.7 | 37.6 | 34.2 |
-|  | SLIP (25 ep) | 59.5 | 78.6 | 45.2 | 38.7 | 53.4 | 5.4 | 5.7 | 26.1 | 31.1 | 71.0 | 56.6 | 9.8 | 19.6 | 94.4 | 20.3 | 28.9 | 14.5 | 34.0 | 11.6 | 55.4 | 37.7 | 26.9 | 17.5 | 52.8 | 51.1 | 42.8 | 38.0 |
-|  | SLIP (100 ep) | 63.3 | 79.2 | 50.4 | 44.7 | 52.0 | 8.1 | 8.4 | 26.2 | 34.7 | 74.0 | 61.3 | 17.1 | 40.8 | 95.4 | 20.8 | 27.8 | 11.7 | 35.2 | 11.5 | 52.1 | 37.1 | 25.8 | 13.0 | 55.1 | 49.9 | 45.0 | 40.0 |
-| ViT-L | CLIP | 59.5 | 72.9 | 41.5 | 40.3 | 53.6 | 6.9 | 6.4 | 20.6 | 27.9 | 65.4 | 55.0 | 10.3 | 34.5 | 94.2 | 22.7 | 28.8 | 5.8 | 41.4 | 12.6 | 54.9 | 34.3 | 24.0 | 12.9 | 54.3 | 50.1 | 40.4 | 37.4 |
-|  | SLIP (25 ep) | 64.4 | 87.8 | 56.4 | 39.8 | 58.9 | 8.6 | 7.8 | 26.8 | 32.0 | 76.6 | 59.4 | 13.2 | 36.0 | 96.6 | 27.7 | 36.5 | 7.2 | 28.8 | 15.6 | 54.4 | 42.6 | 30.0 | 14.1 | 53.4 | 50.1 | 46.2 | 41.2 |
-|  | SLIP (100 ep) | 69.2 | 87.5 | 54.2 | 39.8 | 56.0 | 9.0 | 9.5 | 29.9 | 41.6 | 80.9 | 60.2 | 14.9 | 39.6 | 96.2 | 34.5 | 46.0 | 8.6 | 30.7 | 14.2 | 50.6 | 44.1 | 30.5 | 17.4 | 55.0 | 49.8 | 47.9 | 43.0 |
+| ViT-S | CLIP | 43.4 | 61.0 | 29.9 | 31.1 | 43.9 | 3.1 | 4.7 | 17.9 | 25.0 | 53.3 | 47.8 | 9.8 | 29.1 | 86.8 | 22.3 | 16.1 | 9.5 | 34.1 | 8.7 | **64.8** | 26.0 | 18.8 | 14.7 | **56.1** | 49.5 | 32.7 | 32.3 |
+|  | SLIP (25 ep) | 51.6 | **73.0** | 35.4 | 36.3 | 49.2 | 4.2 | **6.1** | 25.7 | 30.9 | 62.8 | 54.3 | **9.9** | 31.3 | 91.6 | **22.4** | 21.9 | 11.0 | **39.9** | **9.6** | 50.8 | 32.8 | 22.9 | 14.8 | 49.6 | **50.1** | 38.3 | 35.6 |
+|  | SLIP (100 ep) | **53.0** | 68.4 | **39.3** | **36.5** | **49.8** | **4.6** | 5.1 | **26.6** | **33.6** | **68.3** | **55.8** | 2.7 | **37.8** | **91.9** | 18.2 | **22.2** | **13.8** | 38.4 | 8.5 | 62.8 | **33.3** | **23.5** | **19.2** | 51.4 | 49.4 | **39.5** | **36.7** |
+| ViT-B | CLIP | 50.6 | 66.0 | 34.5 | 38.8 | 51.1 | 4.0 | 5.4 | 21.2 | 28.5 | 60.9 | 53.3 | 8.4 | 17.3 | 90.5 | **30.2** | 21.5 | 6.1 | 35.1 | 10.5 | 53.5 | 28.5 | 22.1 | 10.8 | 52.4 | 50.7 | 37.6 | 34.2 |
+|  | SLIP (25 ep) | 59.5 | 78.6 | 45.2 | 38.7 | **53.4** | 5.4 | 5.7 | 26.1 | 31.1 | 71.0 | 56.6 | 9.8 | 19.6 | 94.4 | 20.3 | **28.9** | **14.5** | 34.0 | **11.6** | **55.4** | **37.7** | **26.9** | **17.5** | 52.8 | **51.1** | 42.8 | 38.0 |
+|  | SLIP (100 ep) | **63.3** | **79.2** | **50.4** | **44.7** | 52.0 | **8.1** | **8.4** | **26.2** | **34.7** | **74.0** | **61.3** | **17.1** | **40.8** | **95.4** | 20.8 | 27.8 | 11.7 | **35.2** | 11.5 | 52.1 | 37.1 | 25.8 | 13.0 | **55.1** | 49.9 | **45.0** | **40.0** |
+| ViT-L | CLIP | 59.5 | 72.9 | 41.5 | **40.3** | 53.6 | 6.9 | 6.4 | 20.6 | 27.9 | 65.4 | 55.0 | 10.3 | 34.5 | 94.2 | 22.7 | 28.8 | 5.8 | **41.4** | 12.6 | **54.9** | 34.3 | 24.0 | 12.9 | 54.3 | **50.1** | 40.4 | 37.4 |
+|  | SLIP (25 ep) | 64.4 | **87.8** | **56.4** | 39.8 | **58.9** | 8.6 | 7.8 | 26.8 | 32.0 | 76.6 | 59.4 | 13.2 | 36.0 | **96.6** | 27.7 | 36.5 | 7.2 | 28.8 | **15.6** | 54.4 | 42.6 | 30.0 | 14.1 | 53.4 | **50.1** | 46.2 | 41.2 |
+|  | SLIP (100 ep) | **69.2** | 87.5 | 54.2 | 39.8 | 56.0 | **9.0** | **9.5** | **29.9** | **41.6** | **80.9** | **60.2** | **14.9** | **39.6** | 96.2 | **34.5** | **46.0** | **8.6** | 30.7 | 14.2 | 50.6 | **44.1** | **30.5** | **17.4** | **55.0** | 49.8 | **47.9** | **43.0** |
 
-**Table 4:** Zero-shot transfer evaluation with ViT S, B, and L on a variety of classification benchmarks. Best results in bold. SLIP outperforms CLIP on most of the tasks, frequently with a significant margin. With longer pre-training epochs, the performance can be further improved.
+**Table 4:** Zero-shot transfer evaluation with ViT S, B, and L on a variety of classification benchmarks. Best results in **bold**. SLIP outperforms CLIP on most of the tasks, frequently with a significant margin. With longer pre-training epochs, the performance can be further improved.
 
 While evaluating classification performance on ImageNet gives a broad overview of representation quality, it is also informative to measure performance on a variety of narrowly targeted downstream datasets. In Table 4 we evaluate zero-shot transfer on a battery of downstream image classification tasks compiled by [45]. These datasets span many different domains including everyday scenes such as traffic signs, specialized domains such as medical and satellite imagery, video frames, rendered text with and without visual context, and more. We remove Pascal VOC and replace NABirds with CUB-200-2011. To preprocess the datasets into a unified pipeline we use the extra scripts included in VISSL [23]. We catalog chance performance along with short descriptions of the datasets in the appendix.
 
@@ -301,7 +301,7 @@ We experimented with a version of SLIP we call SLIP-decoupled in which the self-
 | Method | 0-shot | Linear | Finetuned |
 | --- | --- | --- | --- |
 | SimCLR $\rightarrow$ CLIP | 41.1 | 68.2 | 82.3 |
-| SLIP-SimCLR | 42.8 | 72.1 | 82.6 |
+| SLIP-SimCLR | **42.8** | **72.1** | **82.6** |
 
 **Table 7:** Finetuning vs. multi-task training. One alternative to SLIP consists of initializing the image encoder of CLIP with weights trained through self-supervised learning. With ViT-B/16 trained for 25 epochs, finetuning with CLIP performs noticeably worse across all three ImageNet evaluating settings.
 
@@ -311,7 +311,7 @@ We experimented with a version of SLIP we call SLIP-decoupled in which the self-
 | color + blur | 38.4 | 68.5 | 81.5 |
 | resize crop + flip | 36.0 | 66.1 | 80.5 |
 | color + blur + resize crop + flip | 36.3 | 65.2 | 80.6 |
-| SLIP | 42.8 | 72.1 | 82.6 |
+| SLIP | **42.8** | **72.1** | **82.6** |
 
 **Table 8:** We train CLIP with different data augmentations and compare ImageNet performance to SLIP. Color + blur slightly improve performance over our improved training recipe using global image crops, but by a much smaller margin than SLIP does.
 
@@ -454,16 +454,16 @@ However, with HatefulMemes and Rendered SST2, two datasets which require OCR cap
 |  |  | Food-101 | CIFAR-10 | CIFAR-100 | CUB | SUN397 | Cars | Aircraft | DTD | Pets | Caltech-101 | Flowers | MNIST | FER-2013 | STL-10 | EuroSAT | RESISC45 | GTSRB | KITTI | Country211 | PCAM | UCF101 | Kinetics700 | CLEVR | HatefulMemes | SST2 | ImageNet | Average |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ViT-S | CLIP | 71.1 | 82.5 | 63.2 | 66.5 | 70.7 | 28.2 | 26.0 | 61.6 | 64.1 | 82.5 | 91.8 | 89.6 | 45.2 | 92.1 | 92.4 | 83.6 | 65.7 | 63.6 | 22.0 | 80.4 | 67.7 | 31.8 | 44.3 | 53.0 | 51.0 | 59.3 | 63.5 |
-|  | SLIP (25 ep) | 77.4 | 80.7 | 63.5 | 67.0 | 74.2 | 39.3 | 33.8 | 70.7 | 69.5 | 87.2 | 94.5 | 91.3 | 52.7 | 95.7 | 94.3 | 90.5 | 68.2 | 65.8 | 22.4 | 81.9 | 76.9 | 39.2 | 51.6 | 55.6 | 54.3 | 66.4 | 67.9 |
-|  | SLIP (100 ep) | 78.7 | 84.1 | 66.3 | 66.0 | 73.9 | 40.6 | 32.6 | 71.6 | 72.0 | 87.9 | 95.3 | 90.7 | 50.4 | 96.4 | 95.2 | 89.0 | 68.2 | 66.8 | 23.3 | 82.9 | 77.7 | 40.5 | 50.5 | 53.4 | 53.4 | 68.3 | 68.3 |
+|  | SLIP (25 ep) | 77.4 | 80.7 | 63.5 | **67.0** | **74.2** | 39.3 | **33.8** | 70.7 | 69.5 | 87.2 | 94.5 | **91.3** | **52.7** | 95.7 | 94.3 | **90.5** | **68.2** | 65.8 | 22.4 | 81.9 | 76.9 | 39.2 | **51.6** | **55.6** | **54.3** | 66.4 | 67.9 |
+|  | SLIP (100 ep) | **78.7** | **84.1** | **66.3** | 66.0 | 73.9 | **40.6** | 32.6 | **71.6** | **72.0** | **87.9** | **95.3** | 90.7 | 50.4 | **96.4** | **95.2** | 89.0 | **68.2** | **66.8** | **23.3** | **82.9** | **77.7** | **40.5** | 50.5 | 53.4 | 53.4 | **68.3** | **68.3** |
 | ViT-B | CLIP | 77.6 | 86.2 | 70.7 | 70.9 | 73.7 | 41.8 | 32.0 | 66.0 | 70.5 | 85.3 | 94.2 | 93.8 | 49.7 | 94.9 | 94.5 | 88.3 | 72.5 | 65.8 | 24.9 | 82.9 | 72.6 | 36.4 | 48.7 | 53.4 | 54.8 | 66.5 | 68.0 |
-|  | SLIP (25 ep) | 83.0 | 87.7 | 71.6 | 70.9 | 76.3 | 47.4 | 36.8 | 73.9 | 74.4 | 89.7 | 96.4 | 94.5 | 53.5 | 97.4 | 95.9 | 92.8 | 75.5 | 68.6 | 25.1 | 84.4 | 80.4 | 43.7 | 54.2 | 57.8 | 55.0 | 72.1 | 71.5 |
-|  | SLIP (100 ep) | 83.1 | 88.9 | 71.5 | 72.0 | 76.4 | 49.0 | 37.0 | 75.9 | 75.8 | 90.7 | 96.2 | 94.5 | 54.4 | 98.2 | 95.5 | 92.0 | 75.9 | 67.9 | 25.6 | 83.0 | 82.0 | 44.4 | 53.9 | 55.2 | 56.1 | 73.6 | 71.9 |
+|  | SLIP (25 ep) | 83.0 | 87.7 | **71.6** | 70.9 | 76.3 | 47.4 | 36.8 | 73.9 | 74.4 | 89.7 | **96.4** | **94.5** | 53.5 | 97.4 | **95.9** | **92.8** | 75.5 | **68.6** | 25.1 | **84.4** | 80.4 | 43.7 | **54.2** | **57.8** | 55.0 | 72.1 | 71.5 |
+|  | SLIP (100 ep) | **83.1** | **88.9** | 71.5 | **72.0** | **76.4** | **49.0** | **37.0** | **75.9** | **75.8** | **90.7** | 96.2 | **94.5** | **54.4** | **98.2** | 95.5 | 92.0 | **75.9** | 67.9 | **25.6** | 83.0 | **82.0** | **44.4** | 53.9 | 55.2 | **56.1** | **73.6** | **71.9** |
 | ViT-L | CLIP | 81.8 | 91.2 | 75.1 | 75.1 | 75.4 | 46.9 | 34.7 | 66.2 | 73.0 | 86.4 | 95.4 | 95.7 | 54.7 | 96.5 | 95.1 | 90.6 | 76.4 | 68.7 | 27.2 | 83.6 | 75.9 | 39.9 | 51.9 | 57.0 | 53.8 | 70.5 | 70.7 |
-|  | SLIP (25 ep) | 86.5 | 92.9 | 77.2 | 76.6 | 78.0 | 52.0 | 38.8 | 75.2 | 79.4 | 90.7 | 97.7 | 95.8 | 56.8 | 98.7 | 96.6 | 93.3 | 79.9 | 68.9 | 29.1 | 84.8 | 83.0 | 47.7 | 57.5 | 52.6 | 54.5 | 76.0 | 73.9 |
-|  | SLIP (100 ep) | 84.1 | 91.0 | 74.5 | 72.5 | 76.7 | 51.1 | 38.4 | 77.0 | 79.8 | 91.4 | 97.2 | 95.8 | 60.2 | 98.7 | 97.0 | 93.2 | 75.6 | 70.6 | 28.2 | 85.2 | 83.1 | 45.8 | 55.0 | 54.0 | 56.2 | 75.1 | 73.4 |
+|  | SLIP (25 ep) | **86.5** | **92.9** | **77.2** | **76.6** | **78.0** | **52.0** | **38.8** | 75.2 | 79.4 | 90.7 | **97.7** | **95.8** | 56.8 | **98.7** | 96.6 | **93.3** | **79.9** | 68.9 | **29.1** | 84.8 | 83.0 | **47.7** | **57.5** | 52.6 | 54.5 | **76.0** | **73.9** |
+|  | SLIP (100 ep) | 84.1 | 91.0 | 74.5 | 72.5 | 76.7 | 51.1 | 38.4 | **77.0** | **79.8** | **91.4** | 97.2 | **95.8** | **60.2** | **98.7** | **97.0** | 93.2 | 75.6 | **70.6** | 28.2 | **85.2** | **83.1** | 45.8 | 55.0 | **54.0** | **56.2** | 75.1 | 73.4 |
 
-**Table 11:** Linear classification evaluation with ViT S, B, and L on a variety of classification benchmarks. Best results in bold. SLIP outperforms CLIP on most of the tasks, frequently with a significant margin.
+**Table 11:** Linear classification evaluation with ViT S, B, and L on a variety of classification benchmarks. Best results in **bold**. SLIP outperforms CLIP on most of the tasks, frequently with a significant margin.
 
 | Dataset | Metric | Chance performance | Description |
 | --- | --- | --- | --- |
