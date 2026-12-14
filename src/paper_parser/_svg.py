@@ -6,6 +6,8 @@ from dataclasses import dataclass, field
 
 from bs4 import NavigableString, PageElement, Tag
 
+from paper_parser._text import _WHITESPACE_RUN_RE
+
 logger = logging.getLogger(__name__)
 
 _INLINE_SVG_PLACEHOLDER = "*[Inline SVG figure not rendered]*"
@@ -17,7 +19,8 @@ _SVG_RENDER_DPI = 220
 
 _SVG_PT_UNIT_RE = re.compile(r"([0-9.]+)\s*pt\b", re.IGNORECASE)
 _SVG_FONT_SIZE_RE = re.compile(r"font-size\s*:\s*([0-9.]+(?:pt|px))", re.IGNORECASE)
-_WHITESPACE_RUN_RE = re.compile(r"\s+")
+# How far a foreignObject subscript drops and a superscript rises (SVG `dy`), then the shift back.
+_SCRIPT_SHIFTS = {"sub": ("2.2", "-2.2"), "sup": ("-3.2", "3.2")}
 
 _ALLOWED_SVG_TAGS = frozenset(
     {
@@ -189,7 +192,7 @@ def _append_foreignobject_as_svg_text(fo: Tag, parent_el: ET.Element) -> None:
         normalized = _WHITESPACE_RUN_RE.sub(" ", txt)
         if not normalized.strip():
             continue
-        if merged_runs and merged_runs[-1][1] == kind and kind is None:
+        if kind is None and merged_runs and merged_runs[-1][1] is None:
             merged_runs[-1] = (merged_runs[-1][0] + normalized, None)
         else:
             merged_runs.append((normalized.strip() if kind else normalized, kind))
@@ -217,21 +220,16 @@ def _append_foreignobject_as_svg_text(fo: Tag, parent_el: ET.Element) -> None:
 
     text_el = ET.SubElement(parent_el, "text", attrs)
     for txt, kind in merged_runs:
-        if not txt:
-            continue
-        if kind == "sub":
-            ts = ET.SubElement(text_el, "tspan", {"dy": "2.2", "font-size": "72%"})
-            ts.text = txt
-            reset = ET.SubElement(text_el, "tspan", {"dy": "-2.2"})
-            reset.text = "\u200b"
-        elif kind == "sup":
-            ts = ET.SubElement(text_el, "tspan", {"dy": "-3.2", "font-size": "72%"})
-            ts.text = txt
-            reset = ET.SubElement(text_el, "tspan", {"dy": "3.2"})
-            reset.text = "\u200b"
-        else:
+        if kind is None:
             ts = ET.SubElement(text_el, "tspan")
             ts.text = txt
+            continue
+        shift, back = _SCRIPT_SHIFTS[kind]
+        ts = ET.SubElement(text_el, "tspan", {"dy": shift, "font-size": "72%"})
+        ts.text = txt
+        # A zero-width space carries the shift back to the baseline.
+        reset = ET.SubElement(text_el, "tspan", {"dy": back})
+        reset.text = "\u200b"
 
 
 def _sanitize_svg_style(raw: str) -> str:
@@ -373,14 +371,8 @@ def _rasterize_inline_svg_to_png(svg_tag: Tag) -> bytes | None:
         return None
 
 
-def render_inline_svg(
-    tag: Tag,
-    *,
-    classes: set[str],
-    figure_collector: FigureCollector | None = None,
-) -> str:
-    if "ltx_picture" not in classes:
-        return ""
+def render_inline_svg(tag: Tag, *, figure_collector: FigureCollector | None) -> str:
+    """Render an inline `svg.ltx_picture` as a link to its PNG, or as the not-rendered marker."""
     if figure_collector is None or len(figure_collector.figures) >= _MAX_INLINE_SVG_FIGURES:
         return _INLINE_SVG_PLACEHOLDER
     png_bytes = _rasterize_inline_svg_to_png(tag)

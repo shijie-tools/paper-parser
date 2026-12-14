@@ -71,7 +71,7 @@ def _count_item_blocks(node: Tag) -> int:
     """Count the blocks in a list item, not those inside them (a nested list is one block)."""
     count = 0
     for child in node.children:
-        if isinstance(child, Tag) and child.attrs is not None:
+        if isinstance(child, Tag):
             count += 1 if _is_item_block(child) else _count_item_blocks(child)
     return count
 
@@ -328,7 +328,7 @@ def _render_leaf_block(
     name = (node.name or "").lower()
     classes = _tag_classes(node)
     if name == "svg":
-        return render_inline_svg(node, classes=classes, figure_collector=figure_collector)
+        return render_inline_svg(node, figure_collector=figure_collector)
     if name in _STRIP_TAGS or (classes & _STRIP_CLASSES):
         return ""
     if "ltx_bibliography" in classes:
@@ -358,7 +358,7 @@ def _render_block(
     """
     if isinstance(node, NavigableString):
         return normalize_inline_ws(str(node))
-    if not isinstance(node, Tag) or node.attrs is None:
+    if not isinstance(node, Tag):
         return ""
     if not top and _is_unmarked_footnotetext(node):
         # The top-level block around it prints it after itself, in _with_footnotes.

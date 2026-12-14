@@ -4,32 +4,20 @@ from urllib.parse import urljoin, urlsplit
 
 from bs4 import Tag
 
-from paper_parser._dom import _UNSAFE_IMAGE_SCHEMES, _has_whitespace_or_control_chars
+from paper_parser._dom import _has_whitespace_or_control_chars, _url_reference
 from paper_parser._text import normalize_inline_ws
 
 # The alt text LaTeXML gives an image when the author wrote none (arXiv 2402.18614v1).
 _PLACEHOLDER_ALT = "Refer to caption"
 
 
-def _render_image_url(
-    raw_src: object,
-    *,
-    raw_alt: object = None,
-    base_url: str | None = None,
-) -> str:
-    if not isinstance(raw_src, str):
-        return ""
-    src = raw_src.strip()
-    if not src or _has_whitespace_or_control_chars(src) or src.startswith("//"):
+def _render_image_url(raw_src: object, *, raw_alt: object, base_url: str | None) -> str:
+    src = _url_reference(raw_src)
+    if src is None:
         return ""
 
-    src_scheme = urlsplit(src).scheme.lower()
-    if src_scheme in _UNSAFE_IMAGE_SCHEMES:
-        return ""
-    if src_scheme and src_scheme not in {"http", "https"}:
-        return ""
-
-    if src_scheme in {"http", "https"}:
+    # A scheme here is http or https: _url_reference refuses every other one.
+    if urlsplit(src).scheme:
         resolved_url = src
     elif base_url is not None:
         resolved_url = urljoin(base_url, src)

@@ -333,3 +333,17 @@ def test_convert_listing_data_label_falls_back_to_listing_lines() -> None:
     assert "```python\ndef clean_fallback(x):\n    return x + 1\n```" in parsed
     assert "int y = 42;" in parsed
     assert "\ufffd" not in parsed
+
+
+def test_convert_listing_line_shortens_a_midline_em_space_run_to_one_space() -> None:
+    # A code listing without embedded source takes its lines from ltx_listingline, where a run of
+    # em spaces inside a line, the indent of a continuation whose line break LaTeXML dropped,
+    # becomes one space. The text is invented.
+    html = """
+    <html><body><article class="ltx_document">
+      <div class="ltx_listing">
+        <div class="ltx_listingline">width = 3,\u2003\u2003\u2003height = 4</div>
+      </div>
+    </article></body></html>
+    """
+    assert convert(html).markdown == "```\nwidth = 3, height = 4\n```"

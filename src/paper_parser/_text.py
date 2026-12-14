@@ -2,6 +2,7 @@ import re
 
 _EXCESS_BLANK_LINES_RE = re.compile(r"\n{3,}")
 _BACKTICK_RUN_RE = re.compile(r"`+")
+_WHITESPACE_RUN_RE = re.compile(r"\s+")
 
 # What a <br> renders to inside inline text: not whitespace, so it survives whitespace collapsing
 # until the enclosing block decides what a break is there (a hard line break, a space or nothing).
@@ -47,11 +48,13 @@ def normalize_markdown(value: str) -> str:
     return _EXCESS_BLANK_LINES_RE.sub("\n\n", joined).strip()
 
 
+def _longest_backtick_run(code: str) -> int:
+    return max((len(match.group(0)) for match in _BACKTICK_RUN_RE.finditer(code)), default=0)
+
+
 def dynamic_fence(code: str) -> str:
-    longest = max((len(match.group(0)) for match in _BACKTICK_RUN_RE.finditer(code)), default=0)
-    return "`" * max(3, longest + 1)
+    return "`" * max(3, _longest_backtick_run(code) + 1)
 
 
 def inline_code_ticks(code: str) -> str:
-    longest = max((len(match.group(0)) for match in _BACKTICK_RUN_RE.finditer(code)), default=0)
-    return "`" * (longest + 1)
+    return "`" * (_longest_backtick_run(code) + 1)

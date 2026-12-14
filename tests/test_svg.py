@@ -133,3 +133,82 @@ def test_convert_marks_inline_tikz_svg_as_not_rendered() -> None:
     assert "*[Inline SVG figure not rendered]*" in md
     assert "**Figure 3:** Random crops." in md
     assert "Decorative SVG Noise" not in md
+
+
+# A TikZ matrix label trimmed from arXiv 2405.11943v2 (CC BY 4.0, #S4.Ex23.m1.pic1): LaTeXML puts
+# the label's math in a <foreignObject>, which the sanitiser rewrites as SVG <text>.
+_LABEL_SVG = (
+    '<svg class="ltx_picture ltx_markedasmath" height="75.58" overflow="visible" version="1.1"'
+    ' viewBox="0 0 520.9 75.58" width="520.9"><g fill="#000000" stroke="#000000"'
+    ' style="--ltx-stroke-color:#000000;--ltx-fill-color:#000000;">{label}</g></svg>'
+)
+
+
+def test_sanitize_inline_svg_writes_foreignobject_math_with_accent_and_subscript_as_text() -> None:
+    label = (
+        '<foreignObject style="--ltx-fo-width:19.18em;--ltx-fo-height:0.85em;'
+        '--ltx-fo-depth:0.25em;font-size:10pt;" height="15.21" overflow="visible"'
+        ' transform="matrix(1 0 0 -1 0 11.75)" width="265.37"><span'
+        ' class="ltx_foreignobject_container"><span class="ltx_foreignobject_content"><math'
+        ' class="ltx_Math" alttext="{\\lx@inpgf@ignorespaces\\widetilde{X}_{\\mathrm{sm}}}"'
+        ' display="inline"><semantics><msub><mover accent="true"><mi>X</mi><mo>~</mo></mover>'
+        '<mi>sm</mi></msub><annotation encoding="application/x-tex">'
+        "{\\lx@inpgf@ignorespaces\\widetilde{X}_{\\mathrm{sm}}}</annotation></semantics></math>"
+        "</span></span></foreignObject>"
+    )
+    svg = _first_tag(_LABEL_SVG.format(label=label), "svg")
+
+    assert (
+        b'<g fill="#000000" stroke="#000000"><text x="132.69" y="11.86" font-size="10pt"'
+        b' font-family="serif" stroke="none" fill="#111111" text-anchor="middle"'
+        b' transform="matrix(1 0 0 -1 0 11.75)"><tspan>X\xcc\x83</tspan>'
+        b'<tspan dy="2.2" font-size="72%">sm</tspan><tspan dy="-2.2">\xe2\x80\x8b</tspan>'
+        b"</text></g>"
+    ) in (_sanitize_inline_svg_bytes(svg) or b"")
+
+
+def test_sanitize_inline_svg_writes_foreignobject_superscript_as_raised_tspan() -> None:
+    label = (
+        '<foreignObject style="--ltx-fo-width:1.13em;--ltx-fo-height:0.81em;--ltx-fo-depth:0em;'
+        'font-size:10pt;" height="11.26" overflow="visible" transform="matrix(1 0 0 -1 0 11.26)"'
+        ' width="15.62"><span class="ltx_foreignobject_container"><span'
+        ' class="ltx_foreignobject_content"><math class="ltx_Math"'
+        ' alttext="{\\lx@inpgf@ignorespaces\\mathbb{P}^{2}}" display="inline"><semantics><msup>'
+        '<mi>ℙ</mi><mn>2</mn></msup><annotation encoding="application/x-tex">'
+        "{\\lx@inpgf@ignorespaces\\mathbb{P}^{2}}</annotation></semantics></math></span></span>"
+        "</foreignObject>"
+    )
+    svg = _first_tag(_LABEL_SVG.format(label=label), "svg")
+
+    assert (
+        b'<text x="7.81" y="8.78" font-size="10pt" font-family="serif" stroke="none"'
+        b' fill="#111111" text-anchor="middle" transform="matrix(1 0 0 -1 0 11.26)">'
+        b'<tspan>\xe2\x84\x99</tspan><tspan dy="-3.2" font-size="72%">2</tspan>'
+        b'<tspan dy="3.2">\xe2\x80\x8b</tspan></text>'
+    ) in (_sanitize_inline_svg_bytes(svg) or b"")
+
+
+def test_sanitize_inline_svg_writes_foreignobject_overline_in_a_subscript_as_a_macron() -> None:
+    # Trimmed from arXiv 2405.11943v2 (CC BY 4.0, #S5.E9.m1.pic1.m4), with the subscripted
+    # \mathcal{O}_{\mathbb{P}(\mathcal{K}_{d})} left out of
+    # \mathsf{Tot}((-1)_{|\overline{\mathbb{V}}}).
+    label = (
+        '<foreignObject style="--ltx-fo-width:7.88em;--ltx-fo-height:0.75em;--ltx-fo-depth:0.4em;'
+        'font-size:10pt;" height="15.89" overflow="visible" transform="matrix(1 0 0 -1 0 10.38)"'
+        ' width="109.02"><span class="ltx_foreignobject_container"><span'
+        ' class="ltx_foreignobject_content"><math class="ltx_math_unparsed" display="inline">'
+        '<semantics><mrow><mi>𝖳𝗈𝗍</mi><mrow><mo stretchy="false">(</mo><msub><mrow>'
+        '<mo stretchy="false">(</mo><mo lspace="0em">−</mo><mn>1</mn><mo stretchy="false">)</mo>'
+        '</mrow><mrow><mo fence="false" rspace="0.167em" stretchy="false">|</mo>'
+        '<mover accent="true"><mi>𝕍</mi><mo stretchy="true">¯</mo></mover></mrow></msub>'
+        '<mo stretchy="false">)</mo></mrow></mrow><annotation encoding="application/x-tex">'
+        "{\\lx@inpgf@ignorespaces\\mathsf{Tot}((-1)_{|\\overline{\\mathbb{V}}})}</annotation>"
+        "</semantics></math></span></span></foreignObject>"
+    )
+    svg = _first_tag(_LABEL_SVG.format(label=label), "svg")
+
+    assert (
+        "<tspan>𝖳𝗈𝗍((−1)</tspan>"
+        '<tspan dy="2.2" font-size="72%">|𝕍\u0304</tspan><tspan dy="-2.2">\u200b</tspan>'
+        "<tspan>)</tspan></text>"
+    ).encode() in (_sanitize_inline_svg_bytes(svg) or b"")

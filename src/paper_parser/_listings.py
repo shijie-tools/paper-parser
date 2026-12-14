@@ -10,11 +10,10 @@ from bs4 import NavigableString, Tag
 from paper_parser._dom import _tag_classes
 from paper_parser._equations import extract_math_latex, strip_leading_displaystyle
 from paper_parser._inline import _render_caption
-from paper_parser._text import dynamic_fence, normalize_inline_ws
+from paper_parser._text import _WHITESPACE_RUN_RE, dynamic_fence, normalize_inline_ws
 
 logger = logging.getLogger(__name__)
 
-_WHITESPACE_RUN_RE = re.compile(r"\s+")
 _PYTHON_CODE_RE = re.compile(r"(?m)^\s*(?:def |class |import |from \S+ import |@)")
 _CPP_CODE_RE = re.compile(r"(?m)^\s*#include\b")
 # Pseudo-code lines, after the line number an algorithm line may start with: "1: Input: ...".

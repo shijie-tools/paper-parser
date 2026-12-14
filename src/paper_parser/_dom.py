@@ -1,4 +1,4 @@
-"""DOM helpers shared by the renderers: class lookup, noise to strip and the document base URL."""
+"""DOM helpers shared by the renderers: class lookup, table rows, noise to strip and URLs."""
 
 from urllib.parse import urljoin, urlsplit
 
@@ -34,8 +34,46 @@ def _tag_classes(tag: Tag) -> set[str]:
     return set()
 
 
+def _collect_table_rows(table: Tag) -> list[Tag]:
+    rows: list[Tag] = []
+    for child in table.children:
+        if not isinstance(child, Tag):
+            continue
+        child_name = (child.name or "").lower()
+        if child_name == "tr":
+            rows.append(child)
+        elif child_name in ("thead", "tbody", "tfoot"):
+            rows.extend(
+                sub
+                for sub in child.children
+                if isinstance(sub, Tag) and (sub.name or "").lower() == "tr"
+            )
+    return rows
+
+
+def _row_cells(tr: Tag) -> list[Tag]:
+    return [
+        cell
+        for cell in tr.children
+        if isinstance(cell, Tag) and (cell.name or "").lower() in ("th", "td")
+    ]
+
+
 def _has_whitespace_or_control_chars(value: str) -> bool:
     return any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in value)
+
+
+def _url_reference(raw: object) -> str | None:
+    """raw stripped, if it is an http(s) or relative reference (not `//host`); else None."""
+    if not isinstance(raw, str):
+        return None
+    value = raw.strip()
+    if not value or _has_whitespace_or_control_chars(value) or value.startswith("//"):
+        return None
+    scheme = urlsplit(value).scheme.lower()
+    if scheme in _UNSAFE_IMAGE_SCHEMES or scheme not in {"", "http", "https"}:
+        return None
+    return value
 
 
 def _normalize_http_base_url(raw_url: str) -> str | None:
@@ -59,13 +97,8 @@ def _resolve_html_base_url(soup: BeautifulSoup, base_url: str | None) -> str | N
     if base_tag is None:
         return effective_base
 
-    raw_href = base_tag.get("href")
-    href = raw_href.strip() if isinstance(raw_href, str) else ""
-    if not href or _has_whitespace_or_control_chars(href) or href.startswith("//"):
-        return effective_base
-
-    href_scheme = urlsplit(href).scheme.lower()
-    if href_scheme in _UNSAFE_IMAGE_SCHEMES or href_scheme not in {"", "http", "https"}:
+    href = _url_reference(base_tag.get("href"))
+    if href is None:
         return effective_base
 
     resolved = _normalize_http_base_url(urljoin(effective_base, href))

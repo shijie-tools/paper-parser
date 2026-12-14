@@ -6,7 +6,7 @@ from typing import NamedTuple
 
 from bs4 import NavigableString, PageElement, Tag
 
-from paper_parser._dom import _STRIP_CLASSES, _STRIP_TAGS, _tag_classes
+from paper_parser._dom import _tag_classes
 from paper_parser._equations import render_math
 from paper_parser._images import _render_image, _render_image_object
 from paper_parser._svg import FigureCollector, render_inline_svg
@@ -61,7 +61,7 @@ _CAPTION_LABEL_RE = re.compile(
 
 
 def _is_note(node: PageElement) -> bool:
-    return isinstance(node, Tag) and node.attrs is not None and "ltx_note" in _tag_classes(node)
+    return isinstance(node, Tag) and "ltx_note" in _tag_classes(node)
 
 
 def _note_role(note: Tag) -> str:
@@ -132,7 +132,7 @@ def _prepare_footnotes(root: Tag) -> None:
     2308.12950v3, #footnotex1 repeats footnote 1). Each referenced note gets a footnote label,
     unique in the document, in `NOTE_LABEL_ATTR`.
     """
-    notes = [note for note in root.find_all(class_="ltx_note") if note.attrs is not None]
+    notes = root.find_all(class_="ltx_note")
     texts: dict[str, list[Tag]] = {}
     footnotes: dict[str, Tag] = {}
     for note in notes:
@@ -162,8 +162,7 @@ def _note_parts(note: Tag, *, base_url: str | None) -> tuple[Tag | None, str]:
     parts: list[str] = []
     for child in _note_content(note).children:
         if isinstance(child, Tag):
-            child_classes = _tag_classes(child)
-            if child_classes & _STRIP_CLASSES or child_classes & _LTX_NOTE_META_CLASSES:
+            if _tag_classes(child) & _LTX_NOTE_META_CLASSES:
                 continue
             if lead is None and _is_script(child) and not normalize_inline_ws("".join(parts)):
                 lead = child
@@ -189,8 +188,6 @@ def _render_note_paragraph(note: Tag, *, base_url: str | None = None) -> str:
     2401.11627v2, #footnotex1: LaTeXML's mark is a dagger, the text opens with a superscript star).
     A label that would open a list item or heading ("*", "-", "#") is escaped.
     """
-    if _tag_classes(note) & _STRIP_CLASSES:
-        return ""
     lead, text = _note_parts(note, base_url=base_url)
     if not text:
         return ""
@@ -216,8 +213,6 @@ def _render_ltx_note(tag: Tag, *, base_url: str | None = None) -> str:
     A footnotemark that marks no text keeps its printed mark as a superscript; a footnotetext no
     mark points to renders nothing here, and the enclosing block prints it after itself.
     """
-    if _tag_classes(tag) & _STRIP_CLASSES:
-        return ""
     label = tag.get(NOTE_LABEL_ATTR)
     if isinstance(label, str):
         return f"[^{label}]" if _note_text(tag, base_url=base_url) else ""
@@ -237,9 +232,7 @@ def _render_special_inline(
 ) -> str | None:
     """Render inline elements with dedicated handling; None means render children as text."""
     if name == "svg":
-        return render_inline_svg(node, classes=classes, figure_collector=figure_collector)
-    if name in _STRIP_TAGS or (classes & _STRIP_CLASSES):
-        return ""
+        return render_inline_svg(node, figure_collector=figure_collector)
     if "ltx_note" in classes:
         return _render_ltx_note(node, base_url=base_url)
     if "ltx_note_type" in classes:
@@ -260,7 +253,6 @@ def _render_special_inline(
 def _is_script(node: PageElement) -> bool:
     return (
         isinstance(node, Tag)
-        and node.attrs is not None
         and (node.name or "").lower() in ("sup", "sub")
         and bool(_tag_classes(node) & _SCRIPT_CLASSES)
     )
@@ -304,11 +296,7 @@ def _render_script(
 
 
 def _wrap_emphasis(inner: str, marker: str) -> str:
-    """Wrap inner in a Markdown emphasis marker, leaving its outer whitespace and breaks outside.
-
-    Emphasis nested in emphasis stays: `***x***` is bold italic, `***a** b*` is italic with a bold
-    start.
-    """
+    """Wrap inner in a Markdown emphasis marker, leaving its outer whitespace and breaks outside."""
     edges = _EMPHASIS_EDGES_RE.match(inner)
     if edges is None or not edges.group(2):
         return inner
@@ -358,7 +346,6 @@ _FONT_CLASSES = frozenset(
 def _is_font_span(node: PageElement) -> bool:
     return (
         isinstance(node, Tag)
-        and node.attrs is not None
         and (node.name or "").lower() == "span"
         and bool(_tag_classes(node) & _FONT_CLASSES)
     )
@@ -461,7 +448,7 @@ def _render_inline(
     `<strong>` plain."""
     if isinstance(node, NavigableString):
         return str(node)
-    if not isinstance(node, Tag) or node.attrs is None:
+    if not isinstance(node, Tag):
         return ""
 
     name = (node.name or "").lower()
@@ -508,7 +495,7 @@ def _render_caption(tag: Tag, *, base_url: str | None = None) -> str:
         ]
         rest = normalize_lines("".join(rest_parts))
         if label:
-            return f"**{label}** {rest}".strip() if rest else f"**{label}**"
+            return f"**{label}** {rest}" if rest else f"**{label}**"
 
     text = normalize_lines(_render_inline(tag, base_url=base_url, font_spans=False))
     if not text:
@@ -518,5 +505,5 @@ def _render_caption(tag: Tag, *, base_url: str | None = None) -> str:
         label = match.group("label").strip()
         sep = match.group("sep") or ":"
         rest = match.group("rest").strip()
-        return f"**{label}{sep}** {rest}".strip() if rest else f"**{label}{sep}**"
+        return f"**{label}{sep}** {rest}" if rest else f"**{label}{sep}**"
     return f"**{text}**"

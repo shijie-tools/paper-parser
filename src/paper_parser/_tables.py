@@ -1,13 +1,14 @@
 """Render tables as Markdown tables, and equation tables through `_equations`."""
 
 import re
+from functools import partial
 from typing import NamedTuple
 
 from bs4 import Tag
 
-from paper_parser._dom import _STRIP_CLASSES, _STRIP_TAGS, _tag_classes
-from paper_parser._equations import EQUATION_TABLE_CLASSES, EquationHtmlHooks, render_equation_table
-from paper_parser._inline import _render_inline, _render_ltx_note
+from paper_parser._dom import _collect_table_rows, _row_cells, _tag_classes
+from paper_parser._equations import EQUATION_TABLE_CLASSES, render_equation_table
+from paper_parser._inline import _render_inline
 from paper_parser._text import normalize_inline_ws
 
 _MAX_TABLE_SPAN = 100
@@ -32,33 +33,6 @@ def _parse_span_attr(tag: Tag, attr: str) -> int:
     return max(1, min(value, _MAX_TABLE_SPAN))
 
 
-def _collect_table_rows(table: Tag) -> list[Tag]:
-    rows: list[Tag] = []
-    for child in table.children:
-        if not isinstance(child, Tag):
-            continue
-        child_name = (child.name or "").lower()
-        if child_name == "tr":
-            rows.append(child)
-        elif child_name in ("thead", "tbody", "tfoot"):
-            rows.extend(
-                sub
-                for sub in child.children
-                if isinstance(sub, Tag) and (sub.name or "").lower() == "tr"
-            )
-    return rows
-
-
-_EQUATION_HOOKS = EquationHtmlHooks(
-    render_inline=_render_inline,
-    render_ltx_note=_render_ltx_note,
-    tag_classes=_tag_classes,
-    collect_table_rows=_collect_table_rows,
-    strip_tags=_STRIP_TAGS,
-    strip_classes=_STRIP_CLASSES,
-)
-
-
 class _TableSlot(NamedTuple):
     """One grid position: the text of the cell covering it, the row that cell starts in, whether
     the position is a later column of that cell's colspan, whether a rule runs above the cell,
@@ -79,12 +53,7 @@ def _table_grid(rows: list[Tag], *, base_url: str | None) -> list[list[_TableSlo
         while len(grid) <= row_idx:
             grid.append([])
         col_idx = 0
-        cells = [
-            child
-            for child in tr.children
-            if isinstance(child, Tag) and (child.name or "").lower() in ("th", "td")
-        ]
-        for cell in cells:
+        for cell in _row_cells(tr):
             while col_idx < len(grid[row_idx]) and grid[row_idx][col_idx] is not None:
                 col_idx += 1
             colspan = _parse_span_attr(cell, "colspan")
@@ -275,7 +244,9 @@ def _merged_header(grid: list[list[_TableSlot | None]], count: int, max_cols: in
 
 def _render_table(table: Tag, *, base_url: str | None = None) -> str:
     if _tag_classes(table) & EQUATION_TABLE_CLASSES:
-        return render_equation_table(table, base_url=base_url, hooks=_EQUATION_HOOKS)
+        return render_equation_table(
+            table, render_inline=partial(_render_inline, base_url=base_url)
+        )
 
     rows = _collect_table_rows(table)
     if not rows:
