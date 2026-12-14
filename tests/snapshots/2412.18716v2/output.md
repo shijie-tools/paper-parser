@@ -22,7 +22,7 @@ After designing these alternative KYC protocols, we investigate the following re
 - **RQ2:** What security, privacy, and usability factors influence user and agent preferences and concerns for our alternative, privacy-preserving protocols?
 - **RQ3:** What other design considerations arise with the use of privacy-preserving protocols?
 
-![Refer to caption](https://arxiv.org/html/2412.18716v2/Figures/CurrentProcess.png) (a) Current withdrawal process ![Refer to caption](https://arxiv.org/html/2412.18716v2/Figures/PPBSelf.png) (b) Privacy-preserving withdrawal process for feature phone users
+![Figure](https://arxiv.org/html/2412.18716v2/Figures/CurrentProcess.png) (a) Current withdrawal process ![Figure](https://arxiv.org/html/2412.18716v2/Figures/PPBSelf.png) (b) Privacy-preserving withdrawal process for feature phone users
 
 **Figure 1:** Withdrawal under the current protocol (left) and the proposed privacy-preserving protocol (right)
 
@@ -38,7 +38,7 @@ MoMo is widely adopted by both banked and unbanked users, with more than 640 mil
 
 MoMo transactions include deposits, withdrawals, person-to-person transfers [46], and person-to-merchant payments e.g., via the “Pochi La Biashara” service offered by Safaricom in Kenya [42]. Withdrawals can be done in multiple ways (e.g., at an agent, or bank to MoMo transfers), but our focus is on the processes involving an agent. In the current withdrawal process in Kenya (Figure 1(a)), a user presents their ID to an agent before initiating the transaction on their phone. Typically, they will open the MoMo app, select the transaction type, enter the amount and the agent’s number, and confirm the transaction by entering their MoMo PIN. If successful, two confirmation messages will be generated (Figure 2), one for the agent and one for the user. Once the agent confirms the transaction, they record user details (e.g., ID number and name) and transaction details (e.g., amount, time, and transaction code) before handing the user the money.
 
-![Refer to caption](https://arxiv.org/html/2412.18716v2/Figures/mergedUIs.png)
+![Figure](https://arxiv.org/html/2412.18716v2/Figures/mergedUIs.png)
 
 **Figure 2:** Sample MoMo UIs: Withdrawal acknowledgment on a basic phone (left) and messages for agents (right)
 
@@ -80,7 +80,7 @@ Our privacy-preserving withdrawal protocol for basic phones is illustrated in Fi
 
 We provide a basic privacy and security analysis in Appendix D. At a high level, the core security argument is that users can deviate from the protocol by modifying *who* is withdrawing money, *how much* money is withdrawn, or *when* money is withdrawn. We outline various cases leading to each failure mode, and show that the protocol fails with negligible probability in each case. For the privacy analysis, we note that our protocol is not cryptographically private, as the agent physically sees the user when they withdraw. However, we show that the protocol’s privacy leakage to the agent is limited to the mutual information between the side information observed by the agent and the identity of the user withdrawing funds. Crucially, under our protocol, this side information does *not* include the user’s ID or phone number.
 
-![Refer to caption](https://arxiv.org/html/2412.18716v2/Figures/CurrentDelegated.png)
+![Figure](https://arxiv.org/html/2412.18716v2/Figures/CurrentDelegated.png)
 
 **Figure 3:** Current workarounds for proxy withdrawal
 
@@ -114,7 +114,7 @@ Thereafter, participants completed three tasks: withdraw money using the standar
 
 We asked participants to think aloud as they completed the tasks. We recorded their audio and videos of their interactions with the paper prototypes, capturing only video of their hands for confidentiality (Figure 4). After each task, participants were asked about their experiences and perceptions of the protocols. The experiments, along with the post-task interviews, lasted approximately 60 minutes.
 
-![Refer to caption](https://arxiv.org/html/2412.18716v2/Figures/Prototypes.png)
+![Figure](https://arxiv.org/html/2412.18716v2/Figures/Prototypes.png)
 
 **Figure 4:** Users interacting with the paper prototypes
 
@@ -512,11 +512,11 @@ Now I will show you a sample agent notification message that the agent received 
 | Post high-school | 3 | 5 | 7 |
 |  |  |  |  |
 
-![Refer to caption](https://arxiv.org/html/2412.18716v2/Figures/Current_Depo.png) (a) Current deposit ![Refer to caption](https://arxiv.org/html/2412.18716v2/Figures/PP-Deposit.png) (b) Privacy-preserving deposit
+![Figure](https://arxiv.org/html/2412.18716v2/Figures/Current_Depo.png) (a) Current deposit ![Figure](https://arxiv.org/html/2412.18716v2/Figures/PP-Deposit.png) (b) Privacy-preserving deposit
 
 **Figure 5:** Current and privacy-preserving techniques for depositing money
 
-![Refer to caption](https://arxiv.org/html/2412.18716v2/Figures/PPSenderSide.png) (a) Sender’s side ![Refer to caption](https://arxiv.org/html/2412.18716v2/Figures/PPCollectorSide.png) (b) Collector’s side
+![Figure](https://arxiv.org/html/2412.18716v2/Figures/PPSenderSide.png) (a) Sender’s side ![Figure](https://arxiv.org/html/2412.18716v2/Figures/PPCollectorSide.png) (b) Collector’s side
 
 **Figure 6:** Collector’s and sender’s side of the privacy-preserving delegated withdrawal
 

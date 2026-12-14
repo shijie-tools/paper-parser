@@ -18,7 +18,7 @@ For setting an appropriate spectral acquisition time in mid-IR photo-induced for
 
 ### 2.2 How long does it take to acquire a 200 nm x 200 nm PiF-IR contrast image?
 
-![Refer to caption](https://arxiv.org/html/2605.01940v1/Fig1.png)
+![Figure](https://arxiv.org/html/2605.01940v1/Fig1.png)
 
 **Figure 1:** **Single illumination frequency PiF contrasts** of treated *Bacillus subtilis* harvested after 15 min. a-c) Topography, d-f) AFM Phase and g-i) PiF. Left: $\nu=1520$ ${\rm cm}^{-1}$, middle: $\nu=1060$ ${\rm cm}^{-1}$, right: RGB with "G" set to $\nu=1520$ ${\rm cm}^{-1}$ and "R+B" set to $\nu=1060$ ${\rm cm}^{-1}$. Schematics in a indicate the light propagation projected onto the sample plane, and in c the illumination geometry including the electric field oscillation in the plane of incidence normal to the sample plane. The yellow arrows in a,b mark a line that is lower in height than the neighboring cell material. Figure reproduced under terms of CC-BY 4.0 license from Ali *et al.2* Copyright ©2025 The Authors. Published by American Chemical Society.
 
@@ -28,7 +28,7 @@ The acquisition time of a PiF-IR scan depends on the type, size and pixel-resolu
 
 #### 2.3.1 So-called AFM-IR methods: detection approaches and probe volumes
 
-![Refer to caption](https://arxiv.org/html/2605.01940v1/Fig2.png)
+![Figure](https://arxiv.org/html/2605.01940v1/Fig2.png)
 
 **Figure 2:** **a) AFM-IR methods** sorted for penetration depths contra surface confinement together with approximate lateral resolutions. b) **Refractive index $n$ and absorption coefficient $k$** of PMMA in the mid-infrared spectral region.
 
@@ -55,7 +55,7 @@ In the heterodyne detection mode, the tip-enhanced thermal expansion is dominate
 
 #### 2.3.3 Physical background of IR-PiFM/PiF-IR applied to nanostructured dielectric materials
 
-![Refer to caption](https://arxiv.org/html/2605.01940v1/Fig3.png)
+![Figure](https://arxiv.org/html/2605.01940v1/Fig3.png)
 
 **Figure 3:** **Hybrid field coupling in PiF-IR.** a) Schematics of photo-induced thermal expansion of a PMMA NS with oscillating Pt tip, b) Material stack involved in van der Waals interaction, c) Modeled electric field for PMMA NS and inclined PT tip for $\nu=1730$ ${\rm cm}^{-1}$ and d,e) topography image d and PiF contrast e of experimental PiF-IR scan of PMMA NS. Modified figure reproduced under terms of CC-BY 4.0 license from Anindo *et al.3* Copyright ©2025 The Authors. Published by American Chemical Society.
 
@@ -67,7 +67,7 @@ Another quite important detail for modeling the force between an AFM tip and a n
 
 #### 2.3.4 What are the practical limits of PiF-IR in resolving the chemical composition and depth profile of bacterial surfaces?
 
-![Refer to caption](https://arxiv.org/html/2605.01940v1/Fig4.png)
+![Figure](https://arxiv.org/html/2605.01940v1/Fig4.png)
 
 **Figure 4:** **PiF-IR scans, spectra and chemometrics of treated** *Bacillus subtilis* **cells harvested after 30 min**. a) AFM topography of treated cells; positions of point spectra acquisition are marked by triangles following the color code of the “glycan” and “amide” subgroups found by chemometrics analysis; b) Merged PiF contrast from pairs of subsequent sans acquired at $\nu=1520$ ${\rm cm}^{-1}$ (green) and $\nu=1060$ ${\rm cm}^{-1}$ (pink); Inset illustrates the hydrogen bond formation between vancomycin and a tripeptide strand in the bacteria wall peptidoglycan; c) mean spectra of PiF-IR spectra acquired on treated (a,b) and control sample and corresponding FTIR spectra; d) difference spectra and chemometrics: 1st and 2nd loadings of PCA applied to PiF-IR spectra from treated cells only, PiF-IR spectrum of vancomycin and difference spectrum of PiF-IR spectra of treated and control presented in c. The red and blue arrows highlight the spectral shifts revealed by PC2 in the amide I and amide II bands, respectively. Modified figure reproduced under terms of CC-BY 4.0 license from Ali *et al.2* Copyright ©2025 The Authors. Published by American Chemical Society.
 

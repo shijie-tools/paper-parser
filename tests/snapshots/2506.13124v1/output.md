@@ -139,47 +139,47 @@ $$
 
 where $\rho_{xx}$ represents the autocorrelation function for the sequence $\{x_{i}\}$, $t$ denotes the time difference—or distance—between two points in the sequence $\{x_{i}\}$, $\bar{x}$ represents the mean of the sequence $\{x_{i}\}$, and $\mathbb{E}\left[\cdot\right]$ denotes the expectation value. We excluded the samples in the ‘burn-in’ phase when monitoring the convergence and performing the parameter estimation. The readers may refer to Shinn (2020) and Shinn (2022) for more details on our MCMC sampling.
 
-![Refer to caption](https://arxiv.org/html/2506.13124v1/fig/f1.png)
+![Figure](https://arxiv.org/html/2506.13124v1/fig/f1.png)
 
 **Figure 1:** Posterior distribution and evolution of the integrated autocorrelation times ($\tau_{\text{int}}$) for the mock data ‘mock_snr100’ (see Table 1). Six panels in the lower-left corner show the corner plots of the Markov chain Monte Carlo (MCMC) sampling results, demonstrating the correlations among the model parameters and their marginal distributions. Solid red lines represent input values used to generate the mock data. One vertical dashed and four vertical dotted lines indicate the median, 1-$\sigma$ (68 %) and 2-$\sigma$ (95 %) credible intervals, respectively. The panel in the upper-right corner shows the evolution of $\tau_{\text{int}}$. We plot two straight lines (dot-dashed and dotted) for convergence diagnosis, corresponding to effective sample sizes (ESSs) of 1000 and 2000, respectively. The title at the top of the figure indicates the following—snr###: signal-to-noise ratio of the mock data and BurnIn####: burn-in iterations excluded before plotting.
 
 First, we created mock data to inspect how IZI pinpoints the three input parameter values of $12+\text{log\,(O/H)}$, $\text{log}\,q$, and $E(B-V)$. We excluded the model error ($\text{log}\,\epsilon$ $=-\infty$, i.e., $\epsilon=0$), set a significantly high SNR of 100, and included all emission lines in the model grid; we selected this SNR of 100 considering the typical SNR’s higher end for the emission lines of local star-forming galaxies observed in the MaNGA survey (Mingozzi et al., 2020). This mock data are denoted as ‘mock_snr100’ (see Table 1), and Fig. 1 shows the result of the parameter recovery test. As shown in Fig. 1, IZI recovers the input parameter values used to generate the corresponding mock data well. The correlation panels (off-diagonal panels of the corner plot) show rectangular distributions. This is because the posterior is dominated by one model grid cell as designed, due to the minimal uncertainty term in the likelihood (Eq. (3)).
 
-![Refer to caption](https://arxiv.org/html/2506.13124v1/fig/f2.png)
+![Figure](https://arxiv.org/html/2506.13124v1/fig/f2.png)
 
 **Figure 2:** Posterior distribution and evolution of the integrated autocorrelation times ($\tau_{\text{int}}$) for the mock data ‘mock_snr010_a’ (see Table 1). The figure description is otherwise the same as that for Fig. 1. The plots for the ‘snr020’ and ‘snr003’ cases are given as online supplementary figures.
 
 Second, we created the same mock data as ‘mock_snr100’ except for a smaller SNR of 10 instead of 100, which is called ‘mock_snr010_a’ (see Table 1). We selected this SNR of 10 considering the typical SNR’s lower end for the emission lines of local star-forming galaxies observed in the MaNGA survey (Mingozzi et al., 2020). Fig. 2 shows the result of the parameter recovery test. As shown in Fig. 2, IZI recovers the input parameter values within the 1-$\sigma$ credible interval well. The distributions seen in the correlation panels have a more diffuse shape than those of ‘mock_snr100’, which is natural because the mock data ‘mock_snr010_a’ has a lower SNR. They also show that the three model parameters are not independent: the parameters $12+\text{log\,(O/H)}$ and $\text{log}\,q$ show a positive correlation, while the other two pairs show negative correlations.
 
-![Refer to caption](https://arxiv.org/html/2506.13124v1/fig/f3.png)
+![Figure](https://arxiv.org/html/2506.13124v1/fig/f3.png)
 
 **Figure 3:** Posterior distribution and evolution of the integrated autocorrelation times ($\tau_{\text{int}}$) for the mock data ‘mock_snr010_b’ (see Table 1). The figure description is otherwise the same as that for Fig. 1. The plots for the ‘snr020’ and ‘snr003’ cases are given as online supplementary figures.
 
 Third, we created the same mock data as ‘mock_snr010_a’ except for including the model error to examine its impact on the parameter recovery of IZI. As in Mingozzi et al. (2020), we included a model error of 0.1 dex ($\text{log}\,\epsilon$ = 0.1, i.e., $\epsilon=10^{0.1}$) for all emission lines except for H ${\alpha}$, for which a model error of 0.01 dex was applied. This mock data is called ‘mock_snr010_b’ (see Table 1), and Fig. 3 shows the result of the parameter recovery test. The marginalised one-dimensional probability density functions (PDFs) show that $\text{log}\,q$ is overestimated by approximately 1-$\sigma$, while $12+\text{log\,(O/H)}$ and $E(B-V)$ recover the input values within 1-$\sigma$. Each correlation panel shows a distribution with two separate peaks. These results indicate that the posterior is severely deformed by the inclusion of model error compared to the ‘mock_snr010_a’ case.
 
-![Refer to caption](https://arxiv.org/html/2506.13124v1/fig/f4.png)
+![Figure](https://arxiv.org/html/2506.13124v1/fig/f4.png)
 
 **Figure 4:** Posterior distribution and evolution of the integrated autocorrelation times ($\tau_{\text{int}}$) for the mock data ‘mock_snr010_c’ (see Table 1). The figure description is otherwise the same as that for Fig. 1. The plots for the ‘snr020’ and ‘snr003’ cases are given as online supplementary figures.
 
 Fourth, we created the same mock data as ‘mock_snr010_b’ except for the number of modelled emission lines. We called this mock data ‘mock_snr010_c’ and narrowed down the modelled emission lines as seen in Table 1. This mock data configuration is the same as that used by Mingozzi et al. (2020) to analyse MaNGA data of local star-forming galaxies with uniform priors. Fig. 4 shows the results of the parameter recovery test. The marginalised PDFs indicate that $E(B-V)$ is overestimated by approximately 1-$\sigma$, while $12+\text{log\,(O/H)}$ and $\text{log}\,q$ recover the input values within 1-$\sigma$. Each correlation panel does not show two separate peaks as prominently as can be seen in the ‘mock_snr010_b’ results (Fig. 3). This seems to be due to the smaller number of emission lines used for parameter estimation, which gives looser constraints on the parameters. The positive and negative correlations between $12+\text{log\,(O/H)}$, $\text{log}\,q$, and $E(B-V)$ are the same as those in the ‘mock_snr010_a’ results (Fig. 2).
 
-![Refer to caption](https://arxiv.org/html/2506.13124v1/fig/f5.png)
+![Figure](https://arxiv.org/html/2506.13124v1/fig/f5.png)
 
 **Figure 5:** Posterior distribution and evolution of the integrated autocorrelation times ($\tau_{\text{int}}$) for the mock data ‘mock_snr010_d’ (see Table 1). The figure description is otherwise the same as that for Fig. 1. The plots for the ‘snr020’ and ‘snr003’ cases are given as online supplementary figures.
 
 Fifth, we created another variation of ‘mock_snr010_b’ by selecting a different set of emission lines that could be observed in optical for distant galaxies of redshift $z\loa 0.6$, where the H ${\alpha}$ emission line falls outside the typical optical wavelength coverage, for example $\sim 4,000-8,000$ Å, but the [O iii] $\lambda$5007 line does not. We called this mock data ‘mock_snr010_d’ and selected the modelled emission lines as seen in Table 1. The input metallicity of $12+\text{log\,(O/H)}$ = 8.8 for the mock data does not seem to be unrealistic, considering the metallicity of star-forming galaxies at $z\sim 0.6$ (Lilly et al., 2003; Kobulnicky & Kewley, 2004). Fig. 5 shows the results of the parameter recovery test. The marginalised PDFs show that $\text{log}\,q$ is underestimated by more than 1-$\sigma$, while the input values for $12+\text{log\,(O/H)}$ and $E(B-V)$ are recovered within 1-$\sigma$. The pair $12+\text{log\,(O/H)}$ and $\text{log}\,q$ shows a positive correlation, while the other two pairs show almost no correlation.
 
-![Refer to caption](https://arxiv.org/html/2506.13124v1/fig/f6.png)
+![Figure](https://arxiv.org/html/2506.13124v1/fig/f6.png)
 
 **Figure 6:** Posterior distribution and evolution of the integrated autocorrelation times ($\tau_{\text{int}}$) for the mock data ‘mock_snr010_e’ (see Table 1). The figure description is otherwise the same as that for Fig. 1. The plots for the ‘snr020’ and ‘snr003’ cases are given as online supplementary figures.
 
 Lastly, we created another variation of ‘mock_snr010_b’ by selecting the emission lines used for the strong line diagnostics R23 $\equiv(\text{[\text{O\,{ii}}]}\,\lambda 3726+\text{[\text{O\,{ii}}]}\,\lambda 3729+\text{[\text{O\,{iii}}]}\,\lambda 4959+\text{[\text{O\,{iii}}]}\,\lambda 5007)/\text{H}\,\beta$ (Maiolino & Mannucci 2019). We called this mock data ‘mock_snr010_e’, and Fig. 6 shows the results of the parameter recovery test. The marginalised PDFs indicate that $E(B-V)$ is overestimated by approximately 1-$\sigma$, while $12+\text{log\,(O/H)}$ and $\text{log}\,q$ recover the input values within 1-$\sigma$. The PDFs also have monotonic distributions and wider 1-$\sigma$ credible intervals than those of previous mock datasets. The correlation panels show diffuse two-dimensional distributions and no signs of strong positive or negative correlations. These posterior features, distinctive to other mock-data cases, seem to be caused by the smallest number of emission lines used for the analysis.
 
-![Refer to caption](https://arxiv.org/html/2506.13124v1/fig/f7.png)
+![Figure](https://arxiv.org/html/2506.13124v1/fig/f7.png)
 
 **Figure 7:** Comparison between the parameter posterior distributions of the SNR=10 and SNR=20 cases. The abscissas represent the mock data configuration name (see Table 1), and the ordinates represent the model parameters. The shadings differ for different signal-to-noise ratios (SNRs) used to create the mock data (see Table 1). Horizontal black dashed and dotted lines indicate the median and quartile of the distribution, respectively. The horizontal red lines indicate the input values of the parameters used to create the mock data. The cumulative percentage at the input values, that is, $P(y\leq y_{\textrm{in}})$, is denoted on the horizontal red lines to show how well the posterior recovers the input values. The number is indicated in magenta when the input value falls within the 1-$\sigma$ credible interval, that is, $15.865<P(y\leq y_{\textrm{in}})<84.135$.
 
-![Refer to caption](https://arxiv.org/html/2506.13124v1/fig/f8.png)
+![Figure](https://arxiv.org/html/2506.13124v1/fig/f8.png)
 
 **Figure 8:** Comparison between the parameter posterior distributions of the SNR=10 and SNR=3 cases. The figure description is otherwise the same as that for Fig. 7.
 

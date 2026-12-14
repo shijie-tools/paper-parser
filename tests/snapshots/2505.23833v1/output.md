@@ -573,7 +573,7 @@ Therefore, $\mathcal{F}$ provides a valid mapping from scores to abstract reason
 
 ### A.4 Diagrams
 
-![Refer to caption](https://arxiv.org/html/2505.23833v1/map.png)
+![Figure](https://arxiv.org/html/2505.23833v1/map.png)
 
 **Figure 5:** Illustration of the symbolic mapping process for operands and operators.
 

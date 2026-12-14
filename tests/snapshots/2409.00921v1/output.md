@@ -36,7 +36,7 @@ Large language models (LLMs) have reshaped the landscape of program synthesis. H
 
 Large Language Models, Program Synthesis, Program Repair
 
-![Refer to caption](https://arxiv.org/html/2409.00921v1/conversational-architecture-new-rough.png)
+![Figure](https://arxiv.org/html/2409.00921v1/conversational-architecture-new-rough.png)
 
 **Figure 1.** Hazel Assistant Conversational Architecture (see section 9 for image acknowledgements)
 
@@ -113,7 +113,7 @@ We first introduce Hazel and the Hazel Assistant by example from the developer�
 
 Hazel is a web-based live functional programming environment that features total syntax and type error recovery via automatic hole insertion (Moon et al., 2023; Zhao et al., 2024). This ensures that every editor state in Hazel is a semantically meaningful program sketch and that Hazel’s various editor services, include code completion, never experience gaps in service (Omar et al., 2017).
 
-![Refer to caption](https://arxiv.org/html/2409.00921v1/hazel-editor-3.png)
+![Figure](https://arxiv.org/html/2409.00921v1/hazel-editor-3.png)
 
 **Figure 2.** The Hazel IDE
 
@@ -121,7 +121,7 @@ As a running example, consider a scenario where the developer is implementing Em
 
 The `update` function is intended to respond to EmojiPaint user actions in the GUI, represented by values of type `Action`, transforming the current GUI state, represented by values of type `Model`, to a new GUI state, also of type `Model`. These types and associated helper functions appear in different files, excerpted in Figure 3(a-b). Algebraic datatypes (i.e. recursive sum types) are represented in Hazel as constructors separated by `+` (rather than `|` in similar languages like OCaml).
 
-![Refer to caption](https://arxiv.org/html/2409.00921v1/emojipaint-fig-1.1-round.png)
+![Figure](https://arxiv.org/html/2409.00921v1/emojipaint-fig-1.1-round.png)
 
 **Figure 3.** (a) The types relevant to the EmojiPainter MVU app. (b) An excerpt of already-implemented functions in another file (with definitions collapsed by Hazel’s outliner). (c) The stubbed function header, where the developer has requested LLM completion by inserting `??` in the hole.
 
@@ -129,13 +129,13 @@ The `update` function is intended to respond to EmojiPaint user actions in the G
 
 The Hazel Assistant is a programming assistant that generates code completions by two mechanisms. To provide fast, local completions, the Hazel Assistant generates type-directed completions (Blinn et al., 2022), using localized syntactic and static information to inform small completions with type-directed lookahead as shown in Figure 4(a-b). This feature can be invoked even when there are syntax errors because Hazel tracks syntactic obligations in a backpack, e.g. as shown in Figure 4(b) where both `=>` and **end** are necessary to complete the case expression (Moon et al., 2023).
 
-![Refer to caption](https://arxiv.org/html/2409.00921v1/hazel-assistant-1-and-2-round.png)
+![Figure](https://arxiv.org/html/2409.00921v1/hazel-assistant-1-and-2-round.png)
 
 **Figure 4.** The Hazel Assistant defaults to providing only type-directed token completion.
 
 To request an LLM completion from the Hazel Assistant, the developer can fill any expression hole with `??` which starts to animate as suggested in Figure 3(c). GPT-4, our underlying model in this section, is not particularly fast as of this writing, so the developer can continue to edit elsewhere while waiting for GPT-4 to return a completion. For this example, Figure 5 shows an example of a GPT-4-generated completion. The developer can inspect this completion (which would display any type errors found) and accept it with the `Tab` key.
 
-![Refer to caption](https://arxiv.org/html/2409.00921v1/hazel-llm-assistant-round.png)
+![Figure](https://arxiv.org/html/2409.00921v1/hazel-llm-assistant-round.png)
 
 **Figure 5.** The Hazel LLM Assistant, combining static information with generative creation via language models, is capable of offering more substantial completions
 
@@ -174,7 +174,7 @@ For the smaller completion model (StarCoder2-15B) discussed below, which has a l
 
 ### 2.5. Type Retrieval
 
-![Refer to caption](https://arxiv.org/html/2409.00921v1/prompt-construction-new.png)
+![Figure](https://arxiv.org/html/2409.00921v1/prompt-construction-new.png)
 
 **Figure 6.** A programmer requests a hole filling (A) by typing `??`, either intentionally or in a fit of frustration. The Hazel Language Server provides codebase-wide (B) semantic information relevant to the hole, collecting types based on the expected type (C) and selecting type-relevant headers from the context (D). These are combined into a contextualized text prompt (E) which is sent (F) to the LLM resulting in hole filling (G).
 
@@ -198,7 +198,7 @@ Given the above program sketch, the expected type of the hole `??` is `(Model, A
 
 Absent this sort of context, this type is elucidatory on its own. Based on the provided comment, a language model might and likely will ‘guess’ that these refer to the state and state changes of an Model-View-Update application. But as we shall see, it is unlikely to guess the precise structures of the types the programmer has actually used. An example demonstrating the common case is show in Figure 7:
 
-![Refer to caption](https://arxiv.org/html/2409.00921v1/emojipaint-bad-update-1-round.png)
+![Figure](https://arxiv.org/html/2409.00921v1/emojipaint-bad-update-1-round.png)
 
 **Figure 7.** A typical completion with no static retrieval. Here, the language model hallucinates plausible but incorrect constructors for the Action type, and hallucinates Model as a record type using syntax not supported in Hazel.
 
@@ -373,7 +373,7 @@ As such, we have elected to leave the RAG baseline structurally agnostic, so as 
 
 ### 2.9. Hazel GPT-4 Results
 
-![Refer to caption](https://arxiv.org/html/2409.00921v1/results-hazel-gpt4-horizontal.png)
+![Figure](https://arxiv.org/html/2409.00921v1/results-hazel-gpt4-horizontal.png)
 
 **Figure 8.** Hazel GPT-4: Results for guided completion (20 trials per, temperature 0.6)
 
@@ -381,31 +381,31 @@ Figure 8 shows the results of our evaluation for GPT-4. We see a clear trend of 
 
 Including type definitions seem absolutely necessary to allow the model to scaffold the update function. Without this scaffolding, relevant function headers alone show little effect on correctness. However, in combination with types, function headers have a large multiplicative effect, increasing test performance threefold. Figure 9 provides concrete examples of this interaction:
 
-![Refer to caption](https://arxiv.org/html/2409.00921v1/emojipaint-sample-results-1-round.png)
+![Figure](https://arxiv.org/html/2409.00921v1/emojipaint-sample-results-1-round.png)
 
 **Figure 9.** Some sample completions for various configurations. In (a), without any supporting context, we see reasonable-but-incorrect guesses at both the `Action` constructors and the `Model` type; furthermore, the model completion uses record syntax which does not exist in Hazel. (b) uses the provided types correctly but hallucinates helper names. In (c) we see uses of appropriate helpers, but (mostly) incorrect guesses for `Action` constructors. (d) exploits the provided context to produce a fully correct solution.
 
 Similarly, error rounds on their own are ineffective on code consisting largely of hallucinated types and functions. But given the scaffolding effect of relevant static information, they act multiplicatively, increasing performance by a factor of 4 for types without headers, and a factor of 1.5 for both types and headers. Error rounds were particularly effective at transforming almost-correct completions to fully correct ones, as shown in Figure 10.
 
-![Refer to caption](https://arxiv.org/html/2409.00921v1/emojipaint-error-rounds-1-round.png)
+![Figure](https://arxiv.org/html/2409.00921v1/emojipaint-error-rounds-1-round.png)
 
 **Figure 10.** Error rounds were generally very effective at correcting an almost-correct program. Here, the error round reply included a type inconsistency error on `model` and an unbound variable error in `grid`, both of which were corrected in the model’s reply
 
 One phenomenon of note was that sometimes even poor error messages proved effective; the error in Figure 11 is an at-most partially accurate characterization of the syntax error, but knowing there was a syntax error proved sufficient for the model to correct it, perhaps due to the additional context provided in the Hazel Crash Course.
 
-![Refer to caption](https://arxiv.org/html/2409.00921v1/emojipaint-error-rounds-2-round.png)
+![Figure](https://arxiv.org/html/2409.00921v1/emojipaint-error-rounds-2-round.png)
 
 **Figure 11.** Here, a parse error (match/with used instead of `case`) was corrected, even though the Hazel error message in this case is somewhat unclear: *“The parser has detected unmatched delimiters: `=>`, `=>`, `=>`, `=>`. The presence of a `=>` in the list likely indicates that a `->` was mistakenly used in a case expression.”*
 
 The combination of types and headers performed well against the Vector Retrieval baseline, though it should be noted that this was disproportionately due to a single confounding chunk which was retrieved for each example, even though it is only relevant to the Todo application (see Figure 12). We believe that, due to the fact that this chunk coincidentally includes the word symbol `Model` twice alongside `Action`, it is deemed relevant to each `update` sketch. The inclusion of this snippet often resulted in the language model attempting to implement a Todo application, or some hybrid thereof. We debated refining the chunking strategy to remove this confounder, but found it easy to inadvertently create similar scenarios; ultimately, it is a representative artefact of a process which is fundamentally non-scope-aware. See section 4 for further discussion.
 
-![Refer to caption](https://arxiv.org/html/2409.00921v1/RAG-confounder-round.png)
+![Figure](https://arxiv.org/html/2409.00921v1/RAG-confounder-round.png)
 
 **Figure 12.** A confounding snippet commonly retrieved by vector retrieval
 
 See Figure 13 for additional examples of more atypical completions.
 
-![Refer to caption](https://arxiv.org/html/2409.00921v1/emojipaint-sample-results-2-round.png)
+![Figure](https://arxiv.org/html/2409.00921v1/emojipaint-sample-results-2-round.png)
 
 **Figure 13.** Some more exotic completions: (a) is an excerpt of a very long solution which, not having access to headers, almost successfully managed to re-implement the required logic in-line. In (b) we see an example of a completion containing explicit holes, likely due to their presence in our few-shot example sketches. In (c), the LLM somewhat quixotically suggests substituting a different emoji in lieu of the empty string.
 
@@ -413,13 +413,13 @@ It is worth nothing that although the results for types + headers are similar to
 
 #### 2.9.1. Token and Time Performance
 
-![Refer to caption](https://arxiv.org/html/2409.00921v1/results-hazel-gpt4-time-taken-horizontal.png)
+![Figure](https://arxiv.org/html/2409.00921v1/results-hazel-gpt4-time-taken-horizontal.png)
 
 **Figure 14.** Hazel GPT-4: Time elapsed for guided completion (20 trials per, temperature 0.6)
 
 Figure 14shows the time taken in seconds for all trials. The time taken is dominated by the number of round trips through the API, with each round scaling in proportion to the sum of the length of the context and the length of the generation. Generally these times are too long for use in a practical completion setting; our intention is to determine a ceiling on current performance with respect to correctness rather than present a practical system. Note however that these times will likely decrease quickly with hardware and software advances. As of May 2024 GPT-4o(OpenAI, 2024a) performs on average twice as fast as the GPT-4-0613 model checkpoint used for our experiments. However, the long worst-case times for error rounds suggests that capping at a single correction round may be more practical, or motivate the use of summarization to reduce token count during error rounds.
 
-![Refer to caption](https://arxiv.org/html/2409.00921v1/hazel-gpt4-tokens-used-horizontal.png)
+![Figure](https://arxiv.org/html/2409.00921v1/hazel-gpt4-tokens-used-horizontal.png)
 
 **Figure 15.** Hazel GPT-4: Tokens used for guided completion (20 trials per, temperature 0.6)
 
@@ -427,7 +427,7 @@ Figure Figure 15 shows the total tokens used, both sent and received from the AP
 
 ### 2.10. Hazel StarCoder2-15B Results
 
-![Refer to caption](https://arxiv.org/html/2409.00921v1/hazel_starcoder_results_table-horizontal.png)
+![Figure](https://arxiv.org/html/2409.00921v1/hazel_starcoder_results_table-horizontal.png)
 
 **Figure 16.** Hazel StarCoder2: Results for guided completion (20 trials per, temperature 0.6)
 
@@ -445,7 +445,7 @@ To confirm that the above results are not an artefact of using a low-resource la
 
 Our methodology roughly follows the Hazel experiments. As TypeScript is a high resource language, well-represented in training sets, we did not need to provide a syntax crash course as we did for Hazel. TypeScript lacks the explicit support for typed holes and thus a convenient way to extract semantic information. We emulated typed holes using a previously established approach (Canti, 2019) using generic functions (Figure 17).
 
-![Refer to caption](https://arxiv.org/html/2409.00921v1/typescript-lsp-hole-hover-light.png)
+![Figure](https://arxiv.org/html/2409.00921v1/typescript-lsp-hole-hover-light.png)
 
 **Figure 17.** Hovering over a simulated program hole in TypeScript
 
@@ -463,7 +463,7 @@ Adapting MVUBench to TypeScript was done with the aid of Claude (Anthropic, 2024
 
 In broad strokes the TypeScript results (Figure 18) are similar to the Hazel results. We see, somewhat unsurprisingly, that a higher-resource language, well represented in the training set, achieves better overall completions from the language model. Unlike with Hazel, some trials passed some tests even with no type information provided. With type definitions included, the TypeScript results are flatter than the Hazel results.
 
-![Refer to caption](https://arxiv.org/html/2409.00921v1/results-typescript-gpt4-horizontal.png)
+![Figure](https://arxiv.org/html/2409.00921v1/results-typescript-gpt4-horizontal.png)
 
 **Figure 18.** TypeScript GPT-4: Results for guided completion (20 trials per, temperature 0.6)
 
@@ -475,7 +475,7 @@ Performance relative to the exhaustive and vector retrieval baselines, including
 
 ### 3.3. TypeScript StarCoder2-15B Results
 
-![Refer to caption](https://arxiv.org/html/2409.00921v1/results-typescript-starcoder-horizontal.png)
+![Figure](https://arxiv.org/html/2409.00921v1/results-typescript-starcoder-horizontal.png)
 
 **Figure 19.** TypeScript StarCoder2: Results for guided completion (20 trials per, temperature 0.6)
 

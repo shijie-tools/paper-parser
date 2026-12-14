@@ -7,6 +7,9 @@ from bs4 import Tag
 from paper_parser._dom import _UNSAFE_IMAGE_SCHEMES, _has_whitespace_or_control_chars
 from paper_parser._text import normalize_inline_ws
 
+# The alt text LaTeXML gives an image when the author wrote none (arXiv 2402.18614v1).
+_PLACEHOLDER_ALT = "Refer to caption"
+
 
 def _render_image_url(
     raw_src: object,
@@ -51,7 +54,10 @@ def _render_image_url(
 
 
 def _render_image(tag: Tag, *, base_url: str | None = None) -> str:
-    return _render_image_url(tag.get("src"), raw_alt=tag.get("alt"), base_url=base_url)
+    raw_alt = tag.get("alt")
+    if raw_alt == _PLACEHOLDER_ALT:
+        raw_alt = None
+    return _render_image_url(tag.get("src"), raw_alt=raw_alt, base_url=base_url)
 
 
 def _render_image_object(tag: Tag, *, base_url: str | None = None) -> str:

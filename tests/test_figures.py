@@ -250,6 +250,28 @@ def test_convert_extracts_svg_object_figures_and_ignores_non_image_objects() -> 
     assert "javascript:" not in md
 
 
+def test_convert_treats_latexml_placeholder_alt_text_as_empty() -> None:
+    # Trimmed from arXiv 2402.18614v1 (#S1.F1): LaTeXML writes this alt text when the author gave
+    # no description.
+    html = """
+    <html><body><article class="ltx_document">
+<figure class="ltx_figure" id="S1.F1"><img src="2402.18614v1/overview.png" id="S1.F1.g1"
+class="ltx_graphics ltx_centering ltx_img_landscape" width="476" height="174"
+alt="Refer to caption">
+<figcaption class="ltx_caption ltx_centering"><span class="ltx_tag ltx_tag_figure"><span
+class="ltx_text">Figure 1</span>: </span><span class="ltx_text">DNN models pretrained on a source
+domain.</span></figcaption>
+</figure>
+    </article></body></html>
+    """
+    md = convert(html, base_url="https://arxiv.org/html/2402.18614v1").markdown
+
+    assert md == (
+        "![Figure](https://arxiv.org/html/2402.18614v1/overview.png)\n\n"
+        "**Figure 1:** DNN models pretrained on a source domain."
+    )
+
+
 def _panel(name: str, alt: str = "Figure") -> str:
     return f"![{alt}](https://arxiv.org/html/2401.00001v1/{name})"
 

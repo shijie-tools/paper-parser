@@ -18,7 +18,7 @@ Both supervised and self-supervised pre-training today rely heavily on ImageNet 
 
 Recently, CLIP [45] introduced an exciting new approach to representation learning. It re-examines language supervision for learning visual representations, and catapults it into contention with label supervision and self-supervision. CLIP requires only images and free-form text captions, thus revitalizing the use of YFCC100M in representation learning. In addition to no longer requiring label annotations, CLIP accuracy also scales well to large datasets and models. The best results for CLIP are achieved with big models on a curated dataset of 400M images and captions, though promising results are also shown on a subset of YFCC100M. CLIP also enables many exciting new applications with its flexible language-guided capabilities.
 
-![Refer to caption](https://arxiv.org/html/2112.12750v1/figures/schematic.png)
+![Figure](https://arxiv.org/html/2112.12750v1/figures/schematic.png)
 
 **Figure 2:** Illustration of SLIP, our multi-task framework. An image model has access to and can be trained with both language supervision from captions and self-supervision on images.
 

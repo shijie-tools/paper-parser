@@ -17,7 +17,7 @@ In the context of neural prediction, it is found that including the inductive bi
 
 In this paper, we demonstrate that a simple self-attention layer coupled with a CNN is sufficient in improving neural response prediction of macaque V1 neurons in two performance metrics: overall tuning correlation and prediction of the tuning peaks. To understand the mechanism driving improvement, we assessed the three contextual modulation mechanisms – convolutions, self-attention, and a fully connected readout layer. We found that while the three context mechanisms complement one another to produce the best prediction performance when used in conjunction, they have specific roles. First, the fully connected layer plays a critical role in peak prediction, though self-attention can further enhance it. Second, self-attention alone can improve tuning curve correlation but is insufficient for predicting the response peak. The performance of self-attention models can be greatly enhanced when the feedforward receptive fields are learned first before learning the self-attention network, rather than learning everything simultaneously. The benefits of such incremental learning (van de Ven et al., 2022; Cotton et al., 2020) in this context are novel, suggesting that decoupling the learning of feedforward receptive fields and recurrent connections allows the system to learn a richer representation of contextual modulation, as well as potentially providing insights towards the underlying computational organization of cortical development.
 
-![Refer to caption](https://arxiv.org/html/2406.07843v3/fig1_2.png)
+![Figure](https://arxiv.org/html/2406.07843v3/fig1_2.png)
 
 **Figure 1:** Macaque neuronal response dataset. **(a)** shows a two-photon image with cells. **(b)** shows a feedforward CNN used to model neural response. **(c)** shows the response of one neuron to $50$k stimuli and the top 20 images that induced the strongest responses. On average, less than 0.5% of the images induce responses greater than half peak height. Each site contains around 300 neurons.
 
@@ -234,7 +234,7 @@ During each fixation task, a blank screen was presented for 1500 ms after the mo
 
 ### A.2 V1 Preferred Features
 
-![Refer to caption](https://arxiv.org/html/2406.07843v3/shang_poster_fig.png)
+![Figure](https://arxiv.org/html/2406.07843v3/shang_poster_fig.png)
 
 **Figure 7:** V1 neuron exhibit diversity and complexity in preferred features. Individual CNNs were used to model neurons’ responses to a large set of natural images. **Mid row:** visualizations of the optimal stimuli for `ff-CNN` models for 28 neurons. Neurons are clustered into 7 equally sized classes representing preferences for curves, rings (eyes), textures, grating, bars, corners, and other more complex higher order features. **Top row:** top 5 natural images in the validation set that elicited the largest response from real neurons in each class. **Bot row:** top 5 artificial stimuli that elicited the largest response from `ff-CNN` models of neurons in each class. The artificial stimuli preferences are consistent with the optimal stimuli seen in the middle row.
 
@@ -242,7 +242,7 @@ A driving motivation of our study was to identify the natural image features tha
 
 ### A.3 Comparisons to Other Established Models
 
-![Refer to caption](https://arxiv.org/html/2406.07843v3/big3.png)
+![Figure](https://arxiv.org/html/2406.07843v3/big3.png)
 
 **Figure 8:** Comparing the performance of `ff-CNN`. **(A), (C)** shows the Pearson correlation comparisons of `ff-CNN` with the ”what and where” (shared core factorized) model and the transfer learning (goal driven VGG) model, respectively. **(B), (D)** show CC norm squared comparisons between models. **(E)** shows hyperparameter experiments on a subset of 50 neurons from M2S1. **(F)** Comparison between `ff-CNN` and the ”what and where” model on the ability to capture M2S1 tuning peaks. All results on M1S1 are similar.
 
@@ -250,11 +250,11 @@ Four major classes of models are found in neural response prediction literature:
 
 ### A.4 Comparisons to Other Established Metrics
 
-![Refer to caption](https://arxiv.org/html/2406.07843v3/fevmean.png)
+![Figure](https://arxiv.org/html/2406.07843v3/fevmean.png)
 
 **Figure 9:** Pearson correlation versus FEV scatter plot for different models. Average FEV is calculated by averaging over neurons in M2S1. Note that the performance of models improve relative to the `ff-CNN` baseline when evaluated based on FEV, following a similar trend to that of Pearson correlation.
 
-![Refer to caption](https://arxiv.org/html/2406.07843v3/r2er.png)
+![Figure](https://arxiv.org/html/2406.07843v3/r2er.png)
 
 **Figure 10:** Pearson correlation versus $r^{2}_{er}$ scatter plot for different models. Average $r^{2}_{er}$ is calculated by averaging over neurons in M2S1. Note that the performance of models improve relative to the `ff-CNN` baseline when evaluated based on $r^{2}_{er}$, following a similar trend to that of Pearson correlation.
 
@@ -262,7 +262,7 @@ We compute measures FEV and $r^{2}_{er}$ for each of our models. We calculated t
 
 ### A.5 FCL decomposition: average contribution from each hypercolumn
 
-![Refer to caption](https://arxiv.org/html/2406.07843v3/z_fdhmsimul.png) ![Refer to caption](https://arxiv.org/html/2406.07843v3/z_fdhmfc1.png) ![Refer to caption](https://arxiv.org/html/2406.07843v3/z_fdhmfc2.png)
+![Figure](https://arxiv.org/html/2406.07843v3/z_fdhmsimul.png) ![Figure](https://arxiv.org/html/2406.07843v3/z_fdhmfc1.png) ![Figure](https://arxiv.org/html/2406.07843v3/z_fdhmfc2.png)
 
 **Figure 11:** Average FCL contribution from each hypercolumn for M1S1. Center hypercolumn outlined in red. Each heatmap is independently contrast normalized. Note that the distribution in the first heatmap is evenly distributed compared to the others (see contrast scale).
 
@@ -270,7 +270,7 @@ Figure 6 plots the individual contribution of the center hypercolumn with the su
 
 ### A.6 Models that can capture peak tuning exhibit interpretable contextual modulation such as association fields in the self-attention module
 
-![Refer to caption](https://arxiv.org/html/2406.07843v3/z_att_rfsas.png) ![Refer to caption](https://arxiv.org/html/2406.07843v3/z_att_rfsai.png) ![Refer to caption](https://arxiv.org/html/2406.07843v3/z_att_ffsas.png)
+![Figure](https://arxiv.org/html/2406.07843v3/z_att_rfsas.png) ![Figure](https://arxiv.org/html/2406.07843v3/z_att_rfsai.png) ![Figure](https://arxiv.org/html/2406.07843v3/z_att_ffsas.png)
 
 **Figure 12:** Attention highlighting for incremental learning models. Top two highest response inducing image are shown for M1S1 neuron 153. Note that `rf+sa-CNN∗(Incr)`, `ff+sa-CNN∗(Incr.FC1)`, and `ff+sa-CNN∗(Incr.FC2)` all have the same attention map due to the freezing scheme. The center hypercolumn is queried for highlighted images.
 
@@ -317,7 +317,7 @@ The former with $\beta$CPB($k=1$) and FCL outperformed the latter with $\beta$CP
 
 We mapped the neural networks’ receptive fields using optimally oriented short bars. The left and center panel of Figure 14 illustrates two example neurons’ receptive fields, indicating that a short bar outside the classical receptive fields does not elicit a response greater than the baseline. The half-height maximum receptive field diameter is approximately 3 pixels (0.4 degree visual angle), corresponding to a 2-STD contour diameter of about 0.8 degree visual angle, consistent with experimentally determined receptive field sizes. The right panel of Figure 14 displays the distribution of mapped receptive fields of neurons for one site.
 
-![Refer to caption](https://arxiv.org/html/2406.07843v3/shang0.png) ![Refer to caption](https://arxiv.org/html/2406.07843v3/shang1.png) ![Refer to caption](https://arxiv.org/html/2406.07843v3/shang2.png)
+![Figure](https://arxiv.org/html/2406.07843v3/shang0.png) ![Figure](https://arxiv.org/html/2406.07843v3/shang1.png) ![Figure](https://arxiv.org/html/2406.07843v3/shang2.png)
 
 **Figure 14:** Receptive field properties of neurons and their population-level distribution. **Left and Center:** two sample neurons’ response maps fitted with an elliptical Gaussian. **Right:** histogram showing the distribution of receptive field diameters (in degree visual angle) for 279 neurons.
 
@@ -329,13 +329,13 @@ The following describes the methodology of the experiment. Neurons were presente
 
 Figure 15A shows four example neurons from Cavanaugh et al.’s study demonstrating the classical surround suppression phenomena. Figure 15B and 15C shows our replication of their experiment, comparing results for the baseline model (ff-CNN) and the self attention model (ff+sa-CNN). The classical receptive field size of our neurons estimated using AMRF was approximately 0.8 degree visual angle. We found that when the center-only stimulus exceeded this classical receptive field size, surround suppression—a hallmark of extra-classical receptive field modulation—was consistently observed.
 
-![Refer to caption](https://arxiv.org/html/2406.07843v3/comb.png)
+![Figure](https://arxiv.org/html/2406.07843v3/comb.png)
 
 **Figure 15:** Capturing basic modulatory nature of extra-classical receptive fields. **(A)** shows four example neurons from (Cavanaugh et al., 2002) study demonstrating the classical surround suppression phenomena. **(B), (C)** shows the average population response to the center only stimuli and the surround only stimuli for two models, `ff-CNN` and `ff+sa-CNN`.
 
 ### A.14 Performance comparison of different models at varying data sizes
 
-![Refer to caption](https://arxiv.org/html/2406.07843v3/tab.png)
+![Figure](https://arxiv.org/html/2406.07843v3/tab.png)
 
 **Figure 16:** Performance of `ff-CNN`, `ff+sa-CNN`, and recurrent CNN at varying data sizes. **(A)** shows performance metrics at 12.5% data. **(B)** shows performance metrics at 25% data. **(C)** shows performance metrics at 100% data
 

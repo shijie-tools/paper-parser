@@ -86,7 +86,7 @@ $$
 
 SCM combines the concepts of entropy and divergence to provide a measure of complexity that accounts for both randomness and pattern or structure in the system. It is used in complexity science, information theory, and statistical physics. Figure 1 [16] demonstrates SCM with respect to the system organization for physics systems ranging from a crystal to an ideal gas. It shows how the entropy and the disequilibrium contribute to statistical complexity. It also demonstrates the fact that a completely disordered system, as well as a completely ordered system has low statistical complexity.
 
-![Refer to caption](https://arxiv.org/html/2503.23058v1/extracted/6320124/scm-scatch-mod.png)
+![Figure](https://arxiv.org/html/2503.23058v1/extracted/6320124/scm-scatch-mod.png)
 
 **Figure 1:** Sketch of the intuitive notion of the magnitudes of “information” (H) and “disequilibrium” (Q) for the physical systems and the behavior intuitively required for the magnitude of “complexity.” The quantity SCM = H·Q is proposed to measure such a magnitude. [16]
 
@@ -168,7 +168,7 @@ The model implementation allows the system to be partitioned into groups of comp
 
 **Layered** system model is executed by partitioning the system into 2, 4, 8, 16, 32, and 64 layers. The number of layers is intentionally configured as powers of 2. Such systems’ resulting entropy is also expected to be on the exponential power scale of 2 between ordered and chaotic systems. This assumption defines the numerical value of system configuration (see Table 2).
 
-![Refer to caption](https://arxiv.org/html/2503.23058v1/extracted/6320124/layered-flat-diagram.png)
+![Figure](https://arxiv.org/html/2503.23058v1/extracted/6320124/layered-flat-diagram.png)
 
 **Figure 2:** Layered system
 
@@ -190,7 +190,7 @@ The results demonstrate that the absolute value of entropy $H$ for layered confi
 
 The simulated software system model was designed to scale with the number of components, and the maximum measured complexity peaks with the same system clustering configuration. The graphs show that with a higher amount of components, the complexity measurement shifts towards a lesser number of layers. This shift results from the fact that layers contain more components, resulting in an overall higher amount of information. The same is also visible in entropy values $H$, an expected consequence of $SCM$ being a measure of the information in the system. The complexity of the ordered system is low, as well as the complexity of the disordered system. The system’s organization into layers increases the measured complexity of the system, and for the selected system design, the highest complexity is achieved for a system with eight layers.
 
-![Refer to caption](https://arxiv.org/html/2503.23058v1/extracted/6320124/scm-simulated-normalized-10s.png) ![Refer to caption](https://arxiv.org/html/2503.23058v1/extracted/6320124/scm-simulated-normalized-100s.png) ![Refer to caption](https://arxiv.org/html/2503.23058v1/extracted/6320124/scm-simulated-normalized-500s.png)
+![Figure](https://arxiv.org/html/2503.23058v1/extracted/6320124/scm-simulated-normalized-10s.png) ![Figure](https://arxiv.org/html/2503.23058v1/extracted/6320124/scm-simulated-normalized-100s.png) ![Figure](https://arxiv.org/html/2503.23058v1/extracted/6320124/scm-simulated-normalized-500s.png)
 
 **Figure 3:** Normalized statistical complexity of simulated systems
 
