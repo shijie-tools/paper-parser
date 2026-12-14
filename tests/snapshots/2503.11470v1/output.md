@@ -1,12 +1,4 @@
-# Topological Dictionary LearningThanks: Grimaldi is with the Department of Computer, Control and Management Engineering, Sapienza University of Rome, Via Ariosto, 25, 00185 Rome, Italy. Claudio Battiloro is a Postdoctoral Fellow at the Biostatistics Department of Harvard University, 655 Huntington Ave, Boston, MA 02115, USA. Di Lorenzo is with the Department of Information Engineering, Electronics, and Telecommunications, Sapienza University of Rome, Via Eudossiana 18, 00184 Rome, Italy. E-mail: enrico.grimaldi@uniroma1.it, cbattiloro@hsph.harvard.edu, paolo.dilorenzo@uniroma1.it. This work has been supported by the SNS JU project 6G-GOALS under the EU’s Horizon program Grant Agreement No 101139232 [1], and by European Union under the Italian National Recovery and Resilience Plan of NextGenerationEU, partnership on Telecommunications of the Future (PE00000001- program RESTART). A preliminary version of this work was presented in [2].
-
-Enrico Grimaldi
-
-Claudio Battiloro
-
-Affiliation:
-
-and Paolo Di Lorenzo,
+# Topological Dictionary Learning
 
 ## Abstract
 

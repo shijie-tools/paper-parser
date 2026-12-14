@@ -1,59 +1,5 @@
 # Casimirs of the Virasoro Algebra
 
-Jean-François Fortin
-
-Email:
-
-jean-francois.fortin@phy.ulaval.ca
-
-Affiliation:
-
-⋆
-
-†
-
-Département de Physique, de Génie Physique et d’Optique, Université Laval, Québec, QC G1V 0A6, Canada,
-
-‡
-
-Department of Physics, Yale University, New Haven, CT 06520, USA
-
-Lorenzo Quintavalle
-
-Email:
-
-lorenzo.quintavalle.1@ulaval.ca
-
-Affiliation:
-
-⋆
-
-†
-
-Département de Physique, de Génie Physique et d’Optique, Université Laval, Québec, QC G1V 0A6, Canada,
-
-‡
-
-Department of Physics, Yale University, New Haven, CT 06520, USA
-
-Witold Skiba
-
-Email:
-
-witold.skiba@yale.edu
-
-Affiliation:
-
-⋆
-
-†
-
-Département de Physique, de Génie Physique et d’Optique, Université Laval, Québec, QC G1V 0A6, Canada,
-
-‡
-
-Department of Physics, Yale University, New Haven, CT 06520, USA
-
 ## Abstract
 
 We explicitly solve a recurrence relation due to Feigin and Fuchs to obtain the Casimirs of the Virasoro algebra in terms of the inverse of the Shapovalov form. Combined with our recent result for the inverse Shapovalov form, this allows us to write the Casimir operators as linear combinations of products of singular vectors.

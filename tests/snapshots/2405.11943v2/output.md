@@ -1,15 +1,5 @@
 # The Chow ring of the stack of plane nodal curves
 
-Alessio Cela
-
-Ajith Urundolil Kumaran
-
-Xiaohan Yan
-
-Affiliation:
-
-with an appendix by Alexis Aumonier
-
 ## Abstract
 
 We compute the rational Chow ring of the moduli stacks of planar smooth and at worst nodal curves of fixed degree and express it in terms of tautological classes. Along the way, we extend Vial’s results on Chow groups of Brauer-Severi varieties to $G$-equivariant settings.

@@ -1,27 +1,5 @@
 # Hermite’s letters to Francisco Gomes Teixeira
 
-Pedro J. Freitas
-
-Affiliation:
-
-Centro Interuniversitário de História das Ciências e da Tecnologia e
-
-Affiliation:
-
-Departamento de História e Filosofia das Ciências,
-
-Affiliation:
-
-Faculdade de Ciências, Universidade de Lisboa,
-
-Affiliation:
-
-1749-016 Lisboa, Portugal
-
-Email:
-
-pjfreitas@fc.ul.pt
-
 ## Abstract
 
 It is well known that Charles Hermite kept an intense correspondence with many of the word’s leading mathematicians of his time. This paper focuses on Hermite’s letters to Francisco Gomes Teixeira, a Portuguese mathematician, who exchanged letters with Hermite for twenty years.

@@ -1,3 +1,5 @@
+from support import read_fixture
+
 from paper_parser import convert
 
 
@@ -52,3 +54,21 @@ def test_convert_strips_noise_and_formats_captions_lists_blockquotes_and_pre() -
     assert "2. Step two" in md
     assert "```\nraw pre block\n```" in md
     assert "**Figure 1:** System Architecture" in md
+
+
+def test_convert_strips_latexml_front_matter_authors_and_dates_preserving_body_notes() -> None:
+    html = read_fixture("arxiv_latexml_front_matter.html")
+    md = convert(html).markdown
+
+    for stripped in (
+        "arXiv Header Noise",
+        "Ada Example",
+        "Affiliation: Example Institute",
+        "Correspondence to:",
+        "March 2021",
+        "cs.CV",
+    ):
+        assert stripped not in md
+
+    assert "# Learning Transferable Visual Models" in md
+    assert "important body footnote preserved" in md

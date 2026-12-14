@@ -11,7 +11,13 @@ _STRIP_CLASSES = frozenset(
     {
         "ltx_page_navbar",
         "ltx_page_footer",
+        "ltx_authors",
+        "ltx_dates",
         "ltx_page_header",
+        "ltx_classification",
+        "ltx_role_affiliationnotice",
+        "ltx_role_thanks",
+        "ltx_role_affiliation",
     }
 )
 _STRIP_CLASSES_LIST = tuple(sorted(_STRIP_CLASSES))

@@ -1,16 +1,8 @@
 # Statistical complexity of software systems represented as multi-layer networks
 
-Jan Žižka
-
-Masaryk University, Faculty of Informatics, Botanická 68a, Brno 60200, Czech Republic
-
 ## Abstract
 
 Software systems are expansive, exhibiting behaviors characteristic of complex systems, such as self-organization and emergence. These systems, highlighted by advancements in Large Language Models (LLMs) and other AI applications developed by entities like DeepMind and OpenAI showcase remarkable properties. Despite these advancements, there is a notable absence of effective tools for empirically measuring software system complexity, hindering our ability to compare these systems or assess the impact of modifications on their properties. Addressing this gap, we propose the adoption of statistical complexity—a metric already applied in fields such as physics, biology, and economics—as an empirical measure for evaluating the complexity of software systems. Our approach involves calculating the statistical complexity of software systems modeled as multi-layer networks validated by simulations and theoretical comparisons. This measure offers insights into the organizational structure of software systems, exhibits promising consistency with theoretical expectations, and paves the way for leveraging statistical complexity as a tool to deepen our understanding of complex software systems and into their plausible and unplausible emergent behaviors.
-
-###### keywords:
-
-Statistical Complexity; Software Systems; Complex System Theory; Complex Software Systems; Multi-layer Networks
 
 ## 1 Introduction
 

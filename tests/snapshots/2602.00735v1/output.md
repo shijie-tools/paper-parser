@@ -1,59 +1,5 @@
 # Massively parallel Schwarz methods for the high frequency Helmholtz equation
 
-Yan Xie
-
-\orcidID
-
-0009-0004-2861-3383
-
-Shihua Gong
-
-\orcidID
-
-0000-0003-3650-2283
-
-Ivan G. Graham
-
-\orcidID
-
-0000-0002-5730-676X
-
-Euan A. Spence
-
-\orcidID
-
-0000-0003-1236-4592
-
-Chen-Song Zhang
-
-\orcidID
-
-0000-0002-2213-0899
-
-Affiliation:
-
-SKLMS, Academy of Mathematics and Systems Science, Chinese Academy of Sciences, and School of Mathematical Sciences, University of Chinese Academy of Sciences, Beijing, 100049, China,
-
-E-mail:
-
-xieyan2021,zhangcs@lsec.cc.ac.cn
-
-Affiliation:
-
-School of Science and Engineering, The Chinese University of Hong Kong, Shenzhen, Guangdong 518172, China,
-
-E-mail:
-
-gongshihua@cuhk.edu.cn
-
-Affiliation:
-
-Department of Mathematical Sciences, University of Bath, Bath, BA2 7AY, UK,
-
-E-mail:
-
-masigg,eas25@bath.ac.uk
-
 ## Abstract
 
 We investigate the parallel one-level overlapping Schwarz method for solving finite element discretization of high-frequency Helmholtz equations. The resulting linear systems are large, indefinite, ill-conditioned, and complex-valued. We present a practical variant of the restricted additive Schwarz method with Perfectly Matched Layer transmission conditions (RAS-PML), which was originally analyzed in a theoretical setting in arXiv:2404.02156, with some numerical experiments given in arXiv:2408.16580. In our algorithm, the width of the overlap and the additional PML layer on each subdomain is allowed to decrease with $\mathcal{O}(k^{-1}\log(k))$, as the frequency $k\rightarrow\infty$, and this is observed to ensure good convergence while avoiding excessive communication. In experiments, the proposed method achieves $\mathcal{O}(k^{d})$ parallel scalability under Cartesian domain decomposition and exhibits $\mathcal{O}(k)$ iteration counts and convergence time for $d$-dimensional Helmholtz problems ($d=2,3$) as $k$ increases. In this preliminary note we restrict to experiments on 2D problems with constant wave speed. Details, analysis and extensions to variable wavespeed and 3D will be given in future work.

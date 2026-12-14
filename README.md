@@ -115,6 +115,7 @@ The output format is part of the public API: every change to it is recorded in `
 ### Left out
 
 - Page chrome: `<script>`, `<style>`, `<noscript>`, `<nav>`, `<footer>`, `<button>`, and LaTeXML's page header, navigation bar and footer.
+- Front matter other than the title and abstract: authors, affiliations and author notes (`ltx_authors`), dates, subject classification, `\thanks` notes and affiliation notes.
 - Inline `<svg>` elements, LaTeXML's TikZ and pgfplots figures (`<svg class="ltx_picture">`) included.
 - Empty headings, paragraphs, quotes and code blocks.
 
