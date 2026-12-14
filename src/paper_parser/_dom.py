@@ -18,6 +18,8 @@ _STRIP_CLASSES = frozenset(
         "ltx_role_affiliationnotice",
         "ltx_role_thanks",
         "ltx_role_affiliation",
+        # The authors' addresses as a note after the abstract (arXiv 2402.18614v1).
+        "ltx_role_address",
     }
 )
 _STRIP_CLASSES_LIST = tuple(sorted(_STRIP_CLASSES))

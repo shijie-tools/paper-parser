@@ -226,6 +226,29 @@ def test_convert_strips_icml_affiliationnotice_and_cleans_body_footnotes() -> No
     assert "transfer (See Appendix A.) across 30 datasets." in md
 
 
+def test_convert_drops_latexml_address_notes() -> None:
+    # Trimmed from arXiv 2402.18614v1 (#id1): the authors' addresses follow the abstract as a note.
+    html = """
+    <html><body><article class="ltx_document ltx_authors_1line">
+<div class="ltx_abstract" id="abstract1"><h6 class="ltx_title ltx_title_abstract">Abstract</h6>
+<p class="ltx_p" id="abstract1.1">The recently discovered Neural collapse (NC) phenomenon.</p>
+</div><span id="id1" class="ltx_note ltx_role_address"><sup class="ltx_note_mark">†</sup><span
+class="ltx_note_outer"><span class="ltx_note_content"><sup class="ltx_note_mark">†</sup><span
+class="ltx_note_type">address: </span><sup id="id1.1" class="ltx_sup"><span id="id1.1.1"
+class="ltx_text ltx_font_italic">1</span></sup> Samsung Research UK, <sup id="id1.2"
+class="ltx_sup"><span id="id1.2.1" class="ltx_text ltx_font_italic">2</span></sup> Samsung
+Research Korea</span></span></span>
+<section class="ltx_section" id="S1"><h2 class="ltx_title ltx_title_section"><span
+class="ltx_tag ltx_tag_section">1 </span>Introduction</h2></section>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "## Abstract\n\n"
+        "The recently discovered Neural collapse (NC) phenomenon.\n\n"
+        "## 1 Introduction"
+    )
+
+
 def test_convert_renders_inline_breaks_objects_pictures_and_drops_noise() -> None:
     html = """
     <html><body><article class="ltx_document">

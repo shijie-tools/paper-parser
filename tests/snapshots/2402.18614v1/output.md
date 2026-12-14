@@ -8,8 +8,6 @@ The recently discovered Neural collapse (NC) phenomenon states that the last-lay
 
 Transfer learning, Neural Collapse, Random Projections, Deep Learning Models.
 
-(*1* Samsung Research UK, *2* Samsung Research Korea)
-
 ## 1 Introduction
 
 Deep neural networks (DNNs) have revolutionized machine learning and pattern recognition tasks by providing highly expressive feature extractors. Recent trends in training DNN models involve the use of fixed classifiers[1, 2, 3] instead of traditional trainable linear layers on top of features extracted from the last layer of the DNNs. This approach is inspired by the Neural Collapse (NC) phenomenon [4, 5], which occurs during the late stages of model training. NC reveals that features obtained from the last layer of the network converge to class means with their within-class variability collapsing to zero and forming the so-called Equiangular Tight Frame (ETF) geometry; the last-layer linear classifiers are perfectly matched with their class activation means, resulting in classifiers with ETF geometry.

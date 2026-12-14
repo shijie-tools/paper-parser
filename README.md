@@ -148,7 +148,7 @@ LaTeXML draws TikZ and pgfplots figures as inline `<svg class="ltx_picture">`.
 ### Left out
 
 - Page chrome: `<script>`, `<style>`, `<noscript>`, `<nav>`, `<footer>`, `<button>`, and LaTeXML's page header, navigation bar and footer.
-- Front matter other than the title and abstract: authors, affiliations and author notes (`ltx_authors`), dates, subject classification, `\thanks` notes and affiliation notes.
+- Front matter other than the title and abstract: authors, affiliations and author notes (`ltx_authors`), dates, subject classification, `\thanks` notes, affiliation notes and address notes (`ltx_role_address`).
 - Empty headings, paragraphs, quotes and code blocks.
 
 ## Development
