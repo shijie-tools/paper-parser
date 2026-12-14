@@ -1,5 +1,7 @@
 import base64
 
+import pytest
+
 from paper_parser import convert
 
 
@@ -35,6 +37,32 @@ ltx_font_bold">int</span>(<span class="ltx_text ltx_lst_identifier">host</span>)
     </article></body></html>
     """
     assert convert(html).markdown == f"```python\n{source}\n```"
+
+
+@pytest.mark.parametrize(
+    ("language", "info_string"),
+    [("bash", "bash"), ("Bash", "bash"), ("lean", "lean"), ("C++", "cpp"), ("Python", "python")],
+)
+def test_convert_listing_info_string_comes_from_latexml_language_class(
+    language: str, info_string: str
+) -> None:
+    # Trimmed from arXiv 2308.12950v3 (#S1.F1.4); LaTeXML keeps the author's spelling of the
+    # language name (2401.11627v2 has ltx_lst_language_Python).
+    source = 'find . -maxdepth 1 -type f -mtime -30 -name "*.txt"'
+    encoded = base64.b64encode(source.encode("utf-8")).decode("ascii")
+    html = f"""
+    <html><body><article class="ltx_document">
+<div class="ltx_listing ltx_figure_panel ltx_lst_language_{language} ltx_lstlisting ltx_listing" \
+id="S1.F1.4"><div class="ltx_listing_data"><a download="" \
+href="data:text/plain;base64,{encoded}">⬇</a></div>
+<div class="ltx_listingline" id="lstnumberx1"><span class="ltx_text ltx_lst_identifier">find</span>\
+<span class="ltx_text ltx_lst_space"> </span>. -maxdepth 1 -type f -mtime -30 -name <span \
+class="ltx_text ltx_lst_string">"*.txt"</span>
+</div>
+</div>
+    </article></body></html>
+    """
+    assert convert(html).markdown == f"```{info_string}\n{source}\n```"
 
 
 def test_convert_listings_base64_fallback_algorithms_and_dynamic_fences() -> None:

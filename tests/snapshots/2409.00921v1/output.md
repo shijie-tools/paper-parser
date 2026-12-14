@@ -46,7 +46,7 @@ Recent advances in generative AI have triggered an avalanche of new AI programmi
 
 Contemporary AI assistants construct the prompt primarily using the program text appearing in a textual window around the developer’s cursor (the *cursor window*) (Semenkin et al., 2024). This approach leads to poor performance in situations where critical task-relevant context comes from definitions that appear neither in the cursor window nor in the training data (the **semantic contextualization problem**) (Zhang et al., 2023a; Wei et al., 2023; Shrivastava et al., 2023; Pei et al., 2023; Li et al., 2024a; Ding et al., 2024a; Agrawal et al., 2023; Zan et al., 2023). For example, consider the following cursor window, which would arise when a developer is implementing a GUI component using the model-view-update (MVU) architecture (central to popular GUI application frameworks like React (Bandt, 2020) and Elm (Czaplicki, Evan, 2022)):
 
-```
+```caml
   (* update the room booking data after a user action *)
   function update(model: Model, action: Action): Model {
 ```
@@ -180,7 +180,7 @@ For the smaller completion model (StarCoder2-15B) discussed below, which has a l
 
 The base EmojiPaint update function program sketch is as follows:
 
-```
+```caml
 (* Update the EmojiPaint app model based on an action *)
 let update: (Model, Action) -> Model = ?? in
 ```
@@ -245,7 +245,7 @@ Our extraction method divides into three stages:
 
 The resulting context entries are formatted as code sketches, again to facilitate language model ingestion. For example the pair (`string_of_int`, `Int``-> String`) is formatted as:
 
-```
+```caml
     let string_of_int : Int -> String =  in
 ```
 
@@ -293,7 +293,7 @@ By default, all entries are assigned a score of 1.0. However, if a type contains
 
 Here are the relevant headers from the EmojiPainter example:
 
-```
+```caml
 "Consider using these variables relevant to the expected type:"
 let model_init: Model =  in
 let fillRowInGrid: ((Grid, Row, Emoji) -> Grid) =  in

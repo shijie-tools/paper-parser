@@ -123,7 +123,11 @@ LaTeXML draws TikZ and pgfplots figures as inline `<svg class="ltx_picture">`.
 - A listing or algorithm (`ltx_listing`, `ltx_lstlisting`, `ltx_algorithm`) becomes its caption paragraph, if any, then a fenced code block.
 - The code is the listing's embedded source, verbatim, when its base64 `data:` link (in `ltx_listing_data`) decodes to UTF-8 text. Otherwise it is one line per `ltx_listingline`, with math as `$<latex>$` and a run of two or more em spaces inside a line shortened to one space; failing that, the element text.
 - The fence is backticks: at least three, one more than the longest backtick run in the code.
-- The info string is `python` or `cpp` when the listing's classes or its code point to the language, `algorithm` for algorithms and pseudo-code (lines such as `Input:`, `Require:`, `for ... do`), and empty otherwise.
+- The info string is, in order:
+  - `python` or `cpp` when the listing's classes name the language, and `algorithm` for algorithms;
+  - the language LaTeXML names in an `ltx_lst_language_<name>` class, lowercased: `bash`, `lean`;
+  - `python`, `cpp` or `algorithm` when the code points to it (pseudo-code has lines such as `Input:`, `Require:`, `for ... do`);
+  - empty otherwise.
 - `<pre>` becomes a fenced code block with no info string.
 
 ### Lists and quotes

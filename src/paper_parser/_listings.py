@@ -21,6 +21,9 @@ _ALGO_CODE_RE = re.compile(
     r"(?im)^\s*(?:input:|output:|require:|ensure:|algorithm\b|for .+ do\b|while .+ do\b)"
 )
 _DATA_BASE64_RE = re.compile(r"^data:[^,]*;base64,(.+)$", re.IGNORECASE | re.DOTALL)
+# The listings language LaTeXML names in a class, in the author's spelling: "ltx_lst_language_bash",
+# "ltx_lst_language_Python" (matched against the lowercased class list).
+_LST_LANGUAGE_CLASS_RE = re.compile(r"(?:^|\s)ltx_lst_language_([\w+#.-]+)(?=\s|$)")
 # A run of two or more em spaces between the words of a line, as LaTeX quad spacing leaves it.
 _MIDLINE_EM_SPACES_RE = re.compile(r"(?<=\S)(?:\s*[\u2001\u2003]){2,}\s*(?=\S)")
 
@@ -73,6 +76,9 @@ def _detect_code_language(tag: Tag, code: str, *, is_algorithm: bool) -> str:
         return "cpp"
     if is_algorithm or "ltx_algorithm" in classes:
         return "algorithm"
+    language = _LST_LANGUAGE_CLASS_RE.search(classes)
+    if language is not None:
+        return language.group(1)
 
     if _PYTHON_CODE_RE.search(code) or "self." in code:
         return "python"
