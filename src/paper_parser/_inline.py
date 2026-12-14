@@ -66,9 +66,17 @@ def _render_special_inline(
 
 
 def _wrap_emphasis(inner: str, marker: str) -> str:
-    """Wrap inner, stripped, in a Markdown emphasis marker; blank text gives nothing."""
+    """Wrap inner in a Markdown emphasis marker, leaving its outer whitespace outside.
+
+    Text that already starts or ends with `*` (emphasis nested in emphasis) is left as is: `***x***`
+    does not read back as bold italic.
+    """
     core = inner.strip()
-    return f"{marker}{core}{marker}" if core else ""
+    if not core or core.startswith("*") or core.endswith("*"):
+        return inner
+    lead = inner[: len(inner) - len(inner.lstrip())]
+    trail = inner[len(inner.rstrip()) :]
+    return f"{lead}{marker}{core}{marker}{trail}"
 
 
 def _inline_code(inner: str) -> str:

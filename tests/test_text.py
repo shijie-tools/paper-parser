@@ -49,6 +49,25 @@ def test_convert_renders_latexml_font_spans_as_emphasis() -> None:
     assert "| **Prior** [12] | Ours |\n| --- | --- |\n| 52.3 | **57.9** |" in md
 
 
+def test_convert_keeps_spaces_outside_emphasis_and_shows_inner_nested_emphasis() -> None:
+    # LaTeXML often keeps the space or line break around a bold run inside its span; the second
+    # paragraph is trimmed from arXiv 2412.18716v2 (#A2.p1.1).
+    html = """
+    <html><body><article class="ltx_document">
+      <p class="ltx_p">We tune with<span class="ltx_text ltx_font_bold"> rank 8 </span>adapters.</p>
+<p class="ltx_p" id="A2.p1.1"><span class="ltx_text ltx_font_bold" id="A2.p1.1.1">Introduction
+<br class="ltx_break"></span><span class="ltx_text" id="A2.p1.1.2">Thank you for being here.</span
+></p>
+      <p class="ltx_p"><strong><em>Both</em></strong> marks nest.</p>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "We tune with **rank 8** adapters.\n\n"
+        "**Introduction** Thank you for being here.\n\n"
+        "*Both* marks nest."
+    )
+
+
 def test_convert_strips_noise_and_formats_captions_lists_blockquotes_and_pre() -> None:
     html = """
     <html>

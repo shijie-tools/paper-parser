@@ -384,7 +384,7 @@ Thank you for participating in our study. We are in the process of testing mobil
 
 1. What do you think of this transaction message that you would receive when a customer transacts? (a) Which message would you prefer? This one or the one you currently get? Why?
 
-**Proxy-Withdraw Privacy Preserving Process *Before showing the proxy-withdraw process, ask:***
+Proxy-Withdraw Privacy Preserving Process *Before showing the proxy-withdraw process, ask:*
 
 1. Has any of your customers ever transacted and sent someone else to collect the money? If yes, how do customers normally do this? If no, imagine someone (a child or an adult) comes to your shop and says they have been sent by someone who happens to be your customer who has withdrawn some money using your agent number. (a) As the agent, how do (would) you know or verify who the sender is? Does the sender need to do anything to facilitate verification e.g., calling the agent to say who they will send? Sending someone mutually known? Does the agent call the supposed customer? (b) As the agent, how do (would) you know that the person collecting the money is the right person who was sent? (c) Does (would) the person who has been sent need to provide any information? (If yes, what information?) (d) How about the sender. Do (would) they need to provide any information? (If yes, what information?) i. How do (would) they provide this information to you? ii. Do (would) you store this information for future use (say when the person sending someone else is your customer) or does the customer need to provide it all the time? iii. (If (ii) above is yes), how do you store the information (probe: What exactly do you store?) (e) How does the customer get the agent number to withdraw the money given they are not at your shop when they are transacting? (f) At what point do (would) you decide to actually give the person who has been sent the money. (Probe: What will make you confident to give this other person the money?)
 2. As an agent, is there anything you like or dislike about this process where customers transact away from your kiosk and send other people to collect the money? (a) Is it possible to give money to the wrong person? (b) Have you or another agent ever given money to the wrong person when someone says they have been sent?
@@ -403,7 +403,7 @@ Thank you for participating in our study. We are in the process of testing mobil
 
 ## Appendix B Interview Script - Users
 
-**Introduction**Thank you for being here. We are in the process of testing mobile money transfer processes for a new mobile money product called MoMoPesa from a company called MoMoCom. I am going to be giving you some activities to do, and asking you for your feedback as you work on these tasks. The purpose of the study is to help us learn more about the usability of the new processes from MoMocom. The tasks are not in any way a test of your skills. So just do the best you can and if there are things that don’t make sense to you just let us know. You will be working on a mobile phone which happens to be on paper. This is *name of assisting researcher* and she will be playing as our mobile phone today and handing you the different screens based on your actions. And this is *name of assisting researcher* and she will be playing the role of an agent today. So imagine that this is your phone area and your screens will be placed here. Use this pen to interact with the phone. Point to things you will normally select, and where you would normally type something, just tell me what you would type for example “I will enter my phone number” which is “then say the phone number.” MoMoPesa is the picture on your screen that looks like a wallet. So why don’t we try this:
+**Introduction** Thank you for being here. We are in the process of testing mobile money transfer processes for a new mobile money product called MoMoPesa from a company called MoMoCom. I am going to be giving you some activities to do, and asking you for your feedback as you work on these tasks. The purpose of the study is to help us learn more about the usability of the new processes from MoMocom. The tasks are not in any way a test of your skills. So just do the best you can and if there are things that don’t make sense to you just let us know. You will be working on a mobile phone which happens to be on paper. This is *name of assisting researcher* and she will be playing as our mobile phone today and handing you the different screens based on your actions. And this is *name of assisting researcher* and she will be playing the role of an agent today. So imagine that this is your phone area and your screens will be placed here. Use this pen to interact with the phone. Point to things you will normally select, and where you would normally type something, just tell me what you would type for example “I will enter my phone number” which is “then say the phone number.” MoMoPesa is the picture on your screen that looks like a wallet. So why don’t we try this:
 
 - Show me what you would select to open the MoMoPesa menu.
 - Would you show me the option for saving for your business?
@@ -416,7 +416,7 @@ Thank you. For the purpose of the tasks today, we will assign you a name, a phon
 
 Before we start, I would like to show you how I would think aloud when I want to call someone called Eko Kolipo on my phone.
 
-**Task 1: Participant Withdraws Using Standard Current Process Instructions and Task**In this first task, you want to withdraw Ksh 500 from an agent. Please complete this process as you would using mobile money. *Name* will be your agent. Interact with them as you would when you go to an agent. *[Researchers note: During each task, ask the participant to repeat the task they are required to complete. If the participant is not thinking aloud, prompt with things like: Tell me what you are thinking about right now. What are you looking at? What are you looking for? What are you trying to decide?]*
+**Task 1: Participant Withdraws Using Standard Current Process Instructions and Task** In this first task, you want to withdraw Ksh 500 from an agent. Please complete this process as you would using mobile money. *Name* will be your agent. Interact with them as you would when you go to an agent. *[Researchers note: During each task, ask the participant to repeat the task they are required to complete. If the participant is not thinking aloud, prompt with things like: Tell me what you are thinking about right now. What are you looking at? What are you looking for? What are you trying to decide?]*
 
 **Interview Questions**
 
@@ -435,18 +435,18 @@ I will now show you a sample agent notification message of your just completed t
 1. Consider the transaction summary that the agent received. (a) What do you think about it? (b) Did the content of the message surprise you? (c) (If yes) What surprised you? (d) (If no) Why were you not surprised? (e) Would you change the information contained in the message? (f) (If yes) How would you change it? ( What would you add/remove?) Why? (g) (If no) Why would you not change anything? (h) When transacting via MoMo, would you consider any of this information personal? (name, mobile number, amount, ID number, PIN, time of Transaction, balance)?
 2. Is there anything you would change about the process you just used? If yes, what and why?
 
-**Task 2: Participant Withdraws Using Privacy-Preserving Process Advertisement Material**Thank you *fake name* for completing the first task. Before we move on to the other two tasks, I will show you a sample advertisement from MoMoCom explaining some of the features of their new product MoPESA, that will provide a different way to verify your identity and also allow a person to either withdraw cash themselves, or to withdraw and send someone else to collect. *[Researcher’s note: Show ad(s) and demo]*
+**Task 2: Participant Withdraws Using Privacy-Preserving Process Advertisement Material** Thank you *fake name* for completing the first task. Before we move on to the other two tasks, I will show you a sample advertisement from MoMoCom explaining some of the features of their new product MoPESA, that will provide a different way to verify your identity and also allow a person to either withdraw cash themselves, or to withdraw and send someone else to collect. *[Researcher’s note: Show ad(s) and demo]*
 
-- *This is the advertisement showing the different ways you can use to be identified:**Show the general ad with the three identity processes.*
-- *Now, I will show you how their registration of identification would work - In your case, it would be**preferred biometric option**.*
+- *This is the advertisement showing the different ways you can use to be identified:* *Show the general ad with the three identity processes.*
+- *Now, I will show you how their registration of identification would work - In your case, it would be* *preferred biometric option**.*
 
 **Comprehension Questions**
 
 - What are the ways you can identify yourself from the advertisement?
 
-**Instructions and Task 2**Now that you have an idea of the process from MoMoCom we will move to the second task. Assume that you already registered your preferred biometric: face or voice. Using this next process, I’d like you to withdraw Ksh 500 from an agent. This time, you are withdrawing yourself and not sending someone else. *Name* will be your agent today. Interact with them as you would whenever you go to an agent. *[Researchers note: Ask the participant to repeat the task ]*
+**Instructions and Task 2** Now that you have an idea of the process from MoMoCom we will move to the second task. Assume that you already registered your preferred biometric: face or voice. Using this next process, I’d like you to withdraw Ksh 500 from an agent. This time, you are withdrawing yourself and not sending someone else. *Name* will be your agent today. Interact with them as you would whenever you go to an agent. *[Researchers note: Ask the participant to repeat the task ]*
 
-**Interview Questions**Thank you for completing the last tasks. I will now ask you some questions about this process that you have just used to withdraw money.
+**Interview Questions** Thank you for completing the last tasks. I will now ask you some questions about this process that you have just used to withdraw money.
 
 1. What did you think of this process? (What makes it *their response*)
 2. Is there anything you liked about this process compared to the process of withdrawing money that you normally follow? (prompt for how e.g., if they say it was more secure)
@@ -462,7 +462,7 @@ Now I will show you a sample agent notification message that the agent received 
 1. Consider the transaction summary that I have just shown you. (a) Did you notice any difference in this message from the one you saw earlier? (If yes), what was different? (b) Do you think the notification provides the agent any way to be sure he is giving the money to the right person? i. (If yes), how so? (No), what should be included? (c) What did you like or dislike about the content of the agent notification message? (d) Would you change the info in this notification message? (e) (If yes) How would you change it? (What would you add/remove?) Why? (f) (If no) Why would you not change anything about it? (g) Which message would you prefer that the agent receives about your transaction? Why?(prompt: How so where appropriate)
 2. Is there anything about this whole process you would change? (prompt: Like anything you are concerned about, or something you feel could be better?) If yes, what and why?
 
-**Task 3: Proxy Withdraw Using Privacy-Preserving Process Pre-Task Interview**Thank you for completing the second task. We have one more task, but before you start, I would like to ask some questions to help me understand how people use MoMo. Sometimes, people send others to withdraw money for them and there are many different reasons why people would do this.
+**Task 3: Proxy Withdraw Using Privacy-Preserving Process Pre-Task Interview** Thank you for completing the second task. We have one more task, but before you start, I would like to ask some questions to help me understand how people use MoMo. Sometimes, people send others to withdraw money for them and there are many different reasons why people would do this.
 
 1. Have you ever sent someone else to withdraw money or to collect money that you have withdrawn? (If yes) Please tell me how you usually go about the process. (If not) Give scenario: Imagine you were sick and could not get to the agent and so you needed to send someone; how would you go about this? (a) How would you decide about whether you would send someone or wait to do it yourself? (prompt: amount of money, location, a new agent vs known agent, urgency, collector is the receiver?) (b) Who would you send? (c) What would (or did) you have to do to ensure that the person collects the money successfully? (prompt: What would (or did) you provide to the person you are sending?) i. Ask for all mentioned: Why would the info be useful? ii. (For information) How would (or did) you provide this info? (prompt: do you write down, do you call?) iii. Is there any situation where you would not want to share some or all of the information you mentioned with the person you were sending? iv. (If yes) Which information and why? (d) What would (or did) you have to provide to the agent to ensure the person you sent collects the money without any problems? i. How would (or did) you provide this information? ii. Is there any situation where you would not want to share some or all of the info you mentioned with the agent? iii. (If yes) Which information and why?
 2. Is there anything you wish you could change about the way you currently send someone?
@@ -475,7 +475,7 @@ Now I will show you a sample agent notification message that the agent received 
 
 **Part 2:** Now *fake name*, I would like you to imagine that I am your friend and I would like to send you to go and collect for me Ksh 1000 that I have withdrawn. I have already initiated the transaction as you just did with your own transaction a few minutes ago. Now imagine that you are already at the agent and complete the cash collection for me. *[Researchers note: Ask the participant to repeat the task they are required to complete.]*
 
-**Interview Questions**Thank you. I will now ask you some questions about your experience with these two processes of sending someone and collecting for someone.
+**Interview Questions** Thank you. I will now ask you some questions about your experience with these two processes of sending someone and collecting for someone.
 
 1. What did you think of the process?
 2. Is there anything you liked about this process compared to the current one that people use when sending someone else to collect?
@@ -579,9 +579,9 @@ We first prove that under our assumptions, incorrect withdrawals (e.g., stemming
 
 *Consider a withdrawal event under Protocol 1(b), in which user $u$ initiates a withdrawal from a MoMo account $a$ for amount $x$, and $u$ conducts the withdrawal authentication exactly once. After authenticating as the owner of account $a$, user $u$ obtains a code $c$ at time $t$. Next, a user $u\textquoteright\in\mathcal{U}$ (it is possible but not necessary that $u=u^{\prime}$) requests to collect the withdrawn money $x$ from agent $g$ at time $t\textquoteright>t$, using code $c$. The agent will not give $x$ to $u^{\prime}$ if any of the following is true, except with negligible probability (3 We say that a function $f:\mathbb{N}\to\mathbb{R}$ is negligible if for any constant $\gamma>0$, there exists an integer $L_{\gamma}$ such that for all $\ell\geq L_{\gamma}$, $f(\ell)<\frac{1}{\ell^{\gamma}}$.) in $\ell$, the length of the code $c$:*
 
-1. $u\neq u^{\prime}$*and*$u$*has ownership of their phone at time*$t^{\prime}$*.*
-2. $u\neq u\textquoteright$*and*$u$*maintains control of their phone for at least*$\Delta$*time after authentication, i.e. in the interval*$[t,t+\Delta]$*.*
-3. $u=u^{\prime}$*and*$u\neq\Omega(a)$*—that is, the user who initiates and executes the withdrawal is not the owner of the account.*
+1. $u\neq u^{\prime}$ *and* $u$ *has ownership of their phone at time* $t^{\prime}$*.*
+2. $u\neq u\textquoteright$ *and* $u$ *maintains control of their phone for at least* $\Delta$ *time after authentication, i.e. in the interval* $[t,t+\Delta]$*.*
+3. $u=u^{\prime}$ *and* $u\neq\Omega(a)$*—that is, the user who initiates and executes the withdrawal is not the owner of the account.*
 4. $t\textquoteright>t+\Delta$*—that is, the validity period of the random code expires.*
 5. $x\neq x\textquoteright$*—that is, the amount of money disseminated is different from the amount requested during the withdrawal request on the mobile phone.*
 
@@ -603,12 +603,12 @@ We consider each of the above cases in succession:
 
 *Finally, a user $u^{\prime}\in\mathcal{U}$ (it is possible but not necessary that $u^{\prime}=w$) requests to collect the withdrawn money $x$ from agent $g$ at time $t\textquoteright>t$, using code $c$. The agent will not give $x$ to $u^{\prime}$ if any of the following is true, except with negligible probability in $\ell$, the length of the code $c$:*
 
-1. $w\neq u^{\prime}$*and*$w$*has ownership of their phone at time*$t^{\prime}$*.*
-2. $w\neq u\textquoteright$*and*$w$*maintains control of their phone for at least*$\Delta$*time after authentication, i.e. in the interval*$[t,t+\Delta]$*.*
-3. $w=u^{\prime}$*and*$w\neq\Omega(b)$*—that is, the collector who initiates and executes the collection is not the owner of the delegated collector’s account,*$b$*.*
+1. $w\neq u^{\prime}$ *and* $w$ *has ownership of their phone at time* $t^{\prime}$*.*
+2. $w\neq u\textquoteright$ *and* $w$ *maintains control of their phone for at least* $\Delta$ *time after authentication, i.e. in the interval* $[t,t+\Delta]$*.*
+3. $w=u^{\prime}$ *and* $w\neq\Omega(b)$*—that is, the collector who initiates and executes the collection is not the owner of the delegated collector’s account,* $b$*.*
 4. $t\textquoteright>t+\Delta$*—that is, the validity period of the random code expires.*
 5. $x\neq x\textquoteright$*—that is, the amount of money disseminated is different from the amount requested during the withdrawal request on the mobile phone.*
-6. $w=u^{\prime}$*, but*$u$*did not complete the delegation process to*$w$*(account*$b$*).*
+6. $w=u^{\prime}$*, but* $u$ *did not complete the delegation process to* $w$ *(account* $b$*).*
 
 ###### Proof.
 

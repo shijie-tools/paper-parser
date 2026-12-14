@@ -68,7 +68,7 @@ The output format is part of the public API: every change to it is recorded in `
 
 ### Paragraphs and inline formatting
 
-- `<strong>`, `<b>` and LaTeXML bold spans become `**bold**`; `<em>`, `<i>` and italic spans become `*italic*`. The markers go around the text without the spaces at its ends: `a<strong> b </strong>c` gives `a**b**c`. Where bold and italic nest, both show: `<strong><em>x</em></strong>` gives `***x***`. A LaTeXML span that is both bold and italic shows as bold.
+- `<strong>`, `<b>` and LaTeXML bold spans become `**bold**`; `<em>`, `<i>` and italic spans become `*italic*`. Where bold and italic nest, only the inner one shows: `<strong><em>x</em></strong>` gives `*x*`. A LaTeXML span that is both bold and italic shows as bold. Spaces around the text stay outside the markers.
 - `<code>` becomes inline code, fenced with enough backticks.
 - A link keeps only its text.
 

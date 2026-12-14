@@ -204,7 +204,7 @@ These sanity assumptions on the spectral representations of the atoms are requir
 
 ###### Lemma 1.
 
-**(Topological frames)***Given an overcomplete dictionary $\mathbf{D}$ as in (15), if the kernels $\{\hat{\mathbf{g}}_{i}\}_{i=1}^{M}$ are as in (13) and they respect Assumptions 1 and 2, then the atoms of $\mathbf{D}$, form a frame for $\mathbb{R}^{N}$. It then holds:*
+**(Topological frames)** *Given an overcomplete dictionary $\mathbf{D}$ as in (15), if the kernels $\{\hat{\mathbf{g}}_{i}\}_{i=1}^{M}$ are as in (13) and they respect Assumptions 1 and 2, then the atoms of $\mathbf{D}$, form a frame for $\mathbb{R}^{N}$. It then holds:*
 
 $$
 \frac{(d-\epsilon)^{2}}{M}\lVert\mathbf{y}\rVert_{2}^{2}\leq\sum_{l=1}^{N}\sum_{i=1}^{M}|\langle\mathbf{y},[\mathbf{D}_{i}]^{l}\rangle|^{2}\leq(d+\epsilon)^{2}\lVert\mathbf{y}\rVert_{2}^{2}, \tag{20}

@@ -6,7 +6,7 @@ The BigCode project, (1 https://www.bigcode-project.org) an open-scientific coll
 
 We find that our small model, StarCoder2-3B, outperforms other Code LLMs of similar size on most benchmarks, and also outperforms StarCoderBase-15B. Our large model, StarCoder2-15B, significantly outperforms other models of comparable size. In addition, it matches or outperforms CodeLlama-34B, a model more than twice its size. Although DeepSeekCoder-33B is the best-performing model at code completion for high-resource languages, we find that StarCoder2-15B outperforms it on math and code reasoning benchmarks, as well as several low-resource languages. We make the model weights available under an OpenRAIL license and ensure full transparency regarding the training data by releasing the SoftWare Heritage persistent IDentifiers (SWHIDs) of the source code data.
 
-**Anton Lozhkov1** **Raymond Li2** **Loubna Ben Allal1** **Federico Cassano4** **Joel Lamy-Poirier2** **Nouamane Tazi1** **Ao Tang3** **Dmytro Pykhtar3** **Jiawei Liu7** **Yuxiang Wei7** **Tianyang Liu*25*** **Max Tian2** **Denis Kocetkov2** **Arthur Zucker1** **Younes Belkada1** **Zijian Wang5** **Qian Liu*12*** **Dmitry Abulkhanov5** **Indraneil Paul*32*** **Zhuang Li*14*** **Wen-Ding Li*26*** **Megan Risdal*24*** **Jia Li5** **Jian Zhu*16*** **Terry Yue Zhuo*14,15*** **Evgenii Zheltonozhskii*13*** **Nii Osae Osae Dade*28*** **Wenhao Yu*20*** **Lucas Krauß5** **Naman Jain*27*** **Yixuan Su*30*** **Xuanli He*23*** **Manan Dey*31*** **Edoardo Abati5** **Yekun Chai*33*** **Niklas Muennighoff*29*** **Xiangru Tang${}^{3}4$** **Muhtasham Oblokulov*18*** **Christopher Akiki*9,10*** **Marc Marone8** **Chenghao Mou5** **Mayank Mishra*19*** **Alex Gu*17*** **Binyuan Hui*5*** **Tri Dao*21*** **Armel Zebaze1** **Olivier Dehaene1** **Nicolas Patry1** **Canwen Xu*25*** **Julian McAuley*25*** **Han Hu*14*** **Torsten Scholak2** **Sebastien Paquet2** **Jennifer Robinson6** **Carolyn Jane Anderson*22*** **Nicolas Chapados2** **Mostofa Patwary3** **Nima Tajbakhsh3** **Yacine Jernite1** **Carlos Muñoz Ferrandis1** **Lingming Zhang7** **Sean Hughes6** **Thomas Wolf1** **Arjun Guha*4,11*** **Leandro von Werra*1,⋆*** **Harm de Vries*2,⋆***
+**Anton Lozhkov1** **Raymond Li2** **Loubna Ben Allal1** **Federico Cassano4** **Joel Lamy-Poirier2** **Nouamane Tazi1** **Ao Tang3** **Dmytro Pykhtar3** **Jiawei Liu7** **Yuxiang Wei7** Tianyang Liu*25* **Max Tian2** **Denis Kocetkov2** **Arthur Zucker1** **Younes Belkada1** **Zijian Wang5** Qian Liu*12* **Dmitry Abulkhanov5** Indraneil Paul*32* Zhuang Li*14* Wen-Ding Li*26* Megan Risdal*24* **Jia Li5** Jian Zhu*16* Terry Yue Zhuo*14,15* Evgenii Zheltonozhskii*13* Nii Osae Osae Dade*28* Wenhao Yu*20* **Lucas Krauß5** Naman Jain*27* Yixuan Su*30* Xuanli He*23* Manan Dey*31* **Edoardo Abati5** Yekun Chai*33* Niklas Muennighoff*29* **Xiangru Tang${}^{3}4$** Muhtasham Oblokulov*18* Christopher Akiki*9,10* **Marc Marone8** **Chenghao Mou5** Mayank Mishra*19* Alex Gu*17* Binyuan Hui*5* Tri Dao*21* **Armel Zebaze1** **Olivier Dehaene1** **Nicolas Patry1** Canwen Xu*25* Julian McAuley*25* Han Hu*14* **Torsten Scholak2** **Sebastien Paquet2** **Jennifer Robinson6** Carolyn Jane Anderson*22* **Nicolas Chapados2** **Mostofa Patwary3** **Nima Tajbakhsh3** **Yacine Jernite1** **Carlos Muñoz Ferrandis1** **Lingming Zhang7** **Sean Hughes6** **Thomas Wolf1** Arjun Guha*4,11* Leandro von Werra*1,⋆* Harm de Vries*2,⋆*
 
 *1*Hugging Face *2*ServiceNow Research *3*Nvidia *4*Northeastern University *5*Independent *6*ServiceNow *7*University of Illinois Urbana-Champaign *8*Johns Hopkins University *9*Leipzig University *10*ScaDS.AI *11*Roblox *12*Sea AI Lab *13*Technion – Israel Institute of Technology *14*Monash University *15*CSIRO’s Data61 *16*University of British Columbia *17*MIT *18*Technical University of Munich *19*IBM Research *20*University of Notre Dame *21*Princeton University *22*Wellesley College *23*University College London *24*Kaggle *25*UC San Diego *26*Cornell University *27*UC Berkeley *28*Mazzuma *29*Contextual AI *30*Cohere *31*Salesforce *32*Technical University of Darmstadt *33*Baidu *34*Yale University
 
@@ -619,7 +619,7 @@ The models were trained with a sequence length of 4,096 using Adam (Kingma & Ba,
 
 **Table 7:** Training details of StarCoder2 base models.
 
-| **Model** | **learning rate** | **RoPE $\theta$** | **batch size** | $n$**iterations** | $n$**tokens** | $n$**epochs** |
+| **Model** | **learning rate** | **RoPE $\theta$** | **batch size** | $n$ **iterations** | $n$ **tokens** | $n$ **epochs** |
 | --- | --- | --- | --- | --- | --- | --- |
 | StarCoder2-3B | $3\times 10^{-4}$ | $1e5$ | 2.6M | 1.2M | 3.1T | 4.98 |
 | StarCoder2-7B | $3\times 10^{-4}$ | $1e5$ | 3.5M | 1M | 3.5T | 5.31 |
@@ -631,7 +631,7 @@ We further pre-trained each model for long-context on 200B tokens from the same 
 
 **Table 8:** Training details for the long context training of StarCoder2 models.
 
-| **Model** | **learning rate** | **RoPE $\theta$** | **batch size** | $n$**iterations** | $n$**tokens** |
+| **Model** | **learning rate** | **RoPE $\theta$** | **batch size** | $n$ **iterations** | $n$ **tokens** |
 | --- | --- | --- | --- | --- | --- |
 | StarCoder2-3B | $3\times 10^{-5}$ | $1e6$ | 2.6M | 80k | 200B |
 | StarCoder2-7B | $2\times 10^{-5}$ | $1e6$ | 3.5M | 56k | 200B |
