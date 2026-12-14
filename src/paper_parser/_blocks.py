@@ -9,7 +9,7 @@ from paper_parser._equations import render_math
 from paper_parser._images import _render_image, _render_image_object
 from paper_parser._inline import _render_caption, _render_inline, _render_ltx_note
 from paper_parser._listings import _render_listing
-from paper_parser._svg import render_inline_svg
+from paper_parser._svg import FigureCollector, render_inline_svg
 from paper_parser._tables import _render_table
 from paper_parser._text import dynamic_fence, normalize_inline_ws
 
@@ -50,8 +50,13 @@ def _render_list(tag: Tag, *, ordered: bool, base_url: str | None = None) -> str
     return "\n".join(items)
 
 
-def _render_paragraph(node: Tag, *, base_url: str | None = None) -> str:
-    rendered = _render_inline(node, base_url=base_url)
+def _render_paragraph(
+    node: Tag,
+    *,
+    base_url: str | None = None,
+    figure_collector: FigureCollector | None = None,
+) -> str:
+    rendered = _render_inline(node, base_url=base_url, figure_collector=figure_collector)
     if "$$" not in rendered:
         return normalize_inline_ws(rendered)
 
@@ -85,13 +90,26 @@ def _render_heading(node: Tag, name: str, classes: set[str], *, base_url: str | 
     return f"{'#' * int(name[1])} {heading_text}"
 
 
-def _render_child_blocks(node: Tag, *, base_url: str | None = None) -> str:
-    parts = [_render_block(child, base_url=base_url) for child in node.children]
+def _render_child_blocks(
+    node: Tag,
+    *,
+    base_url: str | None = None,
+    figure_collector: FigureCollector | None = None,
+) -> str:
+    parts = [
+        _render_block(child, base_url=base_url, figure_collector=figure_collector)
+        for child in node.children
+    ]
     return "\n\n".join(part for part in parts if part)
 
 
-def _render_blockquote(node: Tag, *, base_url: str | None = None) -> str:
-    inner = _render_child_blocks(node, base_url=base_url)
+def _render_blockquote(
+    node: Tag,
+    *,
+    base_url: str | None = None,
+    figure_collector: FigureCollector | None = None,
+) -> str:
+    inner = _render_child_blocks(node, base_url=base_url, figure_collector=figure_collector)
     if not inner:
         return ""
     return "\n".join(f"> {line}" if line else ">" for line in inner.splitlines())
@@ -106,7 +124,12 @@ def _render_pre(node: Tag) -> str:
 
 
 def _render_element_by_name(
-    node: Tag, name: str, classes: set[str], *, base_url: str | None = None
+    node: Tag,
+    name: str,
+    classes: set[str],
+    *,
+    base_url: str | None = None,
+    figure_collector: FigureCollector | None = None,
 ) -> str:
     """Render a block element by tag name, recursing into generic containers."""
     if name == "math":
@@ -118,23 +141,28 @@ def _render_element_by_name(
     if name in ("h1", "h2", "h3", "h4", "h5", "h6"):
         return _render_heading(node, name, classes, base_url=base_url)
     if name == "p":
-        return _render_paragraph(node, base_url=base_url)
+        return _render_paragraph(node, base_url=base_url, figure_collector=figure_collector)
     if name == "table":
         return _render_table(node, base_url=base_url)
     if name == "figcaption" or "ltx_caption" in classes:
         return _render_caption(node, base_url=base_url)
     if name == "blockquote":
-        return _render_blockquote(node, base_url=base_url)
+        return _render_blockquote(node, base_url=base_url, figure_collector=figure_collector)
     if name == "ul":
         return _render_list(node, ordered=False, base_url=base_url)
     if name == "ol":
         return _render_list(node, ordered=True, base_url=base_url)
     if name == "pre":
         return _render_pre(node)
-    return _render_child_blocks(node, base_url=base_url)
+    return _render_child_blocks(node, base_url=base_url, figure_collector=figure_collector)
 
 
-def _render_block(node: PageElement, *, base_url: str | None = None) -> str:
+def _render_block(
+    node: PageElement,
+    *,
+    base_url: str | None = None,
+    figure_collector: FigureCollector | None = None,
+) -> str:
     if isinstance(node, NavigableString):
         return normalize_inline_ws(str(node))
     if not isinstance(node, Tag) or node.attrs is None:
@@ -143,11 +171,13 @@ def _render_block(node: PageElement, *, base_url: str | None = None) -> str:
     name = (node.name or "").lower()
     classes = _tag_classes(node)
     if name == "svg":
-        return render_inline_svg(node, classes=classes)
+        return render_inline_svg(node, classes=classes, figure_collector=figure_collector)
     if name in _STRIP_TAGS or (classes & _STRIP_CLASSES):
         return ""
     if "ltx_note" in classes:
         return _render_ltx_note(node, base_url=base_url).strip()
     if classes & _LISTING_CLASSES:
         return _render_listing(node)
-    return _render_element_by_name(node, name, classes, base_url=base_url)
+    return _render_element_by_name(
+        node, name, classes, base_url=base_url, figure_collector=figure_collector
+    )

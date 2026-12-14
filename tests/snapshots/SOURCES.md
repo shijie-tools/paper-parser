@@ -46,5 +46,6 @@ Notes:
 - A C++ listing: the listings are Python, OCaml and pseudo-code.
 - SVG `<ellipse>`, `<polyline>` and `<tspan>` in inline figures.
 - Display `<math>` outside an equation table: the only display math outside a `<table>` equation (two formulas in 2505.03349v1) sits in span-based equation tables inside a paragraph.
+- SVG rasterising (`render_svg=True`): snapshots always convert with SVG rendering off, because the PNG bytes depend on the PyMuPDF version, so the rasterising rule changes no snapshot. Unit tests cover it.
 
 Until a case covers them, unit tests use short snippets.

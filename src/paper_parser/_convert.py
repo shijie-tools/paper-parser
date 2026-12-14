@@ -1,5 +1,6 @@
 """Convert a whole LaTeXML HTML document to Markdown: `convert` and its `Conversion` result."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 from bs4 import BeautifulSoup, Tag
@@ -7,10 +8,16 @@ from bs4.builder._htmlparser import HTMLParserTreeBuilder
 
 from paper_parser._blocks import _render_block
 from paper_parser._dom import _STRIP_CLASSES_LIST, _STRIP_TAGS, _resolve_html_base_url, _tag_classes
+from paper_parser._svg import FigureCollector, require_svg_extra
 from paper_parser._text import normalize_markdown
 
 
-def _html_to_markdown(html: str, *, base_url: str | None = None) -> str:
+def _html_to_markdown(
+    html: str,
+    *,
+    base_url: str | None = None,
+    figure_collector: FigureCollector | None = None,
+) -> str:
     """Convert arXiv LaTeXML / ar5iv HTML into clean high-fidelity Markdown."""
     if not html or not html.strip():
         return ""
@@ -39,18 +46,22 @@ def _html_to_markdown(html: str, *, base_url: str | None = None) -> str:
         if tag.attrs is not None:
             tag.decompose()
 
-    markdown = _render_block(root, base_url=effective_base_url)
+    markdown = _render_block(root, base_url=effective_base_url, figure_collector=figure_collector)
     return normalize_markdown(markdown)
 
 
 @dataclass(frozen=True)
 class Conversion:
-    """The result of `convert`: the Markdown."""
+    """The result of `convert`: the Markdown, and the PNG figures it links to."""
 
     markdown: str
+    # PNG bytes by filename (`svg_<16 hex digits>.png`); empty unless `render_svg=True`.
+    figures: Mapping[str, bytes]
 
 
-def convert(html: str, *, base_url: str | None = None) -> Conversion:
+def convert(
+    html: str, *, base_url: str | None = None, render_svg: bool = False, figure_prefix: str = ""
+) -> Conversion:
     """Convert one LaTeXML-generated HTML document (arXiv HTML, ar5iv) into Markdown.
 
     Args:
@@ -58,5 +69,17 @@ def convert(html: str, *, base_url: str | None = None) -> Conversion:
         base_url: The http(s) URL the document came from. Relative image links resolve against
             it, or against the document's own `<base href>` when that stays on the same host
             and scheme strength. Without it, relative image links are dropped.
+        render_svg: Rasterise each inline SVG figure to PNG and return it in
+            `Conversion.figures`. Off, each one becomes `*[Inline SVG figure not rendered]*`.
+        figure_prefix: Put before each rasterised figure's filename in its Markdown link,
+            `![Figure](<figure_prefix>svg_<16 hex digits>.png)`.
+
+    Raises:
+        ImportError: `render_svg=True` without PyMuPDF (the `paper-parser[svg]` extra).
     """
-    return Conversion(markdown=_html_to_markdown(html, base_url=base_url))
+    if not render_svg:
+        return Conversion(markdown=_html_to_markdown(html, base_url=base_url), figures={})
+    require_svg_extra()
+    collector = FigureCollector(prefix=figure_prefix)
+    markdown = _html_to_markdown(html, base_url=base_url, figure_collector=collector)
+    return Conversion(markdown=markdown, figures=collector.figures)

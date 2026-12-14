@@ -7,7 +7,7 @@ from bs4 import NavigableString, PageElement, Tag
 from paper_parser._dom import _STRIP_CLASSES, _STRIP_TAGS, _tag_classes
 from paper_parser._equations import render_math
 from paper_parser._images import _render_image, _render_image_object
-from paper_parser._svg import render_inline_svg
+from paper_parser._svg import FigureCollector, render_inline_svg
 from paper_parser._text import inline_code_ticks, normalize_inline_ws
 
 _LTX_NOTE_META_CLASSES = frozenset({"ltx_note_mark", "ltx_note_type"})
@@ -37,11 +37,16 @@ def _render_ltx_note(tag: Tag, *, base_url: str | None = None) -> str:
 
 
 def _render_special_inline(
-    node: Tag, name: str, classes: set[str], *, base_url: str | None
+    node: Tag,
+    name: str,
+    classes: set[str],
+    *,
+    base_url: str | None,
+    figure_collector: FigureCollector | None,
 ) -> str | None:
     """Render inline elements with dedicated handling; None means render children as text."""
     if name == "svg":
-        return render_inline_svg(node, classes=classes)
+        return render_inline_svg(node, classes=classes, figure_collector=figure_collector)
     if name in _STRIP_TAGS or (classes & _STRIP_CLASSES):
         return ""
     if "ltx_note" in classes:
@@ -87,7 +92,12 @@ def _wrap_inline_text(name: str, inner: str) -> str:
     return inner
 
 
-def _render_inline(node: PageElement, *, base_url: str | None = None) -> str:
+def _render_inline(
+    node: PageElement,
+    *,
+    base_url: str | None = None,
+    figure_collector: FigureCollector | None = None,
+) -> str:
     """Render node as inline Markdown."""
     if isinstance(node, NavigableString):
         return str(node)
@@ -96,11 +106,16 @@ def _render_inline(node: PageElement, *, base_url: str | None = None) -> str:
 
     name = (node.name or "").lower()
     classes = _tag_classes(node)
-    special = _render_special_inline(node, name, classes, base_url=base_url)
+    special = _render_special_inline(
+        node, name, classes, base_url=base_url, figure_collector=figure_collector
+    )
     if special is not None:
         return special
 
-    inner = "".join(_render_inline(child, base_url=base_url) for child in node.children)
+    inner = "".join(
+        _render_inline(child, base_url=base_url, figure_collector=figure_collector)
+        for child in node.children
+    )
     return _wrap_inline_text(name, inner)
 
 

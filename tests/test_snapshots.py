@@ -60,7 +60,8 @@ def test_snapshot_case_converts_to_its_output_markdown(
         pytest.fail(f"{case_dir} has no input.html", pytrace=False)
 
     html = input_html.read_bytes().decode("utf-8")
-    markdown = convert(html, base_url=_base_url(case_dir)).markdown
+    # SVG rendering stays off: the PNG bytes depend on the PyMuPDF version.
+    markdown = convert(html, base_url=_base_url(case_dir), render_svg=False).markdown
     actual = markdown.encode("utf-8")
 
     if request.config.getoption("--update-snapshots"):

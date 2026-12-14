@@ -27,9 +27,10 @@ from paper_parser import Conversion, convert
 
 result = convert(html, base_url="https://arxiv.org/html/2305.18290v3")
 result.markdown  # the Markdown text
+result.figures  # PNG bytes by filename; empty unless render_svg=True
 ```
 
-### `convert(html, *, base_url=None) -> Conversion`
+### `convert(html, *, base_url=None, render_svg=False, figure_prefix="") -> Conversion`
 
 Converts one LaTeXML-generated HTML document, given as a string, into Markdown. It never touches the network or the file system.
 
@@ -37,12 +38,17 @@ Converts one LaTeXML-generated HTML document, given as a string, into Markdown. 
 |---|---|---|
 | `html` | | The whole HTML document. Empty or blank input gives empty Markdown. |
 | `base_url` | `None` | The http(s) URL the document came from. Relative image URLs resolve against it. A `<base href>` in the document is used instead only when it resolves to the same host without going from https to http; without `base_url` it is ignored. Without a usable `base_url`, images with relative URLs are left out. |
+| `render_svg` | `False` | Rasterise each inline SVG figure to PNG and return it in `Conversion.figures`. Off, each one becomes a marker. Needs the `svg` extra. |
+| `figure_prefix` | `""` | Text put before each rasterised figure's filename in its Markdown link, such as `"figures/"`. It is inserted as given, unescaped. |
+
+With `render_svg=True` and PyMuPDF not installed, `convert` raises `ImportError` naming `paper-parser[svg]` before it converts anything. It never falls back silently.
 
 ### `Conversion`
 
 A frozen dataclass:
 
 - `markdown: str`: the Markdown described in "Output contract" below.
+- `figures: Mapping[str, bytes]`: the PNG bytes of each rasterised inline SVG figure, keyed by the filename its link uses. Empty unless `render_svg=True`.
 
 ## Output contract
 
@@ -94,7 +100,9 @@ The output format is part of the public API: every change to it is recorded in `
 
 LaTeXML draws TikZ and pgfplots figures as inline `<svg class="ltx_picture">`.
 
-- Each becomes exactly `*[Inline SVG figure not rendered]*`.
+- With `render_svg=False`, each becomes exactly `*[Inline SVG figure not rendered]*`.
+- With `render_svg=True`, each becomes `![Figure](<figure_prefix>svg_<h>.png)`, where `<h>` is the first 16 hex digits of the SHA-256 of the PNG bytes, so identical figures share one file. `Conversion.figures["svg_<h>.png"]` holds the PNG: the sanitised SVG on white, at 220 dpi, at most 1600 px on its longer side.
+- At most 40 distinct figures are rendered per document. Later ones, and any figure that cannot be sanitised or rasterised, get the marker.
 - Other `<svg>` elements are left out.
 
 ### Code and algorithms

@@ -1,3 +1,5 @@
+import re
+
 from support import read_fixture
 
 from paper_parser import convert
@@ -147,3 +149,36 @@ def test_convert_strips_icml_affiliationnotice_and_cleans_body_footnotes() -> No
     assert "See Appendix A." in md
     assert "1\n1" not in md
     assert "transfer (See Appendix A.) across 30 datasets." in md
+
+
+def test_convert_renders_inline_breaks_objects_pictures_and_drops_noise() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <h2>2 Inline Elements</h2>
+      <p class="ltx_p">First line<br>second line with <code> </code>empty code,
+      a hidden <button>Copy</button> button, a stray <span class="ltx_note_type">footnote</span>
+      label, an <span class="ltx_role_thanks">ack</span> note,
+      an embedded <object type="image/png" data="figs/plot.png" aria-label="Loss curve"></object>
+      plot, a skipped <object type="application/pdf" data="figs/plot.pdf"></object> object
+      and an inline <svg class="ltx_picture"><g><path d="M 0 0"/></g></svg> picture
+      plus decorative <svg><text>noise</text></svg> art.</p>
+    </article></body></html>
+    """
+    prose = (
+        "First line second line with empty code, a hidden button, a stray label, an note, "
+        "an embedded ![Loss curve](https://arxiv.org/html/figs/plot.png) plot, "
+        "a skipped object and an inline {picture} picture plus decorative art."
+    )
+    base_url = "https://arxiv.org/html/2401.00001"
+
+    md = convert(html, base_url=base_url).markdown
+    placeholder = "*[Inline SVG figure not rendered]*"
+    assert md == "## 2 Inline Elements\n\n" + prose.format(picture=placeholder)
+
+    with_figures = convert(html, base_url=base_url, render_svg=True)
+    assert len(with_figures.figures) == 1
+    figure_name = next(iter(with_figures.figures))
+    assert re.fullmatch(r"svg_[0-9a-f]{16}\.png", figure_name)
+    assert with_figures.figures[figure_name].startswith(b"\x89PNG")
+    figure_md = f"![Figure]({figure_name})"
+    assert with_figures.markdown == "## 2 Inline Elements\n\n" + prose.format(picture=figure_md)
