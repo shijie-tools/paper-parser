@@ -51,50 +51,38 @@ Based on the discussed properties, statistical complexity emerges as a suitable 
 The Statistical Complexity Measure (SCM) [2, 16] is a concept used to quantify the complexity of a system, combining elements of randomness (entropy) and structure. The most common formulation of SCM is based on the concept of Shannon entropy and the Jensen-Shannon divergence. The formula for SCM is typically given as follows:
 
 $$
-SCM=H\cdot Q
+SCM=H\cdot Q \tag{1}
 $$
-
-(1)
 
 Where: $SCM$ is the statistical complexity, $H$ is the Shannon entropy, which measures the randomness or unpredictability in the system, and $Q$ is the disequilibrium, which is often quantified using a measure such as the Jensen-Shannon divergence. It measures how different the actual system state probability distribution is from a uniform distribution (equidistribution). The Shannon entropy $H$ is calculated as:
 
 $$
-H=-\sum_{i}p_{i}\log(p_{i})
+H=-\sum_{i}p_{i}\log(p_{i}) \tag{2}
 $$
-
-(2)
 
 where $p_{i}$ is the probability of the $i$-th state. The disequilibrium $Q$, using Jensen-Shannon divergence, is calculated as:
 
 $$
-Q=JSD(P||R)
+Q=JSD(P||R) \tag{3}
 $$
-
-(3)
 
 Where $P$ is the actual probability distribution of the system, $R$ is the reference probability distribution (often taken as the uniform distribution), and $JSD$ is the Jensen-Shannon divergence. The Jensen-Shannon divergence itself is defined as:
 
 $$
-JSD(P||R)=\frac{1}{2}D(P||M)+\frac{1}{2}D(R||M)
+JSD(P||R)=\frac{1}{2}D(P||M)+\frac{1}{2}D(R||M) \tag{4}
 $$
-
-(4)
 
 where $M$ is the average of $P$ and $R$, and $D$ is the Kullback-Leibler divergence, given by:
 
 $$
-D(P||M)=\sum_{i}p_{i}\log\left(\frac{p_{i}}{m_{i}}\right)
+D(P||M)=\sum_{i}p_{i}\log\left(\frac{p_{i}}{m_{i}}\right) \tag{5}
 $$
-
-(5)
 
 and similarly
 
 $$
-D(R||M)=\sum_{i}r_{i}\log\left(\frac{r_{i}}{m_{i}}\right)
+D(R||M)=\sum_{i}r_{i}\log\left(\frac{r_{i}}{m_{i}}\right) \tag{6}
 $$
-
-(6)
 
 SCM combines the concepts of entropy and divergence to provide a measure of complexity that accounts for both randomness and pattern or structure in the system. It is used in complexity science, information theory, and statistical physics. Figure 1 [16] demonstrates SCM with respect to the system organization for physics systems ranging from a crystal to an ideal gas. It shows how the entropy and the disequilibrium contribute to statistical complexity. It also demonstrates the fact that a completely disordered system, as well as a completely ordered system has low statistical complexity.
 
@@ -107,74 +95,56 @@ The statistical complexity as proposed by Lòpez-Ruiz, Mancini, and Calbet [16] 
 Both the magnitude of the Shannon entropy $H$ and disequilibrium $Q$ depend on the number of states of the system. The values must be normalized to compare the statistical complexity of systems with different numbers of components and different numbers of states. The entropy $H$ is directly correlated to the number of states; therefore it can be normalized into the range 0 to 1 with:
 
 $$
-\overline{H}=\frac{H}{n\cdot log(n-1)}
+\overline{H}=\frac{H}{n\cdot log(n-1)} \tag{7}
 $$
-
-(7)
 
 Note that we do construct the system state probability vector by concatenating component state probabilities (see Equation 13), therefore we must normalize $H$ with $n\cdot log(n-1)$ where $n$ in number of components in the system. The disequilibrium $Q$ represented with Jensen-Shannon divergence does not have a direct correlation to probabilities of the system state vector. For complex systems, $Q_{max}$ might be estimated empirically by simulating or enumerating various possible distributions and calculating which yields the maximum divergence from $R$. We expect that an *ordered* system configuration has the maximum $Q$ compared to any other system configuration with same number of components. We define $Q_{max}=Q_{Ordered}$ and the normalized $\overline{Q}$ can be calculated as:
 
 $$
-\overline{Q}=\frac{Q}{Q_{max}}
+\overline{Q}=\frac{Q}{Q_{max}} \tag{8}
 $$
-
-(8)
 
 To determine the system state probabilities, the number of messages sent among components are collected. The state vector is defined as:
 
 $$
-{v_{i}}=[s_{1},s_{2},\ldots,s_{n-1}]
+{v_{i}}=[s_{1},s_{2},\ldots,s_{n-1}] \tag{9}
 $$
-
-(9)
 
 Where: ${v_{i}}$ is the state vector of the $i$-th component, $s_{j}$ represents the count of messages sent to the $j$-th component in the system, for $j=1,2,\ldots,n-1$. $n$ is the number of components in the system. To calculate the probabilities of each state as defined by the number of messages between components in the system, we can normalize the vector $v_{i}$ by calculating the total number of messages $S$:
 
 $$
-S=\sum_{i=1}^{n-1}s_{i}
+S=\sum_{i=1}^{n-1}s_{i} \tag{10}
 $$
-
-(10)
 
 Utilizing $S$ we define the vector of probabilities ${p}=[p_{1},p_{2},\ldots,p_{n}]$, where each element $p_{j}$ is calculated as the fraction of the $j$-th element of ${v_{i}}$ divided by $S$. Therefore, each $p_{j}$ can be defined as:
 
 $$
-p_{j}=\frac{s_{j}}{S}
+p_{j}=\frac{s_{j}}{S} \tag{11}
 $$
-
-(11)
 
 for $i=1,2,\ldots,n-1$. The vector of probabilities ${p_{i}}$ derived from the initial vector ${v_{i}}$ is:
 
 $$
-{p_{i}}=\left[\frac{s_{1}}{S},\frac{s_{2}}{S},\ldots,\frac{s_{n-1}}{S}\right]
+{p_{i}}=\left[\frac{s_{1}}{S},\frac{s_{2}}{S},\ldots,\frac{s_{n-1}}{S}\right] \tag{12}
 $$
-
-(12)
 
 Each $s_{j}$ in the vector ${v_{i}}$ can take values from a set that defines all possible states for that component. The system state probability vector is then defined by:
 
 $$
-P=[p_{1},p_{2},\ldots,p_{n}]
+P=[p_{1},p_{2},\ldots,p_{n}] \tag{13}
 $$
-
-(13)
 
 The vector $P$ represents the probability of a complete system state, combining state probabilities of all components into a single vector. The component state reference probabilities $r_{i}$ are constructed as a uniform distribution.
 
 $$
-r_{i}=[u,u,\ldots,u]_{n-1}
+r_{i}=[u,u,\ldots,u]_{n-1} \tag{14}
 $$
-
-(14)
 
 Where: ${r_{i}}$ is the reference state probability $i$-th component, $u$ represents uniform probability distribution calculated as ${\frac{1}{n-1}}$ The system state reference probability vector is then defined by:
 
 $$
-R=[r_{1},r_{2},\ldots,r_{n}]
+R=[r_{1},r_{2},\ldots,r_{n}] \tag{15}
 $$
-
-(15)
 
 This vector $R$ represents the reference probability of the complete system state, combining reference state probabilities of all components into a single vector. An example Python implementation is provided in [29].
 

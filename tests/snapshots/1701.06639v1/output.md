@@ -176,10 +176,8 @@ Let $G=(V(G),E(G))$ be a finite graph and $k\in{\mathbb{N}}^{+}$ a positive inte
 Let $\chi(G;k)$ ($\chi_{edge}(G;k)$) denote the number of proper vertex (edge) colorings of $G$ with $k$ colors. In 1912 G. Birkhoff [Bir12] noticed that $\chi(G;k)$ and $\chi_{edge}(G;k)$ are polynomials in ${\mathbb{Z}}[k]$, and therefore can be extended to polynomials in ${\mathbb{C}}[X]$, denoted, by abuse of notation, by $\chi(G;X)$ and $\chi_{edge}(G;X)$. Birkhoff’s proof for $\chi(G;X)$ was based on a recurrence relation involving deletion and contraction of edges, which was generalized and led, in its most general form, to the Tutte polynomial. For $\chi_{edge}(G;X)$ one simply observes that
 
 $$
-\displaystyle\chi(L(G);X)=\chi_{edge}(G;X),
+\displaystyle\chi(L(G);X)=\chi_{edge}(G;X), \tag{*}
 $$
-
-(*)
 
 where $L(G)$ is the line graph of $G$. Although proper edge colorings have been studied in the literature, the polynomial $\chi_{edge}(G;X)$ has not received wide attention, probably because of (* ‣ 2).
 
@@ -351,18 +349,14 @@ Let $G$ be a graph. We form $S(G)$ in the following way (see Figure 1). We first
 For a graph $G$ and $k\in\mathbb{N}$,
 
 $$
-\chi_{harm}(S(G);k+e(G))=\chi(G;k)\cdot\binom{k+e(G)}{e(G)}e(G)!,
+\chi_{harm}(S(G);k+e(G))=\chi(G;k)\cdot\binom{k+e(G)}{e(G)}e(G)!, \tag{1}
 $$
-
-(1)
 
 where $e(G)=|E(G)|$ and $\chi(G;k)$ is the chromatic polynomial of $G$ evaluated at $k$. Since Equation (1) holds for every $k\in\mathbb{N}$, it is a polynomial identity, which can be written as follows:
 
 $$
-\chi_{harm}(S(G);X)=X_{(e(n))}\cdot\chi(G;X-e(G)).
+\chi_{harm}(S(G);X)=X_{(e(n))}\cdot\chi(G;X-e(G)). \tag{2}
 $$
-
-(2)
 
 Equation (2) provides a polynomial time reduction from the coefficients of $\chi(G;X)$ to the coefficients of $\chi_{harm}(S(G);X)$, and vice versa. In particular, determining $\chi_{harm}(S(G);X)$ is $\#{\mathbf{P}}$-hard. We also see from Equation (2) that for $a\in{\mathbf{F}}-\mathbb{N}$, the graph parameter $\chi(G;a-e(G))$ is polynomial time equivalent to the evaluation $\chi_{harm}(S(G);a)$.
 
@@ -375,10 +369,8 @@ Finally, evaluating $\chi(G;a-e(G))$ is $\#{\mathbf{P}}$-hard for $a\not\in\math
 $$
 \begin{array}[]{l}\chi(G\sqcup K_{1,n};X\!-\!e(G\sqcup K_{1,n}))=\\
 \chi(K_{1,n};X\!-\!e(G\sqcup K_{1,n}))\cdot\chi(G;X\!-\!e(G\sqcup K_{1,n}))=\\
-(X\!-\!e(G)\!-\!n)\cdot(X\!-\!e(G)\!-\!n\!-\!1)^{n}\cdot\chi(G;X\!-\!e(G)\!-\!n).\end{array}
+(X\!-\!e(G)\!-\!n)\cdot(X\!-\!e(G)\!-\!n\!-\!1)^{n}\cdot\chi(G;X\!-\!e(G)\!-\!n).\end{array} \tag{3}
 $$
-
-(3)
 
 For $a\in\mathbf{F}-\mathbb{N}$, we use Equation (3) to obtain the evaluations $\chi(G;a\!-\!e(G)\!-\!n)$ for $n=0,1,\dots,|V(G)|$ and we apply Lagrange interpolation to compute $\chi(G;X\!-\!e(G))$. By Equation (2) this determines $\chi_{harm}(S(G);X)$, which as we have seen is a $\#{\mathbf{P}}$-hard problem. Consequently evaluating $\chi_{harm}$ at $X=a$ is $\#{\mathbf{P}}$-hard. ∎
 

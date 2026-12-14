@@ -24,28 +24,22 @@ The infinite-dimensional Virasoro algebra is spanned by $\{L_{n}\,|\,n\in\mathbb
 
 $$
 \begin{gathered}=(n-m)L_{n+m}+\frac{\hat{c}}{12}n(n^{2}-1)\delta_{n+m,0},\\
-[\hat{c},L_{n}]=0,\end{gathered}
+[\hat{c},L_{n}]=0,\end{gathered} \tag{1}
 $$
-
-(1)
 
 and the global conformal algebra is the subalgebra of (1) spanned by $\{L_{\pm 1},L_{0}\}$.
 
 Irreducible representations of the Virasoro algebra are constructed from Verma modules. A Verma module $V(h,c)$, indexed by the central charge $c$ and the conformal dimension $h$, is built from a lowest-weight state $\ket{h,c}$ and its descendants
 
 $$
-L_{-\mathrm{i}\mkern 1.0mu}\ket{h,c}\equiv L_{-i_{l_{\mathrm{i}}\mkern 1.0mu}}\cdots L_{-i_{1}}\ket{h,c}.
+L_{-\mathrm{i}\mkern 1.0mu}\ket{h,c}\equiv L_{-i_{l_{\mathrm{i}}\mkern 1.0mu}}\cdots L_{-i_{1}}\ket{h,c}. \tag{2}
 $$
-
-(2)
 
 Here the lowest-weight state satisfies
 
 $$
-\displaystyle L_{0}\ket{h,c} \displaystyle=h\ket{h,c},
+\displaystyle L_{0}\ket{h,c} \displaystyle=h\ket{h,c}, \tag{3}
 $$
-
-(3)
 
 $$
 \displaystyle\hat{c}\ket{h,c} \displaystyle=c\ket{h,c},
@@ -58,26 +52,20 @@ $$
 and descendants are characterized by $\mathrm{i}\mkern 1.0mu=(i_{1},\cdots,i_{l_{\mathrm{i}}\mkern 1.0mu})$ which is an ordered partition of level $|\mathrm{i}\mkern 1.0mu|=\sum_{j=1}^{l_{\mathrm{i}}\mkern 1.0mu}i_{j}$ and length (or number of parts) $l_{\mathrm{i}}\mkern 1.0mu$. Ordered partitions of level $\ell$ are thus elements of
 
 $$
-\mathbb{O}_{\ell}=\left\{\mathrm{i}\mkern 1.0mu=(i_{1},\cdots,i_{l_{\mathrm{i}}\mkern 1.0mu})\in\mathbb{Z}_{+}^{l_{\mathrm{i}}\mkern 1.0mu}\,\bigg|\,|\mathrm{i}\mkern 1.0mu|=\ell\right\}.
+\mathbb{O}_{\ell}=\left\{\mathrm{i}\mkern 1.0mu=(i_{1},\cdots,i_{l_{\mathrm{i}}\mkern 1.0mu})\in\mathbb{Z}_{+}^{l_{\mathrm{i}}\mkern 1.0mu}\,\bigg|\,|\mathrm{i}\mkern 1.0mu|=\ell\right\}. \tag{4}
 $$
-
-(4)
 
 Arbitrary states can be expressed as linear combinations of (2), but the commutation relations (1) imply that they are not linearly independent. A basis is furnished through standard partitions, as in
 
 $$
-L_{-\mu}\ket{h,c}\equiv L_{-\mu_{l_{\mu}}}\cdots L_{-\mu_{1}}\ket{h,c},
+L_{-\mu}\ket{h,c}\equiv L_{-\mu_{l_{\mu}}}\cdots L_{-\mu_{1}}\ket{h,c}, \tag{5}
 $$
-
-(5)
 
 where $\mu=(\mu_{1},\cdots,\mu_{l_{\mu}})$ is an element of
 
 $$
-\displaystyle\mathbb{P}_{\ell} \displaystyle=\biggl\{\mu=(\mu_{1},\cdots,\mu_{l_{\mu}})\in\mathbb{Z}_{+}^{l_{\mu}}\,\bigg|\,|\mu|=\ell
+\displaystyle\mathbb{P}_{\ell} \displaystyle=\biggl\{\mu=(\mu_{1},\cdots,\mu_{l_{\mu}})\in\mathbb{Z}_{+}^{l_{\mu}}\,\bigg|\,|\mu|=\ell \tag{6}
 $$
-
-(6)
 
 $$
 \displaystyle\And 1\leq\mu_{1}\leq\cdots\leq\mu_{l_{\mu}}\biggr\}.
@@ -86,10 +74,8 @@ $$
 Hence, in the following we use Latin letters $\mathrm{i}\mkern 1.0mu,\ldots$, typeset in roman, for ordered partitions and Greek letters $\mu,\ldots$ for standard partitions. Moreover, the central charge $c$ will be parametrized by the more useful quantity $t$ through
 
 $$
-c=13-6t-\frac{6}{t},
+c=13-6t-\frac{6}{t}, \tag{7}
 $$
-
-(7)
 
 and, to simplify notation, it will be dropped from the lowest-weight states, $\ket{h}\equiv\ket{h,c}$.
 
@@ -98,36 +84,28 @@ and, to simplify notation, it will be dropped from the lowest-weight states, $\k
 Verma modules are irreducible representations of the Virasoro algebra when they do not contain singular (a.k.a. null) vectors. Singular vectors occur for specific lowest-weight conformal dimensions dictated by
 
 $$
-h_{\expectationvalue{r,s}}=\frac{t(r+1)-(s+1)}{2}\frac{(r-1)-t^{-1}(s-1)}{2},
+h_{\expectationvalue{r,s}}=\frac{t(r+1)-(s+1)}{2}\frac{(r-1)-t^{-1}(s-1)}{2}, \tag{8}
 $$
-
-(8)
 
 where $(r,s)$ is any pair of positive integers. The associated singular vectors at level $\ell=rs$,
 
 $$
-L_{\expectationvalue{r,s}}\ket{h_{\expval{r,s}}}\equiv v_{\expectationvalue{r,s}}^{\mu}L_{-\mu}\ket{h_{\expval{r,s}}},
+L_{\expectationvalue{r,s}}\ket{h_{\expval{r,s}}}\equiv v_{\expectationvalue{r,s}}^{\mu}L_{-\mu}\ket{h_{\expval{r,s}}}, \tag{9}
 $$
-
-(9)
 
 behave as lowest-weight states in the sense that they are annihilated by the action of $L_{n>0}$. The coefficients $v_{\expectationvalue{r,s}}^{\mu}$ in (9) are functions of $r$, $s$ and $t$ and they are conventionally normalized such that $v_{\expectationvalue{r,s}}^{(1,\cdots,1)}=1$.
 
 Singular vectors can be understood by means of the Shapovalov form [21, 22], the symmetric bilinear form
 
 $$
-[S_{\ell}(h,c)]_{\mu\nu}=\bra{h}L_{\mu}L_{-\nu}\ket{h}.
+[S_{\ell}(h,c)]_{\mu\nu}=\bra{h}L_{\mu}L_{-\nu}\ket{h}. \tag{10}
 $$
-
-(10)
 
 Here the dual state $\bra{h}$ of the dual Verma module $\tilde{V}(h,c)$ is obtained from Hermitian conjugation, $\bra{h}\equiv(\ket{h})^{\dagger}$ with scalar product $\innerproduct{h}{h}=1$. Since Hermitian conjugation naturally maps positive (negative) generators to negative (positive) generators as $(L_{n})^{\dagger}\equiv L_{-n}$, a basis for the dual Verma module is thus spanned by
 
 $$
-\bra{h}L_{\mu}\equiv\bra{h}L_{\mu_{1}}\cdots L_{\mu_{l_{\mu}}},
+\bra{h}L_{\mu}\equiv\bra{h}L_{\mu_{1}}\cdots L_{\mu_{l_{\mu}}}, \tag{11}
 $$
-
-(11)
 
 with $\mu\in\mathbb{P}$. The Shapovalov form is therefore constructed from the scalar product $\innerproduct{\cdot}{\cdot}$. Evidently, from (3) one has $\innerproduct{v}{w}=0$ when the levels of $\ket{v}$ and $\ket{w}$ are different, thus the Shapovalov form (10) is zero if $|\mu|\neq|\nu|$. Moreover, for fixed identical levels $\absolutevalue{\mu}=\absolutevalue{\nu}\equiv\ell$, the Shapovalov form can be represented by a square matrix of dimension $p(\ell)=\dim\mathbb{P}_{\ell}$, which is the number of standard partitions of $\ell$.
 
@@ -135,10 +113,8 @@ Singular vectors at level $\ell$ occur when the rank of the matrix associated to
 
 $$
 \det S_{\ell}(h,c)\propto\prod_{\begin{subarray}{c}r,s\geq 1\\
-rs\leq\ell\end{subarray}}(h-h_{\expectationvalue{r,s}})^{p(\ell-rs)},
+rs\leq\ell\end{subarray}}(h-h_{\expectationvalue{r,s}})^{p(\ell-rs)}, \tag{12}
 $$
-
-(12)
 
 where the constant of proportionality, which does not depend on $h$, is unimportant to the current discussion. Singular vectors correspond thus to eigenvectors of the Shapovalov form with vanishing eigenvalues, $[S_{rs}(h_{\expectationvalue{r,s}},c)]_{\mu\nu}v_{\expectationvalue{r,s}}^{\nu}=0$. The latter identity implies in fact the presence of a singular vector in the Verma module $V(h_{\expectationvalue{r,s}},c)$ at level $rs$ given by (9). As such, singular vectors are orthogonal to all the other states and must be removed from modules to generate irreducible representations. As a final remark on singular vectors, we note that concrete expressions exist for $r$ or $s$ equal to one or two [24, 25] while for arbitrary $r$ and $s$ only some properties [7] and computational methods [26, 27] are known.
 
@@ -148,20 +124,16 @@ To achieve our goal of determining the Virasoro Casimirs, which we will do in te
 
 $$
 \begin{gathered}L_{\mu}L_{-\nu}=L_{-\alpha}{S}_{\mu\nu}^{\phantom{\mu\nu}\alpha\beta}(L_{0},\hat{c})L_{\beta}\,,\\
-L_{-\mu}L_{-\nu}={R}_{\mu\nu}^{\phantom{\mu\nu}\lambda}L_{-\lambda}\,,\qquad L_{\mu}L_{\nu}={R}_{\nu\mu}^{\phantom{\nu\mu}\lambda}L_{\lambda}\,.\end{gathered}
+L_{-\mu}L_{-\nu}={R}_{\mu\nu}^{\phantom{\mu\nu}\lambda}L_{-\lambda}\,,\qquad L_{\mu}L_{\nu}={R}_{\nu\mu}^{\phantom{\nu\mu}\lambda}L_{\lambda}\,.\end{gathered} \tag{13}
 $$
-
-(13)
 
 In the first definition the sums are understood to be bounded by $|\alpha|\leq|\nu|$ and $|\beta|\leq|\mu|$ with $|\alpha|-|\beta|=|\nu|-|\mu|$ due to the Virasoro algebra, while in the second and third definitions the sums are constrained by $|\lambda|=|\mu|+|\nu|$. It is interesting to point out that ${S}_{\mu\nu}^{\phantom{\mu\nu}\alpha\beta}(L_{0},\hat{c})$ in (13) can be seen as a generalization of the Shapovalov form (10) since ${S}_{\mu\nu}^{\phantom{\mu\nu}()()}(L_{0},\hat{c})=[S_{\ell}(L_{0},\hat{c})]_{\mu\nu}$ where $|\mu|=|\nu|=\ell$.
 
 These quantities are very useful when expressing the normal ordering of Virasoro generators, and will be used repeatedly throughout our derivation of arbitrary Casimirs, which we will denote as
 
 $$
-\mathcal{C}(M_{0})=\sum_{\ell\geq 0}L_{-\mu}[M_{\ell}(L_{0},\hat{c})]^{\mu\nu}L_{\nu}.
+\mathcal{C}(M_{0})=\sum_{\ell\geq 0}L_{-\mu}[M_{\ell}(L_{0},\hat{c})]^{\mu\nu}L_{\nu}. \tag{14}
 $$
-
-(14)
 
 The overall form of (14) is dictated by commutativity, with $|\mu|=|\nu|=\ell$ originating from commutation with $L_{0}$ and $M_{\ell>0}(L_{0},\hat{c})$ functions of $M_{0}(L_{0},\hat{c})$ arising from commutation with $L_{n\neq 0}$. As stressed in the introduction, strictly speaking, (14) are standard Casimirs in the universal enveloping algebra only when the sum truncates, while they live in a natural extension of the universal enveloping algebra when it does not. The latter will be the relevant case for the Virasoro algebra. Finally, in the following we will abuse notation and sometimes designate $L_{\expectationvalue{r,s}}$ singular vectors, even though the state is missing.
 
@@ -176,18 +148,14 @@ We will argue that this procedure succeeds for the global subalgebra but fails f
 The quadratic Casimir $\mathcal{Q}$ of the global algebra can be simply computed from the quadratic Killing form
 
 $$
-g_{nm}={f}_{ni}^{\phantom{ni}j}{f}_{mj}^{\phantom{mj}i}=-2(3n^{2}-1)\delta_{n+m,0},
+g_{nm}={f}_{ni}^{\phantom{ni}j}{f}_{mj}^{\phantom{mj}i}=-2(3n^{2}-1)\delta_{n+m,0}, \tag{15}
 $$
-
-(15)
 
 where the sums have support for $\{\pm 1,0\}$, leading to
 
 $$
-\displaystyle\mathcal{Q} \displaystyle=2g^{nm}L_{n}L_{m}=L_{0}^{2}-\frac{1}{2}L_{-1}L_{1}-\frac{1}{2}L_{1}L_{-1}
+\displaystyle\mathcal{Q} \displaystyle=2g^{nm}L_{n}L_{m}=L_{0}^{2}-\frac{1}{2}L_{-1}L_{1}-\frac{1}{2}L_{1}L_{-1} \tag{16}
 $$
-
-(16)
 
 $$
 \displaystyle=\mathcal{C}(L_{0}(L_{0}-1)),
@@ -200,10 +168,8 @@ in the notation of (14). Hence $M_{0}(L_{0})=L_{0}(L_{0}-1)$, $M_{1}(L_{0})=-1$ 
 Perhaps surprisingly, the quadratic Killing form for the Virasoro algebra vanishes. Indeed, using $\zeta$-function regularization it is given by
 
 $$
-\displaystyle g_{nm} \displaystyle={f}_{ni}^{\phantom{ni}j}{f}_{mj}^{\phantom{mj}i}=-\sum_{j\in\mathbb{Z}}(2n-j)(n+j)\delta_{n+m,0}
+\displaystyle g_{nm} \displaystyle={f}_{ni}^{\phantom{ni}j}{f}_{mj}^{\phantom{mj}i}=-\sum_{j\in\mathbb{Z}}(2n-j)(n+j)\delta_{n+m,0} \tag{17}
 $$
-
-(17)
 
 $$
 \displaystyle=[2\zeta(-2)-2n^{2}(1+2\zeta(0))]\delta_{n+m,0},
@@ -216,10 +182,8 @@ which is zero after evaluating the $\zeta$-functions. This degeneracy translates
 Nevertheless, it is possible to study generic Casimirs $\mathcal{C}(M_{0})$ as represented in (14) through their commutation properties. Indeed, for any partition $\lambda$, commutativity leads to
 
 $$
-\displaystyle 0 \displaystyle=[\mathcal{C}(M_{0}),L_{-\lambda}]
+\displaystyle 0 \displaystyle=[\mathcal{C}(M_{0}),L_{-\lambda}] \tag{18}
 $$
-
-(18)
 
 $$
 \displaystyle=\sum_{\ell\geq 0}L_{-\alpha}\left\{{R}_{\mu\rho}^{\phantom{\mu\rho}\alpha}[M_{\ell}(L_{0}+|\rho|,\hat{c})]^{\mu\nu}{S}_{\nu\lambda}^{\phantom{\nu\lambda}\rho\beta}(L_{0},\hat{c})\right.
@@ -232,10 +196,8 @@ $$
 where we performed a normal ordering in the two terms of the commutator through the use of (13). This implies
 
 $$
-\displaystyle{\displaystyle R}_{\lambda\mu}^{\phantom{\lambda\mu}\alpha}[M_{\ell}(L_{0},\hat{c})]^{\mu\beta}
+\displaystyle{\displaystyle R}_{\lambda\mu}^{\phantom{\lambda\mu}\alpha}[M_{\ell}(L_{0},\hat{c})]^{\mu\beta} \tag{19}
 $$
-
-(19)
 
 $$
 \displaystyle={R}_{\mu\rho}^{\phantom{\mu\rho}\alpha}[M_{\ell}(L_{0}+|\rho|,\hat{c})]^{\mu\nu}{S}_{\nu\lambda}^{\phantom{\nu\lambda}\rho\beta}(L_{0},\hat{c}),
@@ -244,20 +206,16 @@ $$
 for all partitions $\alpha$, $\beta$ and $\lambda$. Since ${R}_{\lambda()}^{\phantom{\lambda()}\alpha}=\delta_{\lambda}^{\alpha}$, setting $\beta$ as the empty partition in (19) leads to
 
 $$
-M_{0}(L_{0},\hat{c})\delta_{\lambda}^{\alpha}={R}_{\mu\rho}^{\phantom{\mu\rho}\alpha}[M_{|\mu|}(L_{0}+|\rho|,\hat{c})]^{\mu\nu}{S}_{\nu\lambda}^{\phantom{\nu\lambda}\rho()}(L_{0},\hat{c}),
+M_{0}(L_{0},\hat{c})\delta_{\lambda}^{\alpha}={R}_{\mu\rho}^{\phantom{\mu\rho}\alpha}[M_{|\mu|}(L_{0}+|\rho|,\hat{c})]^{\mu\nu}{S}_{\nu\lambda}^{\phantom{\nu\lambda}\rho()}(L_{0},\hat{c}), \tag{20}
 $$
-
-(20)
 
 where now $|\alpha|=|\lambda|=\ell$, which can be recast as a recurrence relation that determines $M_{\ell>0}(L_{0},\hat{c})$ as functions of $M_{0}(L_{0},\hat{c})$.
 
 To proceed, it is convenient to reintroduce explicit sums in (20) to extract the empty partition from the sum over $\rho$ with $|\rho|=\ell-|\nu|$,
 
 $$
-\displaystyle M_{0}(L_{0},\hat{c})\delta_{\lambda}^{\alpha}=\sum_{\nu}[M_{\ell}(L_{0},\hat{c})]^{\alpha\nu}[S_{\ell}(L_{0},\hat{c})]_{\nu\lambda}
+\displaystyle M_{0}(L_{0},\hat{c})\delta_{\lambda}^{\alpha}=\sum_{\nu}[M_{\ell}(L_{0},\hat{c})]^{\alpha\nu}[S_{\ell}(L_{0},\hat{c})]_{\nu\lambda} \tag{21}
 $$
-
-(21)
 
 $$
 \displaystyle+\sum_{\begin{subarray}{c}\mu,\nu,\rho\\
@@ -267,18 +225,14 @@ $$
 and re-express (21) in matrix notation as
 
 $$
-M_{\ell}(L_{0},\hat{c})=[M_{0}(L_{0},\hat{c})\mathds{1}_{\ell}-A_{\ell}(L_{0},\hat{c})]S_{\ell}^{-1}(L_{0},\hat{c}),
+M_{\ell}(L_{0},\hat{c})=[M_{0}(L_{0},\hat{c})\mathds{1}_{\ell}-A_{\ell}(L_{0},\hat{c})]S_{\ell}^{-1}(L_{0},\hat{c}), \tag{22}
 $$
-
-(22)
 
 with the explicit definition of the $A$-matrix being
 
 $$
-\displaystyle{\displaystyle[A_{\ell}(L_{0},\hat{c})]}^{\alpha}_{\phantom{\alpha}\lambda}
+\displaystyle{\displaystyle[A_{\ell}(L_{0},\hat{c})]}^{\alpha}_{\phantom{\alpha}\lambda} \tag{23}
 $$
-
-(23)
 
 $$
 \displaystyle=\sum_{\begin{subarray}{c}\mu,\nu,\rho\\
@@ -290,10 +244,8 @@ Equation (22) is the recurrence relation we were looking for, determining $M_{\e
 It is desirable to express (23) solely in terms of the Shapovalov form and its inverse by computing the following quantity in two different ways:
 
 $$
-\displaystyle\bra{h}L_{\mu}L_{\nu}L_{-\lambda}\ket{h} \displaystyle=[S_{|\mu|}(h,c)]_{\mu\rho}{S}_{\nu\lambda}^{\phantom{\nu\lambda}\rho()}(h,c),
+\displaystyle\bra{h}L_{\mu}L_{\nu}L_{-\lambda}\ket{h} \displaystyle=[S_{|\mu|}(h,c)]_{\mu\rho}{S}_{\nu\lambda}^{\phantom{\nu\lambda}\rho()}(h,c), \tag{24}
 $$
-
-(24)
 
 $$
 \displaystyle\bra{h}L_{\mu}L_{\nu}L_{-\lambda}\ket{h} \displaystyle={R}_{\nu\mu}^{\phantom{\nu\mu}\beta}[S_{|\mu|+|\nu|}(h,c)]_{\beta\lambda},
@@ -302,19 +254,15 @@ $$
 where both identities originate from (13) used in different orders. As a consequence,
 
 $$
-{S}_{\nu\lambda}^{\phantom{\nu\lambda}\rho()}(L_{0},\hat{c})=[S_{|\mu|}^{-1}(L_{0},\hat{c})]^{\rho\mu}{R}_{\nu\mu}^{\phantom{\nu\mu}\beta}[S_{|\mu|+|\nu|}(L_{0},\hat{c})]_{\beta\lambda},
+{S}_{\nu\lambda}^{\phantom{\nu\lambda}\rho()}(L_{0},\hat{c})=[S_{|\mu|}^{-1}(L_{0},\hat{c})]^{\rho\mu}{R}_{\nu\mu}^{\phantom{\nu\mu}\beta}[S_{|\mu|+|\nu|}(L_{0},\hat{c})]_{\beta\lambda}, \tag{25}
 $$
-
-(25)
 
 and (23) becomes
 
 $$
 \displaystyle{\displaystyle[A_{\ell}(L_{0},\hat{c})]}^{\alpha}_{\phantom{\alpha}\lambda}=\sum_{\begin{subarray}{c}\mu,\nu,\rho,\beta,\gamma\\
-0\leq|\mu|=|\nu|=i<\ell\end{subarray}}\!\!\!{R}_{\mu\rho}^{\phantom{\mu\rho}\alpha}[M_{i}(L_{0}+\ell-i,\hat{c})]^{\mu\nu}
+0\leq|\mu|=|\nu|=i<\ell\end{subarray}}\!\!\!{R}_{\mu\rho}^{\phantom{\mu\rho}\alpha}[M_{i}(L_{0}+\ell-i,\hat{c})]^{\mu\nu} \tag{26}
 $$
-
-(26)
 
 $$
 \displaystyle\times[S_{\ell-i}^{-1}(L_{0},\hat{c})]^{\rho\gamma}{R}_{\nu\gamma}^{\phantom{\nu\gamma}\beta}[S_{\ell}(L_{0},\hat{c})]_{\beta\lambda}.
@@ -323,10 +271,8 @@ $$
 Going back to the recurrence relation (22) with the $A$-matrix expressed in terms of the inverse Shapovalov form, contributions to generic Casimirs at level $\ell$ must satisfy
 
 $$
-\displaystyle L_{-\mu}[M_{\ell}(L_{0},\hat{c})]^{\mu\nu}L_{\nu}
+\displaystyle L_{-\mu}[M_{\ell}(L_{0},\hat{c})]^{\mu\nu}L_{\nu} \tag{27}
 $$
-
-(27)
 
 $$
 \displaystyle=L_{-\mu}M_{0}(L_{0},\hat{c})[S_{\ell}^{-1}(L_{0},\hat{c})]^{\mu\nu}L_{\nu}
@@ -343,10 +289,8 @@ $$
 At this point, the recursive use of the improved recurrence relation (27) results in the generic Casimirs
 
 $$
-\displaystyle\mathcal{C}(M_{0})=M_{0}(L_{0},\hat{c})+\sum_{\ell\geq 1}\sum_{\mathrm{i}}\mkern 1.0mu(-1)^{l_{\mathrm{i}}\mkern 1.0mu-1}L_{-\mu_{l_{\mathrm{i}}\mkern 1.0mu}}\cdots L_{-\mu_{1}}
+\displaystyle\mathcal{C}(M_{0})=M_{0}(L_{0},\hat{c})+\sum_{\ell\geq 1}\sum_{\mathrm{i}}\mkern 1.0mu(-1)^{l_{\mathrm{i}}\mkern 1.0mu-1}L_{-\mu_{l_{\mathrm{i}}\mkern 1.0mu}}\cdots L_{-\mu_{1}} \tag{28}
 $$
-
-(28)
 
 $$
 \displaystyle\times\{M_{0}(L_{0}+\xi_{l_{\mathrm{i}}\mkern 1.0mu},\hat{c})-M_{0}(L_{0}+\ell,\hat{c})\}
@@ -363,10 +307,8 @@ $$
 where $\mathrm{i}\mkern 1.0mu=(i_{1},\cdots,i_{l_{i}})\in\mathbb{O}_{\ell}$ are ordered partitions of length $l_{\mathrm{i}}\mkern 1.0mu$ such that $|\mathrm{i}\mkern 1.0mu|=\ell$. Here the $\mu$’s and $\nu$’s are standard partitions (not parts thereof) such that $|\mu_{k}|=|\nu_{k}|=i_{k}$, thus $\mu_{k}=(\mu_{k1},\cdots,\mu_{kl_{\mu_{k}}})\in\mathbb{P}_{i_{k}}$ and similarly for $\nu$’s. The remaining quantity appearing in (28) is defined for an ordered partition $\mathrm{i}\mkern 1.0mu$ as
 
 $$
-\xi_{j}=\sum_{1\leq k<j}i_{k},\qquad\xi_{1}\equiv 0.
+\xi_{j}=\sum_{1\leq k<j}i_{k},\qquad\xi_{1}\equiv 0. \tag{29}
 $$
-
-(29)
 
 Equations (28) and (29) are our first main results. We note that since $M_{0}(L_{0},\hat{c})$ depends on both $L_{0}$ and $\hat{c}$, setting $M_{0}(L_{0},\hat{c})=M_{0}(L_{0})$ and $M_{0}(L_{0},\hat{c})=M_{0}(\hat{c})$ provides two (families of) independent Casimirs, as expected. The central charge Casimirs are however trivial, in the sense that $\mathcal{C}(M_{0}(\hat{c}))=M_{0}(\hat{c})$, hence for what follows they will be omitted from the discussion. Furthermore, our results generalize directly to more complicated algebras, as discussed in Appendix A.
 
@@ -377,19 +319,15 @@ It is now straightforward to apply (28) and (29) to both the global subalgebra a
 Generic global Casimirs simplify greatly since there is only one partition per level, given by $\mu=(1,\cdots,1)$, and the inverse Shapovalov form is $S_{\ell}^{-1}(L_{0})=\frac{1}{\ell!(2L_{0})_{\ell}}$. Using (28) and (29), they are thus
 
 $$
-\mathcal{C}^{g}(M_{0})=\sum_{\ell\geq 0}L_{-1}^{\ell}M_{\ell}(L_{0})L_{1}^{\ell},
+\mathcal{C}^{g}(M_{0})=\sum_{\ell\geq 0}L_{-1}^{\ell}M_{\ell}(L_{0})L_{1}^{\ell}, \tag{30}
 $$
-
-(30)
 
 with
 
 $$
 \displaystyle M_{\ell}(L_{0}) \displaystyle=\sum_{\begin{subarray}{c}\mathrm{i}\mkern 1.0mu\\
-|\mathrm{i}\mkern 1.0mu|=\ell\end{subarray}}\frac{(-1)^{l_{\mathrm{i}}\mkern 1.0mu-1}\{M_{0}(L_{0}+\xi_{l_{\mathrm{i}}\mkern 1.0mu})-M_{0}(L_{0}+\ell)\}}{i_{l_{\mathrm{i}}\mkern 1.0mu}!(2L_{0}+2\xi_{l_{\mathrm{i}}\mkern 1.0mu})_{i_{l_{\mathrm{i}}\mkern 1.0mu}}\cdots i_{1}!(2L_{0}+2\xi_{1})_{i_{1}}}
+|\mathrm{i}\mkern 1.0mu|=\ell\end{subarray}}\frac{(-1)^{l_{\mathrm{i}}\mkern 1.0mu-1}\{M_{0}(L_{0}+\xi_{l_{\mathrm{i}}\mkern 1.0mu})-M_{0}(L_{0}+\ell)\}}{i_{l_{\mathrm{i}}\mkern 1.0mu}!(2L_{0}+2\xi_{l_{\mathrm{i}}\mkern 1.0mu})_{i_{l_{\mathrm{i}}\mkern 1.0mu}}\cdots i_{1}!(2L_{0}+2\xi_{1})_{i_{1}}} \tag{31}
 $$
-
-(31)
 
 $$
 \displaystyle=\sum_{k\geq 0}\frac{(-\ell)_{k}(2L_{0}+2k-1)}{(2L_{0}+k-1)_{\ell+1}\ell!k!}M_{0}(L_{0}+k),
@@ -400,10 +338,8 @@ for any function $M_{0}(L_{0})$.
 As a check of our formula, setting $M_{0}(L_{0})=L_{0}(L_{0}-1)$ in (31) leads to
 
 $$
-\displaystyle M_{\ell}(L_{0}) \displaystyle=-\frac{2(-\ell+2)_{\ell}(L_{0}+\ell)}{(2L_{0}+\ell)_{\ell+1}(\ell!)^{2}}
+\displaystyle M_{\ell}(L_{0}) \displaystyle=-\frac{2(-\ell+2)_{\ell}(L_{0}+\ell)}{(2L_{0}+\ell)_{\ell+1}(\ell!)^{2}} \tag{32}
 $$
-
-(32)
 
 $$
 \displaystyle\times[(\ell-1)L_{0}(L_{0}-1)+\ell^{2}(2L_{0}+\ell)],
@@ -416,10 +352,8 @@ which reproduces the quadratic Casimir $\mathcal{Q}$ (16).
 It was shown in [23] that the inverse Shapovalov form for the Virasoro algebra can be expressed in terms of products of singular vectors as
 
 $$
-\displaystyle L_{-\mu}[S_{\ell}^{-1}(L_{0},\hat{c})]^{\mu\nu}L_{\nu}=\sum_{\boldsymbol{r}\cdot\boldsymbol{s}=\ell}L_{\expectationvalue{r_m,s_m}}\cdots L_{\expectationvalue{r_1,s_1}}
+\displaystyle L_{-\mu}[S_{\ell}^{-1}(L_{0},\hat{c})]^{\mu\nu}L_{\nu}=\sum_{\boldsymbol{r}\cdot\boldsymbol{s}=\ell}L_{\expectationvalue{r_m,s_m}}\cdots L_{\expectationvalue{r_1,s_1}} \tag{33}
 $$
-
-(33)
 
 $$
 \displaystyle\times\frac{q_{\expectationvalue{r_1,s_1},\cdots,\expectationvalue{r_m,s_m}}}{L_{0}-h_{\expectationvalue{r_1,s_1}}}L_{\expectationvalue{r_1,s_1}}^{\dagger}\cdots L_{\expectationvalue{r_m,s_m}}^{\dagger},
@@ -428,10 +362,8 @@ $$
 where the coefficients are given by
 
 $$
-\displaystyle q_{\expectationvalue{r_1,s_1},\cdots,\expectationvalue{r_m,s_m}}
+\displaystyle q_{\expectationvalue{r_1,s_1},\cdots,\expectationvalue{r_m,s_m}} \tag{34}
 $$
-
-(34)
 
 $$
 \displaystyle=\frac{\prod_{i=1}^{m}q_{\expectationvalue{r_i,s_i}}}{\prod_{j=2}^{m}\left(h_{\expectationvalue{r_{j-1},s_{j-1}}}+r_{j-1}s_{j-1}-h_{\expectationvalue{r_j,s_j}}\right)},
@@ -440,18 +372,14 @@ $$
 and
 
 $$
-\frac{1}{q_{\expectationvalue{r,s}}}\!=\!\frac{2(-1)^{rs+1}}{rs}\!\prod_{j=1}^{r}(jt)_{s}(-jt)_{s}\!\prod_{k=1}^{s}(k/t)_{r}(-k/t)_{r}.
+\frac{1}{q_{\expectationvalue{r,s}}}\!=\!\frac{2(-1)^{rs+1}}{rs}\!\prod_{j=1}^{r}(jt)_{s}(-jt)_{s}\!\prod_{k=1}^{s}(k/t)_{r}(-k/t)_{r}. \tag{35}
 $$
-
-(35)
 
 Plugging (33) into (28) we obtain an explicit form for generic Virasoro Casimirs in terms of the singular vectors and their conformal dimensions. Indeed,
 
 $$
-\displaystyle\mathcal{C}(M_{0}) \displaystyle=M_{0}(L_{0},\hat{c})+\sum_{\ell\geq 1}\sum_{\mathrm{i}}\mkern 1.0mu(-1)^{l_{\mathrm{i}}\mkern 1.0mu-1}\sum_{\boldsymbol{r}^{j}\cdot\boldsymbol{s}^{j}=i_{j}}\left[\prod_{j=l_{\mathrm{i}}\mkern 1.0mu}^{1}L_{\expectationvalue{r_{m_j}^j,s_{m_j}^j}}\cdots L_{\expectationvalue{r_1^j,s_1^j}}\right]
+\displaystyle\mathcal{C}(M_{0}) \displaystyle=M_{0}(L_{0},\hat{c})+\sum_{\ell\geq 1}\sum_{\mathrm{i}}\mkern 1.0mu(-1)^{l_{\mathrm{i}}\mkern 1.0mu-1}\sum_{\boldsymbol{r}^{j}\cdot\boldsymbol{s}^{j}=i_{j}}\left[\prod_{j=l_{\mathrm{i}}\mkern 1.0mu}^{1}L_{\expectationvalue{r_{m_j}^j,s_{m_j}^j}}\cdots L_{\expectationvalue{r_1^j,s_1^j}}\right] \tag{36}
 $$
-
-(36)
 
 $$
 \displaystyle\times\{M_{0}(L_{0}+\xi_{l_{\mathrm{i}}\mkern 1.0mu},\hat{c})-M_{0}(L_{0}+\ell,\hat{c})\}\left[\prod_{j=l_{\mathrm{i}}\mkern 1.0mu}^{1}\frac{q_{\expectationvalue{r_1^j,s_1^j},\cdots,\expectationvalue{r_{m_j}^j,s_{m_j}^j}}}{L_{0}+\xi_{j}-h_{\expectationvalue{r_1^j,s_1^j}}}\right]\left[\prod_{j=1}^{l_{\mathrm{i}}\mkern 1.0mu}L_{\expectationvalue{r_1^j,s_1^j}}^{\dagger}\cdots L_{\expectationvalue{r_{m_j}^j,s_{m_j}^j}}^{\dagger}\right],
@@ -470,18 +398,14 @@ Ignoring the trivial case of the central charge, there exists a single non-trivi
 The simplicity of the quadratic global Casimir $\mathcal{Q}$, obtained through the Killing form in (16), renders it a natural candidate from which all possible global Casimirs should be expressible. It is actually straightforward to argue that generic global Casimirs can be written as
 
 $$
-\mathcal{C}^{g}(M_{0})=M_{0}\left(\frac{1}{2}\left(1-\sqrt{1+4\mathcal{Q}}\right)\right).
+\mathcal{C}^{g}(M_{0})=M_{0}\left(\frac{1}{2}\left(1-\sqrt{1+4\mathcal{Q}}\right)\right). \tag{37}
 $$
-
-(37)
 
 Indeed, (37) can be easily understood by formally expanding the square root in terms of powers of the quadratic global Casimir according to
 
 $$
-\displaystyle\frac{1}{2}\left(1-\sqrt{1+4\mathcal{Q}}\right) \displaystyle=-\sum_{k\geq 1}2^{2k-1}\genfrac{(}{)}{0.0pt}{}{1/2}{k}\mathcal{Q}^{k}
+\displaystyle\frac{1}{2}\left(1-\sqrt{1+4\mathcal{Q}}\right) \displaystyle=-\sum_{k\geq 1}2^{2k-1}\genfrac{(}{)}{0.0pt}{}{1/2}{k}\mathcal{Q}^{k} \tag{38}
 $$
-
-(38)
 
 $$
 \displaystyle=L_{0}+\text{terms with $L_{n\neq 0}$},
@@ -494,45 +418,35 @@ which generates $L_{0}$, followed by a second formal expansion of $M_{0}$ around
 Since the Killing procedure failed, there is a priori no obvious natural choice for the independent Casimir for the Virasoro algebra. To make progress, it is enlightening to first introduce the Fock space representation of the local algebra (1). It is constructed from the infinite Heisenberg algebra $\{a_{n}|n\in\mathbb{Z}\}$ with commutation relations
 
 $$
-[a_{n},a_{m}]=n\delta_{n+m,0},
+[a_{n},a_{m}]=n\delta_{n+m,0}, \tag{39}
 $$
-
-(39)
 
 which allow representing the Virasoro generators as
 
 $$
-L_{n}=\frac{1}{2}\sum_{m\in\mathbb{Z}}:a_{n-m}a_{m}:-\frac{1}{\sqrt{2}}\left(\sqrt{t}-\frac{1}{\sqrt{t}}\right)(n+1)a_{n}.
+L_{n}=\frac{1}{2}\sum_{m\in\mathbb{Z}}:a_{n-m}a_{m}:-\frac{1}{\sqrt{2}}\left(\sqrt{t}-\frac{1}{\sqrt{t}}\right)(n+1)a_{n}. \tag{40}
 $$
-
-(40)
 
 The normal ordering in (40), defined as
 
 $$
 :a_{n}a_{m}:\,=\begin{cases}a_{n}a_{m}&m\geq n\\
-a_{m}a_{n}&m<n\end{cases},
+a_{m}a_{n}&m<n\end{cases}, \tag{41}
 $$
-
-(41)
 
 leads to
 
 $$
-[L_{n},a_{m}]=-ma_{n+m}-\frac{1}{\sqrt{2}}\left(\sqrt{t}-\frac{1}{\sqrt{t}}\right)n(n+1)\delta_{n+m,0},
+[L_{n},a_{m}]=-ma_{n+m}-\frac{1}{\sqrt{2}}\left(\sqrt{t}-\frac{1}{\sqrt{t}}\right)n(n+1)\delta_{n+m,0}, \tag{42}
 $$
-
-(42)
 
 and ultimately implies the Virasoro algebra (1) with central charge corresponding to (7).
 
 By direct translation of (14), local Casimirs in Fock space take the form $\mathcal{C}^{F}(m_{0})=\sum_{\ell\geq 0}a_{-\mu}[m_{\ell}(a_{0},\hat{c})]^{\mu\nu}a_{\nu}$ with the commutativity conditions $[\mathcal{C}^{F}(m_{0}),a_{n}]=0$ for all $n\in\mathbb{Z}$. However, the Heisenberg algebra (39) implies that local Casimirs are functions of $a_{0}$ only. Hence, following the global case, local Casimirs (14) are given by
 
 $$
-\displaystyle\mathcal{C}(M_{0}) \displaystyle=M_{0}\left(\frac{1}{2}a_{0}^{2}-\frac{1}{\sqrt{2}}\left(\sqrt{t}-\frac{1}{\sqrt{t}}\right)a_{0},\hat{c}\right)
+\displaystyle\mathcal{C}(M_{0}) \displaystyle=M_{0}\left(\frac{1}{2}a_{0}^{2}-\frac{1}{\sqrt{2}}\left(\sqrt{t}-\frac{1}{\sqrt{t}}\right)a_{0},\hat{c}\right) \tag{43}
 $$
-
-(43)
 
 $$
 \displaystyle=m_{0}(a_{0},\hat{c})=\mathcal{C}^{F}(m_{0}),
@@ -541,10 +455,8 @@ $$
 since formally expanding $a_{0}$ in the Virasoro generators gives
 
 $$
-\frac{1}{2}a_{0}^{2}-\frac{1}{\sqrt{2}}\left(\sqrt{t}-\frac{1}{\sqrt{t}}\right)a_{0}=L_{0}+\text{terms with $L_{n\neq 0}$},
+\frac{1}{2}a_{0}^{2}-\frac{1}{\sqrt{2}}\left(\sqrt{t}-\frac{1}{\sqrt{t}}\right)a_{0}=L_{0}+\text{terms with $L_{n\neq 0}$}, \tag{44}
 $$
-
-(44)
 
 according to (40), and a second formal expansion of $M_{0}$ around $L_{0}$ generates $\mathcal{C}(M_{0})=M_{0}(L_{0},\hat{c})+\cdots$.
 
@@ -586,51 +498,39 @@ $$
 [H^{i},E^{-\alpha}]=-\alpha^{i}E^{-\alpha},\\
 [E^{\alpha},E^{-\alpha}]=\frac{2}{|\alpha|^{2}}\sum_{1\leq i\leq r}\alpha^{i}H^{i},\\
 [E^{\alpha_{1}},E^{\alpha_{2}}]=\begin{cases}N_{\alpha_{1},\alpha_{2}}E^{\alpha_{1}+\alpha_{2}}&\text{$\alpha_{1}+\alpha_{2}$ a positive root}\\
-0&\text{otherwise}\end{cases},\end{gathered}
+0&\text{otherwise}\end{cases},\end{gathered} \tag{46}
 $$
-
-(46)
 
 where $N_{\alpha_{1},\alpha_{2}}$ are constants. Hence, for a highest-weight state $\ket{\lambda}$ with weight $\lambda=(\lambda^{1},\cdots,\lambda^{r})$ such that
 
 $$
-H^{i}\ket{\lambda}=\lambda^{i}\ket{\lambda},\qquad E^{\alpha}\ket{\lambda}=0,
+H^{i}\ket{\lambda}=\lambda^{i}\ket{\lambda},\qquad E^{\alpha}\ket{\lambda}=0, \tag{47}
 $$
-
-(47)
 
 where $\alpha$ is a positive root, an associated basis for the descendants can be constructed with some ordering of the positive roots such as $A=(\alpha_{1},\cdots,\alpha_{1},\alpha_{2},\cdots,\alpha_{2},\cdots)$ where $\alpha_{i}$ appears $p_{i}$ times,
 
 $$
-E^{-A}\ket{\lambda}\equiv\cdots(E^{-\alpha_{2}})^{p_{2}}(E^{-\alpha_{1}})^{p_{1}}\ket{\lambda}.
+E^{-A}\ket{\lambda}\equiv\cdots(E^{-\alpha_{2}})^{p_{2}}(E^{-\alpha_{1}})^{p_{1}}\ket{\lambda}. \tag{48}
 $$
-
-(48)
 
 Proceeding naturally with the dual space,
 
 $$
-\bra{\lambda}E^{A}\equiv\bra{\lambda}(E^{\alpha_{1}})^{p_{1}}(E^{\alpha_{2}})^{p_{2}}\cdots,
+\bra{\lambda}E^{A}\equiv\bra{\lambda}(E^{\alpha_{1}})^{p_{1}}(E^{\alpha_{2}})^{p_{2}}\cdots, \tag{49}
 $$
-
-(49)
 
 the associated Shapovalov form is thus simply
 
 $$
 \begin{gathered}{}^{AB}=\bra{\lambda}E^{A}E^{-B}\ket{\lambda},\\
-|A|=\sum_{j}p_{j}\alpha_{j},\end{gathered}
+|A|=\sum_{j}p_{j}\alpha_{j},\end{gathered} \tag{50}
 $$
-
-(50)
 
 where we stress that $|A|$ is a vector. As a consequence, (28) becomes
 
 $$
-\displaystyle\mathcal{C}(M_{0}) \displaystyle=M_{0}(H)+\sum_{i\geq 1}\sum_{\{A,B\}}(-1)^{i-1}E^{-A_{i}}\cdots E^{-A_{1}}
+\displaystyle\mathcal{C}(M_{0}) \displaystyle=M_{0}(H)+\sum_{i\geq 1}\sum_{\{A,B\}}(-1)^{i-1}E^{-A_{i}}\cdots E^{-A_{1}} \tag{51}
 $$
-
-(51)
 
 $$
 \displaystyle\times\{M_{0}(H-\xi_{i})-M_{0}(H-\xi_{i+1})\}
@@ -647,10 +547,8 @@ $$
 with
 
 $$
-\xi_{j}=\sum_{1\leq k<j}|A_{k}|.
+\xi_{j}=\sum_{1\leq k<j}|A_{k}|. \tag{52}
 $$
-
-(52)
 
 We note that the sum over $i$ in (51) counts the number of copies of the inverse Shapovalov form. At this point, one can indeed verify that (51) for $\mathfrak{su}(3)$ generates the standard quadratic and cubic $\mathfrak{su}(3)$ Casimirs by taking appropriate choices for $M_{0}$.
 

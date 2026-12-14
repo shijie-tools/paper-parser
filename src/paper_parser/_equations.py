@@ -11,8 +11,11 @@ EQUATION_TABLE_CLASSES = frozenset({"ltx_equation", "ltx_equationgroup", "ltx_eq
 _EQUATION_PAD_CLASSES = frozenset(
     {"ltx_eqn_center_padleft", "ltx_eqn_center_padright", "ltx_eqn_leftpad", "ltx_eqn_rightpad"}
 )
+_EQUATION_TAG_CLASSES = frozenset({"ltx_tag", "ltx_tag_equation"})
 
 _TEX_ENCODING_RE = re.compile(r"tex", re.IGNORECASE)
+_EXISTING_LATEX_TAG_RE = re.compile(r"\\tag\*?\s*\{")
+_UNSAFE_TAG_CHARS_RE = re.compile(r"[{}\\$]+")
 _DOUBLE_DOLLAR_RE = re.compile(r"\$\$")
 
 
@@ -85,6 +88,62 @@ def render_math(tag: Tag) -> str:
     if str(tag.get("display", "")).lower() == "block":
         return f"\n$$\n{latex}\n$$\n"
     return f"${latex}$"
+
+
+def _is_equation_number_cell(cell: Tag, *, hooks: EquationHtmlHooks) -> bool:
+    if "ltx_eqn_eqno" in hooks.tag_classes(cell):
+        return True
+    if cell.find("math") is not None:
+        return False
+    meaningful_children = [
+        child
+        for child in cell.children
+        if (isinstance(child, NavigableString) and str(child).strip())
+        or (
+            isinstance(child, Tag)
+            and child.attrs is not None
+            and (child.name or "").lower() not in hooks.strip_tags
+            and not (hooks.tag_classes(child) & hooks.strip_classes)
+        )
+    ]
+    if len(meaningful_children) == 1 and isinstance(meaningful_children[0], Tag):
+        return bool(hooks.tag_classes(meaningful_children[0]) & _EQUATION_TAG_CLASSES)
+    return False
+
+
+def _escape_latex_text(raw: str) -> str:
+    cleaned = normalize_inline_ws(_UNSAFE_TAG_CHARS_RE.sub("", raw))
+    if not cleaned:
+        return ""
+    return (
+        cleaned.replace("&", r"\&")
+        .replace("%", r"\%")
+        .replace("#", r"\#")
+        .replace("_", r"\_")
+        .replace("^", r"\^{}")
+    )
+
+
+def _last_line_has_unescaped_percent(latex: str) -> bool:
+    last_line = latex.rsplit("\n", 1)[-1]
+    return any(ch == "%" and not _is_escaped(last_line, idx) for idx, ch in enumerate(last_line))
+
+
+def _append_equation_tag(latex: str, eqno_label: str) -> str:
+    if _EXISTING_LATEX_TAG_RE.search(latex):
+        return latex
+    sep = "\n" if _last_line_has_unescaped_percent(latex) else " "
+    return f"{latex}{sep}\\tag{{{eqno_label}}}"
+
+
+def _extract_equation_tag(cell: Tag) -> str | None:
+    raw = normalize_inline_ws(cell.get_text(" ", strip=True))
+    if not raw:
+        return None
+    if raw.startswith("(") and raw.endswith(")") and len(raw) >= 2:
+        raw = raw[1:-1].strip()
+    escaped = _escape_latex_text(raw)
+    return escaped or None
 
 
 def _collect_equation_cell_tokens(
@@ -205,6 +264,7 @@ def _render_equation_row_inline(
 def _render_display_equation_blocks(
     row_tokens: list[tuple[Literal["math", "text"], str]],
     note_fallbacks: list[str],
+    eqno_label: str | None,
 ) -> list[str]:
     formula_tokens: list[tuple[Literal["math", "text"], str]] = []
     text_fallbacks: list[str] = []
@@ -217,6 +277,8 @@ def _render_display_equation_blocks(
     combined_latex = _join_equation_tokens(formula_tokens)
     blocks: list[str] = []
     if combined_latex:
+        if eqno_label:
+            combined_latex = _append_equation_tag(combined_latex, eqno_label)
         blocks.append(f"$$\n{combined_latex}\n$$")
     blocks.extend(text_fallbacks)
     blocks.extend(note_fallbacks)
@@ -237,10 +299,18 @@ def _render_equation_row(
     if not cells:
         return []
 
+    eqno_label: str | None = None
+    formula_cells: list[Tag] = []
+    for cell in cells:
+        if not _is_equation_number_cell(cell, hooks=hooks):
+            formula_cells.append(cell)
+        elif eqno_label is None:
+            eqno_label = _extract_equation_tag(cell)
+
     row_tokens: list[tuple[Literal["math", "text"], str]] = []
     note_fallbacks: list[str] = []
     has_math = False
-    for cell in cells:
+    for cell in formula_cells:
         if _is_empty_equation_pad_cell(cell, hooks=hooks, require_no_math=True):
             continue
         if _append_equation_cell(cell, row_tokens, note_fallbacks, base_url=base_url, hooks=hooks):
@@ -248,7 +318,7 @@ def _render_equation_row(
 
     if not has_math:
         return _render_equation_row_inline(cells, base_url=base_url, hooks=hooks)
-    return _render_display_equation_blocks(row_tokens, note_fallbacks)
+    return _render_display_equation_blocks(row_tokens, note_fallbacks, eqno_label)
 
 
 def render_equation_table(

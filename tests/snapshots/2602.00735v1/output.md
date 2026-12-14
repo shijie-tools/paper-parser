@@ -9,18 +9,14 @@ We investigate the parallel one-level overlapping Schwarz method for solving fin
 We consider the classical Helmholtz equation given by
 
 $$
-\Delta u+\frac{k^{2}}{c^{2}}u=-f\quad\text{in}\quad\mathbb{R}^{d},
+\Delta u+\frac{k^{2}}{c^{2}}u=-f\quad\text{in}\quad\mathbb{R}^{d}, \tag{1}
 $$
-
-(1)
 
 subject to the Sommerfeld radiation condition:
 
 $$
-\frac{\partial u}{\partial r}-\mathrm{i}ku=o\left(\frac{1}{r^{(d-1)/2}}\right),\quad r=|x|\to\infty.
+\frac{\partial u}{\partial r}-\mathrm{i}ku=o\left(\frac{1}{r^{(d-1)/2}}\right),\quad r=|x|\to\infty. \tag{2}
 $$
-
-(2)
 
 Here $k$ is the angular frequency, $c\in C^{\infty}(\mathbb{R}^{d})$ represents the (possibly variable) wave speed, and $f\in L^{2}(\mathbb{R}^{d})$ is the source term. We assume that both $f$ and $1-c$ are compactly supported within a hyper-rectangle $\Omega_{\text{int}}:=\prod_{i=1}^{d}(a^{i},b^{i})$. To keep the presentation simple, we restrict here to constant wave speed case $c=1$.
 
@@ -43,10 +39,8 @@ $$
 Using these, we define the PML-modified Laplacian as: $\Delta_{pml}:=\sum_{i=1}^{d}\left(\gamma_{i}(x^{i})^{-1}\partial_{x^{i}}\right)^{2}$ where $\gamma_{i}:=1+\mathrm{i}g^{\prime}_{i}$. This formulation allows for the analytic continuation of the solution into complex coordinates, effectively absorbing outgoing waves. In weak formulation, the truncated Helmholtz problem with PML reads: find $u\in H^{1}_{0}(\Omega)$ such that
 
 $$
-a(u,v):=\int_{\Omega}(D\nabla u)\cdot\nabla v-(\beta\cdot\nabla u)v-k^{2}uv=\int_{\Omega}fv,\quad\forall v\in H^{1}_{0}(\Omega).
+a(u,v):=\int_{\Omega}(D\nabla u)\cdot\nabla v-(\beta\cdot\nabla u)v-k^{2}uv=\int_{\Omega}fv,\quad\forall v\in H^{1}_{0}(\Omega). \tag{3}
 $$
-
-(3)
 
 where $D$ is the diagonal matrix with entries $D_{ii}=\gamma_{i}(x^{i})^{-2}$, and $\beta$ is the vector field with components $\beta_{i}=\gamma_{i}^{\prime}(x^{i})/\gamma_{i}(x^{i})^{3}$.
 
@@ -109,26 +103,20 @@ return u(n+1)u^{(n+1)};
 Now let $u_{h}$ denote the Galerkin solution of (3) in a conforming finite element space $V_{h}\subset H_{0}^{1}(\Omega)$. Then, with $V_{h,j}:=\{v_{h}|_{\Omega_{j}}:v_{h}\in V_{h}\}\cap H^{1}_{0}(\Omega_{j})$, the discrete version of Algorithm 1 for computing $u_{h}$ is as follows. Given the current iterate $u^{(n)}_{h}\in V_{h}$, we compute local corrections $\mathfrak{c}_{h,j}^{{(n+1)}}\in V_{h,j}$ by solving the discrete counterpart of (4):
 
 $$
-a_{j}(\mathfrak{c}_{h,j}^{(n+1)},v_{h,j})=(f,\mathcal{R}^{T}_{h,j}v_{h,j})-a(u^{(n)}_{h},\mathcal{R}^{T}_{h,j}v_{h,j}),\quad\forall v_{h,j}\in V_{h,j},
+a_{j}(\mathfrak{c}_{h,j}^{(n+1)},v_{h,j})=(f,\mathcal{R}^{T}_{h,j}v_{h,j})-a(u^{(n)}_{h},\mathcal{R}^{T}_{h,j}v_{h,j}),\quad\forall v_{h,j}\in V_{h,j}, \tag{5}
 $$
-
-(5)
 
 where $\mathcal{R}_{h,j}^{\top}$ denotes the extension by zero from $V_{h,j}$ to $V_{h}$. The new iterate $u^{(n+1)}_{h}$ is updated as:
 
 $$
-u^{(n+1)}_{h}=u^{(n)}_{h}+\sum_{j}\tilde{\mathcal{R}}^{T}_{h,j}\mathfrak{c}_{h,j}^{(n+1)},
+u^{(n+1)}_{h}=u^{(n)}_{h}+\sum_{j}\tilde{\mathcal{R}}^{T}_{h,j}\mathfrak{c}_{h,j}^{(n+1)}, \tag{6}
 $$
-
-(6)
 
 where $\tilde{\mathcal{R}}_{h,j}^{\top}$ denotes the weighted extension by $\chi_{j}$ from $V_{h,j}$ to $V_{h}$. The corresponding preconditioner is given by
 
 $$
-\mathcal{B}^{-1}:=\sum_{j}\widetilde{\mathcal{R}}_{j}^{\top}\mathcal{A}_{j}^{-1}\mathcal{R}_{j},
+\mathcal{B}^{-1}:=\sum_{j}\widetilde{\mathcal{R}}_{j}^{\top}\mathcal{A}_{j}^{-1}\mathcal{R}_{j}, \tag{7}
 $$
-
-(7)
 
 where $\mathcal{A}_{j}$ is the local operator corresponding to $a_{j}$.
 
@@ -137,10 +125,8 @@ As shown in (Galkowski et al., 2024, §8), this is a restricted additive Schwarz
 Theoretical results. Suppose the PoU $\{\chi_{j}\}$ is $C^{\infty}$ and the Helmholtz problem is non-trapping, which means that all rays of geometric optics escape the domain in a finite time, avoiding closed cycles or infinite reflections (see (Galkowski et al., 2024, §1.7)). Then results from (Galkowski et al., 2024, Theorems 1.1-1.4 and 1.6) establish conditions, for which, given any $M>0$ and integer $s\geq 1$, there exist constants $\mathcal{N}\in\mathbb{N}$ and $k_{0}>0$ (both independent of $f$) such that
 
 $$
-\displaystyle\|u-u^{{(\mathcal{N})}}\|_{H_{k}^{s}(\Omega)}\leq k^{-M}\|u-u^{(0)}\|_{H_{k}^{1}(\Omega)},\ \text{for}\ k>k_{0}.
+\displaystyle\|u-u^{{(\mathcal{N})}}\|_{H_{k}^{s}(\Omega)}\leq k^{-M}\|u-u^{(0)}\|_{H_{k}^{1}(\Omega)},\ \text{for}\ k>k_{0}. \tag{8}
 $$
-
-(8)
 
 Here the weighted Sobolev norm is defined as $||v||^{2}_{H^{s}_{k}(\Omega)}:=\sum_{|\alpha|\leq s}||(k^{-1}\partial)^{\alpha}v||^{2}_{L^{2}(\Omega)}.$ In particular, (8) implies that the fixed-point iterations converge super-algebraically fast in the number of iterations for sufficiently-large $k$, and that the rate of convergence improves as $k$ increases. These theoretical results apply on arbitrary overlap $\delta$ and PML width $\kappa$, but these have to remain fixed as $k$ increases.
 

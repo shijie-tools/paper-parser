@@ -45,30 +45,24 @@ IZI is a Bayesian analysis tool for emission lines from H ii regions and star-fo
 To obtain the estimates of $12+\text{log\,(O/H)}$, $\text{log}\,q$ and $E(B-V)$, IZI performs Bayesian parameter estimation based on Bayes’ theorem (Sivia & Skilling, 2006; von Toussaint, 2011; Sharma, 2017), given as
 
 $$
-\displaystyle p(H|D,I) \displaystyle= \displaystyle\frac{p(D|H,I)\,p(H|I)}{p(D|I)}
+\displaystyle p(H|D,I) \displaystyle= \displaystyle\frac{p(D|H,I)\,p(H|I)}{p(D|I)} \tag{1}
 $$
-
-(1)
 
 or
 
 $$
-\displaystyle= \displaystyle\frac{\text{Likelihood}\times\text{Prior}}{\text{Evidence}},
+\displaystyle= \displaystyle\frac{\text{Likelihood}\times\text{Prior}}{\text{Evidence}}, \tag{2}
 $$
 
 Posterior
-
-(2)
 
 where $p(\cdot|\cdot)$, $H$, $D$, and $I$ denote the conditional probability, hypothesis (model parameters), data, and background information, respectively. The evidence is a constant quantity independent of the model parameters; hence the likelihood and prior determine the shape of the posterior distribution along the model parameters.
 
 The likelihood is calculated in IZI by comparing the emission line fluxes from the observation and photoionisation model grid, assuming a Gaussian distribution of each emission line flux (Blanc et al., 2015; Mingozzi et al., 2020). The likelihood has the same form in both IZI versions of Blanc et al. (2015) and Mingozzi et al. (2020) and is given as
 
 $$
-\displaystyle p(D|H,I)=\prod_{i=1}^{n}\frac{1}{\sqrt{2\pi\left(e_{i}^{2}+\epsilon^{2}\,f_{i}^{\prime 2}\right)}}\,\mathrm{exp}\left[-\frac{\left(f_{i}-f_{i}^{\prime}\right)^{2}}{2\left(e_{i}^{2}+\epsilon^{2}\,f_{i}^{\prime 2}\right)}\right],
+\displaystyle p(D|H,I)=\prod_{i=1}^{n}\frac{1}{\sqrt{2\pi\left(e_{i}^{2}+\epsilon^{2}\,f_{i}^{\prime 2}\right)}}\,\mathrm{exp}\left[-\frac{\left(f_{i}-f_{i}^{\prime}\right)^{2}}{2\left(e_{i}^{2}+\epsilon^{2}\,f_{i}^{\prime 2}\right)}\right], \tag{3}
 $$
-
-(3)
 
 where $f_{i}$, $e_{i}$, $f_{i}^{\prime}$, $i$, and $n$ indicate the observed line flux, observed line flux error (1 Although ‘uncertainty’ may be more accurate than the term ‘error,’ we use ‘error’ in this paper for consistency with earlier descriptions of IZI.), reddened model line flux, index for each emission line, and total number of emission lines, respectively. The parameter $\epsilon$ is a systematic fractional error term that represents the uncertainty of the emission line flux from the photoionisation model grid; this stems from the fact that the metallicities estimated using the photoionisation models differ from those estimated using empirical diagnostics (Kewley & Ellison, 2008; Dopita et al., 2013; Blanc et al., 2015). Taking into account this metallicity discrepancy, Blanc et al. (2015) adopted 0.1 dex for $\epsilon$, and Mingozzi et al. (2020) modified $\epsilon$ for H ${\alpha}$ as 0.01 dex to give H ${\alpha}$ more weight than the other lines when estimating the model parameters. When calculating the likelihood, IZI uses the normalised line fluxes from the observation and photoionisation model grid instead of the line fluxes, because it requires an additional scaling model parameter. The observed emission line fluxes are normalised by the H ${\beta}$ flux or the strongest line flux when H ${\beta}$ is not available. The reddened model emission line fluxes are correspondingly normalised. IZI provides diverse photoionisation model grids, including the model calculations of Levesque et al. (2010); Dopita et al. (2013); Pérez-Montero (2014); Byler et al. (2017). These model grids provide normalised, intrinsic emission line flux for given $12+\text{log\,(O/H)}$ and $\text{log}\,q$. The reddened model emission line fluxes are calculated from these intrinsic line fluxes for a given $E(B-V)$ using the Calzetti attenuation law (Calzetti et al., 2000).
 
@@ -142,10 +136,8 @@ To check the reliability of the parameter estimates of IZI, we ran IZI on severa
 With the mock data ready, we performed a Bayesian parameter estimation on the mock data using IZI. The prior was set to be uniform on the allowed parameter range (Table 2). For more flexible analysis, we wrote our own scripts using functions and information provided by IZI. This script was written as a Jupyter notebook and was shared online including instructions (see the section ‘Data Availability’). We confirmed that our script and IZI returned consistent results for the same mock data. Our script additionally includes a procedure for monitoring the MCMC sampling convergence, which enables us to assess how close the obtained samples are to the target posterior. We considered the MCMC sampling to have converged enough when the sampling generated a suitable number of independent samples. The number of independent samples was estimated by the quantity called effective sample size (ESS), and we stopped the MCMC sampling when all parameters achieved ESSs of $>$ 2,000. The quantity ESS is defined as N/$\tau_{\text{int}}$, where N and $\tau_{\text{int}}$ represent the sample length and integrated autocorrelation time, respectively (Sharma, 2017). The integrated autocorrelation time ($\tau_{\text{int}}$) is expressed as follows:
 
 $$
-\tau_{\text{int}}=\sum^{\infty}_{t=-\infty}\rho_{xx}(t)\text{, where }\rho_{xx}(t)=\frac{\mathbb{E}[(x_{i}-\bar{x})(x_{i+t}-\bar{x})]}{\mathbb{E}[(x_{i}-\bar{x})^{2}]},
+\tau_{\text{int}}=\sum^{\infty}_{t=-\infty}\rho_{xx}(t)\text{, where }\rho_{xx}(t)=\frac{\mathbb{E}[(x_{i}-\bar{x})(x_{i+t}-\bar{x})]}{\mathbb{E}[(x_{i}-\bar{x})^{2}]}, \tag{4}
 $$
-
-(4)
 
 where $\rho_{xx}$ represents the autocorrelation function for the sequence $\{x_{i}\}$, $t$ denotes the time difference—or distance—between two points in the sequence $\{x_{i}\}$, $\bar{x}$ represents the mean of the sequence $\{x_{i}\}$, and $\mathbb{E}\left[\cdot\right]$ denotes the expectation value. We excluded the samples in the ‘burn-in’ phase when monitoring the convergence and performing the parameter estimation. The readers may refer to Shinn (2020) and Shinn (2022) for more details on our MCMC sampling.
 
@@ -226,20 +218,16 @@ IZI returns its parameter estimates through the Bayesian parameter estimation fr
 For their MaNGA data analysis, Mingozzi et al. (2020) set a Gaussian prior on the ionisation parameter ($\text{log}\,q$) using the observed line fluxes and calibration equation obtained from the photoionisation model of Diaz et al. (1991), which is
 
 $$
-\mathrm{log}\,q=-1.68\times\mathrm{log}([\text{S\,{ii}}]/[\text{S\,{iii}}])+7.49,
+\mathrm{log}\,q=-1.68\times\mathrm{log}([\text{S\,{ii}}]/[\text{S\,{iii}}])+7.49, \tag{5}
 $$
-
-(5)
 
 where [S ii]/[S iii] is the flux ratio of the corresponding emission lines, [S ii] $\lambda$6717, $\lambda$6731 and [S iii] $\lambda\lambda$9068, 9532. However, we believe that this prior setting needs to be reconsidered for two separate reasons.
 
 First, there is a mismatch in the line flux terms that appears in Eq. (5). Eq. (5) was derived from the photoionisation model of Diaz et al. (1991), which does not include any treatment of dust attenuation. Therefore, the line flux ratio [S iii]/[S ii] in Eq. (5) should be the *dereddened, intrinsic* line fluxes; however, the *observed* line fluxes were used in Mingozzi et al. (2020). If we set the $\text{log}\,q$ prior properly using Eq. (5), the terms in the equation should be as follows,
 
 $$
-\mathrm{log}\,q=-1.68\,\times\,\mathrm{log}\left[\frac{k_{\mathrm{cor}}\left(\lambda_{[\text{S\,{ii}}]},\,E(B-V)\right)\times f_{\mathrm{obs}}\left([\text{S\,{ii}}]\right)}{k_{\mathrm{cor}}\left(\lambda_{[\text{S\,{iii}}]},\,E(B-V)\right)\times f_{\mathrm{obs}}\left([\text{S\,{iii}}]\right)}\right]\,+\,7.49,
+\mathrm{log}\,q=-1.68\,\times\,\mathrm{log}\left[\frac{k_{\mathrm{cor}}\left(\lambda_{[\text{S\,{ii}}]},\,E(B-V)\right)\times f_{\mathrm{obs}}\left([\text{S\,{ii}}]\right)}{k_{\mathrm{cor}}\left(\lambda_{[\text{S\,{iii}}]},\,E(B-V)\right)\times f_{\mathrm{obs}}\left([\text{S\,{iii}}]\right)}\right]\,+\,7.49, \tag{6}
 $$
-
-(6)
 
 where $k_{\mathrm{cor}}$ is the dereddening factor, which depends on the wavelength of the emission line and colour excess $E(B-V)$, and $f_{\mathrm{obs}}$ is the observed emission line flux. In this prior setting, the $\text{log}\,q$ prior becomes dependent on another model parameter $E(B-V)$. This dependence could result in parameter estimates different from those reported by Mingozzi et al. (2020).
 

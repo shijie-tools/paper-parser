@@ -70,7 +70,8 @@ The output format is part of the public API: every change to it is recorded in `
 - Inline math is `$<latex>$`. The LaTeX comes from the `alttext` attribute, else the TeX annotation, else the element text. `$` or `$$` wrapping it is removed; a `$$` inside becomes `\$\$`.
 - `<math display="block">` is a display block: `$$`, the LaTeX, `$$`, each on its own line. Inside a paragraph, it splits the paragraph around it, but the `$$` fences are lost and the LaTeX stands as a plain paragraph (a known bug).
 - Equation tables (`ltx_equation`, `ltx_equationgroup`, `ltx_eqn_table`) give one display block per row:
-  - text in the row follows the block as separate paragraphs, the equation number too: `(1)` stands on its own line after the `$$` block;
+  - the equation number becomes `\tag{<n>}`, without its parentheses and with LaTeX special characters escaped. LaTeX that already has a `\tag` gets none; after a `%` comment on the last line, the tag goes on a new line;
+  - other text in the row follows the block as separate paragraphs;
   - a row without math stays one line of text: `Subject to: x >= 0 (6)`.
 
 ### Tables

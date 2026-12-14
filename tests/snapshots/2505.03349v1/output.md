@@ -114,10 +114,8 @@ Given Lemma 2.1, it is helpful to recall that an optimal scheduling policy has a
 To that end, denote by $\mathbf{m}$ an $m$-dimensional vector of machine loads with the interpretation that $m_{i}$ equals the sum of the non-zero-job sizes $p_{J}$ that have been scheduled on machine $i$. Then, given $\mathbf{m}$, time $t^{*}:=t^{*}(\mathbf{m}):=\min_{\ell}m_{\ell}$ is the earliest point in time when a machine is idle for processing the next job. Let ${\boldsymbol{\nu}}\subseteq\{1,\dots,N\}$ be a variable to denote the set of yet unscheduled jobs (2 One may wonder about the choice of notation here; this is purely to be in line with the later parts of the paper, where ${\boldsymbol{\nu}}$ denotes the vector of the numbers of leftover jobs per type.). Denote by $\textup{cost}(\mathbf{m},{\boldsymbol{\nu}})$ the minimal expected sum of completion times for scheduling unscheduled job set ${\boldsymbol{\nu}}$, given the current machine loads $\mathbf{m}$. Note that by independence across jobs, the vector of machine loads $\mathbf{m}$ suffices to describe the snapshot of the schedule that is relevant for future decisions, and together with the leftover jobs ${\boldsymbol{\nu}}$ we have all relevant information to make a scheduling decision at time $t^{*}$. Also note that, due to the policy being non-idling, it is implicit that the first job, say job $J\in{\boldsymbol{\nu}}$, is to be scheduled at time $t^{*}$ on a machine $i^{*}\in\argmin_{\ell}m_{\ell}$. At time $t^{*}$ the policy could start any job $J\in{\boldsymbol{\nu}}$. This results in two possible states: With probability $q_{J}$ the processing time of job $J$ equals $X_{J}=p_{J}$, resulting in state $(\mathbf{m}^{J},{\boldsymbol{\nu}}\setminus J)$, with $\mathbf{m}^{J}$ as new vector of machine loads, so $m^{J}_{i^{*}}=m_{i^{*}}+p_{J}$ and $m^{J}_{i}=m_{i}$ for all machines $i\neq i^{*}$. With probability $(1-q_{J})$ the processing time of job $J$ equals $X_{J}=0$, resulting in state $(\mathbf{m},{\boldsymbol{\nu}}\setminus J)$. Therefore the minimal expected sum of completion times for scheduling unscheduled job set ${\boldsymbol{\nu}}$, given the current machine loads $\mathbf{m}$, are
 
 $$
-\textup{cost}(\mathbf{m},{\boldsymbol{\nu}})=\min_{J\in{\boldsymbol{\nu}}}\left[q_{J}\biggl(\textup{cost}(\mathbf{m}^{J},{\boldsymbol{\nu}}\setminus J)+(t^{*}+p_{J})\biggr)+(1-q_{J})\biggl(\textup{cost}(\mathbf{m},{\boldsymbol{\nu}}\setminus J)+t^{*}\biggr)\right]\,.
+\textup{cost}(\mathbf{m},{\boldsymbol{\nu}})=\min_{J\in{\boldsymbol{\nu}}}\left[q_{J}\biggl(\textup{cost}(\mathbf{m}^{J},{\boldsymbol{\nu}}\setminus J)+(t^{*}+p_{J})\biggr)+(1-q_{J})\biggl(\textup{cost}(\mathbf{m},{\boldsymbol{\nu}}\setminus J)+t^{*}\biggr)\right]\,. \tag{1}
 $$
-
-(1)
 
 Clearly, the set of all possible machine profiles $\mathbf{m}$ may be exponential, yet it is finite. To compute the (expected cost of an) optimal scheduling policy, we need to compute $\textup{cost}(\mathbf{0},\{1,\dots,N\})$, which we can do via (1) as follows. For a given set of remaining jobs ${\boldsymbol{\nu}}$, let us denote by $\mathbf{m}({\boldsymbol{\nu}})$ the set of the finitely many machine load profiles for the jobs $\{1,\dots,N\}\setminus{\boldsymbol{\nu}}$ that are already scheduled. Because jobs follow Bernoulli distributions, $\mathbf{m}({\boldsymbol{\nu}})$ can be any $m$-partition of any subset of the sizes $\{p_{J}\ |\ J\in\{1,\dots,N\}\setminus{\boldsymbol{\nu}}\}$. As a sanity check, note $\mathbf{m}(\{1,\dots,N\})=\{\mathbf{0}\}$. The base case is given as $\textup{cost}(\mathbf{m},\emptyset)=0$ for all $\mathbf{m}\in\mathbf{m}(\emptyset)$. We compute $\textup{cost}(\mathbf{0},\{1,\dots,N\})$ by computing $\textup{cost}(\mathbf{m},{\boldsymbol{\nu}})$ for all $\mathbf{m}\in\mathbf{m}({\boldsymbol{\nu}})$ via (1), for all ${\boldsymbol{\nu}}$ in order $|{\boldsymbol{\nu}}|=0$, $|{\boldsymbol{\nu}}|=1$, …, $|{\boldsymbol{\nu}}|=N$. Note that this can be exponential in $N$, yet it is finite. A rough estimate gives a computation time of $\textup{O}(\,N2^{N^{2}+N}\,)$, since there are $\textup{O}(\,2^{N}\,)$ many sets of unscheduled jobs ${\boldsymbol{\nu}}$, $\textup{O}(\,(2^{N})^{m}\,)$ $\subseteq$ $\textup{O}(\,2^{N^{2}}\,)$ many load profiles $\mathbf{m}\in\mathbf{m}({\boldsymbol{\nu}})$, and the recursion itself has depth $\textup{O}(\,N\,)$. The policy itself is defined by the mapping of the states $(\mathbf{m},{\boldsymbol{\nu}})$ to the decision to start job $J$ as a minimizer in (1). We summarize.
 
@@ -392,10 +390,8 @@ $$
 In this section, we extend the ideas of Section 3 to the general case with $n$ job types with size parameters $p_{1}>p_{2}>\dots>p_{n}$. We still assume that
 
 $$
-p_{j}\leq\varepsilon^{2}p_{j-1}\ \text{for}\ j=2,\dots,n\,,
+p_{j}\leq\varepsilon^{2}p_{j-1}\ \text{for}\ j=2,\dots,n\,, \tag{2}
 $$
-
-(2)
 
 which we call *$\varepsilon^{2}$-separated types*. We show how to get rid of this assumption in Section 5. Recall that jobs of the same type are indexed by increasing order of probabilities. Furthermore, we assume for the remainder of this section that job sizes divide each other.
 
@@ -748,7 +744,7 @@ $$
 Now, we argue how to get rid of assumption (2) which separates the size parameters of the different job types. Given an arbitrary instance with constantly many size parameters $p_{1}>\dots>p_{n}$, we define “size groups” $G_{1},\dots,G_{\gamma}$ as follows. The largest size group $G_{1}$ contains types with large sizes, namely the largest type $p_{1}$, and recursively all types of size $p_{\ell}$, for $\ell\in\{2,3,\dots\}$, as long as $p_{\ell}>{\varepsilon^{2}}p_{\ell-1}$. Suppose this process ends with putting type $p_{k}$ into $G_{1}$, so that $p_{k+1}\leq{\varepsilon^{2}}p_{k}$. Then we put type $p_{k+1}$ into the next largest size group $G_{2}$, and again fill $G_{2}$ recursively in the same fashion. This results in $\gamma\leq n$ many size groups $G_{1},\dots,G_{\gamma}$, so that the size parameters of any two jobs in consecutive groups are separated by a factor at least $\varepsilon^{-2}$. Note that $n=|G_{1}|+\dots+|G_{\gamma}|$. Also note that the size parameters of all types within a group are within a constant factor of each other, since we still assume the total number of different sizes is bounded by a constant. In particular, $\gamma=1$ is possible, in which case the size parameters of all $N$ jobs are within a factor $\varepsilon^{-2(n-1)}$. We will subsequently refer to the fact that the size parameters within groups are within a constant factor of each other, and that they are sufficiently separated across groups, as follows.
 
 $$
-j,j^{\prime}\in G_{h} j<j^{\prime} \displaystyle p_{j}\leq \displaystyle\ \varepsilon^{-2(|G_{h}|-1)}p_{j^{\prime}}
+j,j^{\prime}\in G_{h} j<j^{\prime} \displaystyle p_{j}\leq \displaystyle\ \varepsilon^{-2(|G_{h}|-1)}p_{j^{\prime}} \tag{3}
 $$
 
 For any two types
@@ -757,10 +753,8 @@ For any two types
 
 :
 
-(3)
-
 $$
-j\in G_{h},j^{\prime}\in G_{h^{\prime}} h<h^{\prime} \displaystyle p_{j}\geq \displaystyle\ \varepsilon^{-2}p_{j^{\prime}}
+j\in G_{h},j^{\prime}\in G_{h^{\prime}} h<h^{\prime} \displaystyle p_{j}\geq \displaystyle\ \varepsilon^{-2}p_{j^{\prime}} \tag{4}
 $$
 
 For any two types
@@ -768,8 +762,6 @@ For any two types
 ,
 
 :
-
-(4)
 
 In the next section, we describe the dynamic program based on job types that are grouped as described above. The idea is that all jobs with types in group $G_{h}$, even though of possibly different sizes, are only allowed to be started at all time points which are feasible for the *smallest* jobs within $G_{h}$. In fact, it is important to realize that each job type $j\in\{1,\dots,n\}$ is still treated separately by the dynamic program. Denote by $p_{G_{h}}$ the smallest of the size parameters of all types in group $G_{h}$, for $h\in\{1,\dots,\gamma\}$. In particular, by (4), we have that $p_{G_{1}}\geq\varepsilon^{-2}p_{G_{2}}\geq\dots\geq\varepsilon^{-2(\gamma-1)}p_{G_{\gamma}}=\varepsilon^{-2(\gamma-1)}p_{n}$. I.e., the separation of sizes that we assumed in (2), holds for the size representatives. In addition to the notation $G_{h}$ for groups, we use $G(j)$ to denote the group that jobs of type $j$ belong to.
 
@@ -873,10 +865,8 @@ The output of the DP is $\textup{cost}({\boldsymbol{0}},\mathbf{N})$. Computing 
 $$
 \textup{cost}(\mathbf{m},{\boldsymbol{\nu}})=\begin{cases}\textup{cost}(\mathbf{m}^{0},{\boldsymbol{\nu}})&\text{if $\nu_{j}=0$ for all ${j\in\mathcal{J}(t^{*})}$,}\\
 \begin{aligned} \min_{j\in\mathcal{J}(t^{*})}\Bigg[q_{j}(\nu_{j})\biggl(\textup{cost}(\mathbf{m}^{j},{\boldsymbol{\nu}}-\mathbf{e}_{j})+(t^{*}+p_{j})\biggr)\\
-{}+(1-q_{j}(\nu_{j}))\biggl(\textup{cost}(\mathbf{m},{\boldsymbol{\nu}}-\mathbf{e}_{j})+t^{*}\biggr)\Bigg]\end{aligned}&\text{otherwise.}\end{cases}
+{}+(1-q_{j}(\nu_{j}))\biggl(\textup{cost}(\mathbf{m},{\boldsymbol{\nu}}-\mathbf{e}_{j})+t^{*}\biggr)\Bigg]\end{aligned}&\text{otherwise.}\end{cases} \tag{5}
 $$
-
-(5)
 
 Here, $\mathbf{m}^{0}$ is the updated machine-load profile when no job is started at time $t^{*}$. This happens when none of the available job types can be started at time $t^{*}$ without violating the conditions of a stratified policy, i.e., when all jobs of types in $\mathcal{J}(t^{*})$ have already been scheduled. In that case, the machine load profile is updated to $\mathbf{m}^{0}$ by inserting additional idle time on the least loaded machine(s), as explained below in Definition 6.2. In case a job $J$ of type $j$ is started, the number $\nu_{j}$ of remaining jobs of type $j$ is reduced by $1$, so ${\boldsymbol{\nu}}$ is replaced by ${\boldsymbol{\nu}}-\mathbf{e}_{j}$, where $\mathbf{e}_{j}$ denotes the unit-length vector with $j$-th coordinate equal to $1$. If the started job of type $j$ has non-zero processing time, $\mathbf{m}^{j}$ is the updated machine load profile (see Definition 6.2) and $(t^{*}+p_{j})$ the completion time. This happens with probability $q_{j}(\nu_{j})$. If the started job has processing time zero, the completion time is $t^{*}$ and the machine load profile is left unchanged. This happens with probability $1-q_{j}(\nu_{j})$.
 
@@ -1312,10 +1302,8 @@ See 6.5
 First, we show that, in any realization of job processing times, an optimal policy does not start any job after the $N{\varepsilon^{-2|G_{1}|-3}}$-rd time point in $Q^{\prime}_{G_{1}}$. To that end, note that all jobs can be started at time points in $Q^{\prime}_{G_{1}}$, since $Q_{G_{1}}\subseteq\dots\subseteq Q_{G_{N}}$. The number of time points from $Q^{\prime}_{G_{1}}$ “crossed” by any one job is bounded from above by
 
 $$
-\left\lceil\frac{p^{\text{max}}_{G_{1}}}{\frac{\varepsilon}{2}p_{G_{1}}}\right\rceil\leq\left\lceil\frac{2p^{\text{max}}_{G_{1}}}{\varepsilon\,\varepsilon^{2(|G_{1}|-1)}p^{\text{max}}_{G_{1}}}\right\rceil=\left\lceil 2\varepsilon^{-2|G_{1}|+1}\right\rceil\leq 2\varepsilon^{-2|G_{1}|+1}+1
+\left\lceil\frac{p^{\text{max}}_{G_{1}}}{\frac{\varepsilon}{2}p_{G_{1}}}\right\rceil\leq\left\lceil\frac{2p^{\text{max}}_{G_{1}}}{\varepsilon\,\varepsilon^{2(|G_{1}|-1)}p^{\text{max}}_{G_{1}}}\right\rceil=\left\lceil 2\varepsilon^{-2|G_{1}|+1}\right\rceil\leq 2\varepsilon^{-2|G_{1}|+1}+1 \tag{6}
 $$
-
-(6)
 
 Here, the first inequality follows from (4). After any job’s completion time an additional idle time may occur in accordance with the second property of stratified policies. This idle time is until at most the next time point in $Q^{\prime}_{G_{1}}$. This adds another crossed time point for a total of $2\varepsilon^{-2|G_{1}|+1}+2\leq\varepsilon^{-2|G_{1}|}$, where the latter inequality holds for $\varepsilon\leq 1/3$. Therefore, even if we schedule *all* jobs on a single machine, we need to consider at most $N{\varepsilon^{-2|G_{1}|}}$ time points in $Q^{\prime}_{G_{1}}$. Thus, the DP does not need to start any job after the $N{\varepsilon^{-2|G_{1}|}}$-th time point in $Q^{\prime}_{G_{1}}$, and there are at most $N{\varepsilon^{-2|G_{1}|}}$ relevant $Q^{\prime}_{G_{1}}$ time points. We proceed to argue by induction on the type groups.
 

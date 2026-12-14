@@ -55,18 +55,14 @@ The set of $k$-cells in $\mathcal{X}_{K}$ is denoted by ${\cal D}_{k}:=\{\sigma_
 Definition 4 (Topological Signals). A $k$-topological signal $\mathbf{y}_{k}$ over a $K$-th order regular cell complex $\mathcal{X}_{K}$ is defined as a collection of mappings from the set of all $k$-cells contained in the complex to real numbers:
 
 $$
-\mathbf{y}_{k}=[y_{k}(\sigma^{k}_{1}),\ldots,y_{k}(\sigma^{k}_{i}),\ldots,y_{k}(\sigma^{k}_{N_{k}})]\in\mathbb{R}^{N_{k}},
+\mathbf{y}_{k}=[y_{k}(\sigma^{k}_{1}),\ldots,y_{k}(\sigma^{k}_{i}),\ldots,y_{k}(\sigma^{k}_{N_{k}})]\in\mathbb{R}^{N_{k}}, \tag{1}
 $$
-
-(1)
 
 where $\mathbf{y}_{k}:\mathcal{D}_{k}\rightarrow\mathbb{R}$. In the case of a cell complex of order two $\mathcal{X}_{2}$, we then have node, edge, and polygon signals $\mathbf{y}_{0}$, $\mathbf{y}_{1}$, $\mathbf{y}_{2}$, respectively, determined by the corresponding mappings:
 
 $$
-y_{0}:{\cal V}\rightarrow\mathbb{R},\qquad y_{1}:{\cal E}\rightarrow\mathbb{R},\qquad y_{2}:{\cal P}\rightarrow\mathbb{R}.
+y_{0}:{\cal V}\rightarrow\mathbb{R},\qquad y_{1}:{\cal E}\rightarrow\mathbb{R},\qquad y_{2}:{\cal P}\rightarrow\mathbb{R}. \tag{2}
 $$
-
-(2)
 
 Algebraic Representation. The structure of a cell complex ${\cal X}_{K}$ is fully described by the set of its incidence matrices $\mathbf{B}_{k}$, $k=1,\ldots,K$, given a reference orientation [51]. Although orienting cells is not mathematically trivial, it is only a "bookkeeping matter" [52]. For this reason, here we assume that a reference orientation of the complex is given, and detailed explanations can be found in [50, 52]. The incidence matrices reflect the boundary relation from Definition 2, i.e., the non-zero entries of $\mathbf{B}_{k}$ establish which $k$-cells are incident to which $(k-1)$-cells. We use the notation $\sigma^{k-1}_{i}\sim\sigma^{k}_{j}$ to indicate two cells with the same orientation, and $\sigma^{k-1}_{i}\sim\sigma^{k}_{j}$ to indicate that they have opposite orientation. Mathematically, the entries of $\mathbf{B}_{k}$ are defined as follows:
 
@@ -74,30 +70,22 @@ $$
 \big[\mathbf{B}_{k}\big]_{i,j}=\left\{\begin{array}[]{rll}0,&\text{if}\;\sigma^{k-1}_{i}\not\prec\sigma^{k}_{j}\\
 1,&\text{if}\;\sigma^{k-1}_{i}\prec\sigma^{k}_{j}\;\text{and}\;\sigma^{k-1}_{i}\sim\sigma^{k}_{j}\\
 -1,&\text{if}\;\sigma^{k-1}_{i}\prec\sigma^{k}_{j}\;\text{and}\;\sigma^{k-1}_{i}\not\sim\sigma^{k}_{j}\\
-\end{array}\right..
+\end{array}\right.. \tag{3}
 $$
-
-(3)
 
 In the case of a cell complex of order two $\mathcal{X}_{2}$, we have two incidence matrices $\mathbf{B}_{1}\in\mathbb{R}^{N_{0}\times N_{1}}$ and $\mathbf{B}_{2}\in\mathbb{R}^{N_{1}\times N_{2}}$. From the incidence information, we can build the Hodge Laplacian matrices [51], of order $k=0,\ldots,K$, as follows:
 
 $$
-\displaystyle\mathbf{L}_{0}=\mathbf{B}_{1}\mathbf{B}_{1}^{T},
+\displaystyle\mathbf{L}_{0}=\mathbf{B}_{1}\mathbf{B}_{1}^{T}, \tag{4}
 $$
 
-(4)
-
 $$
-\displaystyle\mathbf{L}_{k}=\underbrace{\mathbf{B}_{k}^{T}\mathbf{B}_{k}}_{\mathbf{L}_{k}^{(d)}}+\underbrace{\mathbf{B}_{k+1}\mathbf{B}_{k+1}^{T}}_{\mathbf{L}_{k}^{(u)}},\;k=1,\ldots,K-1,
+\displaystyle\mathbf{L}_{k}=\underbrace{\mathbf{B}_{k}^{T}\mathbf{B}_{k}}_{\mathbf{L}_{k}^{(d)}}+\underbrace{\mathbf{B}_{k+1}\mathbf{B}_{k+1}^{T}}_{\mathbf{L}_{k}^{(u)}},\;k=1,\ldots,K-1, \tag{5}
 $$
 
-(5)
-
 $$
-\displaystyle\mathbf{L}_{K}=\mathbf{B}_{K}^{T}\mathbf{B}_{K}.
+\displaystyle\mathbf{L}_{K}=\mathbf{B}_{K}^{T}\mathbf{B}_{K}. \tag{6}
 $$
-
-(6)
 
 **Fig. 2:** In the left panel, the blue edges are lower-adjacent to the edge $(1,4)$, while the right panel displays the red edges, which are upper-adjacent to the same edge. We denote the lower and upper neighborhoods of the edge $(1,4)$ by $\mathcal{N}^{(d)}_{(1,4)}$ and $\mathcal{N}^{(u)}_{(1,4)}$, respectively.
 
@@ -106,18 +94,14 @@ Cell Complex Adjacencies. All Laplacian matrices in (5) of intermediate order, i
 Hodge Decomposition Hodge Laplacians admit a Hodge decomposition, stating that the signal space associated with each cell of order $k$ can be decomposed as the direct sum of the following three orthogonal subspaces [53]:
 
 $$
-\mathbb{R}^{N_{k}}=\text{im}(\mathbf{B}_{k}^{T}\big)\oplus\text{im}\big(\mathbf{B}_{k+1}\big)\oplus\text{ker}\big(\mathbf{L}_{k}\big).
+\mathbb{R}^{N_{k}}=\text{im}(\mathbf{B}_{k}^{T}\big)\oplus\text{im}\big(\mathbf{B}_{k+1}\big)\oplus\text{ker}\big(\mathbf{L}_{k}\big). \tag{7}
 $$
-
-(7)
 
 The dimensions of $\text{ker}(\mathbf{L}_{k})$ are also known as Betti numbers of order $k$: $\text{ker}(\mathbf{L}_{0})$ is the number of connected components of the underlying graph, $\text{ker}(\mathbf{L}_{1})$ is the number of holes, $\text{ker}(\mathbf{L}_{2})$ is the number of cavities, and so on [54]. As a consequence of (7), every signal $\mathbf{y}_{k}$ of order $k$ can be decomposed as:
 
 $$
-\mathbf{y}_{k}=\mathbf{B}_{k}^{T}\,\mathbf{y}_{k-1}+\mathbf{B}_{k+1}\,\mathbf{y}_{k+1}+\widetilde{\mathbf{y}}_{k}.
+\mathbf{y}_{k}=\mathbf{B}_{k}^{T}\,\mathbf{y}_{k-1}+\mathbf{B}_{k+1}\,\mathbf{y}_{k+1}+\widetilde{\mathbf{y}}_{k}. \tag{8}
 $$
-
-(8)
 
 In the case $k=1$, we refer to $\mathbf{B}_{k}^{T}\,\mathbf{y}_{k-1}$, $\mathbf{B}_{k+1}\,\mathbf{y}_{k+1}$ and $\widetilde{\mathbf{y}}_{k}$ as the irrotational, solenoidal, and harmonic component of $\mathbf{y}_{k}$, respectively. The Hodge decomposition reserves an intuitive interpretation for edge signals $\mathbf{y}_{1}$, as described in [12, 50].
 
@@ -126,28 +110,22 @@ Spectral Domain and Filters. When considering graphs, the graph Fourier transfor
 Definition 5 (Topological Fourier Transform). Denoting the eigendecomposition of the $k$-th order Hodge Laplacian $\mathbf{L}_{k}=\mathbf{U}_{k}\mathbf{\Lambda}_{k}\mathbf{U}_{k}^{T}$, the Topological Fourier Transform (TFT) of a $k$-topological signal $\mathbf{y}_{k}$ is the projection of the signal onto the basis of the eigenvectors of $\mathbf{L}_{k}$ [50], i.e.,
 
 $$
-\hat{\mathbf{y}}_{k}=\mathbf{U}^{T}_{k}\mathbf{y}_{k}.
+\hat{\mathbf{y}}_{k}=\mathbf{U}^{T}_{k}\mathbf{y}_{k}. \tag{9}
 $$
-
-(9)
 
 We refer to the eigenvalue domain of the TFT as the frequency domain (or spectrum). A consequence of the Hodge decomposition in (8) is that the eigenvectors belonging to $\mathbf{im}(\mathbf{L}_{k}^{(d)})$ are orthogonal to those belonging to $\mathbf{im}(\mathbf{L}_{k}^{(u)})$ for all $k=1,\cdots,K-1$. The existence of a well-defined frequency domain enables the possibility of filtering topological signals.
 
 Definition 6 (Cell Complex FIR Filters). A Cell Complex FIR Filter $\mathbf{H}\in\mathbb{R}^{N\times N}$ for a $k$-th order topological signal $\mathbf{y}_{k}$ is a polynomial of the $k$-th Hodge Laplacian $\mathbf{L}_{k}$ [52], i.e.:
 
 $$
-\mathbf{H}\mathbf{y}_{k}=\sum_{j=0}^{J}h_{j}(\mathbf{L}_{k})^{j}\mathbf{y}_{k},
+\mathbf{H}\mathbf{y}_{k}=\sum_{j=0}^{J}h_{j}(\mathbf{L}_{k})^{j}\mathbf{y}_{k}, \tag{10}
 $$
-
-(10)
 
 where $J$ is a positive integer and $\mathbf{h}=\{h_{j}\}_{j=0}^{J}\in\mathbb{R}^{(J+1)}$ is the vector containing the filter coefficients. We can explicitly leverage the Hodge decomposition of the $k$-th order Laplacian into its upper and lower components to define the more flexible version of Cell Complex FIR Filter introduced in [50]:
 
 $$
-\mathbf{H}\mathbf{y}_{k}=\left(\sum_{j=1}^{J}\Big(h^{(d)}_{j}(\mathbf{L}^{(d)}_{k})^{j}+h^{(u)}_{j}(\mathbf{L}^{(u)}_{k})^{j}\Big)+h^{(id)}\mathbf{I}\right)\mathbf{y}_{k},
+\mathbf{H}\mathbf{y}_{k}=\left(\sum_{j=1}^{J}\Big(h^{(d)}_{j}(\mathbf{L}^{(d)}_{k})^{j}+h^{(u)}_{j}(\mathbf{L}^{(u)}_{k})^{j}\Big)+h^{(id)}\mathbf{I}\right)\mathbf{y}_{k}, \tag{11}
 $$
-
-(11)
 
 where three different sets of filter coefficients $\mathbf{h}^{(d)}=[h_{1}^{(d)},\cdots,h_{J}^{(d)}]\in\mathbb{R}^{J}$, $\mathbf{h}^{(u)}=[h_{1}^{(u)},\cdots,h_{J}^{(u)}]\in\mathbb{R}^{J}$, and $h^{(id)}$ are used to filter the signal based on its rotational, solenoidal, and harmonic components, respectively.
 
@@ -164,10 +142,8 @@ Signal Translation on Cell Complexes. Given a cell complex $\mathcal{X}_{K}$ and
 Definition 7 (Generalized Translation Operator). Given a topological signal $\mathbf{g}$, we define the generalized translation operator $\mathbf{T}_{m}\in\mathbb{R}^{N\times N}$ centered at the $m$-th cell as:
 
 $$
-\mathbf{T}_{m}\mathbf{g}=\sqrt{N}\sum_{l=1}^{N}\hat{g}(l)u^{*}_{l}(m)\mathbf{u}_{l},
+\mathbf{T}_{m}\mathbf{g}=\sqrt{N}\sum_{l=1}^{N}\hat{g}(l)u^{*}_{l}(m)\mathbf{u}_{l}, \tag{12}
 $$
-
-(12)
 
 $m=1,\ldots,N$, where $\hat{\mathbf{g}}=\mathbf{U}^{T}\mathbf{g}$ can be interpreted as a kernel that controls the localization of the translation $\mathbf{T}_{m}\mathbf{g}$ around the $m$-th cell. As a consequence, we could design a smooth kernel $\hat{\mathbf{g}}$ arbitrarily localized around a cell $m$. Polynomials of the eigenvalues of the Hodge Laplacians are instrumental for this aim, as they are localized, and their order $J$ controls for their smoothness. Let us denote the set of eigenvalues of $\mathbf{L}^{(d)}$ and $\mathbf{L}^{(u)}$ with $\mathcal{F}^{(d)}$ and $\mathcal{F}^{(u)}$, respectively. Thus, following similar arguments to (11), we define the kernel as:
 
@@ -176,10 +152,8 @@ $$
 $$
 
 $$
-\displaystyle\quad\quad+h^{(d)}_{j}\,\mathbb{I}(\lambda_{m}\in\mathcal{F}^{(d)})\Big)+h^{(id)}\bigg),
+\displaystyle\quad\quad+h^{(d)}_{j}\,\mathbb{I}(\lambda_{m}\in\mathcal{F}^{(d)})\Big)+h^{(id)}\bigg), \tag{13}
 $$
-
-(13)
 
 $m=1,\ldots,N$, where $\mathbb{I}$ denotes the indicator function.
 
@@ -194,54 +168,42 @@ $$
 $$
 
 $$
-\displaystyle=\sqrt{N}\Big(\sum_{j=1}^{J}\Big(h^{(d)}_{j}(\mathbf{L}^{(d)}_{k})^{j}+h^{(u)}_{j}(\mathbf{L}^{(u)}_{k})^{j}\Big)+h^{(id)}\mathbf{I}\Big),
+\displaystyle=\sqrt{N}\Big(\sum_{j=1}^{J}\Big(h^{(d)}_{j}(\mathbf{L}^{(d)}_{k})^{j}+h^{(u)}_{j}(\mathbf{L}^{(u)}_{k})^{j}\Big)+h^{(id)}\mathbf{I}\Big), \tag{14}
 $$
-
-(14)
 
 where $\mathbf{g}=\mathbf{U}\mathbf{\hat{g}}$ and $\mathbf{\hat{g}}$ is as in (13). It is evident that, up to a multiplicative constant, (14) represents a cell complex FIR filter, i.e., $[\mathbf{T}_{1},\dots,\mathbf{T}_{N}]\mathbf{g}=\sqrt{N}\mathbf{H}$, with $\mathbf{H}$ as in (11).
 
 Overcomplete Parametric Dictionaries. As such, an overcomplete parametric dictionary can be defined as a concatenation of $M$ complete parametric dictionaries, i.e., of $M$ scaled cell complex FIR filters as in (11), each having a different set of filters coefficients. Formally, an overcomplete parametric dictionary for topological signals is defined as:
 
 $$
-\displaystyle\mathbf{D} \displaystyle=\sqrt{N}[\mathbf{H}_{1},\cdots,\mathbf{H}_{M}]=[\mathbf{D}_{1},\cdots,\mathbf{D}_{M}]\in\mathbb{R}^{N\times MN}
+\displaystyle\mathbf{D} \displaystyle=\sqrt{N}[\mathbf{H}_{1},\cdots,\mathbf{H}_{M}]=[\mathbf{D}_{1},\cdots,\mathbf{D}_{M}]\in\mathbb{R}^{N\times MN} \tag{15}
 $$
-
-(15)
 
 where $\mathbf{H}_{i}$ in each subdictionary $\mathbf{D}_{i}=\sqrt{N}\mathbf{H}_{i}\in\mathbb{R}^{N\times N}$ is as in (11). We denote the kernel of the $i$-th subdictionary $\mathbf{D}_{i}$ with $\hat{\mathbf{g}}_{i}$, and we collect its coefficients in the vector $\mathbf{h}_{i}=[h_{i}^{(id)};\mathbf{h}_{i}^{(u)};\mathbf{h}_{i}^{(d)}]\in\mathbb{R}^{(2J+1)}$ and the coefficient of the overall dictionary $\mathbf{D}$ in the vector $\mathbf{h}=[\mathbf{h}_{1};...;\mathbf{h}_{M}]\in\mathbb{R}^{(2J+1)M}$. The polynomial parametrization ensures the localization of the atoms in the cell domain, but it does not provide any structure for their frequency representation. Following [40], we then make the following sanity assumptions:
 
 Assumption 1. Each kernel is nonnegative and bounded by a constant $d>0$ in the frequency domain, i.e.:
 
 $$
-0\leq\hat{g}_{i}(l)\leq d,\quad i=1,\ldots,M,\quad l=1,\ldots,N.
+0\leq\hat{g}_{i}(l)\leq d,\quad i=1,\ldots,M,\quad l=1,\ldots,N. \tag{16}
 $$
-
-(16)
 
 This is equivalent to assuming that each subdictionary is positive semi-definite and has a bounded spectral norm:
 
 $$
-0\preceq\mathbf{D}_{i}\preceq d\mathbf{I},\quad i=1,\ldots,M.
+0\preceq\mathbf{D}_{i}\preceq d\mathbf{I},\quad i=1,\ldots,M. \tag{17}
 $$
-
-(17)
 
 Assumption 2. The set of kernels $\{\hat{\mathbf{g}}_{i}\}_{i=1}^{M}$ covers the entire frequency spectrum so that no information is lost, i.e.:
 
 $$
-d-\varepsilon\leq\sum_{i=1}^{M}\hat{g}_{i}(l)\leq d+\varepsilon,\quad l=1,\ldots,N,
+d-\varepsilon\leq\sum_{i=1}^{M}\hat{g}_{i}(l)\leq d+\varepsilon,\quad l=1,\ldots,N, \tag{18}
 $$
-
-(18)
 
 where $\varepsilon$ is a small positive constant. This is equivalent to assuming that the sum of all of the sub-dictionaries $\mathbf{D}_{i}$ has the minimum eigenvalue lower-bounded by $d-\varepsilon$, and the maximum eigenvalue upper-bounded by $d+\varepsilon$, i.e.:
 
 $$
-(d-\varepsilon)\mathbf{I}\preceq\sum_{i=1}^{M}\mathbf{D}_{i}\preceq(d+\varepsilon)\mathbf{I}.
+(d-\varepsilon)\mathbf{I}\preceq\sum_{i=1}^{M}\mathbf{D}_{i}\preceq(d+\varepsilon)\mathbf{I}. \tag{19}
 $$
-
-(19)
 
 These sanity assumptions on the spectral representations of the atoms are required to prove the following theoretical results and, as the reader will notice in the next section, inject prior knowledge about the topological signals to be represented.
 
@@ -250,10 +212,8 @@ These sanity assumptions on the spectral representations of the atoms are requir
 (Topological frames) Given an overcomplete dictionary $\mathbf{D}$ as in (15), if the kernels $\{\hat{\mathbf{g}}_{i}\}_{i=1}^{M}$ are as in (13) and they respect Assumptions 1 and 2, then the atoms of $\mathbf{D}$, form a frame for $\mathbb{R}^{N}$. It then holds:
 
 $$
-\frac{(d-\epsilon)^{2}}{M}\lVert\mathbf{y}\rVert_{2}^{2}\leq\sum_{l=1}^{N}\sum_{i=1}^{M}|\langle\mathbf{y},[\mathbf{D}_{i}]^{l}\rangle|^{2}\leq(d+\epsilon)^{2}\lVert\mathbf{y}\rVert_{2}^{2},
+\frac{(d-\epsilon)^{2}}{M}\lVert\mathbf{y}\rVert_{2}^{2}\leq\sum_{l=1}^{N}\sum_{i=1}^{M}|\langle\mathbf{y},[\mathbf{D}_{i}]^{l}\rangle|^{2}\leq(d+\epsilon)^{2}\lVert\mathbf{y}\rVert_{2}^{2}, \tag{20}
 $$
-
-(20)
 
 for all topological signal $\mathbf{y}\in\mathbb{R}^{N}$.
 
@@ -264,22 +224,16 @@ Proof. The proof generalizes the approach of [40, Proposition 1] to our topologi
 In this section, we formulate the topological dictionary learning problem. Given a training set of $T$ $k$-topological signals $\mathbf{Y}=[\mathbf{y}_{1},\ldots,\mathbf{y}_{T}]\in\mathbb{R}^{N\times T}$, we aim to learn an overcomplete dictionary, which can represent the training signals as a sparse linear combination of the atoms. We consider an overcomplete dictionary given by the topological frames in (15), which are parametrized by the vector of filters coefficients $\mathbf{h}\in\mathbb{R}^{(2J+1)M}$. In principle, a full knowledge of the cell complex structure, as defined by the upper and lower Laplacians in (14), is essential for the design of effective dictionaries, as discussed in Sec. III. However, in practical scenarios, it is often reasonable to assume access only to the lower adjacency information — that is, the graph representing the $1$-skeleton of the cell complex — whose structure is captured by the lower Laplacian $\mathbf{L}_{k}^{(d)}$. In contrast, higher-order information, such as the identification of active polygons among all possible induced cycles, is typically unavailable and must be learned from data in a task-specific manner. To this end, let $\mathcal{C}$ denote the set of all induced cycles in the complex (selected up to a certain order). We parametrize the upper Laplacian $\mathbf{L}_{k}^{(u)}$ in (5) using a set of indicator variables $p_{j}\in\{0,1\}$ for each $j\in\mathcal{C}$, which takes the value 1 if the corresponding cycle is an active polygon, and 0 otherwise. In formulas, the upper Laplacian $\mathbf{L}_{k}^{(u)}$ can be written as:
 
 $$
-\mathbf{L}_{k}^{(u)}(\mathbf{p})=\sum_{j\in\mathcal{C}}p_{j}\mathbf{b}_{j}\mathbf{b}_{j}^{T},
+\mathbf{L}_{k}^{(u)}(\mathbf{p})=\sum_{j\in\mathcal{C}}p_{j}\mathbf{b}_{j}\mathbf{b}_{j}^{T}, \tag{21}
 $$
-
-(21)
 
 where $\{\mathbf{b}_{j}\}_{j=1}^{M}$ are the column vectors of the matrix $\mathbf{B}_{k+1}$ built considering all possible edge-cycle incidence relations; and $\mathbf{p}=[p_{1},\ldots,p_{|\mathcal{C}|}]^{T}\in\{0,1\}^{|\mathcal{C}|}$ is the vector collecting all the polygon indicator variables. Applying (21) to (15), the dictionary $\mathbf{D(h,p)}$ becomes a function of both the filter coefficients $\mathbf{h}$ and the topological structure encoded into $\mathbf{p}$.
 
 The topological dictionary learning problem is formulated as a joint optimization w.r.t. the dictionary coefficients $\mathbf{h}$, the upper Laplacian parameters $\mathbf{p}$, and the sparse signal representation $\mathbf{S}$, aimed at minimizing a regularized data fitting term with respect to available training data $\mathbf{Y}$, while imposing the topological spectral constraints in (17)-(19). Mathematically, the problem can be cast as:
 
 $$
-\displaystyle\hskip-22.76228pt\underset{\mathbf{h,S,p}}{\arg\min}\;\;\|\mathbf{Y-D(h,p)S}\|^{2}_{F}+\gamma\|\mathbf{h}\|^{2}_{2} \mathbf{P}_{0}
+\displaystyle\hskip-22.76228pt\underset{\mathbf{h,S,p}}{\arg\min}\;\;\|\mathbf{Y-D(h,p)S}\|^{2}_{F}+\gamma\|\mathbf{h}\|^{2}_{2} \tag{𝐏 0 mathbfP\_0}
 $$
-
-(
-
-)
 
 subject to
 
@@ -314,12 +268,8 @@ Unfortunately, problem P 0 is non-convex and NP-hard, making it challenging to s
 Fixing the sparse signal representations, $\overline{\mathbf{S}}$, and the upper Laplacian parameters, $\overline{\mathbf{p}}$, problem $\mathbf{P}_{0}$ becomes:
 
 $$
-\displaystyle\hskip-22.76228pt\underset{\mathbf{h}}{\arg\min}\;\;\|\mathbf{Y-D(h,\overline{p})\overline{S}}\|^{2}_{F}+\gamma\|\mathbf{h}\|^{2}_{2} \mathbf{P}_{1}
+\displaystyle\hskip-22.76228pt\underset{\mathbf{h}}{\arg\min}\;\;\|\mathbf{Y-D(h,\overline{p})\overline{S}}\|^{2}_{F}+\gamma\|\mathbf{h}\|^{2}_{2} \tag{𝐏 1 mathbfP\_1}
 $$
-
-(
-
-)
 
 subject to
 
@@ -342,12 +292,8 @@ Problem $\mathbf{P}_{1}$ is a semidefinite program (SDP) that can be solved usin
 Problem $\mathbf{P}_{1}$ can be reformulated as the QP:
 
 $$
-\displaystyle\hskip-22.76228pt\underset{\mathbf{h}}{\arg\min}\;\;\mathbf{h}^{T}\mathbf{Q}\mathbf{h}-\mathbf{r}^{T}\mathbf{h} \mathbf{P}_{1}^{\prime}
+\displaystyle\hskip-22.76228pt\underset{\mathbf{h}}{\arg\min}\;\;\mathbf{h}^{T}\mathbf{Q}\mathbf{h}-\mathbf{r}^{T}\mathbf{h} \tag{𝐏 1 ′ mathbfP\_1\^{}prime}
 $$
-
-(
-
-)
 
 subject to
 
@@ -362,32 +308,24 @@ $$
 with the following identifications:
 
 $$
-\displaystyle\mathbf{Q} \displaystyle=\sum_{n=1}^{N}\sum_{m=1}^{T}\mathbf{v}_{mn}\mathbf{v}^{T}_{mn}+\gamma\mathbf{I}\;,
+\displaystyle\mathbf{Q} \displaystyle=\sum_{n=1}^{N}\sum_{m=1}^{T}\mathbf{v}_{mn}\mathbf{v}^{T}_{mn}+\gamma\mathbf{I}\;, \tag{22}
 $$
 
-(22)
-
 $$
-\displaystyle\mathbf{r} \displaystyle=2\sum_{n=1}^{N}\sum_{m=1}^{T}[\mathbf{Y}]_{mn}\mathbf{v}_{mn}\;,
+\displaystyle\mathbf{r} \displaystyle=2\sum_{n=1}^{N}\sum_{m=1}^{T}[\mathbf{Y}]_{mn}\mathbf{v}_{mn}\;, \tag{23}
 $$
-
-(23)
 
 where each vector $\mathbf{v}_{mn}\in\mathbb{R}^{(2J+1)M}$ is given by
 
 $$
-\mathbf{v}_{mn}=[\mathbf{v}^{T}_{1,mn}\,\mathbf{v}^{T}_{2,mn}\,\ldots\,\mathbf{v}^{T}_{M,mn}]^{T}\in\mathbb{R}^{(2J+1)M}
+\mathbf{v}_{mn}=[\mathbf{v}^{T}_{1,mn}\,\mathbf{v}^{T}_{2,mn}\,\ldots\,\mathbf{v}^{T}_{M,mn}]^{T}\in\mathbb{R}^{(2J+1)M} \tag{24}
 $$
-
-(24)
 
 where
 
 $$
-\displaystyle\mathbf{v}_{i,mn}=\left[[\mathbf{I}]_{m}[\overline{\mathbf{S}}_{i}]^{n}\,(\mathbf{v}_{{i,mn}}^{(u)})^{T}\,(\mathbf{v}_{{i,mn}}^{(d)})^{T}\right]^{T}\in\mathbb{R}^{J}
+\displaystyle\mathbf{v}_{i,mn}=\left[[\mathbf{I}]_{m}[\overline{\mathbf{S}}_{i}]^{n}\,(\mathbf{v}_{{i,mn}}^{(u)})^{T}\,(\mathbf{v}_{{i,mn}}^{(d)})^{T}\right]^{T}\in\mathbb{R}^{J} \tag{25}
 $$
-
-(25)
 
 $$
 \displaystyle\mathbf{v}_{{i,mn}}^{(u)}=\left[[\mathbf{L}_{k}^{(u)}(\overline{\mathbf{p}})]_{m}[\overline{\mathbf{S}}_{i}]^{n}\,\ldots\,[(\mathbf{L}_{k}^{(u)}(\overline{\mathbf{p}}))^{J}]_{m}[\overline{\mathbf{S}}_{i}]^{n}\right]^{T}\in\mathbb{R}^{J}
@@ -400,30 +338,24 @@ $$
 with $\overline{\mathbf{S}}_{i}\in\mathbb{R}^{N\times T}$ denoting the set of rows of $\overline{\mathbf{S}}$ corresponding to the atoms in the $i$-th sub-dictionary $\mathbf{D}_{i}$. Finally, matrix $\mathbf{F}$ for the spectral constraints in $\mathbf{P}_{1}^{\prime}$ reads as:
 
 $$
-\displaystyle\mathbf{F} \displaystyle=\left[\mathbf{1};\mathbf{F}^{(u)};\mathbf{F}^{(d)}\right]\in\mathbb{R}^{M\times(2J+1)}\;,
+\displaystyle\mathbf{F} \displaystyle=\left[\mathbf{1};\mathbf{F}^{(u)};\mathbf{F}^{(d)}\right]\in\mathbb{R}^{M\times(2J+1)}\;, \tag{26}
 $$
-
-(26)
 
 $$
 \displaystyle\mathbf{F}^{(u)} \displaystyle=\begin{bmatrix}\lambda_{1}^{(u)}&(\lambda_{1}^{(u)})^{2}&\ldots&(\lambda_{1}^{(u)})^{J}\\
 \lambda_{2}^{(u)}&(\lambda_{2}^{(u)})^{2}&\ldots&(\lambda_{2}^{(u)})^{J}\\
 \vdots&\vdots&\ddots&\vdots\\
 \lambda_{N}^{(u)}&(\lambda_{N}^{(u)})^{2}&\ldots&(\lambda_{N}^{(u)})^{J}\\
-\end{bmatrix},
+\end{bmatrix}, \tag{27}
 $$
-
-(27)
 
 $$
 \displaystyle\mathbf{F}^{(d)} \displaystyle=\begin{bmatrix}\lambda_{1}^{(d)}&(\lambda_{1}^{(d)})^{2}&\ldots&(\lambda_{1}^{(d)})^{J}\\
 \lambda_{2}^{(d)}&(\lambda_{2}^{(d)})^{2}&\ldots&(\lambda_{2}^{(d)})^{J}\\
 \vdots&\vdots&\ddots&\vdots\\
 \lambda_{N}^{(d)}&(\lambda_{N}^{(d)})^{2}&\ldots&(\lambda_{N}^{(d)})^{J}\\
-\end{bmatrix}.
+\end{bmatrix}. \tag{28}
 $$
-
-(28)
 
 where $\lambda_{l}^{(u)}=\lambda_{l}\,\mathbb{I}(\lambda_{l}\in\mathcal{F}^{(u)})$ and $\lambda_{l}^{(d)}=\lambda_{l}\,\mathbb{I}(\lambda_{l}\in\mathcal{F}^{(d)})$ for all $l=1,\ldots,N$.
 
@@ -434,12 +366,8 @@ Proof. See Appendix -A. ∎
 In this case, the sparse representation $\mathbf{S}$ is updated by solving problem P 0, while keeping the dictionary coefficients $\overline{\mathbf{h}}$ and the (upper) topological structure $\overline{\mathbf{p}}$ fixed. Specifically, letting $\overline{\mathbf{D}}=\mathbf{D}(\overline{\mathbf{h}},\overline{\mathbf{p}})$, we obtain:
 
 $$
-\displaystyle\hskip-22.76228pt\underset{\mathbf{S}}{\arg\min}\;\;\|\mathbf{Y-\overline{D}S}\|^{2}_{F} \mathbf{P}_{2}
+\displaystyle\hskip-22.76228pt\underset{\mathbf{S}}{\arg\min}\;\;\|\mathbf{Y-\overline{D}S}\|^{2}_{F} \tag{𝐏 2 mathbfP\_2}
 $$
-
-(
-
-)
 
 subject to
 
@@ -456,12 +384,8 @@ Remark: A key step in the OMP algorithm is dictionary normalization, which ensur
 Here, we optimize $\mathbf{P}_{0}$ with respect to the upper Laplacian parameters $\mathbf{p}$. Consistent with previous steps, the other two optimization variables, $\overline{\mathbf{h}}$ and $\overline{\mathbf{S}}$, are kept fixed. The resulting sub-problem reads as:
 
 $$
-\displaystyle\hskip-22.76228pt\underset{\mathbf{p}\in\{0,1\}^{|\mathcal{C}|}}{\arg\min}\;\;\|\mathbf{Y-D(\overline{h},p)\overline{S}}\|^{2}_{F} \mathbf{P}_{3}
+\displaystyle\hskip-22.76228pt\underset{\mathbf{p}\in\{0,1\}^{|\mathcal{C}|}}{\arg\min}\;\;\|\mathbf{Y-D(\overline{h},p)\overline{S}}\|^{2}_{F} \tag{𝐏 3 mathbfP\_3}
 $$
-
-(
-
-)
 
 Problem P 3 constitutes a non-linear integer programming problem and is NP-hard. To address this computational challenge, we propose two distinct strategies. The first strategy employs a greedy approach to iteratively select the active polygons within the cell complex, while the second strategy addresses Problem P 3 by solving its continuous relaxation. In both cases, we have to carefully regulate the update frequency of the vector $\mathbf{p}$ relative to the other variables, $\mathbf{h}$ and $\mathbf{S}$, to prevent potential issues with domain adaptation. The detailed implementation of the proposed algorithms is presented in the following paragraphs.
 
@@ -702,30 +626,22 @@ end procedure
 Algorithm 2 : Relaxed Topology Inference. The greedy selection in Algorithm 1 for solving problem P 3 can be computationally expensive. To mitigate this, we relax the discrete constraint in P 3, reformulating it as a continuous optimization problem with respect to the polygon variable vector $\mathbf{p}$, which we also assume to be sparse. Thus, we obtain the following relaxed problem:
 
 $$
-\displaystyle\hskip-22.76228pt\underset{\mathbf{p}\in[0,1]^{|\mathcal{C}|}}{\arg\min}\;\;\|\mathbf{Y-D(\overline{h},p)\overline{S}}\|^{2}_{F}+\lambda G(\mathbf{p}) \mathbf{P}_{3}^{\prime}
+\displaystyle\hskip-22.76228pt\underset{\mathbf{p}\in[0,1]^{|\mathcal{C}|}}{\arg\min}\;\;\|\mathbf{Y-D(\overline{h},p)\overline{S}}\|^{2}_{F}+\lambda G(\mathbf{p}) \tag{𝐏 3 ′ mathbfP\_3\^{}prime}
 $$
-
-(
-
-)
 
 where $G$ is a sparsity-inducing penalty (SIP) function, which can be selected among many possible candidates [26]. We then proceed minimizing $\mathbf{P}_{3}^{\prime}$ by means of a proximal gradient descent algorithm, whose proximal operator is designed to take into account the SIP $G$ and the box constraint. As an example, considering a hard thresholding proximal operator boxed into the interval $[0,1]$, we end up into the following parameter update:
 
 $$
-\mathbf{p}^{[t+1]}=\mathcal{H}^{[0,1]}_{\lambda}\left(\mathbf{p}^{[t]}-\mu\nabla f\left(\mathbf{h}^{[t+1]},\mathbf{S}^{[t+1]},\mathbf{p}^{[t]}\right)\right)
+\mathbf{p}^{[t+1]}=\mathcal{H}^{[0,1]}_{\lambda}\left(\mathbf{p}^{[t]}-\mu\nabla f\left(\mathbf{h}^{[t+1]},\mathbf{S}^{[t+1]},\mathbf{p}^{[t]}\right)\right) \tag{29}
 $$
-
-(29)
 
 where $\mu>0$ is a constant step-size, and $\mathcal{H}^{[0,1]}_{\lambda}(\cdot)$ reads as:
 
 $$
 \displaystyle\mathcal{H}^{[0,1]}_{\lambda}(\mathbf{z})=\operatorname{Prox}^{[0,1]}_{\lambda G}(\mathbf{z}) \displaystyle=\begin{cases}1,&\text{if }z_{i}\geq 1\\
 z_{i},&\text{if }\sqrt{2\lambda}\leq z_{i}<1,\\
-0,&\text{if }z_{i}<\sqrt{2\lambda},\end{cases}
+0,&\text{if }z_{i}<\sqrt{2\lambda},\end{cases} \tag{30}
 $$
-
-(30)
 
 with $0<\sqrt{2\lambda}<1$. Other specific designs are clearly possible, but we found (30) very effective in our numerical experiments. The overall procedure is detailed in 2, referred to as the Relaxed Topological Dictionary Learning (RTDL) algorithm. The proposed approach allows to efficiently address the complexity and domain adaptation issues inherent to the greedy version. In particular, it enables uniform frequency updates for the dictionary coefficients (line 5), sparse representations (line 6), and the upper Laplacian (lines 7-9), while controlling the optimization speed for $\mathbf{p}$ via the step size parameter $\mu$. In terms of topology update, Algorithm 2 exhibits a computational complexity of $\mathcal{O}(|\mathcal{C}|N^{3}I_{\text{max}})$, primarily attributable to the gradient evaluation for the update of variable $\mathbf{p}$ executed at line 7. The principal advantage of this second TDL methodology is that it guarantees linear scaling w.r.t. $|\mathcal{C}|$.
 
@@ -762,10 +678,8 @@ $$
 and set $d$ as the maximum entry value of $\mathbf{g_{\max}}$; whereas, $\varepsilon$ is defined as $\varepsilon=\min\{\Delta_{\min},\Delta_{\max}\}$, where:
 
 $$
-\Delta_{\max}=d-\sum_{i=1}^{M}[\mathbf{g_{\max}}]_{i},\;\;\Delta_{\min}=\sum_{i=1}^{M}[\mathbf{g_{\min}}]_{i}-d.
+\Delta_{\max}=d-\sum_{i=1}^{M}[\mathbf{g_{\max}}]_{i},\;\;\Delta_{\min}=\sum_{i=1}^{M}[\mathbf{g_{\min}}]_{i}-d. \tag{31}
 $$
-
-(31)
 
 In our case, we set $J=2$ and $M=3$.
 
@@ -774,10 +688,8 @@ In our case, we set $J=2$ and $M=3$.
 In the sequel, we assess the sparse representation capabilities of our algorithms for several sparsity levels, highlighting the trade-off between accuracy and signal compressibility. Figure 3 presents the signal reconstruction error for various sparse representation techniques, averaged over 10 datasets of signals. These signals are generated with a fixed number of non-zero coefficients (i.e., 25) and are defined over the edges of a topology containing 70% of the possible triangles. We use a regularization term of $\gamma=10^{-7}$ for all the dictionary learning methods, and a $\lambda=0.045$ for the proximal operator of the RTDL procedure. Given the signal reconstructions of the test set $\mathbf{\widehat{Y}}=[\mathbf{\widehat{y}}_{1},\ldots,\mathbf{\widehat{y}}_{N}]\in\mathbb{R}^{M\times T_{te}}$, the sparse approximation error is evaluated using the Normalized Mean-Squared Error (NMSE), defined as:
 
 $$
-\operatorname{NMSE}(\mathbf{Y,\widehat{Y}})=\frac{1}{T_{te}}\sum_{n=1}^{T_{te}}\frac{\|\mathbf{y}_{n}-\mathbf{\hat{y}}_{n}\|^{2}_{2}}{\|\mathbf{y}_{n}\|^{2}_{2}}.
+\operatorname{NMSE}(\mathbf{Y,\widehat{Y}})=\frac{1}{T_{te}}\sum_{n=1}^{T_{te}}\frac{\|\mathbf{y}_{n}-\mathbf{\hat{y}}_{n}\|^{2}_{2}}{\|\mathbf{y}_{n}\|^{2}_{2}}. \tag{32}
 $$
-
-(32)
 
 We evaluate our approach using different dictionary parameterization techniques: (i) the simple topological Fourier Transform [46]; (ii) the Edge Laplacian, which constructs the dictionary from atoms as in (11), ignoring upper topological information (i.e., using only $(\mathbf{L}^{(d)})$; (iii) the joint Hodge Laplacian, which builds the dictionary from filters as in (10), without separating upper and lower components; (iv) the separated Hodge Laplacian strategy, which constructs the dictionary from atoms as in (11); and (v) the proposed GTDL and RTDL strategies outlined in Algorithms 1 and 2. All the methods that do not infer the topological domain assume all triangles are present in the upper Laplacian.
 
@@ -796,10 +708,8 @@ In this paragraph, we analyze the convergence properties of our dictionary learn
 In this section, we assess the performance of our algorithms to learn the underlying topological domain from data. To this aim, let us introduce a metric of topology estimation performance in terms of error rate:
 
 $$
-\operatorname{ErrorRate}:=\frac{R}{|\mathcal{C}|},
+\operatorname{ErrorRate}:=\frac{R}{|\mathcal{C}|}, \tag{33}
 $$
-
-(33)
 
 where $R$ represents the number of erroneously inferred polygons, and $|\mathcal{C}|$ is the total number of polygons in the complex. Then, in Fig. 4 (bottom), we illustrate the topology error rate defined in (33), obtained using the proposed GTDL and RTDL methods, as a function of the percentage of triangles in the true underlying topology. The results are averaged over 10 different realizations, and are shown for different sparsity values in the data generation process, specifically $K_{0}=5$ and $K_{0}=15$. As observed in Fig. 4 (bottom), both GTDL and RTDL methods can perfectly infer the true upper topology when the percentage of triangles is sufficiently high. Conversely, as the percentage of triangles in the true topology decreases, the methods begin to introduce errors. Notably, in this more challenging scenario, GTDL outperforms RTDL, albeit at the cost of increased computational complexity. Furthermore, as seen in Fig. 4 (bottom), lower sparsity levels in the true underlying data facilitate topology inference. Interestingly, while a higher number of nonzero coefficients reduces the signal approximation error, it negatively impacts topology inference, exhibiting an inverse trend. This can be explained by the fact that increasing the degrees of freedom in signal representation (i.e., higher values of $K_{0}$) allows multiple topologies to achieve the same reconstruction error more easily, thereby introducing ambiguity in the inference process.
 
@@ -858,10 +768,8 @@ where in $(a)$ we used (15), and in $(b)$ we exploited the definitions in (24)-(
 Finally, we reformulate constraints $(b)$ and $(c)$ in $\mathbf{P}_{1}$ as affine functions. Constraint $(b)$ is equivalent to
 
 $$
-0\leq\hat{g}_{i}(l)\leq d,\quad\forall\,i=1,\ldots,M,\quad l=1,\ldots,N,
+0\leq\hat{g}_{i}(l)\leq d,\quad\forall\,i=1,\ldots,M,\quad l=1,\ldots,N, \tag{34}
 $$
-
-(34)
 
 where $\hat{g}_{i}$ represents the kernel parameterized as in (13) corresponding to $\mathbf{D}_{i}$. Defining $\hat{\mathbf{g}}_{i}=\begin{bmatrix}\hat{g}_{i}(1),\ldots,\hat{g}_{i}(N)\end{bmatrix}^{T}$ and leveraging (26)–(28), we obtain
 
@@ -872,18 +780,14 @@ $$
 with $\mathbf{h}_{i}\in\mathbb{R}^{2J+1}$ denoting the portion of vector $\mathbf{h}$ associated with the $i$-th dictionary. Consequently, for all $i=1,\ldots,M$, the constraint (17), i.e., $(b)$ in $\mathbf{P}_{1}$, can be compactly cast as:
 
 $$
-\mathbf{0}\leq\mathbf{I}_{M}\otimes\mathbf{F}\mathbf{h}\leq d\mathbf{1}.
+\mathbf{0}\leq\mathbf{I}_{M}\otimes\mathbf{F}\mathbf{h}\leq d\mathbf{1}. \tag{35}
 $$
-
-(35)
 
 By following a similar reasoning, constraint $(c)$ can be reformulated as:
 
 $$
-(d-\varepsilon)\,\underline{\mathbf{1}}\leq(\underline{\mathbf{1}}^{T}\otimes\mathbf{F})\,\mathbf{h}\leq(d+\varepsilon)\,\underline{\mathbf{1}}.
+(d-\varepsilon)\,\underline{\mathbf{1}}\leq(\underline{\mathbf{1}}^{T}\otimes\mathbf{F})\,\mathbf{h}\leq(d+\varepsilon)\,\underline{\mathbf{1}}. \tag{36}
 $$
-
-(36)
 
 This concludes the proof of Lemma 2.
 

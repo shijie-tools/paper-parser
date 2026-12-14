@@ -1,3 +1,5 @@
+from support import read_fixture
+
 from paper_parser import convert
 
 
@@ -32,3 +34,21 @@ def test_convert_math_inline_block_and_annotation_fallback() -> None:
     assert r"$\beta_j$" in md
     assert "## 1 Method" in md
     assert "$$\n\\mathcal{L} = \\sum_{i=1}^N (y_i - \\hat{y}_i)^2\n$$" in md
+
+
+def test_convert_single_equation_tables_tags_edge_cases_and_regular_table() -> None:
+    html = read_fixture("arxiv_single_equation_tables.html")
+    md = convert(html).markdown
+
+    # Already-present \tag{A.1} is NOT double-tagged with \tag{3}
+    assert "$$\nE = mc^2 \\tag{A.1}\n$$" in md
+    assert r"\tag{3}" not in md
+    # Unsafe braces/backslashes in tag text sanitized cleanly (detected via ltx_tag_equation)
+    assert "$$\n\\alpha + \\beta = 1 \\tag{4b}\n$$" in md
+    # Tag that becomes empty after sanitization omits \tag{...} completely
+    assert "$$\n\\gamma = 0\n$$" in md
+    assert r"\tag{}" not in md
+    # Pure-text fallback row stays on a single inline line without blank-line splitting
+    assert "Subject to: x >= 0 (6)" in md
+    # Regular non-equation HTML table remains a GFM Markdown table
+    assert "| Metric | Value |\n| --- | --- |\n| mIoU | 61.3 |" in md

@@ -645,22 +645,16 @@ $$
 $$
 
 $$
-\displaystyle=H(U|V_{S})-H(U|C,X,V_{S})
+\displaystyle=H(U|V_{S})-H(U|C,X,V_{S}) \tag{1}
 $$
 
-(1)
-
 $$
-\displaystyle=H(U|V_{S})-H(U|X,V_{S})
+\displaystyle=H(U|V_{S})-H(U|X,V_{S}) \tag{2}
 $$
 
-(2)
-
 $$
-\displaystyle=I(U;T|V_{S})
+\displaystyle=I(U;T|V_{S}) \tag{3}
 $$
-
-(3)
 
 First, we observe that in the transcript $T$, the only information sent to the agent is the random code $c$ and the transaction amount $x$ (which are realizations of random variables $C$ and $X$, respectively). Any other information the agent learns can be learned without executing the protocol, and therefore falls under the side information $V_{S}$. (1) follows because of this observation. (2) follows because the code $C$ is independent of $U$ and $V_{S}$ (by Assumption 4). Finally, (3) follows by the definition of conditional mutual information. ∎
 

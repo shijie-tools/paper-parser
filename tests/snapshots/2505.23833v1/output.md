@@ -69,18 +69,14 @@ Cognitive science identifies rule-based reasoning, or deductive reasoning, as ap
 When rule $r\in\mathbb{R}$ is given, the composite abstract reasoning function, $\mathcal{H}_{\text{G}}$, represents the complete abstract reasoning process. It is formalized as the composition of abstraction mapping $f$ (Definition 3.1) and reasoning function $\mathcal{R}e$ (Definition 3.2):
 
 $$
-\mathcal{H}_{\text{G}}=\mathcal{R}e\circ f.
+\mathcal{H}_{\text{G}}=\mathcal{R}e\circ f. \tag{1}
 $$
-
-(1)
 
 For a concrete instance $c\in\mathcal{C}$ and a given rule $r\in\mathbb{R}$, it is:
 
 $$
-\mathcal{H}_{\text{G}}(c,r)=\mathcal{R}e(f(c),r).
+\mathcal{H}_{\text{G}}(c,r)=\mathcal{R}e(f(c),r). \tag{2}
 $$
-
-(2)
 
 Here, $c\in\mathcal{C}$ is a concrete instance string (max length $l$), $r\in\mathbb{R}$ is a rule string (max length $\rho$), $f:\mathcal{C}\to\mathcal{A}$ is abstraction mapping, and $\mathcal{R}e:\mathcal{A}\times\mathbb{R}\to\mathcal{Q}$ is reasoning function. $\mathcal{A}$ is the set of abstract features (strings, max length $a\leq l$), and $\mathcal{Q}$ is conclusions (strings, max length $q$).
 
@@ -93,10 +89,8 @@ Rule induction, or inductive reasoning, contrasts with rule-given reasoning by l
 When the rule is initially unknown and inferred from examples, the composite abstract reasoning function, $\mathcal{H}_{\text{I}}$, incorporates rule induction. Given example set $e=\{(ec_{j},eq_{j})\}_{j=1}^{m}$ and new instance $c\in\mathcal{C}$, it is:
 
 $$
-\mathcal{H}_{\text{I}}(e,c)=\mathcal{R}e(f(c),\hat{r}),\quad\text{where }\hat{r}=\text{InferRule}(e).
+\mathcal{H}_{\text{I}}(e,c)=\mathcal{R}e(f(c),\hat{r}),\quad\text{where }\hat{r}=\text{InferRule}(e). \tag{3}
 $$
-
-(3)
 
 Here, $e=\{(ec_{j},eq_{j})\}_{j=1}^{m}$ is an example set of instance-conclusion pairs ($ec_{j}\in\mathcal{C}$, $eq_{j}\in\mathcal{Q}$). $c\in\mathcal{C}$ is a new concrete instance string. $f:\mathcal{C}\to\mathcal{A}$ is abstraction mapping, $\mathcal{R}e:\mathcal{A}\times\mathbb{R}\to\mathcal{Q}$ is reasoning function, $\hat{r}\in\mathbb{R}$ is the inferred rule string (max length $\rho$), and $\text{InferRule}(e)\rightarrow\hat{r}$ is the rule inference mechanism.
 
@@ -113,10 +107,8 @@ Consider a test set $\mathcal{T}=\{(c_{i},r_{i},q_{i})\}_{i=1}^{N}$ of $N$ indep
 The Abstract Reasoning Score, $\Gamma$, is calculated as:
 
 $$
-\Gamma\;=\;\frac{1}{N}\sum_{i=1}^{N}\mathbf{1}\bigl[\hat{H}(c_{i},r_{i})=q_{i}\bigr],
+\Gamma\;=\;\frac{1}{N}\sum_{i=1}^{N}\mathbf{1}\bigl[\hat{H}(c_{i},r_{i})=q_{i}\bigr], \tag{4}
 $$
-
-(4)
 
 where $\mathbf{1}\bigl[\hat{H}(c_{i},r_{i})=q_{i}\bigr]$ is an indicator function evaluating to 1 if model $\hat{H}$’s predicted conclusion $\hat{H}(c_{i},r_{i})$ matches the ground truth $q_{i}$ (string identity), and 0 otherwise; summation is over all $N$ tasks. $\hat{H}$ is the model’s composite abstract reasoning function.
 
@@ -131,18 +123,14 @@ Apply symbol mapping $M$ to each $c_{i}$ in original test set $\mathcal{T}=\{(c_
 Evaluate model $\hat{H}$ on $M(\mathcal{T})$, calculating accuracy $\Gamma_{M}$, similar to $\Gamma$:
 
 $$
-\Gamma_{M}\;=\;\frac{1}{N}\sum_{i=1}^{N}\mathbf{1}\bigl[\hat{H}(M(c_{i}),r_{i})=M(q_{i})\bigr].
+\Gamma_{M}\;=\;\frac{1}{N}\sum_{i=1}^{N}\mathbf{1}\bigl[\hat{H}(M(c_{i}),r_{i})=M(q_{i})\bigr]. \tag{5}
 $$
-
-(5)
 
 The Memory Dependence Score, $\Delta$, is the difference between $\Gamma$ and $\Gamma_{M}$:
 
 $$
-\Delta\;=\;\Gamma-\Gamma_{M}.
+\Delta\;=\;\Gamma-\Gamma_{M}. \tag{6}
 $$
-
-(6)
 
 $\Delta$ quantifies performance degradation under remapping. Larger $\Delta$ indicates significant performance drop, suggesting high dependence on original symbols and memorization. Smaller $\Delta$ signifies robustness to remapping, indicating less token dependence and more abstract, rule-based reasoning. Ideally, a truly abstract reasoning model has $\Delta\approx 0$, showing invariance to symbol remappings.
 
@@ -163,10 +151,8 @@ Our first theorem addresses a fundamental question: Can we trust $\Gamma$ as a r
 Let $\hat{H}$ be an LLM approximating the abstract reasoning function $H=\mathcal{R}e\circ f$. For a sufficiently high threshold $\gamma\in[0,1]$:
 
 $$
-P(\hat{H}(c,r)=q\mid(c,r,q)\in\mathcal{T})\geq\gamma
+P(\hat{H}(c,r)=q\mid(c,r,q)\in\mathcal{T})\geq\gamma \tag{7}
 $$
-
-(7)
 
 where $\mathcal{T}$ is the test set of concrete instances, rules, and expected conclusions.
 
@@ -179,10 +165,8 @@ With the foundation of $\Gamma$’s validity established, we turn to a more nuan
 For sufficiently small $\delta\in[0,1]$ and high $\gamma\in[0,1]$:
 
 $$
-\Delta\leq\delta\land\Gamma\geq\gamma
+\Delta\leq\delta\land\Gamma\geq\gamma \tag{8}
 $$
-
-(8)
 
 This theorem demonstrates that low memory dependence combined with high accuracy indicates true Rule-Inductive abstraction capabilities.
 
@@ -191,10 +175,8 @@ Having established the validity of both metrics individually, we naturally arriv
 ###### Theorem 3.9 (Score Range Interpretation).
 
 $$
-\mathcal{F}(\Gamma,\Delta)=w_{1}\Gamma+w_{2}(1-\Delta)
+\mathcal{F}(\Gamma,\Delta)=w_{1}\Gamma+w_{2}(1-\Delta) \tag{9}
 $$
-
-(9)
 
 where $w_{1},w_{2}\geq 0$ and $w_{1}+w_{2}=1$
 
@@ -438,26 +420,20 @@ Let $\gamma$ be a sufficiently high threshold and consider model $\hat{H}$ with 
 Step 1: By definition of $\Gamma$, we have:
 
 $$
-\frac{1}{N}\sum_{i=1}^{N}\mathbb{1}[\hat{H}(c_{i},r_{i})=q_{i}]\geq\gamma
+\frac{1}{N}\sum_{i=1}^{N}\mathbb{1}[\hat{H}(c_{i},r_{i})=q_{i}]\geq\gamma \tag{10}
 $$
-
-(10)
 
 Step 2: For large sample size $N$, by the Law of Large Numbers:
 
 $$
-P(\hat{H}(c,r)=q|(c,r,q)\in\mathcal{T})\geq\gamma
+P(\hat{H}(c,r)=q|(c,r,q)\in\mathcal{T})\geq\gamma \tag{11}
 $$
-
-(11)
 
 Step 3: Let $f$ be the abstraction mapping and $\mathcal{R}e$ the reasoning function. For high $\gamma$:
 
 $$
-P(\mathcal{R}e(f(c),r)=q)\geq\gamma
+P(\mathcal{R}e(f(c),r)=q)\geq\gamma \tag{12}
 $$
-
-(12)
 
 Therefore, high accuracy on original symbolic representations implies Rule-Given proficiency.
 
@@ -468,36 +444,28 @@ Consider model $\hat{H}$ with $\Delta\leq\delta$ and $\Gamma\geq\gamma$.
 Step 1: By definition of $\Delta$:
 
 $$
-|\Gamma-\Gamma_{M}|\leq\delta
+|\Gamma-\Gamma_{M}|\leq\delta \tag{13}
 $$
-
-(13)
 
 where $\Gamma_{M}$ is accuracy under symbol mapping $M$.
 
 Step 2: For any concrete instance $c\in\mathcal{C}$:
 
 $$
-|P(\hat{H}(c,r)=q)-P(\hat{H}(M(c),r)=M(q))|\leq\delta
+|P(\hat{H}(c,r)=q)-P(\hat{H}(M(c),r)=M(q))|\leq\delta \tag{14}
 $$
-
-(14)
 
 Step 3: Given $\Gamma\geq\gamma$, we have:
 
 $$
-\displaystyle P(\hat{H}(c,r)=q) \displaystyle\geq\gamma\ P(\hat{H}(M(c),r)=M(q)) \displaystyle\geq\gamma-\delta
+\displaystyle P(\hat{H}(c,r)=q) \displaystyle\geq\gamma\ P(\hat{H}(M(c),r)=M(q)) \displaystyle\geq\gamma-\delta \tag{15}
 $$
-
-(15)
 
 Step 4: Let $f$ be the abstraction mapping. For small $\delta$:
 
 $$
-f(c)\approx f(M(c))\implies\mathcal{R}e(f(c),r)\approx\mathcal{R}e(f(M(c)),r)
+f(c)\approx f(M(c))\implies\mathcal{R}e(f(c),r)\approx\mathcal{R}e(f(M(c)),r) \tag{16}
 $$
-
-(16)
 
 This invariance to symbol mapping demonstrates Rule-Inductive abstraction.
 
@@ -508,36 +476,28 @@ We construct and validate the mapping $\mathcal{F}$.
 Step 1: Define $\mathcal{F}$ as weighted sum:
 
 $$
-\mathcal{F}(\Gamma,\Delta)=w_{1}\Gamma+w_{2}(1-\Delta)
+\mathcal{F}(\Gamma,\Delta)=w_{1}\Gamma+w_{2}(1-\Delta) \tag{17}
 $$
-
-(17)
 
 Step 2: Verify properties for extreme cases:
 
 Case 1 (High Ability): When $\Gamma\approx 1$ and $\Delta\approx 0$:
 
 $$
-\mathcal{F}(\Gamma,\Delta)\approx w_{1}+w_{2}=1
+\mathcal{F}(\Gamma,\Delta)\approx w_{1}+w_{2}=1 \tag{18}
 $$
-
-(18)
 
 Case 2 (Medium Ability): When $\Gamma\approx 0.5$ and $\Delta\approx 0.5$:
 
 $$
-\mathcal{F}(\Gamma,\Delta)\approx 0.5
+\mathcal{F}(\Gamma,\Delta)\approx 0.5 \tag{19}
 $$
-
-(19)
 
 Case 3 (Low Ability): When $\Gamma\approx 0$ or $\Delta\approx 1$:
 
 $$
-\mathcal{F}(\Gamma,\Delta)\approx 0
+\mathcal{F}(\Gamma,\Delta)\approx 0 \tag{20}
 $$
-
-(20)
 
 Step 3: $\mathcal{F}$ is continuous and monotonic in $\Gamma$ and $-\Delta$, ensuring smooth transitions between ability levels.
 

@@ -46,50 +46,38 @@ The bzip2 compression algorithm, as implemented in the Printer.cpp file, signifi
 Let $D$ be the original data stream. The BWT rearranges $D$ into $D^{\prime}$, where similar characters are grouped together, thus forming runs of characters. This can be represented as:
 
 $$
-D^{\prime}=BWT(D)
+D^{\prime}=BWT(D) \tag{1}
 $$
-
-(1)
 
 Subsequently, the MTF transform converts these runs into a more compressible form, denoted as $D^{\prime\prime}$:
 
 $$
-D^{\prime\prime}=MTF(D^{\prime})
+D^{\prime\prime}=MTF(D^{\prime}) \tag{2}
 $$
-
-(2)
 
 Finally, Huffman coding is applied to $D^{\prime\prime}$, resulting in the compressed data stream $C$:
 
 $$
-C=Huffman(D^{\prime\prime})
+C=Huffman(D^{\prime\prime}) \tag{3}
 $$
-
-(3)
 
 The overall compression process can be represented as:
 
 $$
-C=Huffman(MTF(BWT(D)))
+C=Huffman(MTF(BWT(D))) \tag{4}
 $$
-
-(4)
 
 In the context of data compression as implemented in Printer.cpp (1 The source code is available from: https://github.com/sheafdynamics/mrpods) of MRPODS using the bzip2 algorithm, the compression ratio (CR) is a crucial metric. This ratio is defined as:
 
 $$
-CR=\frac{ODS}{CDS}
+CR=\frac{ODS}{CDS} \tag{5}
 $$
-
-(5)
 
 where $ODS$ is the Original Data Size and $CDS$ is the Compressed Data Size. The effectiveness of bzip2 compression is measured by the increase in data density (DD), which is inversely proportional to the compressed data size. Thus, the data density can be expressed as:
 
 $$
-DD=\frac{1}{CDS}
+DD=\frac{1}{CDS} \tag{6}
 $$
-
-(6)
 
 This mathematical representation displays the efficiency of using bzip2 in the MRPODS application. In a practical demonstration using a widely available consumer-grade HP OfficeJet 3830 printer, the efficacy of bzip2 was evident when printing a WinRar compressed archive of the Project Gutenberg eBook version of ’War and Peace’ (excluding the JPEG cover) on a mere five sheets of paper. The specific settings employed in this process were as follows: a dot density set at 200 dots per inch (dpi), dot size adjusted to 70%, and a redundancy ratio of 1:5. The printing was executed in high DPI grayscale mode with the borderless printing option activated.
 

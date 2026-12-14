@@ -71,10 +71,8 @@ $$
 where $V$ is the standard $\mathrm{GL}_{3}$-representation, and $\Delta_{\mathrm{node}}$ is the locus of (projective) polynomials defining a plane curve with at least one singularity that is worse than nodal. Lifting it to the affine space, we obtain $\widetilde{\Delta}_{\mathrm{node}}\subseteq\operatorname{Sym}^{d}(V^{\vee})$. The natural map
 
 $$
-\varphi_{d}:\Bigg[\frac{\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}}}{\mathrm{GL}_{3}}\Bigg]\to\Bigg[\frac{\mathbb{P}\big(\operatorname{Sym}^{d}(V^{\vee})\big)\smallsetminus\Delta_{\mathrm{node}}}{\mathrm{PGL}_{3}}\Bigg]
+\varphi_{d}:\Bigg[\frac{\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}}}{\mathrm{GL}_{3}}\Bigg]\to\Bigg[\frac{\mathbb{P}\big(\operatorname{Sym}^{d}(V^{\vee})\big)\smallsetminus\Delta_{\mathrm{node}}}{\mathrm{PGL}_{3}}\Bigg] \tag{1}
 $$
-
-(1)
 
 induces an isomorphism on the rational Chow groups (see §3.2). Finally, we compute the rational Chow ring of the source of $\varphi_{d}$ via the excision sequence
 
@@ -87,10 +85,8 @@ where the first term along with its morphism to the second is computed by lookin
 Namely, we consider the natural $\mathrm{GL}_{3}$-equivariant proper and surjective projection
 
 $$
-\widetilde{X}_{\mathrm{node}}=\{(\ell,F)\in\mathbb{P}^{2}\times\operatorname{Sym}^{d}(V^{\vee})|\ell\in V(F)^{\mathrm{>node}}\}\to\widetilde{\Delta}_{\mathrm{node}}
+\widetilde{X}_{\mathrm{node}}=\{(\ell,F)\in\mathbb{P}^{2}\times\operatorname{Sym}^{d}(V^{\vee})|\ell\in V(F)^{\mathrm{>node}}\}\to\widetilde{\Delta}_{\mathrm{node}} \tag{2}
 $$
-
-(2)
 
 which induces a surjection on the rational Chow groups
 
@@ -198,18 +194,14 @@ In this section, we compute $\mathrm{CH}^{*}(\mathsf{PSC}_{d})$ and prove Theore
 By definition (see [EG98, Proposition 16]), we have
 
 $$
-\mathrm{CH}^{*}(\widetilde{\mathsf{PSC}}_{d})=\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{sm}}),
+\mathrm{CH}^{*}(\widetilde{\mathsf{PSC}}_{d})=\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{sm}}), \tag{3}
 $$
-
-(3)
 
 which in turn fits in the excision sequence
 
 $$
-\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\widetilde{\Delta}_{\mathrm{sm}})\to\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\operatorname{Sym}^{d}(V^{\vee}))\to\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{sm}})\to 0.
+\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\widetilde{\Delta}_{\mathrm{sm}})\to\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\operatorname{Sym}^{d}(V^{\vee}))\to\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{sm}})\to 0. \tag{4}
 $$
-
-(4)
 
 By homotopy invariance,
 
@@ -314,10 +306,8 @@ $$
 As a result, $(j_{1})_{*}([\widetilde{X}_{\mathrm{sm}}])=$
 
 $$
-c_{3}^{\mathrm{GL}_{3}}(P^{*}\mathcal{O}(d-1)\otimes V^{\vee})=P^{*}\left((d-1)^{3}\cdot h^{3}-(d-1)^{2}\cdot c_{1}h^{2}+(d-1)\cdot c_{2}h-c_{3}\right),
+c_{3}^{\mathrm{GL}_{3}}(P^{*}\mathcal{O}(d-1)\otimes V^{\vee})=P^{*}\left((d-1)^{3}\cdot h^{3}-(d-1)^{2}\cdot c_{1}h^{2}+(d-1)\cdot c_{2}h-c_{3}\right), \tag{5}
 $$
-
-(5)
 
 where $c_{3}^{\mathrm{GL}_{3}}$ denotes the $\mathrm{GL}_{3}$-equivariant Euler class (top Chern class), and thus
 
@@ -354,18 +344,14 @@ and Theorem 2 follows from our computation in Lemma 6. ∎
 In this section, we compute $\mathrm{CH}^{*}(\mathsf{PNC}_{d})$ (isomorphic to $\mathrm{CH}^{*}(\widetilde{\mathsf{PNC}}_{d})$ by Lemma 5) and prove Theorem 1, following a similar strategy as above. Recall that by definition,
 
 $$
-\mathrm{CH}^{*}(\widetilde{\mathsf{PNC}}_{d})=\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}}),
+\mathrm{CH}^{*}(\widetilde{\mathsf{PNC}}_{d})=\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}}), \tag{6}
 $$
-
-(6)
 
 which fits into the excision sequence
 
 $$
-\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\widetilde{\Delta}_{\mathrm{node}})\to\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\operatorname{Sym}^{d}(V^{\vee}))\to\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}})\to 0.
+\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\widetilde{\Delta}_{\mathrm{node}})\to\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\operatorname{Sym}^{d}(V^{\vee}))\to\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}})\to 0. \tag{7}
 $$
-
-(7)
 
 The first map in the sequence is the pushforward $i_{*}$ along the inclusion $i:\widetilde{\Delta}_{\mathrm{node}}\rightarrow\operatorname{Sym}^{d}(V^{\vee})$. Our proof thus amounts to computing the image of $i_{*}$.
 
@@ -384,10 +370,8 @@ where $\widetilde{q}_{2}$ is surjective and $i$ is the closed immersion introduc
 Set $\mathcal{K}_{d}=\operatorname{Sym}^{2}(\Omega_{\mathbb{P}^{2}})\otimes\mathcal{O}(d)$ and recall that it fits in the exact sequence of vector bundles on $\mathbb{P}^{2}$ [EH16, Theorem 7.2]
 
 $$
-0\to\mathcal{K}_{d}\to\mathcal{P}^{2}(\mathcal{O}(d))\xrightarrow{f}\mathcal{P}^{1}(\mathcal{O}(d))\to 0
+0\to\mathcal{K}_{d}\to\mathcal{P}^{2}(\mathcal{O}(d))\xrightarrow{f}\mathcal{P}^{1}(\mathcal{O}(d))\to 0 \tag{8}
 $$
-
-(8)
 
 where $\mathcal{P}^{m}(\mathcal{O}(d))$ is the bundle of $m$-th order principal parts of $\mathcal{O}(d)$ on $\mathbb{P}^{2}$ for $m=1,2$. Given $\ell\in\mathbb{P}^{2}$, an element $B_{\ell}$ in the fiber of $\mathcal{K}_{d}$ at $\ell$ may be regarded as a symmetric bilinear form $B_{\ell}:T_{\ell}\mathbb{P}^{2}\times T_{\ell}\mathbb{P}^{2}\to\mathcal{O}(d)|_{\ell}$, namely the Hessian of some order-$2$ germ polynomial which vanishes at order 1. We denote by
 
@@ -547,10 +531,8 @@ $$
 When $x=1$, $r(\beta_{1y})=i_{*}\circ(\widetilde{q}_{2})_{*}\circ(\gamma_{2})^{*}\circ b_{*}\circ\rho^{*}(\alpha\cdot\pi^{*}h^{y})=0$ because
 
 $$
-b_{*}\circ\rho^{*}(\alpha)=0
+b_{*}\circ\rho^{*}(\alpha)=0 \tag{10}
 $$
-
-(10)
 
 and thus
 
@@ -623,10 +605,8 @@ Combining the above formula with our computation of $(j_{1})_{*}[\widetilde{X}_{
 $$
 \displaystyle\begin{split}r(\beta_{0y})=&Q_{*}\left(P^{*}(h^{y})\cdot P^{*}((2d-6)\cdot h-2\cdot c_{1})\cdot(j_{1})_{*}[\widetilde{X}_{\mathrm{sm}}]\right)\\
 =&Q_{*}P^{*}\bigg((h^{y})\cdot((2d-6)\cdot h-2\cdot c_{1})\cdot((d-1)^{3}\cdot h^{3}-(d-1)^{2}\cdot c_{1}h^{2}\\
-&+(d-1)\cdot c_{2}h-c_{3})\bigg).\end{split}
+&+(d-1)\cdot c_{2}h-c_{3})\bigg).\end{split} \tag{12}
 $$
-
-(12)
 
 Recall that $Q_{*}P^{*}$ is computed by re-writing the expression as a $\deg\leq 2$ polynomial of $h$ by the relation $h^{3}+c_{1}h^{2}+c_{2}h+c_{3}=0$ and then extracting the coefficient of $h^{2}$. The proposition follows easily from here. ∎
 
@@ -641,18 +621,14 @@ $$
 by arguments above, we prove the theorem through direct computation. More precisely, for $d\geq 4$, $r(\beta_{00})=0$ gives rise to
 
 $$
-\displaystyle(d-3)\cdot c_{2}=(d-1)\cdot c_{1}^{2}.
+\displaystyle(d-3)\cdot c_{2}=(d-1)\cdot c_{1}^{2}. \tag{13}
 $$
-
-(13)
 
 Comparing it with $r(\beta_{01})=0$, we obtain
 
 $$
-\displaystyle(d-3)^{2}(d^{2}-3d+3)\cdot c_{3}=(d-1)^{2}(d^{2}-3d+1)\cdot c_{1}^{3}.
+\displaystyle(d-3)^{2}(d^{2}-3d+3)\cdot c_{3}=(d-1)^{2}(d^{2}-3d+1)\cdot c_{1}^{3}. \tag{14}
 $$
-
-(14)
 
 Eventually, noticing that $r(\beta_{02})=-c_{1}\cdot r(\beta_{01})-c_{2}\cdot r(\beta_{00})+2d^{2}(d-2)^{2}\cdot c_{1}c_{3}$, we obtain
 
@@ -681,10 +657,8 @@ $$
 We have the following diagonal $\mathrm{GL}_{3}$-action on $\mathcal{C}_{d}$: For $A\in\mathrm{GL}_{3}$,
 
 $$
-A\cdot(p,F):=(Ap,F\circ A^{-1}).
+A\cdot(p,F):=(Ap,F\circ A^{-1}). \tag{15}
 $$
-
-(15)
 
 Let $\pi_{1}:\mathcal{C}_{d}\to\mathbb{P}^{2}$ and $\pi_{2}:\mathcal{C}_{d}\to\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}}$ be the two projections. Since $\pi_{2}$ is a $\mathrm{GL}_{3}$-equivariant morphism, we have an induced morphism
 
@@ -867,24 +841,18 @@ We have the following equations:
 $$
 \displaystyle\epsilon_{d}^{*}(\lambda_{1}) \displaystyle=\begin{cases}-{{d}\choose{3}}c_{1}\quad\quad&d\geq 3,\\
 0\quad\quad&d<3.\\
-\end{cases}
+\end{cases} \tag{16}
 $$
-
-(16)
 
 $$
 \displaystyle\epsilon_{d}^{*}(\lambda_{2}) \displaystyle=\begin{cases}\frac{1}{2}{{d}\choose{3}}^{2}c_{1}^{2}\quad\quad&d\geq 4,\\
-0\quad\quad&d<4.\end{cases}
+0\quad\quad&d<4.\end{cases} \tag{17}
 $$
-
-(17)
 
 $$
 \displaystyle\epsilon_{d}^{*}(\lambda_{3}) \displaystyle=\begin{cases}-\frac{d^{2}(d-1)(d-2)(5d^{8}-60d^{7}+305d^{6}-855d^{5}+1430d^{4}-1425d^{3}+816d^{2}-288d+216)}{6480(d-3)(d^{2}-3d+3)}c_{1}^{3}\quad&d\geq 4,\\
-0&d<4.\end{cases}
+0&d<4.\end{cases} \tag{18}
 $$
-
-(18)
 
 ###### Proof.
 
@@ -898,10 +866,8 @@ for $i=1,2,3$. Recall the identification of Chow groups of quotient stacks with 
 
 $$
 \displaystyle c^{\mathrm{GL}_{3}}((\pi_{2})_{*}\omega_{\pi_{2}})=\prod_{\begin{subarray}{c}x,y,z\geq 1\\
-x+y+z=d\end{subarray}}(1-xt_{1}-yt_{2}-zt_{3}).
+x+y+z=d\end{subarray}}(1-xt_{1}-yt_{2}-zt_{3}). \tag{19}
 $$
-
-(19)
 
 We get equation (16) by extracting the coefficient of $t_{1}+t_{2}+t_{3}$. Moreover, since $\pi_{*}\omega_{\pi}$ is a rank $\frac{(d-1)(d-2)}{2}$ bundle, we have $\tilde{\epsilon}_{d}^{*}(\lambda_{2})$ and $\tilde{\epsilon}_{d}^{*}(\lambda_{3})$ vanishes for $d<4$.
 
@@ -1151,10 +1117,8 @@ The proof uses standard manipulations and facts from rational homotopy theory. W
 By Theorem 20 it suffices to compute the rational cohomology of the continuous section space of $\mathcal{P}^{2}(\mathcal{O}(d))\smallsetminus\mathfrak{T}_{\mathrm{node}}$. By construction, this bundle is homotopy equivalent to the fibrewise join
 
 $$
-S(\mathcal{P}^{1}(\mathcal{O}(d)))\ \ast_{\mathbb{P}^{2}}\ (\operatorname{Sym}^{2}(\Omega_{\mathbb{P}^{2}})\otimes\mathcal{O}(d)\smallsetminus\mathbb{V})
+S(\mathcal{P}^{1}(\mathcal{O}(d)))\ \ast_{\mathbb{P}^{2}}\ (\operatorname{Sym}^{2}(\Omega_{\mathbb{P}^{2}})\otimes\mathcal{O}(d)\smallsetminus\mathbb{V}) \tag{20}
 $$
-
-(20)
 
 where $S(-)$ denotes the sphere bundle. Let $x\in\mathbb{P}^{2}$ be a point, write $D_{x}=(\operatorname{Sym}^{2}(\Omega_{\mathbb{P}^{2}})\otimes\mathcal{O}(d)\smallsetminus\mathbb{V})|_{x}$ for the fibre of the second factor above $x$, and notice that the fibre of the first factor is the $5$-sphere $S^{5}\cong S(\mathbb{C}^{3})\cong S(\mathcal{P}^{1}(\mathcal{O}(d)))|_{x}$. Using that joining with an $n$-sphere amounts up to homotopy to suspending $n+1$ times, we obtain that the fibre of (20) is homotopy equivalent to
 
@@ -1203,10 +1167,8 @@ $$
 Combined with Corollary 21 and the computation $H^{*}(\mathrm{SL}_{3}(\mathbb{C}))\cong\Lambda(x_{3},x_{5})$ (see eg. [Dam16, Table 1, page 807]), we obtain an isomorphism of graded rings
 
 $$
-H^{*}_{\mathrm{SL}_{3}}(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}})\cong\Lambda(x_{7})
+H^{*}_{\mathrm{SL}_{3}}(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}})\cong\Lambda(x_{7}) \tag{21}
 $$
-
-(21)
 
 in degrees $*<d$. In particular the reduced cohomology vanishes in degrees $*\leq 5$ when $d\geq 6$. From the short exact sequence of groups
 
