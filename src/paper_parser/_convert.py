@@ -7,6 +7,7 @@ from lxml.html import HtmlElement
 
 from paper_parser._blocks import Block, _render_document_blocks
 from paper_parser._dom import (
+    _SKIP_MATH_AND_SVG,
     _STRIP_CLASSES,
     _STRIP_TAGS,
     _find_first_by_class,
@@ -19,10 +20,6 @@ from paper_parser._dom import (
 )
 from paper_parser._inline import _prepare_footnotes
 from paper_parser._svg import FigureCollector, require_svg_extra
-
-# Subtrees whose descendants never hold page chrome or footnotes; skipping them avoids walking
-# thousands of MathML elements inside `<math>` and vector primitives inside `<svg>`.
-_PREPROCESS_SKIP_TAGS = frozenset({"math", "svg"})
 
 
 def _find_document_root(doc: HtmlElement) -> HtmlElement:
@@ -58,7 +55,7 @@ def _preprocess_tree(root: HtmlElement) -> list[HtmlElement]:
             continue
         if "ltx_note" in classes:
             notes.append(node)
-        if name not in _PREPROCESS_SKIP_TAGS and len(node):
+        if name not in _SKIP_MATH_AND_SVG and len(node):
             stack.extend(reversed(node))
     return notes
 

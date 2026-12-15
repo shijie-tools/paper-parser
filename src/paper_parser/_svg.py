@@ -168,16 +168,16 @@ def _collect_foreignobject_runs(node: Node, raw_runs: list[tuple[str, str | None
 
 
 def _append_foreignobject_as_svg_text(fo: HtmlElement, parent_el: ET.Element) -> None:
-    style = str(fo.get("style") or "")
+    style = fo.get("style") or ""
     font_match = _SVG_FONT_SIZE_RE.search(style)
     font_size = font_match.group(1) if font_match is not None else "9pt"
 
     try:
-        box_height = float(str(fo.get("height") or "10"))
+        box_height = float(fo.get("height") or "10")
     except ValueError:
         box_height = 10.0
     try:
-        box_width = float(str(fo.get("width") or "0"))
+        box_width = float(fo.get("width") or "0")
     except ValueError:
         box_width = 0.0
 
@@ -212,8 +212,8 @@ def _append_foreignobject_as_svg_text(fo: HtmlElement, parent_el: ET.Element) ->
     }
     if box_width > 0:
         attrs["text-anchor"] = "middle"
-    if fo.get("transform"):
-        attrs["transform"] = str(fo.get("transform"))
+    if transform := fo.get("transform"):
+        attrs["transform"] = transform
 
     text_el = ET.SubElement(parent_el, "text", attrs)
     for txt, kind in merged_runs:

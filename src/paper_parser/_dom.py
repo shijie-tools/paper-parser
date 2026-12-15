@@ -12,6 +12,9 @@ type Node = HtmlElement | str
 _UNSAFE_IMAGE_SCHEMES = frozenset({"data", "javascript", "vbscript", "file", "blob"})
 
 _STRIP_TAGS = frozenset({"script", "style", "noscript", "nav", "footer", "button", "svg"})
+# Subtrees whose descendants never hold page chrome, footnotes or bibliography items; skipping
+# them avoids walking MathML elements inside `<math>` and vector primitives inside `<svg>`.
+_SKIP_MATH_AND_SVG = frozenset({"math", "svg"})
 _STRIP_CLASSES = frozenset(
     {
         "ltx_page_navbar",
@@ -92,11 +95,7 @@ def _find_first_tag(root: HtmlElement, tag_name: str) -> HtmlElement | None:
 
 
 def _find_first_by_class(
-    root: HtmlElement,
-    class_name: str,
-    *,
-    tag_name: str | None = None,
-    skip_tags: frozenset[str] = frozenset(),
+    root: HtmlElement, class_name: str, *, tag_name: str | None = None
 ) -> HtmlElement | None:
     """Return the first descendant matching `class_name` (and optional `tag_name`)."""
     stack: list[HtmlElement] = list(reversed(root))
@@ -105,7 +104,7 @@ def _find_first_by_class(
         name = _tag_name(node)
         if (tag_name is None or name == tag_name) and _has_class(node, class_name):
             return node
-        if name not in skip_tags and len(node):
+        if len(node):
             stack.extend(reversed(node))
     return None
 
@@ -144,9 +143,9 @@ def _has_whitespace_or_control_chars(value: str) -> bool:
     return any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in value)
 
 
-def _url_reference(raw: object) -> str | None:
+def _url_reference(raw: str | None) -> str | None:
     """raw stripped, if it is an http(s) or relative reference (not `//host`); else None."""
-    if not isinstance(raw, str):
+    if raw is None:
         return None
     value = raw.strip()
     if not value or _has_whitespace_or_control_chars(value) or value.startswith("//"):

@@ -137,7 +137,7 @@ def _collect_line_text(
 def _listing_line_text(line_elem: HtmlElement) -> str:
     """Return one listing line, keeping each LaTeXML <math> once as `$latex$`.
 
-    Plain get_text() would emit both the MathML glyphs and the TeX annotation of every
+    Plain _text_content() would emit both the MathML glyphs and the TeX annotation of every
     formula. Newlines at either end come from the HTML source layout, not the listing. A run of em
     spaces inside the line is most often the indent of a continuation line whose line break
     LaTeXML dropped ("…, \\\\ \\quad\\quad\\quad Bin Labels …"), so it becomes one space.
@@ -189,17 +189,17 @@ def _extract_listing_code(tag: HtmlElement, caption: HtmlElement | None) -> str:
         return "\n".join(lines).strip("\n")
 
     # Exclude caption text if falling back to full tag text
-    clone_texts: list[str] = []
+    fallback_texts: list[str] = []
     for child in _iter_children(tag):
         if child is caption:
             continue
         if isinstance(child, HtmlElement):
             if _has_class(child, "ltx_listing_data"):
                 continue
-            clone_texts.append(_text_content(child, sep="\n"))
+            fallback_texts.append(_text_content(child, sep="\n"))
         else:
-            clone_texts.append(child)
-    return "".join(clone_texts).strip("\n")
+            fallback_texts.append(child)
+    return "".join(fallback_texts).strip("\n")
 
 
 def _render_listing(tag: HtmlElement) -> str:

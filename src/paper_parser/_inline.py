@@ -2,7 +2,7 @@
 
 import copy
 import re
-from typing import NamedTuple
+from typing import NamedTuple, TypeIs
 
 from lxml.html import HtmlElement
 
@@ -68,7 +68,7 @@ _CAPTION_LABEL_RE = re.compile(
 )
 
 
-def _is_note(node: Node) -> bool:
+def _is_note(node: Node) -> TypeIs[HtmlElement]:
     return isinstance(node, HtmlElement) and _has_class(node, "ltx_note")
 
 
@@ -125,7 +125,6 @@ def _reference_label(printed: str, used: set[str]) -> str:
 def _copy_note_text(target: HtmlElement, source: HtmlElement) -> None:
     """Give a footnotemark the text of the note it marks."""
     content = _note_content(target)
-    content.text = None
     for child in list(content):
         content.remove(child)
     src = _note_content(source)
@@ -281,7 +280,7 @@ def _render_special_inline(
     return None
 
 
-def _is_script(node: Node) -> bool:
+def _is_script(node: Node) -> TypeIs[HtmlElement]:
     return (
         isinstance(node, HtmlElement)
         and _tag_name(node) in ("sup", "sub")
@@ -393,7 +392,7 @@ def _render_code_span(
                     escape_emphasis=escape_emphasis,
                 )
             )
-        elif isinstance(child, HtmlElement) and _is_script(child):
+        elif _is_script(child):
             script = _render_script(child, base_url=base_url, figure_collector=figure_collector)
             if script:
                 _flush_code()
@@ -445,7 +444,7 @@ _FONT_CLASSES = frozenset(
 )
 
 
-def _is_font_span(node: Node) -> bool:
+def _is_font_span(node: Node) -> TypeIs[HtmlElement]:
     return (
         isinstance(node, HtmlElement)
         and _tag_name(node) == "span"
@@ -469,7 +468,7 @@ def _font_runs(
 ) -> list[tuple[str, _Font]]:
     runs: list[tuple[str, _Font]] = []
     for child in _iter_children(node):
-        if isinstance(child, HtmlElement) and _is_font_span(child):
+        if _is_font_span(child):
             inner_font = _font_within(_tag_classes(child), font)
             runs.extend(
                 _font_runs(child, inner_font, base_url=base_url, figure_collector=figure_collector)

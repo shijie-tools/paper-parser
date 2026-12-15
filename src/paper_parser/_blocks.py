@@ -7,6 +7,7 @@ from typing import Literal
 from lxml.html import HtmlElement
 
 from paper_parser._dom import (
+    _SKIP_MATH_AND_SVG,
     _STRIP_CLASSES,
     _STRIP_TAGS,
     Node,
@@ -111,7 +112,6 @@ _EQUATION_TABLE_CLASSES = frozenset({"ltx_equation", "ltx_equationgroup"})
 # A list set in columns puts its items in one ltx_minipage block per column, inside the <ul>
 # (arXiv 2402.19173v1 #S4.I1.i1.I1.1).
 _LIST_COLUMN_CLASS = "ltx_minipage"
-_SKIP_MATH_AND_SVG = frozenset({"math", "svg"})
 
 
 def _is_redundant_list_marker(tag: HtmlElement, *, ordered: bool) -> bool:

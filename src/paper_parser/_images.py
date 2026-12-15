@@ -11,7 +11,7 @@ from paper_parser._text import normalize_inline_ws
 _PLACEHOLDER_ALT = "Refer to caption"
 
 
-def _render_image_url(raw_src: object, *, raw_alt: object, base_url: str | None) -> str:
+def _render_image_url(raw_src: str | None, *, raw_alt: str | None, base_url: str | None) -> str:
     src = _url_reference(raw_src)
     if src is None:
         return ""
@@ -32,7 +32,7 @@ def _render_image_url(raw_src: object, *, raw_alt: object, base_url: str | None)
 
     safe_url = resolved_url.replace("\\", "%5C").replace("(", "%28").replace(")", "%29")
 
-    alt_text = normalize_inline_ws(raw_alt) if isinstance(raw_alt, str) else ""
+    alt_text = normalize_inline_ws(raw_alt) if raw_alt else ""
     safe_alt = (
         alt_text.replace("\\", r"\\").replace("[", r"\[").replace("]", r"\]")
         if alt_text
@@ -50,7 +50,7 @@ def _render_image(tag: HtmlElement, *, base_url: str | None = None) -> str:
 
 def _render_image_object(tag: HtmlElement, *, base_url: str | None = None) -> str:
     raw_type = tag.get("type")
-    media_type = raw_type.split(";", 1)[0].strip().lower() if isinstance(raw_type, str) else ""
+    media_type = raw_type.split(";", 1)[0].strip().lower() if raw_type else ""
     if not media_type.startswith("image/"):
         return ""
     raw_alt = tag.get("aria-label") or tag.get("title")
