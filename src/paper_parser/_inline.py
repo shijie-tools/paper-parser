@@ -315,19 +315,95 @@ def _inline_code(inner: str) -> str:
     return f"{ticks}{pad}{cleaned}{pad}{ticks}"
 
 
-def _wrap_inline_text(
-    name: str, classes: set[str], inner: str, *, font_spans: bool, emphasis: bool
+def _render_code_piece(text: str) -> str:
+    """Render one non-script run of a code span, keeping outer spaces outside backticks."""
+    joined = _CODE_BREAK_RE.sub("", text)
+    core = joined.strip()
+    if not core:
+        return joined
+    lead = joined[: len(joined) - len(joined.lstrip())]
+    trail = joined[len(joined.rstrip()) :]
+    return f"{lead}{_inline_code(core)}{trail}"
+
+
+def _is_code_span(name: str, classes: set[str], *, font_spans: bool) -> bool:
+    return name == "code" or (font_spans and name == "span" and "ltx_font_typewriter" in classes)
+
+
+def _render_code_span(
+    node: Tag,
+    *,
+    is_typewriter: bool,
+    base_url: str | None,
+    figure_collector: FigureCollector | None,
+    font_spans: bool,
+    emphasis: bool,
 ) -> str:
-    """Apply Markdown emphasis / code / link-text formatting to rendered children."""
+    """Render `<code>` or a LaTeXML typewriter span, keeping notes after and scripts outside.
+
+    LaTeXML puts `<sup>` and `<sub>` inside typewriter spans (e.g. `rf+sa-CNN<sup>∗</sup>(Simul.)`
+    in arXiv 2406.07843v3, #S4.T2.2.4.1.1); inside backticks those tags would read as literal text,
+    so code closes before each script and reopens after it.
+    """
+    runs: list[tuple[bool, str]] = []
+    code_buf: list[str] = []
+    notes_out: list[str] = []
+    has_script = False
+
+    def _flush_code() -> None:
+        if code_buf:
+            runs.append((False, "".join(code_buf)))
+            code_buf.clear()
+
+    for child in node.children:
+        if _is_note(child):
+            # A footnote on code text is no code (\texttt{pandas\footnote{...}}, arXiv
+            # 2308.12950v3): its reference follows the code span.
+            notes_out.append(
+                _render_inline(
+                    child,
+                    base_url=base_url,
+                    figure_collector=figure_collector,
+                    font_spans=font_spans,
+                    emphasis=emphasis,
+                )
+            )
+        elif isinstance(child, Tag) and _is_script(child):
+            script = _render_script(child, base_url=base_url, figure_collector=figure_collector)
+            if script:
+                _flush_code()
+                has_script = True
+                runs.append((True, script))
+        else:
+            code_buf.append(
+                _render_inline(
+                    child,
+                    base_url=base_url,
+                    figure_collector=figure_collector,
+                    font_spans=font_spans,
+                    emphasis=emphasis,
+                )
+            )
+    _flush_code()
+    after = "".join(notes_out)
+
+    # LaTeXML's typewriter text; with math in it, code would show the TeX raw.
+    if is_typewriter and any(not is_script and "$" in text for is_script, text in runs):
+        return "".join(text for _, text in runs) + after
+    if not has_script:
+        return _inline_code("".join(text for _, text in runs)) + after
+    rendered = "".join(
+        text if is_script else _render_code_piece(text) for is_script, text in runs
+    ).strip()
+    return rendered + after
+
+
+def _wrap_inline_text(name: str, inner: str, *, emphasis: bool) -> str:
+    """Apply Markdown emphasis / link-text formatting to rendered children."""
     if name in ("strong", "b"):
         return _wrap_emphasis(inner, "**") if emphasis else inner
     if name in ("em", "i"):
         return _wrap_emphasis(inner, "*") if emphasis else inner
-    if name == "code":
-        return _inline_code(inner)
-    # LaTeXML's typewriter text; with math in it, code would show the TeX raw.
-    if font_spans and name == "span" and "ltx_font_typewriter" in classes and "$" not in inner:
-        return _inline_code(inner)
     if name == "a":
         return inner.strip()
     return inner
@@ -460,28 +536,27 @@ def _render_inline(
         return special
     if font_spans and _is_font_span(node):
         return _render_font_span(node, base_url=base_url, figure_collector=figure_collector)
-
-    children = list(node.children)
-    notes: list[PageElement] = []
-    if name == "code" or (font_spans and name == "span" and "ltx_font_typewriter" in classes):
-        # A footnote on code text is no code (\\texttt{pandas\\footnote{...}}, arXiv
-        # 2308.12950v3): its reference follows the code span.
-        notes = [child for child in children if _is_note(child)]
-        children = [child for child in children if not _is_note(child)]
-    inner, after = (
-        "".join(
-            _render_inline(
-                child,
-                base_url=base_url,
-                figure_collector=figure_collector,
-                font_spans=font_spans,
-                emphasis=emphasis,
-            )
-            for child in part
+    if _is_code_span(name, classes, font_spans=font_spans):
+        return _render_code_span(
+            node,
+            is_typewriter=name == "span",
+            base_url=base_url,
+            figure_collector=figure_collector,
+            font_spans=font_spans,
+            emphasis=emphasis,
         )
-        for part in (children, notes)
+
+    inner = "".join(
+        _render_inline(
+            child,
+            base_url=base_url,
+            figure_collector=figure_collector,
+            font_spans=font_spans,
+            emphasis=emphasis,
+        )
+        for child in node.children
     )
-    return _wrap_inline_text(name, classes, inner, font_spans=font_spans, emphasis=emphasis) + after
+    return _wrap_inline_text(name, inner, emphasis=emphasis)
 
 
 def _render_caption(tag: Tag, *, base_url: str | None = None) -> str:

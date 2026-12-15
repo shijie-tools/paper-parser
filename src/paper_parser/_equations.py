@@ -35,6 +35,38 @@ def _is_escaped(text: str, idx: int) -> bool:
     return (backslashes % 2) == 1
 
 
+def _replace_inner_dollar_math(latex: str) -> str:
+    """Rewrite paired inner `$...$` math delimiters as `\\(...\\)`.
+
+    LaTeX allows `$...$` inside text boxes within math (e.g. `\\mbox{${\\mathbb{E}}[\\,C_{j}\\,]$}`
+    in arXiv 2505.03349v1, or `\\text{the $m$-th order germ of $F$ at $\\ell$}` in 2405.11943v2).
+    In Markdown an unescaped `$` closes inline `$...$` early, while `\\(...\\)` means the same in
+    LaTeX and KaTeX. Escaped `\\$` stays literal, bare `$$` outside a single-dollar span stays for
+    display-delimiter escaping, and an unpaired `$` leaves the formula unchanged.
+    """
+    if "$" not in latex:
+        return latex
+    out: list[str] = []
+    in_math = False
+    idx = 0
+    length = len(latex)
+    while idx < length:
+        ch = latex[idx]
+        if ch == "$" and not _is_escaped(latex, idx):
+            if not in_math and idx + 1 < length and latex[idx + 1] == "$":
+                out.append("$$")
+                idx += 2
+                continue
+            out.append(r"\)" if in_math else r"\(")
+            in_math = not in_math
+        else:
+            out.append(ch)
+        idx += 1
+    if in_math:
+        return latex
+    return "".join(out)
+
+
 def _strip_wrapping_math_delimiters(latex: str) -> str:
     cleaned = latex.strip()
     while True:
@@ -58,6 +90,7 @@ def _strip_wrapping_math_delimiters(latex: str) -> str:
             cleaned = cleaned[1:-1].strip()
             continue
         break
+    cleaned = _replace_inner_dollar_math(cleaned)
     return _DOUBLE_DOLLAR_RE.sub(
         lambda match: r"$ \$" if _is_escaped(cleaned, match.start()) else r"\$\$",
         cleaned,

@@ -182,6 +182,61 @@ def test_convert_superscript_inside_html_emphasis_stays_inside_the_markers() -> 
     assert convert(html).markdown == "We scale with *Qv<sup>2</sup>* steps."
 
 
+def test_convert_closes_inline_code_around_latexml_scripts() -> None:
+    # Trimmed from arXiv 2406.07843v3 (CC BY 4.0: #S3.SS3.p2.1.2, #S4.T2.2.4.1.1, #S4.SS2.p5.1.3),
+    # plus <code>, leading/only script, and spaces next to a script.
+    html = """
+    <html><body><article class="ltx_document">
+<p class="ltx_p">Models <span class="ltx_text ltx_font_typewriter" id="S3.SS3.p2.1.2">rf+sa-CNN<sup
+class="ltx_sup" id="S3.SS3.p2.1.2.1">∗</sup></span> and <span class="ltx_text ltx_font_typewriter"
+id="S4.SS2.p5.1.3">ff+sa-CNN<sup class="ltx_sup" id="S4.SS2.p5.1.3.1">∗</sup>(Incr.FC<sub
+class="ltx_sub" id="S4.SS2.p5.1.3.2">1</sub>)</span>.</p>
+<table class="ltx_tabular"><tbody>
+  <tr><td>Model</td><td>Score</td></tr>
+  <tr><td><span class="ltx_text ltx_font_typewriter" id="S4.T2.2.4.1.1">rf+sa-CNN<sup
+    class="ltx_sup" id="S4.T2.2.4.1.1.1">∗</sup>(Simul.)</span></td><td>0.8</td></tr>
+</tbody></table>
+<p class="ltx_p">Code <code>FC<sub class="ltx_sub">1</sub></code>, leading
+<code><sup class="ltx_sup">∗</sup>tail</code>, only <code><sup class="ltx_sup">∗</sup></code>,
+empty script <code>foo<sup class="ltx_sup"> </sup>bar</code>,
+and spaced <code>rf+sa-CNN<sup class="ltx_sup">∗</sup> (Simul.)</code>.</p>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "Models `rf+sa-CNN`<sup>∗</sup> and `ff+sa-CNN`<sup>∗</sup>`(Incr.FC`<sub>1</sub>`)`.\n\n"
+        "| Model | Score |\n"
+        "| --- | --- |\n"
+        "| `rf+sa-CNN`<sup>∗</sup>`(Simul.)` | 0.8 |\n\n"
+        "Code `FC`<sub>1</sub>, leading <sup>∗</sup>`tail`, only <sup>∗</sup>, "
+        "empty script `foobar`, and spaced `rf+sa-CNN`<sup>∗</sup> `(Simul.)`."
+    )
+
+
+def test_convert_keeps_literal_sup_text_and_existing_code_rules() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+<p class="ltx_p">Literal <code>&lt;sup&gt;x&lt;/sup&gt;</code> and <span
+class="ltx_text ltx_font_typewriter">tag &lt;sup&gt;</span>, note <span
+class="ltx_text ltx_font_typewriter">FC<sub class="ltx_sub">1</sub><span
+class="ltx_note ltx_role_footnote"><sup class="ltx_note_mark">1</sup><span
+class="ltx_note_outer"><span class="ltx_note_content"><sup class="ltx_note_mark">1</sup><span
+class="ltx_note_type">footnote: </span>Layer one.</span></span></span></span>, break <span
+class="ltx_text ltx_font_typewriter">foo/
+<br class="ltx_break"/>bar<sup class="ltx_sup">1</sup></span>, math in code <span
+class="ltx_text ltx_font_typewriter"><math alttext="x" class="ltx_Math" display="inline"></math><sup
+class="ltx_sup">2</sup></span>, and math in script <span
+class="ltx_text ltx_font_typewriter">Model<sup class="ltx_sup"><math alttext="k" class="ltx_Math"
+display="inline"></math></sup></span>.</p>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "Literal `<sup>x</sup>` and `tag <sup>`, note `FC`<sub>1</sub>[^1], "
+        "break `foo/bar`<sup>1</sup>, math in code $x$<sup>2</sup>, "
+        "and math in script `Model`<sup>$k$</sup>.\n\n"
+        "[^1]: Layer one."
+    )
+
+
 def test_convert_line_breaks_in_a_paragraph_become_hard_breaks() -> None:
     # Trimmed from arXiv 2308.12950v3 (#S1.F1.6, #A9.F15.4): LaTeXML puts a source newline before
     # each break; two breaks in a row stand for an empty line.

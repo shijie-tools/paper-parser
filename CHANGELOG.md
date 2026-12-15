@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/). The output format is part of the public API, so every output change gets an entry.
 
+## [Unreleased]
+
+### Fixed
+
+- Paired unescaped `$...$` inside math expressions (such as in `\mbox{...}` or `\text{...}`) are now rewritten as `\(...\)` after stripping outer delimiters, instead of leaving raw `$` inside `$...$` where Markdown math parsers close the formula early: `$\sum_{j}\mbox{${\mathbb{E}}[\,C_{j}\,]$}$` → `$\sum_{j}\mbox{\({\mathbb{E}}[\,C_{j}\,]\)}$`. Escaped `\$` and unpaired `$` stay untouched, and bare `$$` still escapes to `\$\$`.
+- Inline code (`<code>` and LaTeXML typewriter spans) now closes its backticks before a LaTeXML superscript or subscript (`<sup class="ltx_sup">`, `<sub class="ltx_sub">`) and reopens them after when more text follows, instead of trapping HTML script tags inside backticks: `` `rf+sa-CNN<sup>∗</sup>(Simul.)` `` → `` `rf+sa-CNN`<sup>∗</sup>`(Simul.)` ``. Literal `<sup>` text in code stays inside backticks.
+
 ## [0.3.0] - 2026-12-15
 
 ### Added

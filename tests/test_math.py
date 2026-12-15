@@ -240,3 +240,65 @@ def test_convert_equation_row_orders_prose_long_text_and_note_fallbacks() -> Non
         "[^1]\n\n"
         "[^1]: Row footnote."
     )
+
+
+def test_convert_rewrites_paired_inner_dollar_math_delimiters() -> None:
+    # Real LaTeXML math from arXiv 2505.03349v1 (CC BY 4.0) and 2405.11943v2 (CC BY 4.0), plus
+    # outer-wrapped, adjacent inner `$...$` and algorithm cases.
+    html = """
+    <html><body><article class="ltx_document">
+      <p class="ltx_p">Total cost <math alttext="\\sum_{j}\\mbox{${\\mathbb{E}}[\\,C_{j}\\,]$}"
+        class="ltx_Math" display="inline"></math>, outer-wrapped <math
+        alttext="$\\sum_{j}\\mbox{${\\mathbb{E}}[\\,C_{j}\\,]$}$"
+        class="ltx_Math" display="inline"></math>, and adjacent <math
+        alttext="\\mbox{$a$$b$}" class="ltx_Math" display="inline"></math>.</p>
+      <math alttext="\\longmapsto(\\ell,[\\text{the $m$-th order germ of $F$ at $\\ell$}])"
+        class="ltx_Math" display="block"></math>
+      <table class="ltx_equation ltx_eqn_table"><tbody>
+        <tr class="ltx_equation ltx_eqn_row">
+          <td class="ltx_eqn_cell"><math
+            alttext="\\displaystyle=L_{0}+\\text{terms with $L_{n\\neq 0}$},"
+            class="ltx_Math" display="inline"></math></td>
+        </tr>
+      </tbody></table>
+      <div class="ltx_algorithm"><div class="ltx_listing">
+        <div class="ltx_listingline"><span class="ltx_tag ltx_tag_listingline">1:</span>return
+          <math alttext="\\mbox{$x$}" class="ltx_Math" display="inline"></math></div>
+      </div></div>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        r"Total cost $\sum_{j}\mbox{\({\mathbb{E}}[\,C_{j}\,]\)}$, "
+        r"outer-wrapped $\sum_{j}\mbox{\({\mathbb{E}}[\,C_{j}\,]\)}$, "
+        r"and adjacent $\mbox{\(a\)\(b\)}$."
+        "\n\n"
+        "$$\n"
+        r"\longmapsto(\ell,[\text{the \(m\)-th order germ of \(F\) at \(\ell\)}])"
+        "\n$$\n\n"
+        "$$\n"
+        r"=L_{0}+\text{terms with \(L_{n\neq 0}\)},"
+        "\n$$\n\n"
+        "```algorithm\n"
+        r"1: return $\mbox{\(x\)}$"
+        "\n```"
+    )
+
+
+def test_convert_keeps_escaped_and_unpaired_inner_dollars_in_math() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <p class="ltx_p">Escaped <math alttext="\\text{costs \\$5 for $x$}"
+        class="ltx_Math" display="inline"></math>, adjacent escaped <math
+        alttext="\\text{\\$$x$}" class="ltx_Math" display="inline"></math>, unpaired <math
+        alttext="\\text{budget $5}" class="ltx_Math" display="inline"></math>, odd <math
+        alttext="\\text{$a$ and $5}" class="ltx_Math" display="inline"></math>, and bare <math
+        alttext="u + $$ + v" class="ltx_Math" display="inline"></math>.</p>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        r"Escaped $\text{costs \$5 for \(x\)}$, "
+        r"adjacent escaped $\text{\$\(x\)}$, "
+        r"unpaired $\text{budget $5}$, "
+        r"odd $\text{$a$ and $5}$, "
+        r"and bare $u + \$\$ + v$."
+    )

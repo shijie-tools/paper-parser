@@ -159,12 +159,12 @@ Each top-level rendered unit of the document becomes one `Block` in `blocks` (em
 
 - `<strong>`, `<b>` and LaTeXML bold spans become `**bold**`; `<em>`, `<i>` and italic spans become `*italic*`. Bold and italic together, from one LaTeXML span or from nested elements, give `***bold italic***`. Where one covers only part of the other, the markers nest so that CommonMark reads them back: `***Claim I**: text.*` is italic throughout with a bold start, `**Bold *tail***` bold with an italic end. Spaces around the text stay outside the markers.
 - LaTeXML superscripts and subscripts in text (`\textsuperscript`, `\textsubscript`: `<sup class="ltx_sup">`, `<sub class="ltx_sub">`) become `<sup>...</sup>` and `<sub>...</sub>` around their plain content: math stays, emphasis is dropped, and `*` and `_` outside math are escaped: `SoA.<sup>†</sup>`, `Model<sub>(128)</sub>`, `Alpha<sup>\*</sup>`. A LaTeXML bold or italic span around one closes its markers before it and opens them again after it: `*Qv*<sup>2</sup> *runs*`; `<em>`, `<i>`, `<strong>` and `<b>` keep it inside: `*Qv<sup>2</sup>*`. Footnote marks and scripts inside math are not affected.
-- `<code>` and LaTeXML typewriter spans become inline code, fenced with enough backticks. A typewriter span that contains `$` (math) stays plain.
+- `<code>` and LaTeXML typewriter spans become inline code, fenced with enough backticks. Around a LaTeXML superscript or subscript, the code closes before the script and opens again after it when more text follows: `` `rf+sa-CNN`<sup>∗</sup> ``, `` `rf+sa-CNN`<sup>∗</sup>`(Simul.)` ``; empty code spans are omitted. A typewriter span whose code text contains `$` (math) stays plain.
 - A link keeps only its text.
 
 ### Math
 
-- Inline math is `$<latex>$`. The LaTeX comes from the `alttext` attribute, else the TeX annotation, else the element text. `$` or `$$` wrapping it is removed; a `$$` inside becomes `\$\$`.
+- Inline math is `$<latex>$`. The LaTeX comes from the `alttext` attribute, else the TeX annotation, else the element text. `$` or `$$` wrapping it is removed; paired unescaped `$...$` inside it (such as in `\mbox{...}` or `\text{...}`) become `\(...\)` so inline math does not close early, while escaped `\$` and unpaired `$` stay as written and a bare `$$` inside becomes `\$\$`.
 - `<math display="block">` is a display block: `$$`, the LaTeX, `$$`, each on its own line. Inside a paragraph, it splits the paragraph around it: the text before it, the display block and the text after it are separate blocks.
 - Equation tables (`ltx_equation`, `ltx_equationgroup`, `ltx_eqn_table`) give one display block per row:
   - the equation number becomes `\tag{<n>}`, without its parentheses and with LaTeX special characters escaped. LaTeX that already has a `\tag` gets none; after a `%` comment on the last line, the tag goes on a new line;

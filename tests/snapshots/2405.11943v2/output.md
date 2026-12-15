@@ -290,7 +290,7 @@ $$
 $$
 \begin{align*}
 S_{1}:\quad\mathbb{P}^{2}\times\operatorname{Sym}^{d}(V^{\vee}) & \longrightarrow\quad\quad\quad\quad P^{*}\ \mathcal{P}^{1}(\mathcal{O}(d)) \\
-(\ell,F)\quad\quad & \longmapsto\ [\text{the order-1 germ of $F$ at $\ell$}]
+(\ell,F)\quad\quad & \longmapsto\ [\text{the order-1 germ of \(F\) at \(\ell\)}]
 \end{align*}
 $$
 
@@ -436,7 +436,7 @@ The map $f$ in the sequence (8) is compatible with the surjective homomorphisms 
 $$
 \begin{align*}
 S_{m}\ (m=1,2):\quad\mathbb{P}^{2}\times\operatorname{Sym}^{d}(V^{\vee}) & \longrightarrow\mathcal{P}^{m}(\mathcal{O}(d)) \\
-(\ell,F)\quad\quad & \longmapsto(\ell,[\text{the $m$-th order germ of $F$ at $\ell$}])
+(\ell,F)\quad\quad & \longmapsto(\ell,[\text{the \(m\)-th order germ of \(F\) at \(\ell\)}])
 \end{align*}
 $$
 

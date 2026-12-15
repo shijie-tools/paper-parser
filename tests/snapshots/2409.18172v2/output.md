@@ -371,7 +371,7 @@ Indeed, (37) can be easily understood by formally expanding the square root in t
 $$
 \begin{align*}
 \frac{1}{2}\left(1-\sqrt{1+4\mathcal{Q}}\right) & =-\sum_{k\geq 1}2^{2k-1}\genfrac{(}{)}{0.0pt}{}{1/2}{k}\mathcal{Q}^{k} \\
- & =L_{0}+\text{terms with $L_{n\neq 0}$}, \tag{38}
+ & =L_{0}+\text{terms with \(L_{n\neq 0}\)}, \tag{38}
 \end{align*}
 $$
 
@@ -418,7 +418,7 @@ $$
 since formally expanding $a_{0}$ in the Virasoro generators gives
 
 $$
-\frac{1}{2}a_{0}^{2}-\frac{1}{\sqrt{2}}\left(\sqrt{t}-\frac{1}{\sqrt{t}}\right)a_{0}=L_{0}+\text{terms with $L_{n\neq 0}$}, \tag{44}
+\frac{1}{2}a_{0}^{2}-\frac{1}{\sqrt{2}}\left(\sqrt{t}-\frac{1}{\sqrt{t}}\right)a_{0}=L_{0}+\text{terms with \(L_{n\neq 0}\)}, \tag{44}
 $$
 
 according to (40), and a second formal expansion of $M_{0}$ around $L_{0}$ generates $\mathcal{C}(M_{0})=M_{0}(L_{0},\hat{c})+\cdots$.
@@ -466,7 +466,7 @@ $$
 [H^{i},E^{\alpha}]=\alpha^{i}E^{\alpha},\\
 [H^{i},E^{-\alpha}]=-\alpha^{i}E^{-\alpha},\\
 [E^{\alpha},E^{-\alpha}]=\frac{2}{|\alpha|^{2}}\sum_{1\leq i\leq r}\alpha^{i}H^{i},\\
-[E^{\alpha_{1}},E^{\alpha_{2}}]=\begin{cases}N_{\alpha_{1},\alpha_{2}}E^{\alpha_{1}+\alpha_{2}}&\text{$\alpha_{1}+\alpha_{2}$ a positive root}\\
+[E^{\alpha_{1}},E^{\alpha_{2}}]=\begin{cases}N_{\alpha_{1},\alpha_{2}}E^{\alpha_{1}+\alpha_{2}}&\text{\(\alpha_{1}+\alpha_{2}\) a positive root}\\
 0&\text{otherwise}\end{cases},\end{gathered} \tag{46}
 $$
 
