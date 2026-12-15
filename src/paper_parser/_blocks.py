@@ -1,11 +1,13 @@
 """Render block elements as Markdown: paragraphs, lists, quotes, headings, figures, references."""
 
 import re
+from dataclasses import dataclass
+from typing import Literal
 
 from bs4 import NavigableString, PageElement, Tag
 
 from paper_parser._dom import _STRIP_CLASSES, _STRIP_TAGS, _tag_classes
-from paper_parser._equations import render_math
+from paper_parser._equations import EQUATION_TABLE_CLASSES, render_math
 from paper_parser._images import _render_image, _render_image_object
 from paper_parser._inline import (
     NOTE_LABEL_ATTR,
@@ -18,9 +20,70 @@ from paper_parser._inline import (
 from paper_parser._listings import _render_listing
 from paper_parser._svg import FigureCollector, render_inline_svg
 from paper_parser._tables import _render_table
-from paper_parser._text import dynamic_fence, normalize_inline_ws, normalize_lines
+from paper_parser._text import (
+    dynamic_fence,
+    normalize_inline_ws,
+    normalize_lines,
+    normalize_markdown,
+)
+
+type _BlockType = Literal[
+    "heading",
+    "paragraph",
+    "equation",
+    "figure",
+    "table",
+    "list",
+    "quote",
+    "code",
+    "references",
+]
+type _BlockPart = Literal["abstract", "body", "appendix", "references"]
+
+
+@dataclass(frozen=True)
+class Block:
+    """One top-level block of a converted paper, in document order."""
+
+    id: str | None
+    type: Literal[
+        "heading",
+        "paragraph",
+        "equation",
+        "figure",
+        "table",
+        "list",
+        "quote",
+        "code",
+        "references",
+    ]
+    part: Literal["abstract", "body", "appendix", "references"]
+    level: int | None
+    markdown: str
+
 
 _LISTING_CLASSES = frozenset({"ltx_listing", "ltx_lstlisting", "ltx_algorithm"})
+# Algorithm and listing floats wrap their code in <figure class="ltx_float ltx_float_algorithm">
+# or <figure class="ltx_float ltx_float_listing"> (arXiv 2503.11470v1 #alg1).
+_CODE_FLOAT_CLASSES = _LISTING_CLASSES | {"ltx_float_algorithm", "ltx_float_listing"}
+_TAG_BLOCK_TYPES: dict[str, _BlockType] = {
+    "blockquote": "quote",
+    "figcaption": "paragraph",
+    "h1": "heading",
+    "h2": "heading",
+    "h3": "heading",
+    "h4": "heading",
+    "h5": "heading",
+    "h6": "heading",
+    "img": "figure",
+    "math": "equation",
+    "object": "figure",
+    "ol": "list",
+    "p": "paragraph",
+    "pre": "code",
+    "svg": "figure",
+    "ul": "list",
+}
 
 _UNORDERED_ITEM_MARKER_RE = re.compile(r"^[•◦▪▫●○■□·\-–—*]+$")
 # The labels LaTeXML prints for enumerate items (ltx_tag_item) that Markdown numbering repeats:
@@ -200,10 +263,9 @@ def _render_child_blocks(
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
-    top: bool = False,
 ) -> str:
     parts = [
-        _render_block(child, base_url=base_url, figure_collector=figure_collector, top=top)
+        _render_block(child, base_url=base_url, figure_collector=figure_collector)
         for child in node.children
     ]
     return "\n\n".join(part for part in parts if part)
@@ -349,23 +411,133 @@ def _render_block(
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
-    top: bool = False,
 ) -> str:
-    """Render node as Markdown blocks.
-
-    top is True for blocks at document level, outside any paragraph, list, table or figure: each
-    of them is followed by the definitions of the footnotes in it.
-    """
+    """Render an inner block (inside a list item, quote or figure) as Markdown."""
     if isinstance(node, NavigableString):
         return normalize_inline_ws(str(node))
     if not isinstance(node, Tag):
         return ""
-    if not top and _is_unmarked_footnotetext(node):
+    if _is_unmarked_footnotetext(node):
         # The top-level block around it prints it after itself, in _with_footnotes.
         return ""
     rendered = _render_leaf_block(node, base_url=base_url, figure_collector=figure_collector)
     if rendered is None:
-        return _render_child_blocks(
-            node, base_url=base_url, figure_collector=figure_collector, top=top
-        )
-    return _with_footnotes(rendered, node, base_url=base_url) if top else rendered
+        return _render_child_blocks(node, base_url=base_url, figure_collector=figure_collector)
+    return rendered
+
+
+def _node_part(classes: set[str], inherited: _BlockPart) -> _BlockPart:
+    if "ltx_bibliography" in classes:
+        return "references"
+    if "ltx_appendix" in classes:
+        return "appendix"
+    if "ltx_abstract" in classes:
+        return "abstract"
+    return inherited
+
+
+def _figure_block_type(classes: set[str]) -> _BlockType:
+    if "ltx_table" in classes:
+        return "table"
+    if classes & _CODE_FLOAT_CLASSES:
+        return "code"
+    return "figure"
+
+
+def _leaf_block_type(name: str, classes: set[str]) -> _BlockType:
+    if name == "svg":
+        return "figure"
+    if "ltx_bibliography" in classes:
+        return "references"
+    if "ltx_note" in classes:
+        return "paragraph"
+    if classes & _LISTING_CLASSES:
+        return "code"
+    if name == "figure" or "ltx_flex_figure" in classes:
+        return _figure_block_type(classes)
+    if name == "table":
+        return "equation" if (classes & EQUATION_TABLE_CLASSES) else "table"
+    return _TAG_BLOCK_TYPES.get(name, "paragraph")
+
+
+def _raw_id(tag: Tag) -> str | None:
+    raw = tag.get("id")
+    if isinstance(raw, str):
+        cleaned = raw.strip()
+        return cleaned or None
+    return None
+
+
+def _block_id(node: Tag, block_type: _BlockType, seen_ids: set[str]) -> str | None:
+    candidate = _raw_id(node)
+    if candidate is None and block_type == "heading" and isinstance(node.parent, Tag):
+        candidate = _raw_id(node.parent)
+    if candidate is None or candidate in seen_ids:
+        return None
+    seen_ids.add(candidate)
+    return candidate
+
+
+def _heading_level(markdown: str) -> int:
+    return len(markdown) - len(markdown.lstrip("#"))
+
+
+def _collect_top_blocks(
+    node: PageElement,
+    *,
+    part: _BlockPart,
+    seen_ids: set[str],
+    out: list[Block],
+    base_url: str | None,
+    figure_collector: FigureCollector | None,
+) -> None:
+    if isinstance(node, NavigableString):
+        markdown = normalize_markdown(normalize_inline_ws(str(node)))
+        if markdown:
+            out.append(Block(id=None, type="paragraph", part=part, level=None, markdown=markdown))
+        return
+    if not isinstance(node, Tag):
+        return
+    classes = _tag_classes(node)
+    current_part = _node_part(classes, part)
+    rendered = _render_leaf_block(node, base_url=base_url, figure_collector=figure_collector)
+    if rendered is None:
+        for child in node.children:
+            _collect_top_blocks(
+                child,
+                part=current_part,
+                seen_ids=seen_ids,
+                out=out,
+                base_url=base_url,
+                figure_collector=figure_collector,
+            )
+        return
+    has_own_body = bool(normalize_markdown(rendered))
+    markdown = normalize_markdown(_with_footnotes(rendered, node, base_url=base_url))
+    if not markdown:
+        return
+    name = (node.name or "").lower()
+    block_type: _BlockType = _leaf_block_type(name, classes) if has_own_body else "paragraph"
+    block_id = _block_id(node, block_type, seen_ids) if has_own_body else None
+    level = _heading_level(markdown) if block_type == "heading" else None
+    out.append(
+        Block(id=block_id, type=block_type, part=current_part, level=level, markdown=markdown)
+    )
+
+
+def _render_document_blocks(
+    root: Tag,
+    *,
+    base_url: str | None = None,
+    figure_collector: FigureCollector | None = None,
+) -> tuple[Block, ...]:
+    blocks: list[Block] = []
+    _collect_top_blocks(
+        root,
+        part="body",
+        seen_ids=set(),
+        out=blocks,
+        base_url=base_url,
+        figure_collector=figure_collector,
+    )
+    return tuple(blocks)

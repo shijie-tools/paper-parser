@@ -26,10 +26,10 @@ tests/
 ├── test_public_api.py   # pins __all__
 ├── test_<module>.py     # unit tests, one file per private module
 ├── fixtures/            # small HTML snippets used by unit tests
-├── test_snapshots.py    # whole-paper snapshots: each case's output.md
+├── test_snapshots.py    # whole-paper snapshots: each case's output.md and blocks.jsonl
 ├── snapshots/
 │   ├── SOURCES.md       # provenance, license and coverage of every case
-│   └── <case>/          # input.html, output.md
+│   └── <case>/          # input.html, output.md, blocks.jsonl
 ```
 
 The converter is planned as private modules that import one way: `_dom.py` (class lookup, page chrome to strip, the base URL) → `_images.py` → `_inline.py` (emphasis, code, links, math, notes, captions) → `_tables.py` and `_listings.py` → `_blocks.py` (the document walk) → `_convert.py` (`convert` itself). Any of them may import `_equations.py` (math), `_svg.py` (inline SVG sanitising and rasterising) and `_text.py` (whitespace and Markdown normalising, code fences). The arXiv layer comes after the converter, as `_arxiv.py`. Converter modules never import `_arxiv.py`.
@@ -46,8 +46,8 @@ The converter is planned as private modules that import one way: `_dom.py` (clas
 
 - A snapshot records the converter's current output for one real paper. It does not claim the output is correct; it makes every change visible: each commit that changes output shows, in its diff of `output.md`, exactly what changed on real papers.
 - A case directory is named after the arXiv id with its version, e.g. `2112.12750v1`.
-- Each case converts `input.html` with `base_url` set to the page's own URL, `https://arxiv.org/html/<case>` unless the case holds a `base_url.txt` (an ar5iv page, for example), and SVG rendering off (rasterised PNG bytes depend on the PyMuPDF version), then compares the result byte for byte with `output.md`. A mismatch shows a unified diff. A case missing either file fails.
-- `pytest --update-snapshots` rewrites `output.md`. It refuses to run when `CI` is set. Run it in the same commit as the code change, so that commit's diff shows the change on every paper.
+- Each case converts `input.html` with `base_url` set to the page's own URL, `https://arxiv.org/html/<case>` unless the case holds a `base_url.txt` (an ar5iv page, for example), and SVG rendering off (rasterised PNG bytes depend on the PyMuPDF version), checks `markdown == "\n\n".join(b.markdown for b in blocks)` and unique non-`None` block ids, then compares the Markdown byte for byte with `output.md` and the per-block metadata (`id`, `type`, `part`, `level`, one JSON line per block) byte for byte with `blocks.jsonl`. A mismatch shows a unified diff. A case missing any file fails.
+- `pytest --update-snapshots` rewrites `output.md` and `blocks.jsonl`. It refuses to run when `CI` is set. Run it in the same commit as the code change, so that commit's diff shows the change on every paper.
 - Unit tests pin intended behaviour; snapshots show every change. A fix needs a unit test even when a snapshot already shows it.
 - Cases are chosen for the LaTeXML structures they cover, not for their topic, and so that every conversion rule changes at least one snapshot. `SOURCES.md` says what each case covers, and which structures and rules no case shows yet. A new case must add coverage. ar5iv pages are LaTeXML output too and are covered the same way.
 
@@ -61,7 +61,7 @@ The converter is planned as private modules that import one way: `_dom.py` (clas
 - Standard library only (`urllib.request`): no HTTP client dependency. It is the only module that may use the network.
 - Accept exactly two id forms, matched on the string as given: new-style `2305.18290` and `2305.18290v3`. Reject anything else (the `arXiv:` prefix, old-style ids, links, surrounding whitespace, `v0`) with `InvalidArxivId` naming the input, before any request.
 - Try `https://arxiv.org/html/<id>` first. A request without a version returns the latest version directly, without a redirect: read the version from the page's watermark stamp, or on an older page without one from its `<base href="/html/<id>v<N>/">`, and report it with the result; when the page states neither, report the id as requested.
-- Fall back to `https://ar5iv.labs.arxiv.org/html/<id>` only when the id has no version, and then whenever arxiv.org has no HTML (404) or its request fails in any other way, unless `total_timeout` has run out. ar5iv ignores the version in its URL (every version, even a nonexistent one, gets the same page) and states none on the page, so it cannot answer for a particular version. ar5iv lacks a paper when it answers 404, redirects away from its `/html/` path, or shows its "No content available" page.
+- Fall back to `https://ar5iv.labs.arxiv.org/html/<id>` only when the id has no version, and then whenever arxiv.org has no HTML (404) or its request fails in any other way, unless `total_timeout` has run out. ar5iv ignores the version in its URL (every version, even a nonexistent one, gets the same page) and states none on[_images.py](../../../src/paper_parser/_images.py) the page, so it cannot answer for a particular version. ar5iv lacks a paper when it answers 404, redirects away from its `/html/` path, or shows its "No content available" page.
 - Never fall back to PDF. When arxiv.org answers 404 and ar5iv lacks the paper, raise `ArxivHtmlNotFound` naming the id and every URL tried. Any other failure (timeout, network error, another HTTP status, an undecodable body, a broken limit) raises `ArxivError` naming the URL, chained to the cause. When arxiv.org failed and ar5iv fails too or lacks the paper, the `ArxivError` names both and is chained to the arxiv.org failure; it is never `ArxivHtmlNotFound`, since arxiv.org did not say it has no HTML.
 - Convert with `base_url` set to the final URL of the page actually fetched, so relative image links resolve.
 - The request to arxiv.org must end under `https://arxiv.org/html/`. Live arxiv.org/html never redirects (it answers 200, or 404 for a missing paper or version), so ending anywhere else is an `ArxivError`, not "not found".

@@ -16,6 +16,7 @@ from time import monotonic
 from typing import IO
 from urllib.parse import urljoin, urlsplit
 
+from paper_parser._blocks import Block
 from paper_parser._convert import convert
 from paper_parser._svg import require_svg_extra
 
@@ -70,7 +71,7 @@ class ArxivHtmlNotFound(ArxivError):
 
 @dataclass(frozen=True)
 class ArxivConversion:
-    """The result of `convert_arxiv`: the Markdown, its PNG figures, and the page it came from."""
+    """The result of `convert_arxiv`: the Markdown, its blocks and PNG figures, and the page."""
 
     markdown: str
     # PNG bytes by filename (`svg_<16 hex digits>.png`); empty unless `render_svg=True`.
@@ -79,6 +80,8 @@ class ArxivConversion:
     arxiv_id: str
     # The final URL of the page fetched, after redirects; relative image links resolve against it.
     url: str
+    # The top-level blocks in document order; joined by `\n\n`, they equal `markdown`.
+    blocks: tuple[Block, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -360,5 +363,9 @@ def convert_arxiv(
         page.html, base_url=page.url, render_svg=render_svg, figure_prefix=figure_prefix
     )
     return ArxivConversion(
-        markdown=result.markdown, figures=result.figures, arxiv_id=arxiv_id, url=page.url
+        markdown=result.markdown,
+        figures=result.figures,
+        arxiv_id=arxiv_id,
+        url=page.url,
+        blocks=result.blocks,
     )

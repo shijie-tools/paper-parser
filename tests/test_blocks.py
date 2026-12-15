@@ -1,0 +1,422 @@
+import json
+from dataclasses import FrozenInstanceError, asdict
+
+import pytest
+
+from paper_parser import Block, Conversion, convert
+
+
+def test_convert_emits_heading_blocks_with_markdown_hash_level() -> None:
+    # LaTeXML sets abstract and theorem titles as <h6> (arXiv 2402.18614v1): the abstract heading
+    # renders as "## Abstract", so its level is 2 rather than 6.
+    html = """
+    <html><body><article class="ltx_document">
+      <h1 class="ltx_title ltx_title_document">Paper Title</h1>
+      <div class="ltx_abstract">
+        <h6 class="ltx_title ltx_title_abstract">Abstract</h6>
+      </div>
+      <section id="S1" class="ltx_section">
+        <h2 class="ltx_title ltx_title_section"><span class="ltx_tag">1 </span>Introduction</h2>
+        <div id="S1.Thm1" class="ltx_theorem">
+          <h6 class="ltx_title ltx_runin"><span class="ltx_tag">Theorem 1.</span></h6>
+        </div>
+      </section>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert result.blocks == (
+        Block(id=None, type="heading", part="body", level=1, markdown="# Paper Title"),
+        Block(id=None, type="heading", part="abstract", level=2, markdown="## Abstract"),
+        Block(id="S1", type="heading", part="body", level=2, markdown="## 1 Introduction"),
+        Block(id="S1.Thm1", type="heading", part="body", level=6, markdown="###### Theorem 1."),
+    )
+    assert result.markdown == "\n\n".join(block.markdown for block in result.blocks)
+
+
+def test_convert_emits_paragraph_blocks_for_p_stray_text_and_standalone_note() -> None:
+    # Top-level stray text occurs in inline enumerations (arXiv 2402.19173v1 #I1.ix1), and
+    # unmatched \footnotetext stands alone as span.ltx_note (arXiv 2406.07843v3 #footnotex1).
+    html = """
+    <html><body><article class="ltx_document">
+      <div id="S1.p1" class="ltx_para"><p id="S1.p1.1" class="ltx_p">First paragraph.</p></div>
+      <div id="I1" class="ltx_inline-itemize">
+        <div id="I1.ix1" class="ltx_inline-item"><span class="ltx_tag">1)</span> stray item</div>
+      </div>
+      <span id="footnotex1" class="ltx_note ltx_role_footnotetext"><sup
+        class="ltx_note_mark">2</sup><span class="ltx_note_outer"><span
+        class="ltx_note_content"><sup class="ltx_note_mark">2</sup><span
+        class="ltx_note_type">footnotetext: </span>Standalone note.</span></span></span>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert result.blocks == (
+        Block(id="S1.p1.1", type="paragraph", part="body", level=None, markdown="First paragraph."),
+        Block(id=None, type="paragraph", part="body", level=None, markdown="1)"),
+        Block(id=None, type="paragraph", part="body", level=None, markdown="stray item"),
+        Block(
+            id="footnotex1",
+            type="paragraph",
+            part="body",
+            level=None,
+            markdown="2 Standalone note.",
+        ),
+    )
+    assert result.markdown == "\n\n".join(block.markdown for block in result.blocks)
+
+
+def test_convert_emits_equation_blocks_for_equation_tables_and_block_math() -> None:
+    # Numbered equations and aligned groups use <table class="ltx_equation ..."> (arXiv
+    # 2312.10275v2 #S3.E1); bare display <math> is also an equation block.
+    html = """
+    <html><body><article class="ltx_document">
+      <table id="S3.E1" class="ltx_equation ltx_eqn_table">
+        <tr class="ltx_equation ltx_eqn_row ltx_align_baseline">
+          <td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+          <td class="ltx_eqn_cell ltx_align_center"><math alttext="x=1"
+            display="block">x=1</math></td>
+          <td class="ltx_eqn_cell ltx_eqn_center_padright"></td>
+          <td rowspan="1" class="ltx_eqn_cell ltx_eqn_eqno ltx_align_middle ltx_align_right"><span
+            class="ltx_tag ltx_tag_equation ltx_align_right">(1)</span></td>
+        </tr>
+      </table>
+      <table id="S3.EGx1" class="ltx_equationgroup ltx_eqn_align ltx_eqn_table">
+        <tbody id="S3.E2"><tr class="ltx_equation ltx_eqn_row">
+          <td class="ltx_eqn_cell ltx_align_right"><math alttext="a" display="inline">a</math></td>
+          <td class="ltx_eqn_cell ltx_align_left"><math alttext="=b" display="inline">=b</math></td>
+        </tr></tbody>
+      </table>
+      <math id="S3.m1" alttext="y=2" display="block">y=2</math>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert [(block.id, block.type, block.level) for block in result.blocks] == [
+        ("S3.E1", "equation", None),
+        ("S3.EGx1", "equation", None),
+        ("S3.m1", "equation", None),
+    ]
+    assert result.blocks[0].markdown == "$$\nx=1 \\tag{1}\n$$"
+    assert result.blocks[2].markdown == "$$\ny=2\n$$"
+    assert result.markdown == "\n\n".join(block.markdown for block in result.blocks)
+
+
+def test_convert_emits_figure_blocks_for_ltx_figure_and_inline_svg() -> None:
+    # Figures are <figure class="ltx_figure"> holding images or <svg class="ltx_picture">
+    # (arXiv 2402.18614v1 #S3.F2).
+    html = """
+    <html><body><article class="ltx_document">
+      <figure id="S3.F1" class="ltx_figure">
+        <img src="https://arxiv.org/html/2402.18614v1/x1.png" alt="Refer to caption"/>
+        <figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_figure">Figure 1:
+          </span>Plot.</figcaption>
+      </figure>
+      <figure id="S3.F2" class="ltx_figure">
+        <svg id="S3.F2.pic1" class="ltx_picture" viewBox="0 0 10 10"><path d="M 0 0 L 10 10"/></svg>
+      </figure>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert result.blocks == (
+        Block(
+            id="S3.F1",
+            type="figure",
+            part="body",
+            level=None,
+            markdown="![Figure](https://arxiv.org/html/2402.18614v1/x1.png)\n\n**Figure 1:** Plot.",
+        ),
+        Block(
+            id="S3.F2",
+            type="figure",
+            part="body",
+            level=None,
+            markdown="*[Inline SVG figure not rendered]*",
+        ),
+    )
+    assert result.markdown == "\n\n".join(block.markdown for block in result.blocks)
+
+
+def test_convert_emits_table_blocks_for_ltx_table_figure_and_bare_tabular() -> None:
+    # LaTeXML wraps a table float in <figure class="ltx_table"> (arXiv 2112.12750v1 #S4.T1); its
+    # class marks it as a table rather than a figure.
+    html = """
+    <html><body><article class="ltx_document">
+      <figure id="S4.T1" class="ltx_table">
+        <figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_table">Table 1:
+          </span>Scores.</figcaption>
+        <table class="ltx_tabular">
+          <tr><th>Model</th><th>Acc</th></tr>
+          <tr><td>Base</td><td>91.2</td></tr>
+        </table>
+      </figure>
+      <table id="S4.T2" class="ltx_tabular">
+        <tr><th>A</th><th>B</th></tr>
+        <tr><td>1</td><td>2</td></tr>
+      </table>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert [(block.id, block.type, block.level) for block in result.blocks] == [
+        ("S4.T1", "table", None),
+        ("S4.T2", "table", None),
+    ]
+    assert result.blocks[0].markdown.startswith("**Table 1:** Scores.\n\n| Model | Acc |")
+    assert result.markdown == "\n\n".join(block.markdown for block in result.blocks)
+
+
+def test_convert_emits_list_and_quote_blocks() -> None:
+    # Itemize/enumerate lists and <blockquote class="ltx_quote"> (arXiv 2412.18716v2).
+    html = """
+    <html><body><article class="ltx_document">
+      <ul id="S2.I1" class="ltx_itemize">
+        <li id="S2.I1.i1" class="ltx_item"><span class="ltx_tag ltx_tag_item">•</span><div
+          class="ltx_para"><p class="ltx_p">Alpha</p></div></li>
+      </ul>
+      <ol id="S2.I2" class="ltx_enumerate">
+        <li id="S2.I2.i1" class="ltx_item"><span class="ltx_tag ltx_tag_item">1.</span><div
+          class="ltx_para"><p class="ltx_p">First</p></div></li>
+      </ol>
+      <blockquote id="S2.Q1" class="ltx_quote">
+        <p class="ltx_p">Quoted passage.</p>
+      </blockquote>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert result.blocks == (
+        Block(id="S2.I1", type="list", part="body", level=None, markdown="- Alpha"),
+        Block(id="S2.I2", type="list", part="body", level=None, markdown="1. First"),
+        Block(id="S2.Q1", type="quote", part="body", level=None, markdown="> Quoted passage."),
+    )
+    assert result.markdown == "\n\n".join(block.markdown for block in result.blocks)
+
+
+def test_convert_emits_code_blocks_and_normalizes_blank_lines_inside_pre() -> None:
+    # Algorithm floats carry ltx_float_algorithm on <figure> (arXiv 2503.11470v1 #alg1); code
+    # listings use figure.ltx_lstlisting or div.ltx_listing (arXiv 2409.00921v1 #S1.p3.1); a <pre>
+    # with consecutive blank lines is normalized per block so joining matches whole-paper output
+    # (arXiv 2505.23833v1 #A1.SS10.SSS2.p3.2).
+    html = """
+    <html><body><article class="ltx_document">
+      <figure id="alg1" class="ltx_float ltx_float_algorithm ltx_framed">
+        <figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_listing">Algorithm 1
+          </span>Step</figcaption>
+        <div class="ltx_listing">
+          <div class="ltx_listingline"><span
+            class="ltx_tag ltx_tag_listingline">1:</span>for $i=1$ to $n$ do</div>
+        </div>
+      </figure>
+      <div id="S1.p3.1" class="ltx_framed ltx_listing ltx_lst_language_python ltx_lstlisting">
+        <div class="ltx_listingline">def f(x): return x</div>
+      </div>
+      <pre id="A1.SS10.SSS2.p3.2" class="ltx_verbatim">line 1\n\n\nline 2</pre>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert [(block.id, block.type, block.level) for block in result.blocks] == [
+        ("alg1", "code", None),
+        ("S1.p3.1", "code", None),
+        ("A1.SS10.SSS2.p3.2", "code", None),
+    ]
+    assert result.blocks[2].markdown == "```\nline 1\n\nline 2\n```"
+    assert result.markdown == "\n\n".join(block.markdown for block in result.blocks)
+
+
+def test_convert_emits_single_references_block_for_entire_bibliography() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <section id="bib" class="ltx_bibliography">
+        <h2 class="ltx_title ltx_title_bibliography">References</h2>
+        <ul class="ltx_biblist">
+          <li id="bib.bib1" class="ltx_bibitem"><span class="ltx_tag">[1]</span>
+            <span class="ltx_bibblock">Author One. Title One, 2023.</span></li>
+          <li id="bib.bib2" class="ltx_bibitem"><span class="ltx_tag">[2]</span>
+            <span class="ltx_bibblock">Author Two. Title Two, 2024.</span></li>
+        </ul>
+      </section>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert result.blocks == (
+        Block(
+            id="bib",
+            type="references",
+            part="references",
+            level=None,
+            markdown=(
+                "## References\n\n- [1] Author One. Title One, 2023.\n"
+                "- [2] Author Two. Title Two, 2024."
+            ),
+        ),
+    )
+
+
+def test_convert_assigns_part_from_latexml_classes_not_heading_text_or_position() -> None:
+    # A section titled "Appendix" without \appendix stays ltx_section -> body; body blocks can
+    # also follow ltx_bibliography (arXiv 2405.11943v2, 2505.03349v1).
+    html = """
+    <html><body><article class="ltx_document">
+      <h1 class="ltx_title ltx_title_document">Title</h1>
+      <div class="ltx_abstract">
+        <h6 class="ltx_title ltx_title_abstract">Abstract</h6>
+        <p id="abs.p1" class="ltx_p">Summary.</p>
+      </div>
+      <div class="ltx_keywords"><h6 class="ltx_title ltx_title_keywords">Keywords:</h6>
+        <p id="kw.p1" class="ltx_p">graphs</p>
+      </div>
+      <section id="S1" class="ltx_section">
+        <h2 class="ltx_title ltx_title_section">Appendix Without Macro</h2>
+        <p id="S1.p1" class="ltx_p">Still body.</p>
+      </section>
+      <section id="ack" class="ltx_acknowledgements">
+        <h6 class="ltx_title ltx_title_acknowledgements">Acknowledgements.</h6>
+        <p id="ack.p1" class="ltx_p">Thanks.</p>
+      </section>
+      <section id="A1" class="ltx_appendix">
+        <h2 class="ltx_title ltx_title_appendix"><span class="ltx_tag">Appendix A </span>Proofs</h2>
+        <p id="A1.p1" class="ltx_p">Proof details.</p>
+      </section>
+      <section id="bib" class="ltx_bibliography">
+        <h2 class="ltx_title ltx_title_bibliography">References</h2>
+        <ul class="ltx_biblist">
+          <li id="bib.bib1" class="ltx_bibitem"><span class="ltx_tag">[1]</span>
+            <span class="ltx_bibblock">Ref.</span></li>
+        </ul>
+      </section>
+      <div class="ltx_para"><p id="post.p1" class="ltx_p">Trailing contact block.</p></div>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert [(block.id, block.type, block.part) for block in result.blocks] == [
+        (None, "heading", "body"),
+        (None, "heading", "abstract"),
+        ("abs.p1", "paragraph", "abstract"),
+        (None, "heading", "body"),
+        ("kw.p1", "paragraph", "body"),
+        ("S1", "heading", "body"),
+        ("S1.p1", "paragraph", "body"),
+        ("ack", "heading", "body"),
+        ("ack.p1", "paragraph", "body"),
+        ("A1", "heading", "appendix"),
+        ("A1.p1", "paragraph", "appendix"),
+        ("bib", "references", "references"),
+        ("post.p1", "paragraph", "body"),
+    ]
+
+
+def test_convert_resolves_block_ids_and_drops_duplicate_ids_to_none() -> None:
+    # Only headings fall back to their parent element's id; non-headings without their own id get
+    # None even inside a container with an id, and duplicate ids become None rather than repeating.
+    html = """
+    <html><body><article class="ltx_document">
+      <section id="S1" class="ltx_section">
+        <h2 class="ltx_title ltx_title_section">Section</h2>
+        <h3 id="S1.custom" class="ltx_title ltx_title_subsection">Own Heading Id</h3>
+        <div id="S1.p1" class="ltx_para"><p class="ltx_p">Paragraph without own id.</p></div>
+        <p id="   " class="ltx_p">Blank id attribute.</p>
+        <p id="dup" class="ltx_p">First with id.</p>
+        <p id="dup" class="ltx_p">Duplicate id.</p>
+      </section>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert [block.id for block in result.blocks] == ["S1", "S1.custom", None, None, "dup", None]
+
+
+def test_convert_keeps_footnote_definitions_in_referencing_block_markdown() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <div class="ltx_para"><p id="S1.p1.1" class="ltx_p">Claim <span id="footnote1"
+        class="ltx_note ltx_role_footnote"><sup class="ltx_note_mark">1</sup><span
+        class="ltx_note_outer"><span class="ltx_note_content"><sup
+        class="ltx_note_mark">1</sup><span class="ltx_tag ltx_tag_note">1</span>Note
+        body.</span></span></span> holds.</p></div>
+      <div class="ltx_para"><p id="S1.p2.1" class="ltx_p">Next paragraph.</p></div>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert result.blocks == (
+        Block(
+            id="S1.p1.1",
+            type="paragraph",
+            part="body",
+            level=None,
+            markdown="Claim[^1] holds.\n\n[^1]: Note body.",
+        ),
+        Block(
+            id="S1.p2.1",
+            type="paragraph",
+            part="body",
+            level=None,
+            markdown="Next paragraph.",
+        ),
+    )
+    assert result.markdown == "\n\n".join(block.markdown for block in result.blocks)
+
+
+def test_convert_skips_empty_blocks_and_returns_empty_tuple_on_blank_input() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <div class="ltx_authors">Ignored author</div>
+      <h2 class="ltx_title">   </h2>
+      <p id="empty.p" class="ltx_p">   </p>
+      <p id="nocite.p" class="ltx_p"><cite class="ltx_cite"><a class="ltx_ref">1</a></cite></p>
+      <blockquote id="empty.q" class="ltx_quote"></blockquote>
+      <pre id="empty.pre" class="ltx_verbatim">   </pre>
+      <p id="real.p" class="ltx_p">Kept.</p>
+    </article></body></html>
+    """
+    assert convert("").blocks == ()
+    assert convert("   \n  ").blocks == ()
+
+    result = convert(html)
+    assert result.blocks == (
+        Block(id="real.p", type="paragraph", part="body", level=None, markdown="Kept."),
+    )
+
+
+def test_convert_classifies_unmatched_footnotetext_inside_empty_heading_as_paragraph() -> None:
+    # When an outer heading renders empty and only its inner \footnotetext produces text, the
+    # rescued note is a paragraph (id=None), not a level-0 heading stealing the section id.
+    html = """
+    <html><body><article class="ltx_document">
+      <section id="S1" class="ltx_section">
+        <h2 class="ltx_title"><span id="footnotex1" class="ltx_note ltx_role_footnotetext"><sup
+          class="ltx_note_mark">2</sup><span class="ltx_note_outer"><span
+          class="ltx_note_content"><sup class="ltx_note_mark">2</sup><span
+          class="ltx_note_type">footnotetext: </span>Orphan note.</span></span></span></h2>
+      </section>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert result.blocks == (
+        Block(id=None, type="paragraph", part="body", level=None, markdown="2 Orphan note."),
+    )
+    assert result.markdown == "2 Orphan note."
+
+
+def test_block_is_frozen_and_asdict_serializes_to_json() -> None:
+    result = convert(
+        '<article class="ltx_document"><section id="S1" class="ltx_section">'
+        '<h2 class="ltx_title">1 Intro</h2><p id="S1.p1.1" class="ltx_p">Body.</p>'
+        "</section></article>"
+    )
+
+    payload = json.loads(json.dumps([asdict(block) for block in result.blocks]))
+    assert payload == [
+        {"id": "S1", "type": "heading", "part": "body", "level": 2, "markdown": "## 1 Intro"},
+        {"id": "S1.p1.1", "type": "paragraph", "part": "body", "level": None, "markdown": "Body."},
+    ]
+    assert Conversion(markdown="x", figures={}).blocks == ()
+
+    with pytest.raises(FrozenInstanceError):
+        result.blocks[0].markdown = "changed"  # type: ignore[misc]  # verifies frozen dataclass

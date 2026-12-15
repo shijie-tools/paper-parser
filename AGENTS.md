@@ -5,7 +5,7 @@
 paper-parser is a small, generic library: it converts LaTeXML-generated paper HTML (arXiv HTML, ar5iv) into clean Markdown, so projects that need paper text do not each write their own converter or downloader.
 
 - **Input:** one HTML document as a string, or an arXiv id. For an id, the library downloads the paper's HTML from arxiv.org/html, falling back to ar5iv.
-- **Output:** Markdown with heading levels, paragraphs, inline and display math as LaTeX, tables, images with captions, code and algorithms, footnotes and references. On request, inline SVG figures are rasterised to PNG and returned with the Markdown (the `svg` extra).
+- **Output:** Markdown with heading levels, paragraphs, inline and display math as LaTeX, tables, images with captions, code and algorithms, footnotes and references, together with the ordered top-level `Block` tuple (`id`, `type`, `part`, `level`, `markdown`) that joins with `"\n\n"` into that Markdown. On request, inline SVG figures are rasterised to PNG and returned with the Markdown (the `svg` extra).
 - **Two layers.** The converter is a pure function of the HTML string and never touches the network. The arXiv layer only resolves the id, downloads the HTML and hands it to the converter; it is the only code that may use the network.
 - **Out of scope:** PDF (including a PDF fallback when a paper has no HTML), sources other than arxiv.org/html and ar5iv, storing files, classifying sections, author and affiliation metadata, and any text, URL or language that belongs to one particular application.
 - **The output format is part of the public API.** `README.md` documents it. Every change to it follows the version rules in the `paper-parser-conventions` skill.

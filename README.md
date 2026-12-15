@@ -1,6 +1,6 @@
 # paper-parser
 
-Convert LaTeXML-generated paper HTML (arXiv HTML, ar5iv) into clean Markdown: heading levels, paragraphs, inline and display math as LaTeX, tables, images with captions, code and algorithms, footnotes and references. Optionally, inline SVG figures are rasterised to PNG and returned with the Markdown.
+Convert LaTeXML-generated paper HTML (arXiv HTML, ar5iv) into clean Markdown and ordered top-level blocks: heading levels, paragraphs, inline and display math as LaTeX, tables, images with captions, code and algorithms, footnotes and references. Optionally, inline SVG figures are rasterised to PNG and returned with the Markdown.
 
 Give it either an HTML string or an arXiv id. For an id, it downloads the paper's HTML from arxiv.org/html, falling back to ar5iv; the converter itself never touches the network. It does not read PDFs or store files: it returns text (and figure bytes when asked).
 
@@ -21,10 +21,11 @@ Rasterising inline SVG figures needs the `svg` extra (PyMuPDF): `paper-parser[sv
 ## Public API
 
 ```python
-from paper_parser import Conversion, convert
+from paper_parser import Block, Conversion, convert
 
 result = convert(html, base_url="https://arxiv.org/html/2305.18290v3")
-result.markdown  # the Markdown text
+result.markdown  # the whole Markdown text
+result.blocks  # tuple[Block, ...]: top-level blocks; "\n\n".join(...) == result.markdown
 result.figures  # PNG bytes by filename; empty unless render_svg=True
 ```
 
@@ -45,8 +46,19 @@ With `render_svg=True` and PyMuPDF not installed, `convert` raises `ImportError`
 
 A frozen dataclass:
 
-- `markdown: str`: the Markdown described in "Output contract" below.
+- `markdown: str`: the Markdown described in "Output contract" below, equal to `"\n\n".join(block.markdown for block in blocks)`.
 - `figures: Mapping[str, bytes]`: the PNG bytes of each rasterised inline SVG figure, keyed by the filename its link uses. Empty unless `render_svg=True`.
+- `blocks: tuple[Block, ...]`: the top-level blocks of the document, in document order.
+
+### `Block`
+
+A frozen dataclass representing one top-level block of the converted paper. Its fields use only `str`, `int` and `None`, so `dataclasses.asdict(block)` serialises directly to JSON:
+
+- `id: str | None`: the LaTeXML `id` attribute of the block element (such as `"S3.p2.1"`, `"S3.E1"`, `"S3.F1"`), or, for a heading without its own `id`, its parent element's `id` (such as `"S3"`). `None` when neither carries one; ids are never synthesised, and non-`None` ids are unique within a document.
+- `type: Literal["heading", "paragraph", "equation", "figure", "table", "list", "quote", "code", "references"]`: the kind of block (see "Blocks" under "Output contract").
+- `part: Literal["abstract", "body", "appendix", "references"]`: the document part the block belongs to (see "Blocks" under "Output contract").
+- `level: int | None`: for `"heading"` blocks, the heading level (`1` to `6`), equal to the number of leading `#` characters in `markdown`; `None` for every other `type`.
+- `markdown: str`: this block's Markdown, identical to its slice of `Conversion.markdown` (any footnote definitions attached to the block included).
 
 ### `convert_arxiv(paper, *, render_svg=False, figure_prefix="", timeout=30.0, total_timeout=60.0, max_bytes=25_000_000) -> ArxivConversion`
 
@@ -91,7 +103,7 @@ Limits on what a download may do, so the ids can come from untrusted input:
 
 A frozen dataclass:
 
-- `markdown: str` and `figures: Mapping[str, bytes]`: as in `Conversion`.
+- `markdown: str`, `figures: Mapping[str, bytes]` and `blocks: tuple[Block, ...]`: as in `Conversion`.
 - `arxiv_id: str`: the id of the paper converted, with its version when known (see above).
 - `url: str`: the final URL of the page fetched, after redirects.
 
@@ -111,7 +123,29 @@ The output format is part of the public API: every change to it is recorded in `
 ### Layout
 
 - The content is the `<article class="ltx_document">` (else `<div class="ltx_page_content">`, `<article>`, `<main>` or `<body>`), in document order.
-- Blocks are separated by exactly one blank line. Lines end in `\n`, carry no trailing whitespace, and the text has no leading or trailing blank lines and no final newline. This holds for the whole text, code blocks included.
+- Blocks are separated by exactly one blank line, and `Conversion.markdown == "\n\n".join(block.markdown for block in Conversion.blocks)` always holds (empty input gives `markdown == ""` and `blocks == ()`). Lines end in `\n`, carry no trailing whitespace, and the text has no leading or trailing blank lines and no final newline. This holds for each `Block.markdown` and for the whole text, code blocks included.
+
+### Blocks
+
+Each top-level rendered unit of the document becomes one `Block` in `blocks` (empty units are omitted). Footnote definitions stay in the `markdown` of the top-level block that references them.
+
+- **`type`** is taken from HTML tag names and LaTeXML classes alone, never from heading or caption text:
+  - `"heading"`: `<h1>`–`<h6>`. `level` equals the number of `#` in `markdown` (so `## Abstract`, rendered from `<h6 class="ltx_title_abstract">`, has `level == 2`).
+  - `"paragraph"`: `<p>`, standalone `ltx_note` elements (`\footnotetext` outside a block), standalone captions, and stray top-level text.
+  - `"equation"`: equation tables (`ltx_equation`, `ltx_equationgroup`, `ltx_eqn_table`) and top-level `<math>`.
+  - `"table"`: `<figure>` (or `ltx_flex_figure`) carrying `ltx_table`, and any non-equation `<table>`.
+  - `"code"`: `<pre>`, listings and algorithms (`ltx_listing`, `ltx_lstlisting`, `ltx_algorithm`), and `<figure>` floats carrying `ltx_float_algorithm` or `ltx_float_listing`.
+  - `"figure"`: any other `<figure>` or `ltx_flex_figure`, and top-level `<img>`, `<object>` or inline `<svg class="ltx_picture">`.
+  - `"list"`: `<ul>` and `<ol>`.
+  - `"quote"`: `<blockquote>`.
+  - `"references"`: `ltx_bibliography` as a single block for the entire bibliography (entries are not split into individual blocks).
+- **`part`** is taken from LaTeXML classes alone, never from heading text:
+  - `"appendix"`: blocks inside `ltx_appendix`. An author who writes a heading titled "Appendix" without LaTeX's `\appendix` produces a normal `ltx_section`, so its blocks have `part == "body"`.
+  - `"references"`: the `ltx_bibliography` block.
+  - `"abstract"`: blocks inside `ltx_abstract`.
+  - `"body"`: everything else, including the paper title, keywords and acknowledgements.
+  - Do not assume `part` values appear in a fixed order or form single contiguous runs: appendices may sit before or after `references`, and `body` blocks (such as trailing author addresses or statements) may follow `references`.
+- **`id`** comes straight from LaTeXML's HTML: the block element's own `id`, or for a heading without one, its parent element's `id` (such as `"S3"` on `<section id="S3">`), else `None`. Non-`None` ids never repeat within a document (a duplicate in malformed HTML becomes `None`). Treat `id` as valid only within the same version of the same paper from the same source: LaTeXML regenerations and different versions renumber elements, and `arxiv.org/html` and `ar5iv` are not guaranteed to assign the same ids.
 - Inside a heading, paragraph, list item, table cell or caption, whitespace collapses to single spaces.
 - A `<br>` in a paragraph, list item or caption is a CommonMark hard line break: the line ends with `\` and the text goes on on the next line, indented to the item's content in a list item. Breaks in a row count as one; a break at the start or end of the block is dropped. A line after a break that would otherwise start a new block has its marker escaped: `\* item`, `\- item`, `1\. step`, `\# title`, `\> quote`, and so does a line that opens with markup, `<` then a letter, `/`, `!` or `?`: `\<div>`, `\<!-- note -->`. The `<sup>` and `<sub>` written for scripts stay as they are. In a heading or table cell a `<br>` is a space. In inline code or typewriter text it joins the two parts: the break goes, with the newline LaTeXML writes before it and any whitespace after it, while a space before it stays, so `pip install <br>numpy` gives `` `pip install numpy` ``.
 

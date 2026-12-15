@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/). The output format is part of the public API, so every output change gets an entry.
 
+## [Unreleased]
+
+### Added
+
+- `Block`, `Conversion.blocks` and `ArxivConversion.blocks`: every conversion now also returns `blocks: tuple[Block, ...]` in document order, where each frozen `Block` carries `id: str | None` (the LaTeXML element `id`, or the parent element's `id` for a heading without one), `type` (`"heading"`, `"paragraph"`, `"equation"`, `"figure"`, `"table"`, `"list"`, `"quote"`, `"code"` or `"references"`), `part` (`"abstract"`, `"body"`, `"appendix"` or `"references"`), `level: int | None` (the number of `#` in `markdown` for headings, else `None`) and `markdown: str`. `result.markdown` is unchanged byte for byte and equals `"\n\n".join(block.markdown for block in result.blocks)`.
+
 ## [0.2.0] - 2026-12-14
 
 ### Added

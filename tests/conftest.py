@@ -8,7 +8,10 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         "--update-snapshots",
         action="store_true",
         default=False,
-        help="Rewrite each snapshot case's output.md from the current output instead of comparing.",
+        help=(
+            "Rewrite each snapshot case's output.md and blocks.jsonl from the current output "
+            "instead of comparing."
+        ),
     )
 
 

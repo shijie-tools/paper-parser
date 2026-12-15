@@ -173,6 +173,8 @@ def test_convert_arxiv_reads_version_from_stamp_when_request_has_none(
     assert result.url == url
     assert result.markdown.startswith(_TITLE_MD)
     assert "![Plot](https://arxiv.org/html/2305.18290v3/x1.png)" in result.markdown
+    assert [block.type for block in result.blocks] == ["heading", "paragraph", "figure"]
+    assert "\n\n".join(block.markdown for block in result.blocks) == result.markdown
     assert result.figures == {}
     assert fake.urls == [url]
 

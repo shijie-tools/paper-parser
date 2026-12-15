@@ -6,11 +6,10 @@ from dataclasses import dataclass
 from bs4 import BeautifulSoup, Tag
 from bs4.builder._htmlparser import HTMLParserTreeBuilder
 
-from paper_parser._blocks import _render_block
+from paper_parser._blocks import Block, _render_document_blocks
 from paper_parser._dom import _STRIP_CLASSES_LIST, _STRIP_TAGS, _resolve_html_base_url, _tag_classes
 from paper_parser._inline import _prepare_footnotes
 from paper_parser._svg import FigureCollector, require_svg_extra
-from paper_parser._text import normalize_markdown
 
 
 def _close_open_items(root: Tag) -> None:
@@ -26,15 +25,15 @@ def _close_open_items(root: Tag) -> None:
             parent.insert_after(item.extract())
 
 
-def _html_to_markdown(
+def _html_to_blocks(
     html: str,
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
-) -> str:
-    """Convert arXiv LaTeXML / ar5iv HTML into clean high-fidelity Markdown."""
+) -> tuple[Block, ...]:
+    """Convert arXiv LaTeXML / ar5iv HTML into ordered top-level Markdown blocks."""
     if not html or not html.strip():
-        return ""
+        return ()
 
     builder = HTMLParserTreeBuilder(preserve_whitespace_tags={"pre", "textarea", "span"})
     soup = BeautifulSoup(html, builder=builder)
@@ -62,19 +61,20 @@ def _html_to_markdown(
 
     _close_open_items(root)
     _prepare_footnotes(root)
-    markdown = _render_block(
-        root, base_url=effective_base_url, figure_collector=figure_collector, top=True
+    return _render_document_blocks(
+        root, base_url=effective_base_url, figure_collector=figure_collector
     )
-    return normalize_markdown(markdown)
 
 
 @dataclass(frozen=True)
 class Conversion:
-    """The result of `convert`: the Markdown, and the PNG figures it links to."""
+    """The result of `convert`: the Markdown, its top-level blocks, and the PNG figures."""
 
     markdown: str
     # PNG bytes by filename (`svg_<16 hex digits>.png`); empty unless `render_svg=True`.
     figures: Mapping[str, bytes]
+    # The top-level blocks in document order; joined by `\n\n`, they equal `markdown`.
+    blocks: tuple[Block, ...] = ()
 
 
 def convert(
@@ -96,8 +96,11 @@ def convert(
         ImportError: `render_svg=True` without PyMuPDF (the `paper-parser[svg]` extra).
     """
     if not render_svg:
-        return Conversion(markdown=_html_to_markdown(html, base_url=base_url), figures={})
+        blocks = _html_to_blocks(html, base_url=base_url)
+        markdown = "\n\n".join(block.markdown for block in blocks)
+        return Conversion(markdown=markdown, figures={}, blocks=blocks)
     require_svg_extra()
     collector = FigureCollector(prefix=figure_prefix)
-    markdown = _html_to_markdown(html, base_url=base_url, figure_collector=collector)
-    return Conversion(markdown=markdown, figures=collector.figures)
+    blocks = _html_to_blocks(html, base_url=base_url, figure_collector=collector)
+    markdown = "\n\n".join(block.markdown for block in blocks)
+    return Conversion(markdown=markdown, figures=collector.figures, blocks=blocks)

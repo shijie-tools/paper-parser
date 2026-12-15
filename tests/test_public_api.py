@@ -7,6 +7,7 @@ EXPECTED_PUBLIC_API = [
     "ArxivConversion",
     "ArxivError",
     "ArxivHtmlNotFound",
+    "Block",
     "Conversion",
     "InvalidArxivId",
     "convert",
