@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/). The output format is part of the public API, so every output change gets an entry.
 
+## [0.4.0] - 2026-12-15
+
+### Changed
+
+- Replaced `beautifulsoup4` with `lxml` (`lxml>=6.2.1`) for HTML parsing and DOM traversal, merged tree preprocessing into a single pass skipping `<math>` and `<svg>` subtrees, and short-circuited footnote scanning and duplicate block normalization. The public API and conversion output (`markdown`, `blocks`, and `figures`) are unchanged byte for byte, while whole-paper conversion is roughly 10× faster.
+
 ## [0.3.1] - 2026-12-15
 
 ### Fixed
