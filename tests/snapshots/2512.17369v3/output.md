@@ -54,7 +54,7 @@ $$
 
 let us note that indices are raised with the $\bar{g}_{\mu\nu}$ metric, there is no closed formula in the general case. The same thing happens with the determinant of the metric.
 
-A clever way out is the Kerr-Schild gauge [1, 6, 3, 4]
+A clever way out is the Kerr-Schild gauge [[1](#ref-1), [6](#ref-6), [3](#ref-3), [4](#ref-4)]
 
 $$
 g^{\mu\nu}=\bar{g}^{\mu\nu}-\kappa h^{\mu\nu} \tag{7}
@@ -96,7 +96,7 @@ $$
 R_{\mu\nu}^{\text{\tiny{(3)}}}=-\frac{\kappa^{3}}{2}h^{\rho\sigma}\bar{\nabla}_{\rho}h_{\mu\lambda}\bar{\nabla}_{\sigma}h_{\nu}^{\penalty\ \lambda} \tag{11}
 $$
 
-The first term is essentially the Fierz-Pauli [5] equation for traceless spin 2 particles in flat space. Hereinafter we will use
+The first term is essentially the Fierz-Pauli [[5](#ref-5)] equation for traceless spin 2 particles in flat space. Hereinafter we will use
 
 $$
 FP_{\mu\nu}\equiv\frac{1}{2}\left[\bar{\nabla}_{\lambda}\bar{\nabla}_{\mu}h_{\nu}^{\penalty\ \lambda}+\bar{\nabla}_{\lambda}\bar{\nabla}_{\nu}h_{\mu}^{\penalty\ \lambda}-\bar{\Box}h_{\mu\nu}\right] \tag{12}
@@ -108,7 +108,7 @@ $$
 \{R_{\mu\nu}^{\text{\tiny{(1)}}}=0\}\Longrightarrow\{R_{\mu\nu}^{\text{\tiny{(2)}}}+R_{\mu\nu}^{\text{\tiny{(3)}}}=0\} \tag{13}
 $$
 
-This means that when the deformation $h_{\mu\nu}$ obeys the Fierz-Pauli equation [5] (please remember that $h^{\lambda}_{\lambda}=0$) then
+This means that when the deformation $h_{\mu\nu}$ obeys the Fierz-Pauli equation [[5](#ref-5)] (please remember that $h^{\lambda}_{\lambda}=0$) then
 
 $$
 R_{\mu\nu}^{\text{\tiny{(1)}}}=\kappa FP_{\mu\nu}=0 \tag{14}
@@ -142,7 +142,7 @@ $$
 
 this idea was initially proposed in the paper [Gurses:2018ckx].
 
-On the other hand, the determinant $g$, with the matrix determinant lemma [7], is related to the background determinant $\bar{g}$
+On the other hand, the determinant $g$, with the matrix determinant lemma [[7](#ref-7)], is related to the background determinant $\bar{g}$
 
 $$
 g=\bar{g}(1+\kappa\bar{g}^{\mu\nu}h_{\mu\nu})=-\frac{1}{\xi}\bar{g} \tag{18}
@@ -453,7 +453,7 @@ $$
 R_{\mu\nu\rho\sigma}R^{\mu\nu\rho\sigma}=\xi^{2}\frac{12r_{s}^{2}}{r^{6}} \tag{59}
 $$
 
-The asymptotic limit of $r\rightarrow\infty$, we have $g_{\mu\nu}=\left(-\frac{1}{\xi},-1,-1,-1\right)$. Note that the value $\xi=-1$ corresponds to lightlike vectors already considered in [1].
+The asymptotic limit of $r\rightarrow\infty$, we have $g_{\mu\nu}=\left(-\frac{1}{\xi},-1,-1,-1\right)$. Note that the value $\xi=-1$ corresponds to lightlike vectors already considered in [[1](#ref-1)].
 
 ### 4.2 pp-waves
 
@@ -499,7 +499,7 @@ that is, the functions $f$ and $g$ are proportional, in which case the total met
 
 ## 5 Conclusions
 
-We have generalized the usual null Kerr-Schild [3] gauge
+We have generalized the usual null Kerr-Schild [[3](#ref-3)] gauge
 
 $$
 g_{\mu\nu}=\bar{g}_{\mu\nu}+\kappa^{2}A_{\mu}A_{\nu} \tag{66}
@@ -545,7 +545,7 @@ $$
 
 which corresponds to an (albeit strange) perfect fluid as a source.
 
-It is likely that some of these ideas are also useful in the double copy [6] framework. We are planning a systematic study of this topic in future work.
+It is likely that some of these ideas are also useful in the double copy [[6](#ref-6)] framework. We are planning a systematic study of this topic in future work.
 
 ## 6 Acknowledgements
 

@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** Bibliography links inside `<cite>` elements that target a rendered `ltx_bibitem` in the same document now render as Markdown links `[label](#ref-<N>)` instead of plain text, where `N` is the target entry's 1-based position across the document's rendered `## References` list items (matching printed order even when LaTeXML's HTML `id` differs, and working uniformly for author-year and non-numeric bibliographies): e.g. `Following [34]` → `Following [[34](#ref-34)]`, `Radford et al. (2021)` → `[Radford et al. (2021)](#ref-68)`, `Queues (Mora et al., 2014)` → `Queues ([Mora et al., 2014](#ref-2))`. Citations inside code spans, listings or bibliographies, as well as broken, external or non-citation links, still stay plain text.
+
 ### Fixed
 
 - Bibliography back-reference spans (`ltx_bib_cited`, e.g. `Cited by: §1, §1, Table 1.`) are now stripped from `ltx_bibitem` entries instead of rendering as dead plain-text references at the end of bibliography lines: `- [18] S. Y. Gadre et al. DataComp, 2023. Cited by: §1, §1.` → `- [18] S. Y. Gadre et al. DataComp, 2023.`.

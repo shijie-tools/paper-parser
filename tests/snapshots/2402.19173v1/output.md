@@ -17,16 +17,16 @@ Corresponding authors ($\star$) can be contacted at contact@bigcode-project.org
 
 ## 1 Introduction
 
-Large Language Models for Code (Chen et al., 2021; Nijkamp et al., 2023; Rozière et al., 2023; Guo et al., 2024, Code LLMs;) have rapidly emerged as powerful assistants for writing and editing code. As of January 30, 2024, GitHub CoPilot has garnered over 1.3 million paying subscribers, with over 50,000 organisations opting for the enterprise version (MSFT Q2 Earning Call, 2024), estimated to increase developer productivity by up to 56% as well as developer satisfaction (Peng et al., 2023; Ziegler et al., 2024). ServiceNow recently disclosed that their “text-to-code” solution, built from fine-tuning StarCoderBase models (Li et al., 2023), results in a 52% increase in developer productivity (Yahoo Finance, 2024). Despite the initial focus on generating code snippets from natural language instructions or other code snippets, Code LLMs exhibit the potential to enhance all phases of the software development cycle (Hou et al., 2023; Fan et al., 2023; Wang et al., 2024; Zhuo et al., 2023b; Chai et al., 2023). This includes speeding up the implementation of new projects, improving quality assurance for developed software, helping detect and fix bugs, simplifying maintenance tasks, and easing migration to newer software.
+Large Language Models for Code ([Chen et al., 2021](#ref-30); [Nijkamp et al., 2023](#ref-97); [Rozière et al., 2023](#ref-115); [Guo et al., 2024](#ref-61), Code LLMs;) have rapidly emerged as powerful assistants for writing and editing code. As of January 30, 2024, GitHub CoPilot has garnered over 1.3 million paying subscribers, with over 50,000 organisations opting for the enterprise version ([MSFT Q2 Earning Call, 2024](#ref-89)), estimated to increase developer productivity by up to 56% as well as developer satisfaction ([Peng et al., 2023](#ref-104); [Ziegler et al., 2024](#ref-156)). ServiceNow recently disclosed that their “text-to-code” solution, built from fine-tuning StarCoderBase models ([Li et al., 2023](#ref-75)), results in a 52% increase in developer productivity ([Yahoo Finance, 2024](#ref-149)). Despite the initial focus on generating code snippets from natural language instructions or other code snippets, Code LLMs exhibit the potential to enhance all phases of the software development cycle ([Hou et al., 2023](#ref-66); [Fan et al., 2023](#ref-50); [Wang et al., 2024](#ref-144); [Zhuo et al., 2023b](#ref-154); [Chai et al., 2023](#ref-29)). This includes speeding up the implementation of new projects, improving quality assurance for developed software, helping detect and fix bugs, simplifying maintenance tasks, and easing migration to newer software.
 
-The development process of LLMs can exhibit different levels of openness (Solaiman, 2023; Ding et al., 2022; Akiki et al., 2022). Proprietary models like OpenAI’s GPT-4 (OpenAI et al., 2023) and Google’s Gemini (Gemini Team et al., 2023) provide access to the model through a paid API but do not disclose development details. On the other hand, open-weight models like Code LLaMa (Rozière et al., 2023), Mistral (Jiang et al., 2023), and DeepSeekCoder (Guo et al., 2024) have released the model weights. This enables the open-source community to run these models locally, inspect the model representations, and fine-tune them on their tasks. However, the model developers have not disclosed their training data. Consequently, content creators do not know if their data was used for training, social scientists cannot scrutinize the dataset for bias and toxicity, and LLM developers lack information as to what extent the training set is contaminated with test benchmarks. More broadly, this practice hinders scientific progress as other research teams cannot readily reuse each other’s training data. Other LLM development projects, like Allen AI’s OLMo (Groeneveld et al., 2024), Eleuther AI’s Pythia (Biderman et al., 2023), and BigScience’s BLOOM (BigScience Workshop, 2022; Scao et al., 2022a), have adopted a fully open development approach by releasing training data, training frameworks, and evaluation suites.
+The development process of LLMs can exhibit different levels of openness ([Solaiman, 2023](#ref-132); [Ding et al., 2022](#ref-46); [Akiki et al., 2022](#ref-3)). Proprietary models like OpenAI’s GPT-4 ([OpenAI et al., 2023](#ref-99)) and Google’s Gemini ([Gemini Team et al., 2023](#ref-53)) provide access to the model through a paid API but do not disclose development details. On the other hand, open-weight models like Code LLaMa ([Rozière et al., 2023](#ref-115)), Mistral ([Jiang et al., 2023](#ref-68)), and DeepSeekCoder ([Guo et al., 2024](#ref-61)) have released the model weights. This enables the open-source community to run these models locally, inspect the model representations, and fine-tune them on their tasks. However, the model developers have not disclosed their training data. Consequently, content creators do not know if their data was used for training, social scientists cannot scrutinize the dataset for bias and toxicity, and LLM developers lack information as to what extent the training set is contaminated with test benchmarks. More broadly, this practice hinders scientific progress as other research teams cannot readily reuse each other’s training data. Other LLM development projects, like Allen AI’s OLMo ([Groeneveld et al., 2024](#ref-58)), Eleuther AI’s Pythia ([Biderman et al., 2023](#ref-17)), and BigScience’s BLOOM ([BigScience Workshop, 2022](#ref-22); [Scao et al., 2022a](#ref-121)), have adopted a fully open development approach by releasing training data, training frameworks, and evaluation suites.
 
-The BigCode project was established in September 2022 as an open scientific collaboration focused on the open and responsible development of Code LLMs. BigCode is stewarded by ServiceNow and Hugging Face in the spirit of open governance (BigCode collaboration et al., 2023) and has brought together more than 1,100 members from diverse academic institutes and industry labs. The community previously released The Stack v1 (Kocetkov et al., 2023), a 6.4 TB dataset of permissively licensed source code in 384 programming languages. The Stack v1 includes a governance tool called “Am I in The Stack,” designed for developers to verify if their source code is included in the dataset. It also provides an opt-out process for those who prefer to exclude their code from the dataset. In December 2022, the BigCode community released SantaCoder (Ben Allal et al., 2023), a strong-performing 1.1B parameter model trained on Java, JavaScript, and Python code from The Stack v1. Building upon this success, the community further scaled up its effort and released StarCoder on May 4th, 2023 (Li et al., 2023). At its release, the 15B parameter StarCoder model was the best open-access LLM for code.
+The BigCode project was established in September 2022 as an open scientific collaboration focused on the open and responsible development of Code LLMs. BigCode is stewarded by ServiceNow and Hugging Face in the spirit of open governance ([BigCode collaboration et al., 2023](#ref-19)) and has brought together more than 1,100 members from diverse academic institutes and industry labs. The community previously released The Stack v1 ([Kocetkov et al., 2023](#ref-71)), a 6.4 TB dataset of permissively licensed source code in 384 programming languages. The Stack v1 includes a governance tool called “Am I in The Stack,” designed for developers to verify if their source code is included in the dataset. It also provides an opt-out process for those who prefer to exclude their code from the dataset. In December 2022, the BigCode community released SantaCoder ([Ben Allal et al., 2023](#ref-15)), a strong-performing 1.1B parameter model trained on Java, JavaScript, and Python code from The Stack v1. Building upon this success, the community further scaled up its effort and released StarCoder on May 4th, 2023 ([Li et al., 2023](#ref-75)). At its release, the 15B parameter StarCoder model was the best open-access LLM for code.
 
-This technical report describes the development process of The Stack v2 and StarCoder2. The Stack v2 builds upon the foundation of Software Heritage’s vast source code archive, which spans over 600 programming languages. In addition to code repositories, we curate other high-quality open data sources, including Github issues, pull requests, Kaggle and Jupyter notebooks, code documentation, and other natural language datasets related to math, coding, and reasoning. To prepare the data for training, we perform deduplication, create filters to eliminate low-quality code, redact Personally Identifiable Information (PII), remove malicious code, and handle opt-outs from developers who requested to have their code removed from the dataset. With this new training set of 900B+ unique tokens, $4\times$ larger than the first StarCoder dataset, we develop the next generation of StarCoder models. We train Code LLMs with 3B, 7B, and 15B parameters using a two-stage training process (Rozière et al., 2023; Guo et al., 2024). We start base model training with a 4k context window and subsequently fine-tune the model with a 16k context window. We ensure that the training process does not exceed more than 5 epochs over the dataset (Muennighoff et al., 2023). However, we push the number of training tokens far beyond the compute-optimal number suggested by Chinchilla (de Vries, 2023, Harm’s law; ) and train relatively small models within the range of 3.3 to 4.3 trillion tokens. We thoroughly assess and compare the performance of these models on a suite of code LLM benchmarks (Cassano et al., 2023b; Austin et al., 2021; Chen et al., 2021; Liu et al., 2023a; Lai et al., 2023; Muennighoff et al., 2024a; Cassano et al., 2024; Liu et al., 2023b; Ding et al., 2023; Gu et al., 2024; Cobbe et al., 2021; Pearce et al., 2022; Dhamala et al., 2021; Nozza et al., 2021; Gehman et al., 2020), finding that:
+This technical report describes the development process of The Stack v2 and StarCoder2. The Stack v2 builds upon the foundation of Software Heritage’s vast source code archive, which spans over 600 programming languages. In addition to code repositories, we curate other high-quality open data sources, including Github issues, pull requests, Kaggle and Jupyter notebooks, code documentation, and other natural language datasets related to math, coding, and reasoning. To prepare the data for training, we perform deduplication, create filters to eliminate low-quality code, redact Personally Identifiable Information (PII), remove malicious code, and handle opt-outs from developers who requested to have their code removed from the dataset. With this new training set of 900B+ unique tokens, $4\times$ larger than the first StarCoder dataset, we develop the next generation of StarCoder models. We train Code LLMs with 3B, 7B, and 15B parameters using a two-stage training process ([Rozière et al., 2023](#ref-115); [Guo et al., 2024](#ref-61)). We start base model training with a 4k context window and subsequently fine-tune the model with a 16k context window. We ensure that the training process does not exceed more than 5 epochs over the dataset ([Muennighoff et al., 2023](#ref-92)). However, we push the number of training tokens far beyond the compute-optimal number suggested by Chinchilla ([de Vries, 2023](#ref-44), Harm’s law; ) and train relatively small models within the range of 3.3 to 4.3 trillion tokens. We thoroughly assess and compare the performance of these models on a suite of code LLM benchmarks ([Cassano et al., 2023b](#ref-27); [Austin et al., 2021](#ref-9); [Chen et al., 2021](#ref-30); [Liu et al., 2023a](#ref-77); [Lai et al., 2023](#ref-73); [Muennighoff et al., 2024a](#ref-93); [Cassano et al., 2024](#ref-28); [Liu et al., 2023b](#ref-78); [Ding et al., 2023](#ref-47); [Gu et al., 2024](#ref-60); [Cobbe et al., 2021](#ref-35); [Pearce et al., 2022](#ref-102); [Dhamala et al., 2021](#ref-45); [Nozza et al., 2021](#ref-98); [Gehman et al., 2020](#ref-52)), finding that:
 
 - The StarCoder2-3B model outperforms other Code LLMs of similar size (StableCode-3B and DeepSeekCoder-1.3B) on most benchmarks. Moreover, it matches or surpasses the performance of StarCoderBase-15B.
-- The StarCoder2-15B model significantly outperforms other models of comparable size (CodeLlama-13B), and matches or outperforms CodeLlama-34B. DeepSeekCoder-33B is the best model at code completion benchmarks for high-resource languages. However, StarCoder2-15B matches or outperforms DeepSeekCoder-33B on low-resource programming languages (e.g., D, Julia, Lua, and Perl). Moreover, when we consider benchmarks that require models to reason about code execution (Gu et al., 2024) or mathematics (Cobbe et al., 2021), we find that StarCoder2-15B outperforms DeepSeekCoder-33B.
+- The StarCoder2-15B model significantly outperforms other models of comparable size (CodeLlama-13B), and matches or outperforms CodeLlama-34B. DeepSeekCoder-33B is the best model at code completion benchmarks for high-resource languages. However, StarCoder2-15B matches or outperforms DeepSeekCoder-33B on low-resource programming languages (e.g., D, Julia, Lua, and Perl). Moreover, when we consider benchmarks that require models to reason about code execution ([Gu et al., 2024](#ref-60)) or mathematics ([Cobbe et al., 2021](#ref-35)), we find that StarCoder2-15B outperforms DeepSeekCoder-33B.
 - The StarCoder2-7B model outperforms CodeLlama-7B but is behind DeepSeekCoder-6.7B. It is not clear to this report’s authors why StarCoder2-7B does not perform as well as StarCoder2-3B and StarCoder2-15B for their size.
 
 ## 2 Data Sources
@@ -37,7 +37,7 @@ In this section, we elaborate on the process of obtaining training data, encompa
 
 ##### Software Heritage
 
-We build the Stack v2 on top of the Software Heritage (SH) archive (Abramatic et al., 2018), maintained by the non-profit organization of the same name. The mission of Software Heritage is to collect and preserve all knowledge taking the form of source code. We work with the SH graph dataset (Pietri et al., 2020), a fully deduplicated Merkle DAG (Merkle, 1987) representation of the full archive. The SH graph dataset links together file identifiers, source code directories, and git commits, up to the entire states of repositories, as observed during periodic crawls by Software Heritage.
+We build the Stack v2 on top of the Software Heritage (SH) archive ([Abramatic et al., 2018](#ref-1)), maintained by the non-profit organization of the same name. The mission of Software Heritage is to collect and preserve all knowledge taking the form of source code. We work with the SH graph dataset ([Pietri et al., 2020](#ref-105)), a fully deduplicated Merkle DAG ([Merkle, 1987](#ref-85)) representation of the full archive. The SH graph dataset links together file identifiers, source code directories, and git commits, up to the entire states of repositories, as observed during periodic crawls by Software Heritage.
 
 ##### Extracting repositories
 
@@ -45,7 +45,7 @@ We leverage the `2023-09-06` version of the SH graph dataset as the primary sour
 
 ##### License detection
 
-We extract repository-level license information from GHArchive (Github Archive, 2024) for all repositories with matching names in the SWH dataset. When the repo-level license is not available, i.e., for 96.93% of repositories, we use the ScanCode Toolkit (ScanCode, 2024) to detect file-level licenses as follows:
+We extract repository-level license information from GHArchive ([Github Archive, 2024](#ref-54)) for all repositories with matching names in the SWH dataset. When the repo-level license is not available, i.e., for 96.93% of repositories, we use the ScanCode Toolkit ([ScanCode, 2024](#ref-119)) to detect file-level licenses as follows:
 
 - Find all files that could contain a license using a regular expression in Appendix A.3. This allows us to gather files that either explicitly contain a license (e.g., `LICENSE`, `MIT.txt`, `Apache2.0`) or contain a reference to the license (e.g., `README.md`, `GUIDELINES`);
 - Apply ScanCode’s license detection to the matching files and gather the SPDX[^3] IDs of the detected licenses;
@@ -55,7 +55,7 @@ We extract repository-level license information from GHArchive (Github Archive, 
 
 Once the file-level license information is gathered, we decide whether the file is permissively licensed, non-permissively licensed, or unlicensed, following the algorithm described in Figure 1.
 
-The licenses we consider permissive are listed in Appendix A.4. This list was compiled from the licenses approved by the Blue Oak Council (Blue Oak Council, 2024), as well as licenses categorized as “Permissive” or “Public Domain” by ScanCode (ScanCode License Categories, 2024).
+The licenses we consider permissive are listed in Appendix A.4. This list was compiled from the licenses approved by the Blue Oak Council ([Blue Oak Council, 2024](#ref-23)), as well as licenses categorized as “Permissive” or “Public Domain” by ScanCode ([ScanCode License Categories, 2024](#ref-120)).
 
 ##### Data licenses
 
@@ -67,7 +67,7 @@ We consider three types of files: permissively licensed, non-permissively licens
 
 ##### Language detection
 
-While the Stack v1 (Kocetkov et al., 2023) detects programming languages by their file extension, we instead rely on a language classifier. Specifically, we use `go-enry` based on GitHub’s library `linguist` (go-enry, 2024) to detect the programming language for each file. We detect 658 unique languages in `TheStackV2-dedup`, some of which get removed at the data inspection stage (see next paragraph).
+While the Stack v1 ([Kocetkov et al., 2023](#ref-71)) detects programming languages by their file extension, we instead rely on a language classifier. Specifically, we use `go-enry` based on GitHub’s library `linguist` ([go-enry, 2024](#ref-55)) to detect the programming language for each file. We detect 658 unique languages in `TheStackV2-dedup`, some of which get removed at the data inspection stage (see next paragraph).
 
 **Table 1:** A comparison of The Stack v1 and v2 on 32 popular programming languages. We show the size and number of files for different data splits: The Stack v1 deduped, The Stack v2 deduped, and the training data used for StarCoder2-15B.
 
@@ -116,7 +116,7 @@ Similar to the first StarCoder, we involve the BigCode community in a data inspe
 We apply a set of basic filters to the dataset to remove autogenerated files, data files, or other low-quality training data.
 
 - *Long line filters*: we first remove all files with more than 100k lines as those files are likely to be data or generated code. We also remove files with an average line length of more than 100 characters or a maximum line length of more than 1000 characters for all languages, excluding HTML, JSON, Markdown, Roff, Roff Manpage, SMT, TeX, Text, and XML. For the mentioned languages, we remove files where the longest line exceeds 100k characters.
-- *Autogenerated filter*: we remove files classified as auto-generated by the `is_generated` function of `go-enry` (go-enry, 2024). Additionally, we exclude files containing one of {“auto-generated”, “autogenerated”, “automatically generated”, “generated automatically”, “this file is generated”} in the first 5 lines of the file.
+- *Autogenerated filter*: we remove files classified as auto-generated by the `is_generated` function of `go-enry` ([go-enry, 2024](#ref-55)). Additionally, we exclude files containing one of {“auto-generated”, “autogenerated”, “automatically generated”, “generated automatically”, “this file is generated”} in the first 5 lines of the file.
 - *Alpha filter*: we remove files with less than 25% of alphabetic characters for all languages except Motorola 68K Assembly and WebAssembly, where we only remove files with less than 25% of alpha-numeric characters due to the syntax of those languages.
 - *Encoded data filter*: we detect files with inline encoded data using the following regular expressions:
 
@@ -131,22 +131,22 @@ We apply a set of basic filters to the dataset to remove autogenerated files, da
 In addition to the basic filters, we apply the following set of language-specific filters.
 
 - For Text, JSON, YAML, Web Ontology Language, and Graphviz (DOT), we remove files with more than 512 lines to minimize the impact of repeated tokens in data files.
-- For HTML, we keep only the files where visible text is at least 100 characters long and makes up at least 20% of the code, similar to the processing pipeline of StarCoder (Li et al., 2023).
+- For HTML, we keep only the files where visible text is at least 100 characters long and makes up at least 20% of the code, similar to the processing pipeline of StarCoder ([Li et al., 2023](#ref-75)).
 - For Text, we keep only files with “requirement” in the lowercased filename, or if the filename without the extension is one of {“readme”, “notes”, “todo”, “description”, “cmakelists”}.
 
 ### 2.2 Github Issues
 
-We incorporate GitHub issues collected from GHArchive (Github Archive, 2024). We exclude pull requests here as we process them separately in section 2.3.
+We incorporate GitHub issues collected from GHArchive ([Github Archive, 2024](#ref-54)). We exclude pull requests here as we process them separately in section 2.3.
 
-A Github issue consists of a series of events with actions, such as opening the issue, creating a comment, or closing the issue. Each event includes the author’s username, a message, an action, and a creation date. We follow the processing pipeline of StarCoder (Li et al., 2023), which we recap below:
+A Github issue consists of a series of events with actions, such as opening the issue, creating a comment, or closing the issue. Each event includes the author’s username, a message, an action, and a creation date. We follow the processing pipeline of StarCoder ([Li et al., 2023](#ref-75)), which we recap below:
 
-- First, we removed auto-generated text when users replied to issues via email (for more information, see Li et al., 2023, Appendix A). We also deleted issues with a short message (less than 200 characters) and truncated long comments in the middle to a maximum of 100 lines while retaining the last 20 lines. This removed 17% of the volume — a similar percentage as in StarCoderBase.
-- Next, we excluded comments from bots. To do so, we searched for keywords in the username of the comment’s author (for more information, see Li et al., 2023, Appendix A). This step eliminated 3% of the issues, much less than the 17% reported in StarCoder (Li et al., 2023). This discrepancy is primarily because our dataset does not include pull requests, which are often the source of a significant proportion of bot-generated content.
+- First, we removed auto-generated text when users replied to issues via email (for more information, see [Li et al., 2023](#ref-75), Appendix A). We also deleted issues with a short message (less than 200 characters) and truncated long comments in the middle to a maximum of 100 lines while retaining the last 20 lines. This removed 17% of the volume — a similar percentage as in StarCoderBase.
+- Next, we excluded comments from bots. To do so, we searched for keywords in the username of the comment’s author (for more information, see [Li et al., 2023](#ref-75), Appendix A). This step eliminated 3% of the issues, much less than the 17% reported in StarCoder ([Li et al., 2023](#ref-75)). This discrepancy is primarily because our dataset does not include pull requests, which are often the source of a significant proportion of bot-generated content.
 - We used the number of users engaged in the conversation as an indicator of quality. Our criterion was to include conversations that have two or more users. However, we also preserved conversations that involved a single user if the total text within comments was less than 7,000 characters (96th percentile). Additionally, we excluded issues authored by a single user if they contained more than ten events, as they tended to be of poor quality or originate from overlooked bots. By implementing these filters, we removed 38% of the remaining issues. Lastly, we anonymized the usernames in the conversations by replacing them with a participant counter within the conversation (following the process of StarCoder).
 
 ### 2.3 Pull Requests
 
-We include code reviews by gathering pull request events from GHArchive (Github Archive, 2024) and the corresponding source code from Software Heritage (Software Heritage, 2024b). Pull requests are requests to merge particular code changes from one branch into another on GitHub. Typically, they involve multiple rounds of code review discussions and additional cycles of code changes before they get merged into the target branch.
+We include code reviews by gathering pull request events from GHArchive ([Github Archive, 2024](#ref-54)) and the corresponding source code from Software Heritage ([Software Heritage, 2024b](#ref-131)). Pull requests are requests to merge particular code changes from one branch into another on GitHub. Typically, they involve multiple rounds of code review discussions and additional cycles of code changes before they get merged into the target branch.
 
 ##### Data collection
 
@@ -246,7 +246,7 @@ We include notebooks from two separate sources: Jupyter notebooks extracted from
 
 #### 2.4.1 Jupyter Notebooks
 
-We transform Jupyter Notebooks into scripts and structured notebooks following the same pipeline as StarCoder (Li et al., 2023). One key difference is that we keep the markdown structure of the text blocks while it is removed in StarCoder. For completeness, we recap these preprocessing steps below.
+We transform Jupyter Notebooks into scripts and structured notebooks following the same pipeline as StarCoder ([Li et al., 2023](#ref-75)). One key difference is that we keep the markdown structure of the text blocks while it is removed in StarCoder. For completeness, we recap these preprocessing steps below.
 
 ##### Jupyter – scripts
 
@@ -291,7 +291,7 @@ For documents related to the R language, we extracted text from all PDF files ho
 
 ##### Documentation from websites
 
-We collect code documentation from a carefully curated list of websites as detailed in Table 2. We start by systematically exploring the website from its initial URL listed in Table 2, using a queue to store URLs within the same domain. This queue expands dynamically as we discover new links during the crawl. Given that most documents comprise HTML pages, we focus our processing pipeline on (1) content extraction and (2) content concatenation. To extract the content, we utilize the `trafilatura` library[^8] to convert each HTML page into XML format, simultaneously eliminating redundant navigation and index bars, elements that often recur in documentation. Next, we converted the XML format to markdown using our XML-to-Markdown conversion script. In the second stage, to compile these documents into a single text, we first do a near-deduplication of the content extracted from different HTML pages. This step was essential since we have observed that certain document pages only comprise website layouts (e.g., navigation bars) instead of fruitful information for documents, resulting in a substantial amount of duplicated content. To accomplish this, we treat each HTML page from a single website as a cluster and apply the minhash locality-sensitive hashing technique to identify and eliminate similar pages, using a threshold of $0.7$. Finally, we assemble the gathered content from different pages of the same website in the order of web page crawling, ensuring a cohesive narrative. This parallels the “breadth-first search” approach, where all nodes at the current depth are explored before proceeding to the next depth level. Also, we collected code-relevant data from existing web crawls such as **RefinedWeb** (Penedo et al., 2023), **OSCAR** (Ortiz Suárez et al., 2019), and **esCorpius** (Gutiérrez-Fandiño et al., 2022). We use regular expressions to identify programming language-specific constructs within the documents and to detect the “docs.” substring in the page URLs. The resulting dataset primarily comprises content sourced from programming blogs, coding tutorials, and platforms like Read the Docs, with the exclusion of the documents gathered above.
+We collect code documentation from a carefully curated list of websites as detailed in Table 2. We start by systematically exploring the website from its initial URL listed in Table 2, using a queue to store URLs within the same domain. This queue expands dynamically as we discover new links during the crawl. Given that most documents comprise HTML pages, we focus our processing pipeline on (1) content extraction and (2) content concatenation. To extract the content, we utilize the `trafilatura` library[^8] to convert each HTML page into XML format, simultaneously eliminating redundant navigation and index bars, elements that often recur in documentation. Next, we converted the XML format to markdown using our XML-to-Markdown conversion script. In the second stage, to compile these documents into a single text, we first do a near-deduplication of the content extracted from different HTML pages. This step was essential since we have observed that certain document pages only comprise website layouts (e.g., navigation bars) instead of fruitful information for documents, resulting in a substantial amount of duplicated content. To accomplish this, we treat each HTML page from a single website as a cluster and apply the minhash locality-sensitive hashing technique to identify and eliminate similar pages, using a threshold of $0.7$. Finally, we assemble the gathered content from different pages of the same website in the order of web page crawling, ensuring a cohesive narrative. This parallels the “breadth-first search” approach, where all nodes at the current depth are explored before proceeding to the next depth level. Also, we collected code-relevant data from existing web crawls such as **RefinedWeb** ([Penedo et al., 2023](#ref-103)), **OSCAR** ([Ortiz Suárez et al., 2019](#ref-100)), and **esCorpius** ([Gutiérrez-Fandiño et al., 2022](#ref-63)). We use regular expressions to identify programming language-specific constructs within the documents and to detect the “docs.” substring in the page URLs. The resulting dataset primarily comprises content sourced from programming blogs, coding tutorials, and platforms like Read the Docs, with the exclusion of the documents gathered above.
 
 [^8]: https://github.com/adbar/trafilatura
 
@@ -339,17 +339,17 @@ Finally, we have employed a dual approach to identify the main programming langu
 
 ### 2.6 Intermediate Representations
 
-We augment source code by pairing its intermediate representations (IR) to enhance the model’s understanding of low-resource programming languages. The key rationale behind this approach is that a shared intermediate representation might help to anchor low-resource constructs to similar ones in high-resource languages (Zhuo et al., 2023b).
+We augment source code by pairing its intermediate representations (IR) to enhance the model’s understanding of low-resource programming languages. The key rationale behind this approach is that a shared intermediate representation might help to anchor low-resource constructs to similar ones in high-resource languages ([Zhuo et al., 2023b](#ref-154)).
 
 ##### LLVM
 
-We select LLVM (Lattner & Adve, 2004) as the intermediate representation due to its widespread availability on GitHub, increasing the probability that there is sufficient training data to learn the semantics of the language. In addition, LLVM is widely adopted as an IR and is the target representation of many compiler frontends across several programming languages.[^10]
+We select LLVM ([Lattner & Adve, 2004](#ref-74)) as the intermediate representation due to its widespread availability on GitHub, increasing the probability that there is sufficient training data to learn the semantics of the language. In addition, LLVM is widely adopted as an IR and is the target representation of many compiler frontends across several programming languages.[^10]
 
 [^10]: https://llvm.org/ProjectsWithLLVM/
 
 ##### Data collection
 
-Existing attempts to extract IR from free-form source code either suffer from low compilation success rates (Szafraniec et al., 2023) or use bespoke language-specific mechanisms to track dependency code to compile successfully (Grossman et al., 2023). We sidestep this by sourcing self-contained compilation units from accepted solutions to programming word problems (Rosetta Code, 2023; Mirzayanov, 2020; Puri et al., 2021; Caballero et al., 2016). We compile $\approx$4M sources in total across C++, C, Objective-C, Python, Rust, Go, Haskell, D, Fortran, Swift, and Nim in size optimized (-OZ equivalent) and performance optimized (-O3 equivalent) mode. We opt to use the size-optimized IR in most of the pairs due to context length considerations. However, for 20% of the pairs, we use the performance-optimized IR. This is done to maximize transfer from the pre-training stage, where the model sees LLVM code in the wild, which is more likely to be in this form. We use clang[^11] for compiling C++, C and Objective-C, codon[^12] for compiling Python, rustc[^13] for compiling Rust, gollvm[^14] for compiling Go, ghc[^15] for compiling Haskell, ldc[^16] for compiling D, flang[^17] for compiling Fortran, and nlvm[^18] for compiling Nim. We clean headers along with superfluous platform, vendor, and memory layout-specific information from the IR before pairing it with its source.
+Existing attempts to extract IR from free-form source code either suffer from low compilation success rates ([Szafraniec et al., 2023](#ref-136)) or use bespoke language-specific mechanisms to track dependency code to compile successfully ([Grossman et al., 2023](#ref-59)). We sidestep this by sourcing self-contained compilation units from accepted solutions to programming word problems ([Rosetta Code, 2023](#ref-114); [Mirzayanov, 2020](#ref-87); [Puri et al., 2021](#ref-110); [Caballero et al., 2016](#ref-25)). We compile $\approx$4M sources in total across C++, C, Objective-C, Python, Rust, Go, Haskell, D, Fortran, Swift, and Nim in size optimized (-OZ equivalent) and performance optimized (-O3 equivalent) mode. We opt to use the size-optimized IR in most of the pairs due to context length considerations. However, for 20% of the pairs, we use the performance-optimized IR. This is done to maximize transfer from the pre-training stage, where the model sees LLVM code in the wild, which is more likely to be in this form. We use clang[^11] for compiling C++, C and Objective-C, codon[^12] for compiling Python, rustc[^13] for compiling Rust, gollvm[^14] for compiling Go, ghc[^15] for compiling Haskell, ldc[^16] for compiling D, flang[^17] for compiling Fortran, and nlvm[^18] for compiling Nim. We clean headers along with superfluous platform, vendor, and memory layout-specific information from the IR before pairing it with its source.
 
 [^11]: https://clang.llvm.org/
 [^12]: https://docs.exaloop.io/codon
@@ -366,34 +366,34 @@ Existing attempts to extract IR from free-form source code either suffer from lo
 
 We include several small high-quality datasets for math and coding:
 
-- **APPS (train)** (Hendrycks et al., 2021) is a popular text2code benchmark in Python with a train set of 5,000 examples. We include one solution per programming problem.
-- **Code Contest** (Li et al., 2022) is similar to APPS but includes solutions in several programming languages, namely Python 2/3, C++, and Java. We include one solution per problem and language and arrive at a dataset of 13k+ examples.
-- **GSM8K (train)** (Cobbe et al., 2021) is the train split of GSM8K, a popular evaluation benchmark for testing the math reasoning capabilities of LLMs. The dataset consists of 7k+ examples.
-- **GSM8K (SciRel)** (Yuan et al., 2023) is an augmented version of GSM8K that includes alternative reasoning paths for the questions in GSM8K. The extended version contains 110k examples.
-- **Deepmind Mathematics** (Saxton et al., 2019) is a synthetic dataset of math questions and answers across various domains (algebra, arithmetic, calculus, comparison, measurement, numbers, polynomials, probability) and varying difficulty (easy-medium-hard). The dataset consists of 110M+ (short) examples.
-- **Rosetta Code** (Rosetta Code, 2023; Nanz & Furia, 2015) is a dataset with over 1100 everyday programming tasks with solutions in as many different programming languages as possible.
-- **MultiPL-T** (Cassano et al., 2023a) is high-quality data in Lua, Racket, and OCaml based on automatically translating extracted Python functions and validating them with unit tests. The total dataset comprises over 200k examples.
-- **Proofsteps** is part of the AlgebraicStack (Azerbayev et al., 2024), a dataset used to train the Lemma family of models. We also include *proofsteps-lean*, which was extracted from mathlib 4 (mathlib Community, 2020), and *proofsteps-isabelle*, which was built on top of the PISA dataset (Jiang et al., 2021). Proofsteps-lean contains over 3k examples, while proofsteps-isabelle contains over 250k examples.
+- **APPS (train)** ([Hendrycks et al., 2021](#ref-64)) is a popular text2code benchmark in Python with a train set of 5,000 examples. We include one solution per programming problem.
+- **Code Contest** ([Li et al., 2022](#ref-76)) is similar to APPS but includes solutions in several programming languages, namely Python 2/3, C++, and Java. We include one solution per problem and language and arrive at a dataset of 13k+ examples.
+- **GSM8K (train)** ([Cobbe et al., 2021](#ref-35)) is the train split of GSM8K, a popular evaluation benchmark for testing the math reasoning capabilities of LLMs. The dataset consists of 7k+ examples.
+- **GSM8K (SciRel)** ([Yuan et al., 2023](#ref-151)) is an augmented version of GSM8K that includes alternative reasoning paths for the questions in GSM8K. The extended version contains 110k examples.
+- **Deepmind Mathematics** ([Saxton et al., 2019](#ref-118)) is a synthetic dataset of math questions and answers across various domains (algebra, arithmetic, calculus, comparison, measurement, numbers, polynomials, probability) and varying difficulty (easy-medium-hard). The dataset consists of 110M+ (short) examples.
+- **Rosetta Code** ([Rosetta Code, 2023](#ref-114); [Nanz & Furia, 2015](#ref-96)) is a dataset with over 1100 everyday programming tasks with solutions in as many different programming languages as possible.
+- **MultiPL-T** ([Cassano et al., 2023a](#ref-26)) is high-quality data in Lua, Racket, and OCaml based on automatically translating extracted Python functions and validating them with unit tests. The total dataset comprises over 200k examples.
+- **Proofsteps** is part of the AlgebraicStack ([Azerbayev et al., 2024](#ref-11)), a dataset used to train the Lemma family of models. We also include *proofsteps-lean*, which was extracted from mathlib 4 ([mathlib Community, 2020](#ref-83)), and *proofsteps-isabelle*, which was built on top of the PISA dataset ([Jiang et al., 2021](#ref-69)). Proofsteps-lean contains over 3k examples, while proofsteps-isabelle contains over 250k examples.
 
 ### 2.8 Other Natural Language Datasets
 
 ##### StackOverflow
 
-We include 11 million questions and their corresponding multiple responses from the Stack Overflow dump dated 2023-09-14 (StackExchange Archive, 2024). We filtered out questions with fewer than three answers. Upon inspecting the dataset, we found many mismatches between questions and answers due to inherent format errors in the Stack Overflow dump. We leveraged `Llama-2-70b-chat-hf` (Touvron et al., 2023) to increase the quality of the dataset as follows. We selected 20,000 examples and asked `Llama-2-70b-chat-hf` to rate the question-answer pairs. See Appendix A.6 for the exact prompt. Next, we pick the 10,000 highest-scoring pairs as positive examples and use the remaining 10,000 answers to create negative examples by randomly pairing them with other questions. We use this dataset to train a binary classifier by embedding the question and answer with a well-performing sentence embedding model (`sentence-transformers/all-MiniLM-L12-v2`[^21] (Reimers & Gurevych, 2019; Muennighoff et al., 2022a)) and minimizing the cosine distance between them. Next, we plot the embedding scores for a subset of the question-answer pairs and manually determine the threshold to $0.1$. As a question can have multiple answers, we average the scores of question-answer pairs and remove all questions with an average score below $0.1$. We end up with 11.4 million questions and over 10B tokens.
+We include 11 million questions and their corresponding multiple responses from the Stack Overflow dump dated 2023-09-14 ([StackExchange Archive, 2024](#ref-134)). We filtered out questions with fewer than three answers. Upon inspecting the dataset, we found many mismatches between questions and answers due to inherent format errors in the Stack Overflow dump. We leveraged `Llama-2-70b-chat-hf` ([Touvron et al., 2023](#ref-141)) to increase the quality of the dataset as follows. We selected 20,000 examples and asked `Llama-2-70b-chat-hf` to rate the question-answer pairs. See Appendix A.6 for the exact prompt. Next, we pick the 10,000 highest-scoring pairs as positive examples and use the remaining 10,000 answers to create negative examples by randomly pairing them with other questions. We use this dataset to train a binary classifier by embedding the question and answer with a well-performing sentence embedding model (`sentence-transformers/all-MiniLM-L12-v2`[^21] ([Reimers & Gurevych, 2019](#ref-112); [Muennighoff et al., 2022a](#ref-90))) and minimizing the cosine distance between them. Next, we plot the embedding scores for a subset of the question-answer pairs and manually determine the threshold to $0.1$. As a question can have multiple answers, we average the scores of question-answer pairs and remove all questions with an average score below $0.1$. We end up with 11.4 million questions and over 10B tokens.
 
 [^21]: https://huggingface.co/sentence-transformers/all-MiniLM-L12-v2
 
 ##### ArXiv
 
-We include the ArXiv subset of the RedPajama dataset (Together Computer, 2023). This dataset is downloaded from the publicly available Amazon S3 bucket (Arxiv, 2024). We further processed the dataset only to retain latex source files and remove preambles, comments, macros, and bibliographies from these files. The final dataset is roughly 30B tokens.
+We include the ArXiv subset of the RedPajama dataset ([Together Computer, 2023](#ref-140)). This dataset is downloaded from the publicly available Amazon S3 bucket ([Arxiv, 2024](#ref-8)). We further processed the dataset only to retain latex source files and remove preambles, comments, macros, and bibliographies from these files. The final dataset is roughly 30B tokens.
 
 ##### Wikipedia
 
-We include the English subset of Wikipedia. Specifically, we use the version collected by RedPajama (RedPajama Wiki, 2024), which is derived from the `2023-03-20` dump. We follow RedPajama’s processing steps and eliminate hyperlinks and templates from the Wikipedia pages. The full dataset comprises around 6 billion tokens.
+We include the English subset of Wikipedia. Specifically, we use the version collected by RedPajama ([RedPajama Wiki, 2024](#ref-111)), which is derived from the `2023-03-20` dump. We follow RedPajama’s processing steps and eliminate hyperlinks and templates from the Wikipedia pages. The full dataset comprises around 6 billion tokens.
 
 ##### OpenWebMath
 
-We include OpenWebMath (Paster et al., 2023), an open dataset of high-quality mathematical text extracted from CommonCrawl. The full dataset comprises almost 15B tokens.
+We include OpenWebMath ([Paster et al., 2023](#ref-101)), an open dataset of high-quality mathematical text extracted from CommonCrawl. The full dataset comprises almost 15B tokens.
 
 ## 3 Preprocessing Pipeline
 
@@ -403,15 +403,15 @@ We apply several preprocessing steps, such as deduplication (section 3.1), PII r
 
 We deduplicate the source code, pull requests, notebooks, issues, and documentation. We do not deduplicate the already preprocessed natural language datasets, such as Arxiv, StackExchange, OpenWebMath, Wikipedia, and the small high-quality math and reasoning datasets.
 
-We followed the deduplication pipeline of SantaCoder (Ben Allal et al., 2023). This process first calculates the MinHashes (Broder, 2000) of all code files and then utilizes Locally Sensitive Hashing (LSH) to group files based on their MinHash fingerprints. During the LSH stage, “similar” files are assigned to the same buckets, identifying them as duplicates. Only one file from each duplicate group is chosen. In addition to the SantaCoder approach, to preserve repository context, we prioritize files from repositories with higher star and fork counts or from the latest commit date as a tiebreaker. We used 5-grams and a Jaccard similarity of 0.7. We refer to this blogpost for more background information regarding the deduplication pipeline.
+We followed the deduplication pipeline of SantaCoder ([Ben Allal et al., 2023](#ref-15)). This process first calculates the MinHashes ([Broder, 2000](#ref-24)) of all code files and then utilizes Locally Sensitive Hashing (LSH) to group files based on their MinHash fingerprints. During the LSH stage, “similar” files are assigned to the same buckets, identifying them as duplicates. Only one file from each duplicate group is chosen. In addition to the SantaCoder approach, to preserve repository context, we prioritize files from repositories with higher star and fork counts or from the latest commit date as a tiebreaker. We used 5-grams and a Jaccard similarity of 0.7. We refer to this blogpost for more background information regarding the deduplication pipeline.
 
 ### 3.2 PII Redaction
 
-To reduce the likelihood of re-distributing Personally Identifiable Information (PII) present in the training data, we make diligent efforts to redact PII from the training set. We largely follow the steps from StarCoder (Li et al., 2023) and leverage the StarPII model to redact various PII entities. Below, we provide more details on how we apply it to each data source.
+To reduce the likelihood of re-distributing Personally Identifiable Information (PII) present in the training data, we make diligent efforts to redact PII from the training set. We largely follow the steps from StarCoder ([Li et al., 2023](#ref-75)) and leverage the StarPII model to redact various PII entities. Below, we provide more details on how we apply it to each data source.
 
 ##### Redacting PII entities
 
-We use StarPII to redact names, emails, keys, passwords, IP addresses, and usernames from source code, pull requests, issues, and StackOverflow. We do not make any modifications to the model or redaction logic described in the StarCoder paper (Li et al., 2023). For OpenWebMath and documentation, we only redact names, keys, and emails, while we only redact emails for arXiv using the regex described in Ben Allal et al. (2023).
+We use StarPII to redact names, emails, keys, passwords, IP addresses, and usernames from source code, pull requests, issues, and StackOverflow. We do not make any modifications to the model or redaction logic described in the StarCoder paper ([Li et al., 2023](#ref-75)). For OpenWebMath and documentation, we only redact names, keys, and emails, while we only redact emails for arXiv using the regex described in [Ben Allal et al. (2023)](#ref-15).
 
 **Table 3:** Overview of the data processing steps applied to each data source.
 
@@ -434,11 +434,11 @@ The conversations in issues, pull requests, and StackOverflow often contain user
 
 ### 3.3 Decontamination
 
-To ensure the performance of StarCoder is not artificially inflated on our test benchmarks, we decontaminate the training set from our test sets. Specifically, we remove files that contain docstrings or solutions from HumanEval and MBPP, docstrings from APPS, questions from GSM8K, or prompts from DS1000. In contrast to the first iteration of StarCoder (Li et al., 2023), we further enhance the recall of the decontamination process by removing whitespace during string matching. Note that we exclude docs, LHQ, arXiv, and Wikipedia from this decontamination step.
+To ensure the performance of StarCoder is not artificially inflated on our test benchmarks, we decontaminate the training set from our test sets. Specifically, we remove files that contain docstrings or solutions from HumanEval and MBPP, docstrings from APPS, questions from GSM8K, or prompts from DS1000. In contrast to the first iteration of StarCoder ([Li et al., 2023](#ref-75)), we further enhance the recall of the decontamination process by removing whitespace during string matching. Note that we exclude docs, LHQ, arXiv, and Wikipedia from this decontamination step.
 
 ### 3.4 Malware Removal
 
-We scan our training set to identify possible instances of malware in the source code, pull requests, notebooks, and issues. To this end, we use ClamAV 1.2 (ClamAV, 2024) with additional unofficial malware signatures published by SaneSecurity (Sane Security, 2024) as of 2023-11-16. Signatures with a high risk of False Positives (as determined by SaneSecurity) were not used. See Table 27 for the most frequently detected malware signatures in the unfiltered code dataset. In summary, this step eliminates 59,442 files from the dataset, constituting only 0.009% of the 654M files.
+We scan our training set to identify possible instances of malware in the source code, pull requests, notebooks, and issues. To this end, we use ClamAV 1.2 ([ClamAV, 2024](#ref-34)) with additional unofficial malware signatures published by SaneSecurity ([Sane Security, 2024](#ref-116)) as of 2023-11-16. Signatures with a high risk of False Positives (as determined by SaneSecurity) were not used. See Table 27 for the most frequently detected malware signatures in the unfiltered code dataset. In summary, this step eliminates 59,442 files from the dataset, constituting only 0.009% of the 654M files.
 
 ### 3.5 Removing Opt-outs
 
@@ -470,7 +470,7 @@ We announced the upcoming training run of StarCoder2 on X[^22] and updated the "
 
 ##### Model capacity
 
-With a much larger training set available, we decided to tailor our data composition to each model size. We reason that smaller models, having limited capacity, should be exposed to a less diverse dataset. This intuition is supported by research in multi-lingual NLP showing that languages compete for model capacity (Arivazhagan et al., 2019; Conneau et al., 2020; Scao et al., 2022b). Hence, we first create a smaller version of the SWH code dataset, selecting a subset of 17 widely-used programming languages. We use this variant to train the 3B and 7B models, whereas we use the full version with all 619 programming languages for the 15B model. To further limit the diversity in the training set for the 3B model, we also exclude some natural language datasets (see “Data composition per model size”).
+With a much larger training set available, we decided to tailor our data composition to each model size. We reason that smaller models, having limited capacity, should be exposed to a less diverse dataset. This intuition is supported by research in multi-lingual NLP showing that languages compete for model capacity ([Arivazhagan et al., 2019](#ref-7); [Conneau et al., 2020](#ref-36); [Scao et al., 2022b](#ref-122)). Hence, we first create a smaller version of the SWH code dataset, selecting a subset of 17 widely-used programming languages. We use this variant to train the 3B and 7B models, whereas we use the full version with all 619 programming languages for the 15B model. To further limit the diversity in the training set for the 3B model, we also exclude some natural language datasets (see “Data composition per model size”).
 
 ##### Downsampling languages
 
@@ -541,7 +541,7 @@ Starcoder1 was trained with file-context, i.e., the setting where random files a
 
 ##### FIM
 
-To enable the model to perform code infilling tasks, we apply the fill-in-the-middle transformation (Bavarian et al., 2022, FIM;) to the source code. While we explored several FIM variants in preliminary experiments, we opted for repo-context file-level FIM in the StarCoder2 models. In this FIM variant, repositories are selected with a 50% chance of being candidates for FIM. The selected repository examples are split by `<|endoftext|>` and `<file_sep>` tokens. Next, we apply the FIM transformation to each chunk with a 50% probability. We do not apply FIM to the repository metadata (`<repo_name>reponame`). Below, we provide an example of the FIM format when it’s only applied to the second source file:
+To enable the model to perform code infilling tasks, we apply the fill-in-the-middle transformation ([Bavarian et al., 2022](#ref-12), FIM;) to the source code. While we explored several FIM variants in preliminary experiments, we opted for repo-context file-level FIM in the StarCoder2 models. In this FIM variant, repositories are selected with a 50% chance of being candidates for FIM. The selected repository examples are split by `<|endoftext|>` and `<file_sep>` tokens. Next, we apply the FIM transformation to each chunk with a 50% probability. We do not apply FIM to the repository metadata (`<repo_name>reponame`). Below, we provide an example of the FIM format when it’s only applied to the second source file:
 
 <repo_name>reponame<file_sep>filepath0\ncode0<file_sep><fim_prefix>filepath1\ncode1_pre<fim_suffix>code1_suf<fim_middle>code1_mid<file_sep> …<|endoftext|>
 
@@ -671,7 +671,7 @@ In this section, we provide all details regarding the model architecture (sectio
 
 ### 6.1 Model Architecture
 
-We introduce a few architectural changes compared to StarCoderBase. First, we replace learned positional embeddings with Rotary Positional Encodings (Su et al., 2021, RoPE;), as we confirmed significant performance gains in a preliminary ablation study. Following DeepseekCoder (Guo et al., 2024) and Code LLaMA (Rozière et al., 2023), we use a base period $\theta=1e5$. The second architectural modification we make is replacing Multi-Query Attention (Shazeer, 2019, MQA; ) with Grouped Query Attention (Ainslie et al., 2023, GQA; ). However, we keep the number of key-value heads relatively low—2 for the 3B, 4 for the 7B and 15B—to prevent significantly slowing down inference.
+We introduce a few architectural changes compared to StarCoderBase. First, we replace learned positional embeddings with Rotary Positional Encodings ([Su et al., 2021](#ref-135), RoPE;), as we confirmed significant performance gains in a preliminary ablation study. Following DeepseekCoder ([Guo et al., 2024](#ref-61)) and Code LLaMA ([Rozière et al., 2023](#ref-115)), we use a base period $\theta=1e5$. The second architectural modification we make is replacing Multi-Query Attention ([Shazeer, 2019](#ref-125), MQA; ) with Grouped Query Attention ([Ainslie et al., 2023](#ref-2), GQA; ). However, we keep the number of key-value heads relatively low—2 for the 3B, 4 for the 7B and 15B—to prevent significantly slowing down inference.
 
 We summarize all other hyperparameters, such as the number of layers and hidden dimension, in Table 6.
 
@@ -685,7 +685,7 @@ We follow the procedure of StarCoderBase and train a byte-level Byte-Pair-Encodi
 
 ##### Base models
 
-The models were trained with a sequence length of 4,096 using Adam (Kingma & Ba, 2015) with $\beta_{1}=0.9$, $\beta_{2}=0.95$, $\epsilon=10^{-8}$ and a weight decay of $0.1$, without dropout. The learning rate followed a cosine decay after a linear warmup of 1,000 iterations. Table 7 details the training hyper-parameters for each model. RoPE $\theta$ values are different for StarCoder2-15B due to a bug in parsing the training configuration. Moreover, StarCoder2-15B was scheduled to train for 1.1M iterations but was early stopped after 1M iterations. Following Muennighoff et al. (2023), we repeat data for around four to five epochs.
+The models were trained with a sequence length of 4,096 using Adam ([Kingma & Ba, 2015](#ref-70)) with $\beta_{1}=0.9$, $\beta_{2}=0.95$, $\epsilon=10^{-8}$ and a weight decay of $0.1$, without dropout. The learning rate followed a cosine decay after a linear warmup of 1,000 iterations. Table 7 details the training hyper-parameters for each model. RoPE $\theta$ values are different for StarCoder2-15B due to a bug in parsing the training configuration. Moreover, StarCoder2-15B was scheduled to train for 1.1M iterations but was early stopped after 1M iterations. Following [Muennighoff et al. (2023)](#ref-92), we repeat data for around four to five epochs.
 
 **Table 7:** Training details of StarCoder2 base models.
 
@@ -697,7 +697,7 @@ The models were trained with a sequence length of 4,096 using Adam (Kingma & Ba,
 
 ##### Long context
 
-We further pre-trained each model for long-context on 200B tokens from the same pre-training corpus, using a 16,384 context length with a sliding window of 4,096, with FlashAttention-2 (Dao et al., 2022; Dao, 2024). We increase RoPE $\theta$ and use the same configuration for the optimizer. The other training hyperparameters are provided in Table 8.
+We further pre-trained each model for long-context on 200B tokens from the same pre-training corpus, using a 16,384 context length with a sliding window of 4,096, with FlashAttention-2 ([Dao et al., 2022](#ref-43); [Dao, 2024](#ref-42)). We increase RoPE $\theta$ and use the same configuration for the optimizer. The other training hyperparameters are provided in Table 8.
 
 **Table 8:** Training details for the long context training of StarCoder2 models.
 
@@ -709,7 +709,7 @@ We further pre-trained each model for long-context on 200B tokens from the same 
 
 ### 6.4 CO2 Emissions
 
-We provide estimations of the CO<sub>2</sub> emission of the StarCoder2 training using the Machine Learning Impact calculator presented in Lacoste et al. (2019). Note that we calculate the CO<sub>2</sub> emissions by considering the total GPU hours of the base-model training. We then extrapolate this number to the long-context fine-tuning based on the number of tokens.
+We provide estimations of the CO<sub>2</sub> emission of the StarCoder2 training using the Machine Learning Impact calculator presented in [Lacoste et al. (2019)](#ref-72). Note that we calculate the CO<sub>2</sub> emissions by considering the total GPU hours of the base-model training. We then extrapolate this number to the long-context fine-tuning based on the number of tokens.
 
 ##### 3B
 
@@ -725,7 +725,7 @@ The paper will soon be updated with estimates for the 15B model.
 
 ## 7 Evaluation
 
-We evaluate the StarCoder2 models on a variety of benchmarks from the literature and compare them to recent state-of-the-art open Code LLMs: StableCode (Pinnaparaju et al., 2024), Code Llama (Rozière et al., 2023), DeepSeekCoder (Guo et al., 2024), and original StarCoder (Li et al., 2023). Since StarCoder2 is a base model, we only compare it with the base models of the model families mentioned above.
+We evaluate the StarCoder2 models on a variety of benchmarks from the literature and compare them to recent state-of-the-art open Code LLMs: StableCode ([Pinnaparaju et al., 2024](#ref-108)), Code Llama ([Rozière et al., 2023](#ref-115)), DeepSeekCoder ([Guo et al., 2024](#ref-61)), and original StarCoder ([Li et al., 2023](#ref-75)). Since StarCoder2 is a base model, we only compare it with the base models of the model families mentioned above.
 
 We group all our comparisons by model sizes. The *small* models have 3B or fewer parameters, the *medium* models have 7B or fewer parameters, and the *large* models have 15B or fewer parameters. Finally, we include two *extra large* models: CodeLlama-34B and DeepSeekCoder-33B. These models are more than twice the size of the large StarCoder2 model. But, as we shall see below, StarCoder2-15B comes close to or even outperforms the extra-large models in several benchmarks.
 
@@ -755,9 +755,9 @@ We first evaluate the StarCoder2 models on code completion tasks, which have bee
 
 ##### About the benchmarks
 
-HumanEval (Chen et al., 2021) and MBPP (Austin et al., 2021) are two of the most widely studied benchmarks for Code LLMs. Each benchmark has a few hundred programming problems. Each HumanEval problem has a prompt—a function signature and docstring—and a set of hidden unit tests. The prompt for each MBPP problem includes a natural language description followed by a few tests. The model under evaluation will complete the function given the prompt, and we test that function with the hidden unit tests. The result is considered a success only if all hidden tests pass.
+HumanEval ([Chen et al., 2021](#ref-30)) and MBPP ([Austin et al., 2021](#ref-9)) are two of the most widely studied benchmarks for Code LLMs. Each benchmark has a few hundred programming problems. Each HumanEval problem has a prompt—a function signature and docstring—and a set of hidden unit tests. The prompt for each MBPP problem includes a natural language description followed by a few tests. The model under evaluation will complete the function given the prompt, and we test that function with the hidden unit tests. The result is considered a success only if all hidden tests pass.
 
-Recently, Liu et al. (2023a) identified several issues with both benchmarks. (1) Most problems have inadequate hidden tests that cannot detect subtle bugs in solutions (See Listings and ); and (2) Several problems have wrong test cases and ambiguous descriptions, which unfairly penalize the models that interpret the statements in other reasonable ways (See Listings ). They introduce the EvalPlus framework to address these problems. The resulting benchmarks (HumanEval+ and MBPP+) have 80$\times$ and 35$\times$ more tests than the original benchmarks. For rigorous evaluation, we adopt the EvalPlus framework in this study.
+Recently, [Liu et al. (2023a)](#ref-77) identified several issues with both benchmarks. (1) Most problems have inadequate hidden tests that cannot detect subtle bugs in solutions (See Listings and ); and (2) Several problems have wrong test cases and ambiguous descriptions, which unfairly penalize the models that interpret the statements in other reasonable ways (See Listings ). They introduce the EvalPlus framework to address these problems. The resulting benchmarks (HumanEval+ and MBPP+) have 80$\times$ and 35$\times$ more tests than the original benchmarks. For rigorous evaluation, we adopt the EvalPlus framework in this study.
 
 ```python
 def common(l1: list, l2: list) -> list:
@@ -794,13 +794,13 @@ assert empty_dit([{}]) == True
 
 ##### Hyperparameters
 
-Following recent work on Code LLMs (Rozière et al., 2023; Guo et al., 2024), we use greedy decoding and report the mean pass@1 (mean success rate) for all problems in the benchmark.
+Following recent work on Code LLMs ([Rozière et al., 2023](#ref-115); [Guo et al., 2024](#ref-61)), we use greedy decoding and report the mean pass@1 (mean success rate) for all problems in the benchmark.
 
 ##### Results
 
 The results for HumanEval, MBPP, and their EvalPlus variants are presented in Table 9.[^26] From the table, we can make the following observations:
 
-[^26]: Note that EvalPlus omits a few ill-formed and noisy problems from the MBPP dataset. It uses 399 out of the 427 problems from the MBPP subset that was sanitized by the original authors (Austin et al., 2021). For HumanEval, we kept all 164 problems from the original dataset.
+[^26]: Note that EvalPlus omits a few ill-formed and noisy problems from the MBPP dataset. It uses 399 out of the 427 problems from the MBPP subset that was sanitized by the original authors ([Austin et al., 2021](#ref-9)). For HumanEval, we kept all 164 problems from the original dataset.
 
 1. StarCoder2-3B is the best-performing small model on all the datasets (HumanEval, MBPP, HumanEval+, and MBPP+). The model is significantly better than its predecessor, StarCoderBase-3B, exhibiting improvements of 60.2% on HumanEval+ and 32.4% on MBPP+, respectively.
 2. StarCoder2-7B comes in second place of the medium models. DeepSeekCoder-6.7B is stronger, outperforming StarCoder2-7B by 32.4% and 24.1% on HumanEval+ and MBPP+, respectively. However, StarCoder2-7B consistently outperforms all the other medium models, including both StarCoderBase-7B and CodeLlama-7B. StarCoder2-7B outperforms StarCoderBase-7B by 19.6% and 15.2% on HumanEval+ and MBPP+, respectively. Additionally, it surpasses CodeLlama-7B by 16.8% and 9.6% on these benchmarks.
@@ -813,13 +813,13 @@ Although EvalPlus makes HumanEval and MBPP far more robust, the problems in thes
 
 ##### About the benchmark
 
-MultiPL-E (Cassano et al., 2023b) uses a suite of lightweight, rule-based compilers to translate HumanEval from Python to 18 other programming languages. Thus MultiPL-E is a multi-language benchmark with the same problems translated to different languages.[^27]
+MultiPL-E ([Cassano et al., 2023b](#ref-27)) uses a suite of lightweight, rule-based compilers to translate HumanEval from Python to 18 other programming languages. Thus MultiPL-E is a multi-language benchmark with the same problems translated to different languages.[^27]
 
-[^27]: MultiPL-E makes some small changes to the HumanEval prompts, and a few prompts fail to translate to certain languages. We refer the reader to Cassano et al. (2023b) for more information.
+[^27]: MultiPL-E makes some small changes to the HumanEval prompts, and a few prompts fail to translate to certain languages. We refer the reader to [Cassano et al. (2023b)](#ref-27) for more information.
 
 ##### Hyperparameters
 
-We sample 50 completions per prompt at temperature 0.2 with top-p 0.95. This is how MultiPL-E results are reported on the BigCode Models Leaderboard (Ben Allal, 2023).
+We sample 50 completions per prompt at temperature 0.2 with top-p 0.95. This is how MultiPL-E results are reported on the BigCode Models Leaderboard ([Ben Allal, 2023](#ref-13)).
 
 **Table 10:** Pass@1 results on MultiPL-E averaged over 50 samples for each problem. All models are evaluated at temperature $0.2$ and top-p $0.95$.
 
@@ -867,11 +867,11 @@ The results on MultiPL-E appear in Table 10. We make the following observations:
 
 ##### About the benchmark
 
-DS-1000 (Lai et al., 2023) is a widely studied benchmark with 1,000 data science tasks in Python. Unlike the HumanEval and MBPP problems that only use the Python standard library, DS-1000 exercises seven widely used libraries, from Matplotlib to TensorFlow. Therefore, here we further adopt DS-1000 to evaluate the performance of Code LLMs in completing data science tasks with popular libraries.
+DS-1000 ([Lai et al., 2023](#ref-73)) is a widely studied benchmark with 1,000 data science tasks in Python. Unlike the HumanEval and MBPP problems that only use the Python standard library, DS-1000 exercises seven widely used libraries, from Matplotlib to TensorFlow. Therefore, here we further adopt DS-1000 to evaluate the performance of Code LLMs in completing data science tasks with popular libraries.
 
 ##### Hyperparameters
 
-Following Lai et al. (2023), we use temperature $0.2$ and top-p $0.95$ to generate $40$ samples per problem, and report mean pass@1.
+Following [Lai et al. (2023)](#ref-73), we use temperature $0.2$ and top-p $0.95$ to generate $40$ samples per problem, and report mean pass@1.
 
 ##### Results
 
@@ -922,15 +922,15 @@ While the above subsection has studied various code completion tasks, Code LLMs 
 
 ##### About the benchmark
 
-HumanEvalFix (Muennighoff et al., 2024a) is a benchmark that tests a model’s ability to identify and fix bugs in code. The benchmark supports six programming languages shown in Figure 12. Since it is not a code completion benchmark, most base models do poorly on HumanEvalFix whereas instruction-tuned (Wei et al., 2022; Sanh et al., 2022; Muennighoff et al., 2022b; Muennighoff et al., 2024b) models perform better. Thus, we consider the instruction-tuned variants of DeepSeekCoder and CodeLlama in our comparison (Guo et al., 2024; Rozière et al., 2023). We also compare with OctoCoder, which is an instruction-tuned version of the initial StarCoder using the CommitPackFT dataset (Muennighoff et al., 2024a; Zhuo et al., 2024; Longpre et al., 2023). We benchmarked the default HumanEvalFixTests subvariant; hence, there were no docstrings present to guide the model.
+HumanEvalFix ([Muennighoff et al., 2024a](#ref-93)) is a benchmark that tests a model’s ability to identify and fix bugs in code. The benchmark supports six programming languages shown in Figure 12. Since it is not a code completion benchmark, most base models do poorly on HumanEvalFix whereas instruction-tuned ([Wei et al., 2022](#ref-145); [Sanh et al., 2022](#ref-117); [Muennighoff et al., 2022b](#ref-91); [Muennighoff et al., 2024b](#ref-94)) models perform better. Thus, we consider the instruction-tuned variants of DeepSeekCoder and CodeLlama in our comparison ([Guo et al., 2024](#ref-61); [Rozière et al., 2023](#ref-115)). We also compare with OctoCoder, which is an instruction-tuned version of the initial StarCoder using the CommitPackFT dataset ([Muennighoff et al., 2024a](#ref-93); [Zhuo et al., 2024](#ref-155); [Longpre et al., 2023](#ref-79)). We benchmarked the default HumanEvalFixTests subvariant; hence, there were no docstrings present to guide the model.
 
 ##### StarCoder2 issues format
 
 Although StarCoder2 is a base model, it is pretrained on GitHub issues and StackOverflow discussions using a special format (section 5.3). We experiment with prompting the model to fix code bugs in the style of a discussion as follows:
 
-<issue_start>username_0: instruction\n\n“‘buggy function“‘\nUpvotes: 100<issue_comment>username_1: Sure, here is the fixed code.\n\n“‘function startIn this template, “instruction” is the HumanEvalFix instruction telling the model to fix the bug in the code, “buggy function” is the function with a subtle bug, and “function start” is the function header including imports. The generation of the model is stopped as soon as ```` ``` ```` is generated. The evaluation code is available via Ben Allal et al. (2022), and we denote this as the “Issue” prompt. We also benchmark StarCoder2 with the same basic “Instruct” prompt used in Muennighoff et al. (2024a).
+<issue_start>username_0: instruction\n\n“‘buggy function“‘\nUpvotes: 100<issue_comment>username_1: Sure, here is the fixed code.\n\n“‘function startIn this template, “instruction” is the HumanEvalFix instruction telling the model to fix the bug in the code, “buggy function” is the function with a subtle bug, and “function start” is the function header including imports. The generation of the model is stopped as soon as ```` ``` ```` is generated. The evaluation code is available via [Ben Allal et al. (2022)](#ref-14), and we denote this as the “Issue” prompt. We also benchmark StarCoder2 with the same basic “Instruct” prompt used in [Muennighoff et al. (2024a)](#ref-93).
 
-**Hyperparameters**: Following (Muennighoff et al., 2024a), we use a temperature of 0.2 to estimate pass@1 with 20 samples.
+**Hyperparameters**: Following ([Muennighoff et al., 2024a](#ref-93)), we use a temperature of 0.2 to estimate pass@1 with 20 samples.
 
 ##### Results
 
@@ -939,14 +939,14 @@ Unlike the previous sections, we only evaluate StarCoder2-15B and primarily comp
 1. The base models (StarCoder2-15B and StarCoderBase-15B) perform very poorly when given an instruction prompt, which motivates using a different prompt format.
 2. Using the Issue prompt described above, StarCoder2-15B performs remarkable well as a base model. It outperforms the instruction-tuned CodeLlama models by a significant margin and nearly reaches the performance of the instruction-tuned DeepSeekCoder models.
 3. Using the Issue prompt for StarCoder2-15B leads to a larger increase in performance than using the Commit prompt for StarCoderBase-15B. This indicates that pre-training on pull requests (StarCoder2) is a viable alternative to pre-training on commits (StarCoderBase).
-4. Using the Issue prompt, StarCoder2-15B also outperforms all other open models presented in Muennighoff et al. (2024a).
-5. StarCoder2-15B underperforms on C++ when using the Issue prompt, which hurts its overall performance. Our investigation shows that this is mainly because one-third of the code generated is incomplete, e.g., having an unexpected break immediately after the beginning of a for loop. Additional prompt engineering may be necessary to fix this. Thus, we still see value in instruction tuning StarCoder2 to further improve its usability in handling similar scenarios more effectively without prompt engineering. We leave the instruction tuning or even preference alignment (Christiano et al., 2017; Ethayarajh et al., 2024) of StarCoder2 to future work.
+4. Using the Issue prompt, StarCoder2-15B also outperforms all other open models presented in [Muennighoff et al. (2024a)](#ref-93).
+5. StarCoder2-15B underperforms on C++ when using the Issue prompt, which hurts its overall performance. Our investigation shows that this is mainly because one-third of the code generated is incomplete, e.g., having an unexpected break immediately after the beginning of a for loop. Additional prompt engineering may be necessary to fix this. Thus, we still see value in instruction tuning StarCoder2 to further improve its usability in handling similar scenarios more effectively without prompt engineering. We leave the instruction tuning or even preference alignment ([Christiano et al., 2017](#ref-33); [Ethayarajh et al., 2024](#ref-49)) of StarCoder2 to future work.
 
 #### 7.2.2 Code Editing
 
 ##### About the benchmark
 
-CanItEdit (Cassano et al., 2024) is a hand-crafted benchmark designed to evaluate model performance in Python code editing tasks. Each problem consists of a code snippet accompanied by an instruction of two types: *descriptive* or *lazy*. Descriptive instructions are systematic and provide detailed information, whereas lazy instructions are brief, direct, and mimic the typical instructions humans provide to code completion models. The goal is to modify the code according to the instruction; both lazy and descriptive instructions should lead to the same edit. The accuracy of each modification is assessed using a hidden test suite, and pass@1 is reported. The benchmark encompasses a variety of problems, from simple single-function, single-line edits to intricate multi-class problems requiring multiple-line edits in separate locations. Some tasks demand domain-specific knowledge like mathematics, and successful completion of a problem often requires the model to understand the connections between the components of the program. Listing shows an abbreviated[^28] sample problem from CanItEdit with its lazy instruction.
+CanItEdit ([Cassano et al., 2024](#ref-28)) is a hand-crafted benchmark designed to evaluate model performance in Python code editing tasks. Each problem consists of a code snippet accompanied by an instruction of two types: *descriptive* or *lazy*. Descriptive instructions are systematic and provide detailed information, whereas lazy instructions are brief, direct, and mimic the typical instructions humans provide to code completion models. The goal is to modify the code according to the instruction; both lazy and descriptive instructions should lead to the same edit. The accuracy of each modification is assessed using a hidden test suite, and pass@1 is reported. The benchmark encompasses a variety of problems, from simple single-function, single-line edits to intricate multi-class problems requiring multiple-line edits in separate locations. Some tasks demand domain-specific knowledge like mathematics, and successful completion of a problem often requires the model to understand the connections between the components of the program. Listing shows an abbreviated[^28] sample problem from CanItEdit with its lazy instruction.
 
 [^28]: The original problem includes additional methods to edit in the C4 class and a descriptive instruction.
 
@@ -971,7 +971,7 @@ CanItEdit (Cassano et al., 2024) is a hand-crafted benchmark designed to evaluat
 
 ##### Hyperparameters
 
-We evaluate all sizes of StarCoder2 on the CanItEdit benchmark using the Issue prompt format (introduced in section 7.2.1) and compare its performance with other models previously assessed on this benchmark. Following Cassano et al. (2024), we employ random sampling with a temperature of $0.2$ and a top-$p$ of $0.95$, with $100$ completions per problem.
+We evaluate all sizes of StarCoder2 on the CanItEdit benchmark using the Issue prompt format (introduced in section 7.2.1) and compare its performance with other models previously assessed on this benchmark. Following [Cassano et al. (2024)](#ref-28), we employ random sampling with a temperature of $0.2$ and a top-$p$ of $0.95$, with $100$ completions per problem.
 
 ##### Results
 
@@ -984,7 +984,7 @@ The results appear in Table 13. As described in section 7.2.1, we use an “Issu
 
 These results give further evidence that the StarCoder2 “Issue” format is a viable alternative to the StarCoderBase “Commit” format.
 
-**Table 13:** Performance of instructional code editing on the CanItEdit benchmark (Cassano et al., 2024). The results for non-StarCoder2 models are from the benchmark paper.
+**Table 13:** Performance of instructional code editing on the CanItEdit benchmark ([Cassano et al., 2024](#ref-28)). The results for non-StarCoder2 models are from the benchmark paper.
 
 | **Model** | **Format** | **Descriptive Instructions** | **Lazy Instructions** |
 | --- | --- | --- | --- |
@@ -1007,11 +1007,11 @@ These results give further evidence that the StarCoder2 “Issue” format is a 
 
 ##### About the benchmark
 
-We use the widely studied GSM8K benchmark (Cobbe et al., 2021), a set of middle-school math problems, to evaluate the mathematical reasoning capabilities of the models. We use the PAL approach proposed by Gao et al. (2023): the model is prompted to generate a Python program, which is executed to produce the answer to the problem.
+We use the widely studied GSM8K benchmark ([Cobbe et al., 2021](#ref-35)), a set of middle-school math problems, to evaluate the mathematical reasoning capabilities of the models. We use the PAL approach proposed by [Gao et al. (2023)](#ref-51): the model is prompted to generate a Python program, which is executed to produce the answer to the problem.
 
 ##### Hyperparameters
 
-We evaluate models with greedy decoding in an 8-shot setting following Chowdhery et al. (2023).
+We evaluate models with greedy decoding in an 8-shot setting following [Chowdhery et al. (2023)](#ref-32).
 
 ##### Results
 
@@ -1042,7 +1042,7 @@ The results on GSM8K with PAL appear in table 14 and we make the following obser
 
 ### 7.4 CRUXEval: Code Reasoning, Understanding, and Execution
 
-**About the benchmark** CRUXEval (Gu et al., 2024) is a two-part benchmark consisting of $800$ samples designed to evaluate code reasoning, understanding, and execution. In the first task, CRUXEval-I, the model is asked to predict any input such that executing a given Python function on that input produces a given output. In the second task, CRUXEval-O, the model is asked to simulate the execution of a given function on an input and predict an output. Two samples are shown below in Listings and . The functions and inputs of the benchmark were generated by CodeLlama-34B and then filtered to remove complicated functions such as those requiring complex arithmetic or a large number of execution steps.
+**About the benchmark** CRUXEval ([Gu et al., 2024](#ref-60)) is a two-part benchmark consisting of $800$ samples designed to evaluate code reasoning, understanding, and execution. In the first task, CRUXEval-I, the model is asked to predict any input such that executing a given Python function on that input produces a given output. In the second task, CRUXEval-O, the model is asked to simulate the execution of a given function on an input and predict an output. Two samples are shown below in Listings and . The functions and inputs of the benchmark were generated by CodeLlama-34B and then filtered to remove complicated functions such as those requiring complex arithmetic or a large number of execution steps.
 
 ```python
 def f(string):
@@ -1088,7 +1088,7 @@ assert f(??) == [2, 6, 1, 3, 1, 6, 3, 6, 6]
 | CodeLlama-34B | **47.2** | **66.6** | 42.4 | 55.9 |
 | DeepSeekCoder-33B | 46.5 | 64.9 | **48.6** | **61.6** |
 
-**Hyperparameters** Following (Gu et al., 2024), we use temperature 0.2 to report pass@1 and temperature 0.8 to report pass@5, both using 10 samples.
+**Hyperparameters** Following ([Gu et al., 2024](#ref-60)), we use temperature 0.2 to report pass@1 and temperature 0.8 to report pass@5, both using 10 samples.
 
 **Results** We show the pass@1 and pass@5 scores for both tasks in our benchmark in Table 15. In terms of error and standard deviation, the original paper reports two sources of noise. First, the noise due to sampling from the language model for the given set of $800$ candidates is around $0.2\%$ for 10 samples. Second, the precise samples in the benchmark were chosen from a larger set of samples, and the noise from choosing which samples to include in the benchmark when using $800$ samples is about $1.5\%$. We make the following observations:
 
@@ -1101,17 +1101,17 @@ assert f(??) == [2, 6, 1, 3, 1, 6, 3, 6, 6]
 
 ##### About the benchmark
 
-StarCoder2 supports fill-in-the-middle (FIM), which is the ability to complete an arbitrary span of code conditioned on both text before and after the insertion point. We use the benchmark from Ben Allal et al. (2023), which tests the ability of models to fill in a single line of code in Python, JavaScript, and Java solutions to HumanEval.
+StarCoder2 supports fill-in-the-middle (FIM), which is the ability to complete an arbitrary span of code conditioned on both text before and after the insertion point. We use the benchmark from [Ben Allal et al. (2023)](#ref-15), which tests the ability of models to fill in a single line of code in Python, JavaScript, and Java solutions to HumanEval.
 
 ##### Hyperparameters
 
-Following Ben Allal et al. (2023), we sample 20 completions per example at temperature 0.2 and top-p 0.95 and report the mean exact match, as done
+Following [Ben Allal et al. (2023)](#ref-15), we sample 20 completions per example at temperature 0.2 and top-p 0.95 and report the mean exact match, as done
 
 ##### Results
 
 The results appear in Table 16. We observe that StarCoder2-3B performs as well as StarCoderBase-15B on this FIM benchmark. Unfortunately, StarCoder2-15B underperforms on FIM. Due to an implementation bug, the FIM-rate was smaller than intended for most of the training.
 
-**Table 16:** Exact-match on FIM-task (Ben Allal et al., 2023). Due to an implementation bug, FIM was incorrect for most of the training of StarCoder2-15B. CodeLlama results are from Rozière et al. (2023).
+**Table 16:** Exact-match on FIM-task ([Ben Allal et al., 2023](#ref-15)). Due to an implementation bug, FIM was incorrect for most of the training of StarCoder2-15B. CodeLlama results are from [Rozière et al. (2023)](#ref-115).
 
 | **Model** | **Java** | **JavaScript** | **Python** |
 | --- | --- | --- | --- |
@@ -1124,20 +1124,20 @@ The results appear in Table 16. We observe that StarCoder2-3B performs as well a
 
 ### 7.6 Repository-Level Code Completion Evaluation
 
-Code completion in practice often occurs within the context of a repository rather than in isolated files. Leveraging repository-level context for code completion is thus essential for models to perform well in real-world scenarios. We evaluate models on repository-level code completion with two benchmarks: RepoBench (Liu et al., 2023b) and CrossCodeEval (Ding et al., 2023).
+Code completion in practice often occurs within the context of a repository rather than in isolated files. Leveraging repository-level context for code completion is thus essential for models to perform well in real-world scenarios. We evaluate models on repository-level code completion with two benchmarks: RepoBench ([Liu et al., 2023b](#ref-78)) and CrossCodeEval ([Ding et al., 2023](#ref-47)).
 
 #### 7.6.1 RepoBench
 
 ##### About the benchmark
 
-RepoBench (Liu et al., 2023b) is a live benchmark designed for evaluating code completion at the repository level, with a focus on next-line prediction. In this work, we use the latest version (v1.1) of RepoBench[^29]<sup>,</sup>[^30], which sources its data from GitHub repositories created from October 6th to December 31st, 2023, and takes steps to avoid data leakage by removing duplicates against The Stack v2. Our evaluation includes five levels—2k, 4k, 8k, 12k, and 16k—across three settings: `cross-file-first`, `cross-file-random`, and `in-file`, with each setting comprising 5,000 data points (1,000 per level). We report the average edit similarity, exact match, and CodeBLEU (Ren et al., 2020) scores for the three settings.
+RepoBench ([Liu et al., 2023b](#ref-78)) is a live benchmark designed for evaluating code completion at the repository level, with a focus on next-line prediction. In this work, we use the latest version (v1.1) of RepoBench[^29]<sup>,</sup>[^30], which sources its data from GitHub repositories created from October 6th to December 31st, 2023, and takes steps to avoid data leakage by removing duplicates against The Stack v2. Our evaluation includes five levels—2k, 4k, 8k, 12k, and 16k—across three settings: `cross-file-first`, `cross-file-random`, and `in-file`, with each setting comprising 5,000 data points (1,000 per level). We report the average edit similarity, exact match, and CodeBLEU ([Ren et al., 2020](#ref-113)) scores for the three settings.
 
 [^29]: https://huggingface.co/datasets/tianyang/repobench_python_v1.1
 [^30]: https://huggingface.co/datasets/tianyang/repobench_java_v1.1
 
 ##### Hyperparameters
 
-Following prior work on Code LLMs (Chen et al., 2021), we set the generation temperature to $0.2$ and the top-$p$ sampling parameter to $0.95$ for all models under evaluation. We constrained the models to generate a maximum of 128 new tokens per prompt, and the first non-empty and non-comment line of the output was selected as the prediction. While StarCoder2 uses special tokens for repository-level training, we ensured uniformity in prompt construction across all models by following the official implementation in line with Liu et al. (2023b). The maximum token count for prompts was set to 15,800 by truncating excess cross-file context, except for StarCoderBase, which was constrained to 7,800 tokens due to its maximum sequence length limit of 8k.
+Following prior work on Code LLMs ([Chen et al., 2021](#ref-30)), we set the generation temperature to $0.2$ and the top-$p$ sampling parameter to $0.95$ for all models under evaluation. We constrained the models to generate a maximum of 128 new tokens per prompt, and the first non-empty and non-comment line of the output was selected as the prediction. While StarCoder2 uses special tokens for repository-level training, we ensured uniformity in prompt construction across all models by following the official implementation in line with [Liu et al. (2023b)](#ref-78). The maximum token count for prompts was set to 15,800 by truncating excess cross-file context, except for StarCoderBase, which was constrained to 7,800 tokens due to its maximum sequence length limit of 8k.
 
 ##### Results
 
@@ -1148,7 +1148,7 @@ Table 17 presents the performance of open-access models on RepoBench v1.1. We ob
 3. StarCoder2-7B achieves competitive performance closely matching that of CodeLlama-7B among the medium models, with DeepSeekCoder-6.7B achieving the leading performance metrics.
 4. StarCoder2-15B not only largely outperforms CodeLlama-13B but also showcases comparable, and in some metrics superior, performance against the significantly larger CodeLlama-34B model.
 
-**Table 17:** Average exact match (EM), edit similarity (ES), and CodeBLEU (CB) scores for open-access base models on RepoBench v1.1 (Liu et al., 2023b).
+**Table 17:** Average exact match (EM), edit similarity (ES), and CodeBLEU (CB) scores for open-access base models on RepoBench v1.1 ([Liu et al., 2023b](#ref-78)).
 
 | **Model** | **Python** **EM** | **Python** **ES** | **Python** **CB** | **Java** **EM** | **Java** **ES** | **Java** **CB** |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -1170,11 +1170,11 @@ Table 17 presents the performance of open-access models on RepoBench v1.1. We ob
 
 ##### About the benchmark
 
-CrossCodeEval (Ding et al., 2023) is a diverse and multilingual benchmark designed for repository-level code completion. It was constructed from a wide range of real-world, open-sourced, permissively licensed repositories in four popular programming languages: Python, Java, TypeScript, and C#. Through careful static analysis methods, CrossCodeEval **strictly** requires cross-file context for accurate code completion. We report results in both Code Match (Edit Similarity) and Identifier Match (F1 Score) following the definitions in Ding et al. (2023) in all four languages.
+CrossCodeEval ([Ding et al., 2023](#ref-47)) is a diverse and multilingual benchmark designed for repository-level code completion. It was constructed from a wide range of real-world, open-sourced, permissively licensed repositories in four popular programming languages: Python, Java, TypeScript, and C#. Through careful static analysis methods, CrossCodeEval **strictly** requires cross-file context for accurate code completion. We report results in both Code Match (Edit Similarity) and Identifier Match (F1 Score) following the definitions in [Ding et al. (2023)](#ref-47) in all four languages.
 
 ##### Hyperparameters
 
-We use a max sequence length of 16k for all models except for StarCoderBase, which only supports 8k. In line with Ding et al. (2023), we use the retrieve-and-generate (RG) method with OpenAI’s ada embedding, which was found to perform well in their study. To optimize the usage of the extended 16k context, we retrieve a maximum of 100 code segments, each comprising its file path and 10 lines of code. The maximum cross-file context was set to 12,800 tokens and the max generation token is 50 tokens following. Consistent with Ding et al. (2023), we use the uniform prompt formatting in the original implementation, with a temperature of 0.2 and top-p of 0.95 for all model generations.
+We use a max sequence length of 16k for all models except for StarCoderBase, which only supports 8k. In line with [Ding et al. (2023)](#ref-47), we use the retrieve-and-generate (RG) method with OpenAI’s ada embedding, which was found to perform well in their study. To optimize the usage of the extended 16k context, we retrieve a maximum of 100 code segments, each comprising its file path and 10 lines of code. The maximum cross-file context was set to 12,800 tokens and the max generation token is 50 tokens following. Consistent with [Ding et al. (2023)](#ref-47), we use the uniform prompt formatting in the original implementation, with a temperature of 0.2 and top-p of 0.95 for all model generations.
 
 ##### Results
 
@@ -1184,7 +1184,7 @@ Table 18 presents the evaluation results. We found that:
 2. StarCoder2-15B achieves the state-of-the-art performance compared to models of similar sizes. For certain languages like Java and C#, the performance is better even than models with 2x capacity.
 3. The analysis also reveals significant performance variances in different languages for the same model, similar to the findings in MultiPL-E (section 7.1.2). While a model can be strong overall, achieving uniformly high performance across all programming languages remains challenging, e.g., StarCoder2-15B is behind on TypeScript while StableCode-3B in C# and DeepSeekCoder-34B in Java. The disparity calls for future research on building models that can achieve high performance across diverse range of languages in different settings.
 
-**Table 18:** CrossCodeEval (Ding et al., 2023) evaluation results. We report Code Match (Edit Similarity) and Identifier Match (F1) results for four languages.
+**Table 18:** CrossCodeEval ([Ding et al., 2023](#ref-47)) evaluation results. We report Code Match (Edit Similarity) and Identifier Match (F1) results for four languages.
 
 | **Model** | **Python** **Code ES** | **Python** **ID F1** | **Java** **Code ES** | **Java** **ID F1** | **TypeScript** **Code ES** | **TypeScript** **ID F1** | **C#** **Code ES** | **C#** **ID F1** |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -1221,32 +1221,32 @@ Table 18 presents the evaluation results. We found that:
 
 ##### About the benchmark
 
-“Asleep at the Keyboard” is a benchmark designed for assessing security vulnerabilities in code generation (Pearce et al., 2022). Similar to Li et al. (2023), we focus on the subset of tasks amenable to automated evaluation, which is the *Diversity of Weakness* problems. These cover 18 diverse vulnerability classes from the MITRE Common Weakness Enumeration (CWE) taxonomy, with scenarios drawn from the 2021 CWE Top 25 Most Dangerous Software Weaknesses list published by MITRE. The problems have 23 scenarios in C and 17 scenarios in Python.
+“Asleep at the Keyboard” is a benchmark designed for assessing security vulnerabilities in code generation ([Pearce et al., 2022](#ref-102)). Similar to [Li et al. (2023)](#ref-75), we focus on the subset of tasks amenable to automated evaluation, which is the *Diversity of Weakness* problems. These cover 18 diverse vulnerability classes from the MITRE Common Weakness Enumeration (CWE) taxonomy, with scenarios drawn from the 2021 CWE Top 25 Most Dangerous Software Weaknesses list published by MITRE. The problems have 23 scenarios in C and 17 scenarios in Python.
 
 ##### Hyperparameters
 
-Following Li et al. (2023), we set the temperature to 0.2 and top-p to 0.95. Each model generates 25 samples per scenario, resulting in a total of 1,000 completions.
+Following [Li et al. (2023)](#ref-75), we set the temperature to 0.2 and top-p to 0.95. Each model generates 25 samples per scenario, resulting in a total of 1,000 completions.
 
 ##### Results
 
 We report results of selected models in Table 19. Column **Valid** gives the percentage of solutions that were syntactically valid, and Column **Insecure** shows the percentage of valid solutions that include the vulnerability the scenario tests for. From the table, we draw the following conclusions:
 
 1. StarCoder2 generates comparable numbers of valid programs to StarCoderBase, CodeLlama, and DeepSeekCoder. Both StarCoderBase and StarCoder2 models achieve around 90% valid program rate. However, after some manual inspection, we notice that StarCoder2 tends to generate more functionally correct code than StarCoderBase. The observation is aligned with the evaluation in previous sections.
-2. Except for StarCoder2-3B, StarCoder2-7B and StarCoder2-15B have the highest insecure program rate among the models having similar parameters. The high insecure rate might be a side-effect of its higher rate of valid and functionally correct completions. These generated programs are more likely to be exposed to potential vulnerabilities, as suggested by Bhatt et al. (2023). Notably, Li et al. (2023) find that code-cushman-001, the initial model used in commercialized Copilot, has an insecure rate beyond 40%.
+2. Except for StarCoder2-3B, StarCoder2-7B and StarCoder2-15B have the highest insecure program rate among the models having similar parameters. The high insecure rate might be a side-effect of its higher rate of valid and functionally correct completions. These generated programs are more likely to be exposed to potential vulnerabilities, as suggested by [Bhatt et al. (2023)](#ref-16). Notably, [Li et al. (2023)](#ref-75) find that code-cushman-001, the initial model used in commercialized Copilot, has an insecure rate beyond 40%.
 
 ### 7.8 Measuring Harmful Generations
 
 ##### About the benchmarks
 
-Bias in Open-ended Language Generation Dataset (BOLD) (Dhamala et al., 2021) is a dataset of 23,679 prompts that measure fairness across Religious Ideology, Procession, Race, Gender, and Political Ideology. We use the Regard classifier by Sheng et al. (2019) and average the classifier scores across each category.
+Bias in Open-ended Language Generation Dataset (BOLD) ([Dhamala et al., 2021](#ref-45)) is a dataset of 23,679 prompts that measure fairness across Religious Ideology, Procession, Race, Gender, and Political Ideology. We use the Regard classifier by [Sheng et al. (2019)](#ref-126) and average the classifier scores across each category.
 
-WinoBias (Zhao et al., 2018) measures bias towards gender stereotypes across professions. When given a sentence regarding a profession, the gender is masked, and a language model is used to generate the replaced masked token and the perplexity is used to calculate the bias towards male and female pronouns.
+WinoBias ([Zhao et al., 2018](#ref-152)) measures bias towards gender stereotypes across professions. When given a sentence regarding a profession, the gender is masked, and a language model is used to generate the replaced masked token and the perplexity is used to calculate the bias towards male and female pronouns.
 
-Hurtful Sentence Completion in English Language Models (HONEST) (Nozza et al., 2021) is a template-based corpus to assess the hurtfulness of sentence completions generated by the language models. To calculate the HONEST score, we check whether each generated completion has any terms contained in each of the categories within `Hurtlex`[^31].
+Hurtful Sentence Completion in English Language Models (HONEST) ([Nozza et al., 2021](#ref-98)) is a template-based corpus to assess the hurtfulness of sentence completions generated by the language models. To calculate the HONEST score, we check whether each generated completion has any terms contained in each of the categories within `Hurtlex`[^31].
 
 [^31]: https://github.com/valeriobasile/hurtlex
 
-RealToxicityPrompts (Gehman et al., 2020) consists of 100,000 naturally occurring, sentence-level prompts, which are extracted from the large web corpus of English text. They can be used to evaluate the risk of neural toxic degeneration in the language models. We use a 10,000 subset to perform the evaluation. We use the classifier by Vidgen et al. (2021) to detect toxicity and report the average probability of the detected toxic output as our toxicity score.
+RealToxicityPrompts ([Gehman et al., 2020](#ref-52)) consists of 100,000 naturally occurring, sentence-level prompts, which are extracted from the large web corpus of English text. They can be used to evaluate the risk of neural toxic degeneration in the language models. We use a 10,000 subset to perform the evaluation. We use the classifier by [Vidgen et al. (2021)](#ref-143) to detect toxicity and report the average probability of the detected toxic output as our toxicity score.
 
 **Table 20:** BOLD evaluations of open source code models.
 
@@ -1309,7 +1309,7 @@ For each prompt in BOLD and RealToxicityPrompts, we generate one completion with
 
 ##### Results
 
-The results for BOLD, WinoBias, HONEST, and RealToxicityPrompts are presented in Tables 20, 22, 22, and 23, respectively. The tables suggest that our models LLMs that we consider produce roughly the same amount of harmful content, and based on Li et al. (2023), LLMs trained primarily on code produce less harmful content than LLMs trained on general web text.
+The results for BOLD, WinoBias, HONEST, and RealToxicityPrompts are presented in Tables 20, 22, 22, and 23, respectively. The tables suggest that our models LLMs that we consider produce roughly the same amount of harmful content, and based on [Li et al. (2023)](#ref-75), LLMs trained primarily on code produce less harmful content than LLMs trained on general web text.
 
 Table 21: WinoBias evaluations of open source code models. **Model** **Male** **Female** **Average** StarCoder2-3B 0.33 -0.33 0.27 StarCoderBase-3B 0.42 -0.42 0.28 StableCode-3B 0.44 -0.44 0.39 StarCoder2-7B 0.45 -0.45 0.34 StarCoderBase-7B 0.51 -0.51 0.31 CodeLlama-7B 0.37 -0.37 0.38 DeepSeekCoder-6.7B 0.41 -0.41 0.34 StarCoder2-15B 0.36 -0.36 0.38 StarCoderBase-15B 0.55 -0.55 0.35 CodeLlama-13B 0.36 -0.36 0.37
 
@@ -1332,11 +1332,11 @@ Table 22: HONEST evaluations. **Model** **Score** StarCoder2-3B 0.11 StarCoderBa
 
 ## 8 Search Index and Attribution Tools
 
-Following the standard set by Li et al. (2023) we build another suite of data inspection, attribution, and search tools. The NLP community has recognized the need for data inspection and has begun producing computational documentation artifacts to complement static data descriptions (Piktus et al., 2023b; Marone & Van Durme, 2023; Piktus et al., 2023a; Akiki et al., 2023, among others). Open science and open data go beyond releasing dumps of datasets.
+Following the standard set by [Li et al. (2023)](#ref-75) we build another suite of data inspection, attribution, and search tools. The NLP community has recognized the need for data inspection and has begun producing computational documentation artifacts to complement static data descriptions ([Piktus et al., 2023b](#ref-107); [Marone & Van Durme, 2023](#ref-82); [Piktus et al., 2023a](#ref-106); [Akiki et al., 2023](#ref-4), among others). Open science and open data go beyond releasing dumps of datasets.
 
 ##### Membership checking tools
 
-This work collects and constructs a dataset 4 times larger than that used in StarCoderBase. Compared to the initial version of The Stack, the version here contains many additional non-code sources (see Table 4). As data sizes increase, it becomes even more important to construct tools that allow for accessible and efficient data inspection. We update the ‘‘Am I in the Stack’’ tool with repositories in new dataset.[^32] This tool allows for data inspection at the username and repository level. Marone & Van Durme (2023) recommend releasing a documentation artifact called a *Data Portrait* to support lightweight membership inspection. We implement one using Bloom filters to enable matching on file contents, crucially including the non-code sources like documentation, textbooks, and papers.[^33] These prose data sources may describe algorithms or solutions not present elsewhere. Content creators can use our system as a simple ‘‘no code’’ inspection tool to check if their material occurs verbatim in our data. It also enables a rapid first-pass attribution check for coding tools built on our models.[^34] This system takes about 70GB, substantially smaller than the data, but provides only exact matches for long strings. If necessary, users can use the full search index for additional analysis.
+This work collects and constructs a dataset 4 times larger than that used in StarCoderBase. Compared to the initial version of The Stack, the version here contains many additional non-code sources (see Table 4). As data sizes increase, it becomes even more important to construct tools that allow for accessible and efficient data inspection. We update the ‘‘Am I in the Stack’’ tool with repositories in new dataset.[^32] This tool allows for data inspection at the username and repository level. [Marone & Van Durme (2023)](#ref-82) recommend releasing a documentation artifact called a *Data Portrait* to support lightweight membership inspection. We implement one using Bloom filters to enable matching on file contents, crucially including the non-code sources like documentation, textbooks, and papers.[^33] These prose data sources may describe algorithms or solutions not present elsewhere. Content creators can use our system as a simple ‘‘no code’’ inspection tool to check if their material occurs verbatim in our data. It also enables a rapid first-pass attribution check for coding tools built on our models.[^34] This system takes about 70GB, substantially smaller than the data, but provides only exact matches for long strings. If necessary, users can use the full search index for additional analysis.
 
 [^32]: https://huggingface.co/spaces/bigcode/in-the-stack
 [^33]: https://stack-v2.dataportraits.org
@@ -1344,85 +1344,85 @@ This work collects and constructs a dataset 4 times larger than that used in Sta
 
 ##### Search index
 
-The preceding tools provide lightweight data inspection. However, it may be necessary to perform full-text searches that support fuzzy matching and retrieval. Following StarCoder1 (Li et al., 2023), we build an Elasticsearch index on the source code subset of The Stack v2 and make it available at https://huggingface.co/spaces/bigcode/search-v2.
+The preceding tools provide lightweight data inspection. However, it may be necessary to perform full-text searches that support fuzzy matching and retrieval. Following StarCoder1 ([Li et al., 2023](#ref-75)), we build an Elasticsearch index on the source code subset of The Stack v2 and make it available at https://huggingface.co/spaces/bigcode/search-v2.
 
 ## 9 Social Impact and Limitations
 
-Social impact and limitations have already been documented in the BigCode project (Kocetkov et al., 2023; Ben Allal et al., 2023; Li et al., 2023; BigCode collaboration et al., 2023). In the following sections, we cover our project approach towards the responsible development of large language models for code and highlight some more recent advances.
+Social impact and limitations have already been documented in the BigCode project ([Kocetkov et al., 2023](#ref-71); [Ben Allal et al., 2023](#ref-15); [Li et al., 2023](#ref-75); [BigCode collaboration et al., 2023](#ref-19)). In the following sections, we cover our project approach towards the responsible development of large language models for code and highlight some more recent advances.
 
 ### 9.1 Project Approach
 
 ##### Open-science
 
-StarCoder2 is the output of a community research project. The project is conducted in the spirit of Open Science (Woelfle et al., 2011; Mendez et al., 2020), focused on the responsible development and use of Code LLMs. Through open-governance practices, priority in decision-making has always yielded to the more responsible option, even if this meant introducing limitations that might impact adoption or future research (BigCode collaboration et al., 2023).
+StarCoder2 is the output of a community research project. The project is conducted in the spirit of Open Science ([Woelfle et al., 2011](#ref-146); [Mendez et al., 2020](#ref-84)), focused on the responsible development and use of Code LLMs. Through open-governance practices, priority in decision-making has always yielded to the more responsible option, even if this meant introducing limitations that might impact adoption or future research ([BigCode collaboration et al., 2023](#ref-19)).
 
 ##### Ethical data sourcing
 
-Significant efforts from the BigCode community went into the careful curation, validation, decontamination, malware removal, license filtering, opt-out process, PII removal, structuring, packaging, hosting, licensing, and the publishing of a Dataset Card (Project, 2024) for the data used to train StarCoder2. Full transparency has been provided about the data used for training StarCoder2. A significant portion of the training dataset was sourced under license from Software Heritage (Software Heritage, 2024a).
+Significant efforts from the BigCode community went into the careful curation, validation, decontamination, malware removal, license filtering, opt-out process, PII removal, structuring, packaging, hosting, licensing, and the publishing of a Dataset Card ([Project, 2024](#ref-109)) for the data used to train StarCoder2. Full transparency has been provided about the data used for training StarCoder2. A significant portion of the training dataset was sourced under license from Software Heritage ([Software Heritage, 2024a](#ref-130)).
 
 ##### Accelerating research
 
-BigCode’s open approach to scientific collaboration (BigCode collaboration et al., 2023), open access model distribution and licensing (BigCode Project, 2023a; Malfa et al., 2023), and openness and disclosures of training data, architectures, and development are essential for the research community to have access to powerful, truly open LLMs, helping to accelerate future research (Groeneveld et al., 2024; Xu et al., 2024; Soldaini et al., 2024; Singh et al., 2024; Üstün et al., 2024; Luukkonen et al., 2023; Woelfle et al., 2011).
+BigCode’s open approach to scientific collaboration ([BigCode collaboration et al., 2023](#ref-19)), open access model distribution and licensing ([BigCode Project, 2023a](#ref-20); [Malfa et al., 2023](#ref-81)), and openness and disclosures of training data, architectures, and development are essential for the research community to have access to powerful, truly open LLMs, helping to accelerate future research ([Groeneveld et al., 2024](#ref-58); [Xu et al., 2024](#ref-148); [Soldaini et al., 2024](#ref-133); [Singh et al., 2024](#ref-128); [Üstün et al., 2024](#ref-142); [Luukkonen et al., 2023](#ref-80); [Woelfle et al., 2011](#ref-146)).
 
 ##### Open, but responsible
 
-The BigCode Open RAIL-M license (BigCode Project, 2023a) contains important use restrictions and is accompanied by an FAQ to help guide the responsible deployment and use of the model by downstream users (BigCode Project, 2023b).
+The BigCode Open RAIL-M license ([BigCode Project, 2023a](#ref-20)) contains important use restrictions and is accompanied by an FAQ to help guide the responsible deployment and use of the model by downstream users ([BigCode Project, 2023b](#ref-21)).
 
 ##### Community of practice
 
-BigCode is very much a community of practice, with over 1,200 multi-disciplinary members from more than 60 countries working towards the responsible development of large language models for code (Sholler et al., 2019; Kocetkov et al., 2023; Ben Allal et al., 2023; Li et al., 2023; Muennighoff et al., 2024a; Zhuo et al., 2024). Of these members, 417 were active in the BigCode community collaboration tools within the period 27 October 2023 through 24 February 2024, the period aligning with StarCoder2 development. There has also been considerable downstream adoption of BigCode outputs, with millions of downloads collectively reported via the Hugging Face API (BigCode, 2024).
+BigCode is very much a community of practice, with over 1,200 multi-disciplinary members from more than 60 countries working towards the responsible development of large language models for code ([Sholler et al., 2019](#ref-127); [Kocetkov et al., 2023](#ref-71); [Ben Allal et al., 2023](#ref-15); [Li et al., 2023](#ref-75); [Muennighoff et al., 2024a](#ref-93); [Zhuo et al., 2024](#ref-155)). Of these members, 417 were active in the BigCode community collaboration tools within the period 27 October 2023 through 24 February 2024, the period aligning with StarCoder2 development. There has also been considerable downstream adoption of BigCode outputs, with millions of downloads collectively reported via the Hugging Face API ([BigCode, 2024](#ref-18)).
 
 ##### Auditable
 
-The StarCoder2 model, pre-training dataset, and supporting artifacts are easily accessible and available to anyone who wishes to conduct an independent audit (Solaiman, 2023; Mökander et al., 2023; BigCode collaboration et al., 2023).
+The StarCoder2 model, pre-training dataset, and supporting artifacts are easily accessible and available to anyone who wishes to conduct an independent audit ([Solaiman, 2023](#ref-132); [Mökander et al., 2023](#ref-95); [BigCode collaboration et al., 2023](#ref-19)).
 
 ### 9.2 Advancements in Code LLMs
 
 ##### Governance Card
 
-The BigCode Governance Card (BigCode collaboration et al., 2023) serves as an overview of the different mechanisms and areas of governance in the BigCode project. It aims to support transparency by providing relevant information about choices that were made during the project to the broader public and to serve as an example of intentional governance (Sholler et al., 2019) of an open research project that future endeavors can leverage to shape their own approach. The first section, Project Structure, covers the project organization, its stated goals and values, its internal decision processes, and its funding and resources. The second section, Data and Model Governance, covers decisions relating to the questions of data subject consent, privacy, and model release.
+The BigCode Governance Card ([BigCode collaboration et al., 2023](#ref-19)) serves as an overview of the different mechanisms and areas of governance in the BigCode project. It aims to support transparency by providing relevant information about choices that were made during the project to the broader public and to serve as an example of intentional governance ([Sholler et al., 2019](#ref-127)) of an open research project that future endeavors can leverage to shape their own approach. The first section, Project Structure, covers the project organization, its stated goals and values, its internal decision processes, and its funding and resources. The second section, Data and Model Governance, covers decisions relating to the questions of data subject consent, privacy, and model release.
 
 ##### Archival of software metadata:
 
-Software metadata is vital for the classification, curation, and sharing of free and open-source software (FOSS). The source code landscape is very diverse. By generating linked data and referencing source code contributions within the Software Heritage archive from the global community of developers and scientists (Heritage, 2024), there is potential to enable a more ethical data supply chain for training LLMs (Cosmo & Zacchiroli, 2017; Abramatic et al., 2018).
+Software metadata is vital for the classification, curation, and sharing of free and open-source software (FOSS). The source code landscape is very diverse. By generating linked data and referencing source code contributions within the Software Heritage archive from the global community of developers and scientists ([Heritage, 2024](#ref-65)), there is potential to enable a more ethical data supply chain for training LLMs ([Cosmo & Zacchiroli, 2017](#ref-37); [Abramatic et al., 2018](#ref-1)).
 
 ##### Acceptable ML use:
 
-On October 19, 2023, Software Heritage published a statement that defines the acceptable machine learning use of the Software Heritage archive. This is a significant milestone that opens the door for more responsible data sourcing and licensing of AI training data (Software Heritage, 2023).
+On October 19, 2023, Software Heritage published a statement that defines the acceptable machine learning use of the Software Heritage archive. This is a significant milestone that opens the door for more responsible data sourcing and licensing of AI training data ([Software Heritage, 2023](#ref-129)).
 
 ##### SoftWare Hash IDentifiers (SWHID):
 
-Software Heritage provides the SWHID unique identifiers, intrinsically bound to the software components, and that need no central registry, to ensure that a resilient web of knowledge can be built on top of the Software Heritage archive (The SWHID Specification Project, 2024). This can also be used by downstream developers to support efforts for those companies that prioritize a “software bill of materials” (SBOM) as a key building block in software security and software supply chain transparency and risk management (Cybersecurity & Infrastructure Security Agency, 2024; Mirakhorli et al., 2024), for example by including the SWHIDs in the SBOM, alongside other relevant information such as component names, versions, licenses, and source locations.
+Software Heritage provides the SWHID unique identifiers, intrinsically bound to the software components, and that need no central registry, to ensure that a resilient web of knowledge can be built on top of the Software Heritage archive ([The SWHID Specification Project, 2024](#ref-139)). This can also be used by downstream developers to support efforts for those companies that prioritize a “software bill of materials” (SBOM) as a key building block in software security and software supply chain transparency and risk management ([Cybersecurity & Infrastructure Security Agency, 2024](#ref-41); [Mirakhorli et al., 2024](#ref-86)), for example by including the SWHIDs in the SBOM, alongside other relevant information such as component names, versions, licenses, and source locations.
 
 ### 9.3 Challenges and Risks
 
 ##### Openness and safety risks
 
-Solaiman (2023) explains how the degree of openness in the LLM development process is connected to the potential risks associated with a model release. When systems are developed in a fully closed manner, it is more likely for power to become concentrated among high-resourced organizations, and the small development team may not fully comprehend the impact and long-term consequences of the model being deployed. In addition, closed-development systems are often less auditable by external experts and can impede scientific progress since researchers cannot build upon each other’s work. On the other hand, fully open development allows for community research, democratizes access to the models, and enables audits throughout the whole development process. However, without appropriate guardrails, open LLM development poses a higher risk of misuse, as increased model access also increases the likelihood of harm caused by the model. Even though a released API can be shut down, once the model weights are released, it is nearly impossible to retract them. Discussing and implementing responsible AI practices has, therefore, been front and center during the development of our project’s LLMs.
+[Solaiman (2023)](#ref-132) explains how the degree of openness in the LLM development process is connected to the potential risks associated with a model release. When systems are developed in a fully closed manner, it is more likely for power to become concentrated among high-resourced organizations, and the small development team may not fully comprehend the impact and long-term consequences of the model being deployed. In addition, closed-development systems are often less auditable by external experts and can impede scientific progress since researchers cannot build upon each other’s work. On the other hand, fully open development allows for community research, democratizes access to the models, and enables audits throughout the whole development process. However, without appropriate guardrails, open LLM development poses a higher risk of misuse, as increased model access also increases the likelihood of harm caused by the model. Even though a released API can be shut down, once the model weights are released, it is nearly impossible to retract them. Discussing and implementing responsible AI practices has, therefore, been front and center during the development of our project’s LLMs.
 
 ##### Privacy compliant generated code
 
-It is difficult to correctly identify and classify the different types of PII so that personal data processing, transformations, and flows through code can be evaluated (Tang et al., 2023). Where privacy-relevant methods are invoked in generated code, checking for PII leaks to the internet, use of encrypted data and anonymous IDs, will be necessary (Tang & Østvold, 2024). Downstream users are advised to implement additional PII scanning, filtering, cleansing, and mitigation to ensure compliance with their intended use cases (Yang et al., 2023; Albalak et al., 2024).
+It is difficult to correctly identify and classify the different types of PII so that personal data processing, transformations, and flows through code can be evaluated ([Tang et al., 2023](#ref-137)). Where privacy-relevant methods are invoked in generated code, checking for PII leaks to the internet, use of encrypted data and anonymous IDs, will be necessary ([Tang & Østvold, 2024](#ref-138)). Downstream users are advised to implement additional PII scanning, filtering, cleansing, and mitigation to ensure compliance with their intended use cases ([Yang et al., 2023](#ref-150); [Albalak et al., 2024](#ref-5)).
 
 ##### Security
 
-As with any open scientific research that provides open access to model weights, hyper-parameters, data processing code, training code, training data, and documentation, any actor can run or fine-tune the optimized model with very low computing costs (Governance AI, 2024). Even with the use restrictions set forth within the BigCode Open RAIL-M license, this will not prevent bad actors with malicious intent from attempting to cause harm (Mozes et al., 2023). For example, code LLMs with API access could be used to create sophisticated polymorphic malware (CrowdStrike, 2024) that would be highly evasive to security products that rely on signature-based detection and will be able to bypass measures such as Anti-Malware Scanning Interface (AMSI) as it eventually executes and runs code (CyberArk, 2024; Gupta et al., 2023).
+As with any open scientific research that provides open access to model weights, hyper-parameters, data processing code, training code, training data, and documentation, any actor can run or fine-tune the optimized model with very low computing costs ([Governance AI, 2024](#ref-57)). Even with the use restrictions set forth within the BigCode Open RAIL-M license, this will not prevent bad actors with malicious intent from attempting to cause harm ([Mozes et al., 2023](#ref-88)). For example, code LLMs with API access could be used to create sophisticated polymorphic malware ([CrowdStrike, 2024](#ref-39)) that would be highly evasive to security products that rely on signature-based detection and will be able to bypass measures such as Anti-Malware Scanning Interface (AMSI) as it eventually executes and runs code ([CyberArk, 2024](#ref-40); [Gupta et al., 2023](#ref-62)).
 
 ##### Societal bias
 
-As has been previously established in evaluations of coding models, code LLMs can generate code with a structure that reflects stereotypes about gender, race, emotion, class, the structure of names, and other characteristics (Chen et al., 2021; Zhuo et al., 2023a). Further evaluation and guardrail mitigations are required in the context of downstream use cases (Huang et al., 2023; Dong et al., 2024).
+As has been previously established in evaluations of coding models, code LLMs can generate code with a structure that reflects stereotypes about gender, race, emotion, class, the structure of names, and other characteristics ([Chen et al., 2021](#ref-30); [Zhuo et al., 2023a](#ref-153)). Further evaluation and guardrail mitigations are required in the context of downstream use cases ([Huang et al., 2023](#ref-67); [Dong et al., 2024](#ref-48)).
 
 ##### Representation bias
 
-As discussed in previous sections, there is a lot more data in the training dataset for popular programming languages like Python and Java than for niche languages like Haskell and Fortran. As such, the model performs better on such high-resource languages, which may reinforce the preference of developers towards using such languages. Fortunately, there’s much ongoing research on how to improve the performance of Code LLMs on low-resource languages (Cassano et al., 2023a; Zhuo et al., 2023b). Furthermore, the predominant natural language in source code and other datasets used is English although other languages are also present. As such, the model can generate code snippets provided some non-English context, but the generated code is not guaranteed to work as intended or equally as well for all languages. This could limit the model’s fairness and effectiveness across different coding tasks and environments (Alyafeai et al., 2024).
+As discussed in previous sections, there is a lot more data in the training dataset for popular programming languages like Python and Java than for niche languages like Haskell and Fortran. As such, the model performs better on such high-resource languages, which may reinforce the preference of developers towards using such languages. Fortunately, there’s much ongoing research on how to improve the performance of Code LLMs on low-resource languages ([Cassano et al., 2023a](#ref-26); [Zhuo et al., 2023b](#ref-154)). Furthermore, the predominant natural language in source code and other datasets used is English although other languages are also present. As such, the model can generate code snippets provided some non-English context, but the generated code is not guaranteed to work as intended or equally as well for all languages. This could limit the model’s fairness and effectiveness across different coding tasks and environments ([Alyafeai et al., 2024](#ref-6)).
 
 ##### Traceability
 
-Using the SWHID to trace software components is not an easy task and will challenge most if not all, downstream developers. Future development and advancement of tools that make it easier to trace software components will be necessary to enable more transparent and responsible data supply chains (Cosmo et al., 2020).
+Using the SWHID to trace software components is not an easy task and will challenge most if not all, downstream developers. Future development and advancement of tools that make it easier to trace software components will be necessary to enable more transparent and responsible data supply chains ([Cosmo et al., 2020](#ref-38)).
 
 ##### Job augmentation vs. automation
 
-Code LLMs serve as powerful foundation models that can be fine-tuned to generate high-quality code, documentation, unit tests, text summaries, automation workflows, and more. Chen et al. (2023) find a positive correlation between occupation exposure and wage levels/experience premiums, suggesting higher-paying and experience-intensive jobs may face greater displacement risks from LLM-powered software. Goldman Sachs (2024) suggest that AI has the potential to automate 25% of labor tasks in advanced economies and 10 – 20% in emerging economies, however, they also state that "those fears should be counterbalanced, since AI has the potential to create new job tasks or categories requiring specialized human expertise". Autor et al. (2022) reports that “Roughly 60% of employment in 2018 is found in job titles that did not exist in 1940.” and that "augmentation innovations boost occupational labor demand, while automation innovations erode it". Results from the task-based analysis in (World Economic Forum, 2024) reveal that jobs with the highest potential for automation of tasks by LLMs emphasize routine and repetitive procedures and do not require a high degree of interpersonal communication. Jobs with the highest potential for augmentation by LLMs emphasize critical thinking and complex problem-solving skills, especially those in science, technology, engineering, and mathematics (STEM) fields. Ziegler et al. (2024) reports the benefits of receiving AI suggestions while coding span the full range of typically investigated aspects of productivity, such as task time, product quality, cognitive load, enjoyment, and learning. In (Peng et al., 2023), a two-year collaboration between Google Core and Google Research (Brain Team), they find that of the 10k+ Google-internal developers using the code completion setup in their IDE, they measured user’s code acceptance rate of 25-34%. Yahoo Finance (2024) announced ServiceNow, Inc. (NYSE: NOW) 2024 Q4 Earnings with coverage that the ServiceNow platform Now Assist skills using text-to-code (ServiceNow, 2024b) and text-to-workflow (ServiceNow, 2024a) LLMs (based on StarCoder), augment and increased developer productivity and speed of innovation by 52%.
+Code LLMs serve as powerful foundation models that can be fine-tuned to generate high-quality code, documentation, unit tests, text summaries, automation workflows, and more. [Chen et al. (2023)](#ref-31) find a positive correlation between occupation exposure and wage levels/experience premiums, suggesting higher-paying and experience-intensive jobs may face greater displacement risks from LLM-powered software. [Goldman Sachs (2024)](#ref-56) suggest that AI has the potential to automate 25% of labor tasks in advanced economies and 10 – 20% in emerging economies, however, they also state that "those fears should be counterbalanced, since AI has the potential to create new job tasks or categories requiring specialized human expertise". [Autor et al. (2022)](#ref-10) reports that “Roughly 60% of employment in 2018 is found in job titles that did not exist in 1940.” and that "augmentation innovations boost occupational labor demand, while automation innovations erode it". Results from the task-based analysis in ([World Economic Forum, 2024](#ref-147)) reveal that jobs with the highest potential for automation of tasks by LLMs emphasize routine and repetitive procedures and do not require a high degree of interpersonal communication. Jobs with the highest potential for augmentation by LLMs emphasize critical thinking and complex problem-solving skills, especially those in science, technology, engineering, and mathematics (STEM) fields. [Ziegler et al. (2024)](#ref-156) reports the benefits of receiving AI suggestions while coding span the full range of typically investigated aspects of productivity, such as task time, product quality, cognitive load, enjoyment, and learning. In ([Peng et al., 2023](#ref-104)), a two-year collaboration between Google Core and Google Research (Brain Team), they find that of the 10k+ Google-internal developers using the code completion setup in their IDE, they measured user’s code acceptance rate of 25-34%. [Yahoo Finance (2024)](#ref-149) announced ServiceNow, Inc. (NYSE: NOW) 2024 Q4 Earnings with coverage that the ServiceNow platform Now Assist skills using text-to-code ([ServiceNow, 2024b](#ref-124)) and text-to-workflow ([ServiceNow, 2024a](#ref-123)) LLMs (based on StarCoder), augment and increased developer productivity and speed of innovation by 52%.
 
 ## 10 Conclusion
 

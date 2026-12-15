@@ -25,6 +25,7 @@ from paper_parser._inline import (
     NOTE_LABEL_ATTR,
     _is_unmarked_footnotetext,
     _note_text,
+    _render_bibitem,
     _render_caption,
     _render_inline,
     _render_note_paragraph,
@@ -265,17 +266,11 @@ def _render_bibliography(node: HtmlElement, *, base_url: str | None = None) -> s
 
     Keeping the reference list lets numeric citations such as "[34]" be resolved to a paper.
     """
-    entries: list[str] = []
-    for item in _find_all_by_class(node, "ltx_bibitem", skip_tags=_SKIP_MATH_AND_SVG):
-        # Children are the tag span ("[13]" or "Ahmad et al. (2021)") followed by the bibblocks;
-        # joining with spaces keeps adjacent blocks from running together.
-        parts = [
-            _render_inline(child, base_url=base_url, font_spans=False)
-            for child in _iter_children(item)
-        ]
-        entry = normalize_inline_ws(" ".join(parts))
-        if entry:
-            entries.append(f"- {entry}")
+    entries = [
+        f"- {entry}"
+        for item in _find_all_by_class(node, "ltx_bibitem", skip_tags=_SKIP_MATH_AND_SVG)
+        if (entry := _render_bibitem(item, base_url=base_url))
+    ]
     if not entries:
         return ""
     return "## References\n\n" + "\n".join(entries)

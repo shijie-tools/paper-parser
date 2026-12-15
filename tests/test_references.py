@@ -36,8 +36,9 @@ def test_convert_renders_numeric_bibliography_as_references_list() -> None:
     # The bibliography stays at its document position: after the body, before the appendix.
     assert md.index("Visual tokens make masked") < md.index("## References")
     assert md.index("## References") < md.index("Appendix A Architecture Variants")
-    # Inline citations keep their numeric form, so "[34]" resolves against the list.
-    assert "Following [34], we use the image tokenizer learned by dVAE." in md
+    # Inline citations link to the 1-based position of their target entry in ## References.
+    assert "Masked language modeling [[13](#ref-1)] works well for text." in md
+    assert "Following [[34](#ref-2)], we use the image tokenizer learned by dVAE." in md
 
 
 def test_convert_renders_author_year_bibliography_tags() -> None:
@@ -82,20 +83,24 @@ def test_convert_renders_author_year_bibliography_tags() -> None:
         "URL https://example.org/tidepool/2016.\n"
         "- Mora et al. (2014) Mora, H. et al. Notes on sparse queues."
     )
-    assert "Queues (Mora et al., 2014) grow." in md
+    assert "Queues ([Mora et al., 2014](#ref-2)) grow." in md
 
 
-def test_convert_bibliography_adds_only_the_references_block() -> None:
+def test_convert_without_bibliography_keeps_citations_plain_and_preserves_other_sections() -> None:
     html = read_fixture("arxiv_latexml_bibliography.html")
     bib_start = html.index('<section id="bib"')
     bib_end = html.index("</section>", bib_start) + len("</section>")
     html_without_bibliography = html[:bib_start] + html[bib_end:]
 
     md = convert(html).markdown
-    references = md[md.index("## References") : md.index("## Appendix A")]
+    md_without_bib = convert(html_without_bibliography).markdown
 
-    # Everything outside the References block, the appendix after it included, stays the same.
-    assert md.replace(references, "") == convert(html_without_bibliography).markdown
+    # Without a bibliography, citations stay plain text with no dead #ref- links.
+    assert "Following [34], we use the image tokenizer learned by dVAE." in md_without_bib
+    assert "#ref-" not in md_without_bib
+    # Non-citation sections (such as the appendix after References) stay identical.
+    appendix = md[md.index("## Appendix A") :]
+    assert md_without_bib.endswith(appendix)
 
 
 def test_convert_strips_bibliography_cited_by_backrefs() -> None:
@@ -133,3 +138,198 @@ def test_convert_strips_bibliography_cited_by_backrefs() -> None:
         "- [18] S. Y. Gadre et al. DataComp, 2023.\n"
         "- [19] A. Radford et al. Learning transferable visual models, 2021."
     )
+
+
+def test_convert_maps_citation_links_by_rendered_reference_order_not_html_id() -> None:
+    # In arXiv 2512.14480, LaTeXML assigns html ids in bib-file order while printing sorted items
+    # (`#bib.bib67` is entry 68, `#bib.bib53` is entry 48); empty items are skipped before
+    # numbering so `#ref-N` always matches the Nth line of `## References`.
+    html = """
+    <html><body><article class="ltx_document">
+      <div class="ltx_para"><p class="ltx_p">Following <cite class="ltx_cite"><a
+        href="#bib.bib67" class="ltx_ref">Radford et al. (2021)</a>; <a
+        href="#bib.bib53" class="ltx_ref">Li et al. (2024)</a></cite>, we train CLIP.</p></div>
+      <section id="bib" class="ltx_bibliography">
+        <h2 class="ltx_title">References</h2>
+        <ul class="ltx_biblist">
+          <li id="bib.empty" class="ltx_bibitem">   </li>
+          <li id="bib.bib53" class="ltx_bibitem"><span class="ltx_tag">[1]</span>
+            <span class="ltx_bibblock">X. Li et al., 2024.</span></li>
+          <li id="bib.bib67" class="ltx_bibitem"><span class="ltx_tag">[2]</span>
+            <span class="ltx_bibblock">A. Radford et al., 2021.</span></li>
+        </ul>
+      </section>
+    </article></body></html>
+    """
+    md = convert(html).markdown
+
+    assert md == (
+        "Following [Radford et al. (2021)](#ref-2); [Li et al. (2024)](#ref-1), we train CLIP.\n\n"
+        "## References\n\n"
+        "- [1] X. Li et al., 2024.\n"
+        "- [2] A. Radford et al., 2021."
+    )
+
+
+def test_convert_resolves_same_document_url_citations_and_ignores_other_links() -> None:
+    # Older LaTeXML (arXiv 2503.23058v1) emits full same-document URLs in `<cite>` links;
+    # section refs, broken bib ids, external URLs, and spoofed attributes stay plain text.
+    html = """
+    <html>
+      <head><base href="/html/2503.23058v1/"></head>
+      <body><article class="ltx_document">
+        <section id="S1" class="ltx_section">
+          <h2 class="ltx_title">1 Intro</h2>
+          <p class="ltx_p">See <a href="#S1" class="ltx_ref">Section 1</a>,
+            <cite class="ltx_cite">[<a href="https://arxiv.org/html/2503.23058v1#bib.bib13"
+              class="ltx_ref">13</a>,
+              <a href="#bib.missing" class="ltx_ref">99</a>,
+              <a href="https://example.org/other#bib.bib13" class="ltx_ref">ext</a>]</cite>,
+            and <a href="#bib.bib13" data-citation-ref="javascript:alert(1)">outside</a>.</p>
+        </section>
+        <section id="bib" class="ltx_bibliography">
+          <ul class="ltx_biblist">
+            <li id="bib.bib13" class="ltx_bibitem"><span class="ltx_tag">[13]</span>
+              <span class="ltx_bibblock">Author, 2020.</span></li>
+          </ul>
+        </section>
+      </article></body>
+    </html>
+    """
+    md = convert(html, base_url="https://arxiv.org/html/2503.23058").markdown
+
+    assert ("See Section 1, [[13](#ref-1), 99, ext], and outside.") in md
+    assert "javascript:" not in md
+
+
+def test_convert_handles_superscript_bracketed_code_and_footnote_citations() -> None:
+    # Superscript citations (arXiv 2605.01940v1) keep `<sup>[36](#ref-1)</sup>`, brackets in link
+    # text are escaped, citations in `<code>` stay plain, and citations in paired `\footnotetext`
+    # keep their `#ref-N` link.
+    html = """
+    <html><body><article class="ltx_document">
+      <p class="ltx_p">Claim<cite class="ltx_cite"><sup class="ltx_sup"><a
+        href="#bib.bib30" class="ltx_ref">36</a></sup></cite>,
+        <cite class="ltx_cite"><a href="#bib.bib30" class="ltx_ref">Shen [2024]</a></cite>,
+        <code><cite class="ltx_cite"><a href="#bib.bib30">in_code</a></cite></code>,
+        and note<span class="ltx_note ltx_role_footnotemark"><sup
+          class="ltx_note_mark">1</sup></span>.</p>
+      <span class="ltx_note ltx_role_footnotetext"><sup class="ltx_note_mark">1</sup><span
+        class="ltx_note_outer"><span class="ltx_note_content"><span
+        class="ltx_tag ltx_tag_note">1</span>See <cite class="ltx_cite"><a
+        href="#bib.bib30" class="ltx_ref">Shen et al. (2024)</a></cite>.</span></span></span>
+      <section id="bib" class="ltx_bibliography">
+        <ul class="ltx_biblist">
+          <li id="bib.bib30" class="ltx_bibitem"><span class="ltx_tag">Shen et al. (2024)</span>
+            <span class="ltx_bibblock">J. Shen et al., 2024.</span></li>
+        </ul>
+      </section>
+    </article></body></html>
+    """
+    md = convert(html).markdown
+
+    assert (
+        "Claim<sup>[36](#ref-1)</sup>, [Shen \\[2024\\]](#ref-1), `in_code`, and note[^1].\n\n"
+        "[^1]: See [Shen et al. (2024)](#ref-1)."
+    ) in md
+
+
+def test_convert_ignores_malformed_citation_hrefs_without_raising() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <p class="ltx_p">Bad <cite class="ltx_cite"><a href="http://[bad#bib.1">one</a>,
+        <a href="//[bad#bib.1">two</a></cite> and good <cite class="ltx_cite"><a
+        href="#bib.1">three</a></cite>.</p>
+      <section id="bib" class="ltx_bibliography">
+        <ul class="ltx_biblist">
+          <li id="bib.1" class="ltx_bibitem"><span class="ltx_tag">[1]</span>
+            <span class="ltx_bibblock">Author, 2024.</span></li>
+        </ul>
+      </section>
+    </article></body></html>
+    """
+    md = convert(html, base_url="https://arxiv.org/html/2503.23058v1").markdown
+
+    assert "Bad one, two and good [three](#ref-1)." in md
+
+
+def test_convert_links_algorithm_caption_citations_and_excludes_code_and_bibitem_cites() -> None:
+    # Algorithm floats carry `ltx_algorithm` on `<figure>` around `<figcaption>` (arXiv
+    # 2602.00735v1 #alg1): citations in the caption keep `#ref-N`, while citations inside listing
+    # lines, typewriter spans (with or without superscripts), and bibliography entries stay plain.
+    html = """
+    <html><body><article class="ltx_document">
+      <figure id="alg1" class="ltx_float ltx_algorithm">
+        <figcaption class="ltx_caption"><span class="ltx_tag">Algorithm 1</span> Solver from
+          <cite class="ltx_cite"><a href="#bib.1">Smith (2020)</a></cite></figcaption>
+        <div class="ltx_listing">
+          <div class="ltx_listingline">1: step <cite class="ltx_cite"><a
+            href="#bib.1">1</a></cite></div>
+        </div>
+      </figure>
+      <p class="ltx_p">Typewriter <span class="ltx_font_typewriter"><cite class="ltx_cite"><a
+        href="#bib.1">pkg</a></cite><sup class="ltx_sup"><cite class="ltx_cite"><a
+        href="#bib.1">1</a></cite></sup></span> and
+        code note <code>foo<span class="ltx_note ltx_role_footnote"><sup
+        class="ltx_note_mark">1</sup><span class="ltx_note_outer"><span
+        class="ltx_note_content"><span class="ltx_tag ltx_tag_note">1</span>From <cite
+        class="ltx_cite"><a href="#bib.1">Smith (2020)</a></cite>.</span></span></span></code>.
+      </p>
+      <section id="bib" class="ltx_bibliography">
+        <ul class="ltx_biblist">
+          <li id="bib.1" class="ltx_bibitem"><span class="ltx_tag">[1]</span>
+            <span class="ltx_bibblock">Smith, 2020. See <cite class="ltx_cite"><a
+              href="#bib.1">self</a></cite>.</span></li>
+        </ul>
+      </section>
+    </article></body></html>
+    """
+    md = convert(html).markdown
+
+    assert "**Algorithm 1** Solver from [Smith (2020)](#ref-1)" in md
+    assert "1: step 1" in md
+    assert "Typewriter `pkg`<sup>1</sup> and code note `foo`[^1]." in md
+    assert "[^1]: From [Smith (2020)](#ref-1)." in md
+    assert "- [1] Smith, 2020. See self." in md
+
+
+def test_convert_escapes_trailing_backslash_and_preserves_code_brackets_in_citation_labels() -> (
+    None
+):
+    html = """
+    <html><body><article class="ltx_document">
+      <p class="ltx_p">Trail <cite class="ltx_cite"><a href="#bib.1">Author\\</a></cite>,
+        code <cite class="ltx_cite"><a href="#bib.1"><code>arr[0]</code></a></cite>,
+        and math <cite class="ltx_cite"><a href="#bib.1"><math
+        alttext="x[0]">x[0]</math></a></cite>.</p>
+      <section id="bib" class="ltx_bibliography">
+        <ul class="ltx_biblist">
+          <li id="bib.1" class="ltx_bibitem"><span class="ltx_tag">[1]</span>
+            <span class="ltx_bibblock">Ref.</span></li>
+        </ul>
+      </section>
+    </article></body></html>
+    """
+    md = convert(html).markdown
+
+    assert "Trail [Author\\\\](#ref-1), code [`arr[0]`](#ref-1), and math [$x[0]$](#ref-1)." in md
+
+
+def test_convert_ignores_unrendered_bibliography_inside_pre_when_numbering_citations() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <p class="ltx_p">See <cite class="ltx_cite">[<a href="#bib.real">1</a>]</cite>.</p>
+      <pre><div class="ltx_bibliography"><li id="bib.fake"
+        class="ltx_bibitem">Fake</li></div></pre>
+      <section id="bib" class="ltx_bibliography">
+        <ul class="ltx_biblist">
+          <li id="bib.real" class="ltx_bibitem"><span class="ltx_tag">[1]</span>
+            <span class="ltx_bibblock">Real ref.</span></li>
+        </ul>
+      </section>
+    </article></body></html>
+    """
+    md = convert(html).markdown
+
+    assert "See [[1](#ref-1)]." in md
+    assert "## References\n\n- [1] Real ref." in md

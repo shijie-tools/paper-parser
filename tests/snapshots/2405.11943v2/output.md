@@ -38,9 +38,9 @@ $$
 
 We express the pullbacks of the $\lambda$-classes and the $\delta$-class, given by the divisor of nodal curves, in terms of the generators of our presentation of $\mathrm{CH}^{*}(\mathsf{PNC}_{d})$ and $\mathrm{CH}^{*}(\mathsf{PSC}_{d})$.
 
-Stacks of complete intersections have already been a subject of intensive study, for example, in Benoist [Ben12b, Ben12a, Ben13] in Asgarli-Inchiostro [AI19].
+Stacks of complete intersections have already been a subject of intensive study, for example, in Benoist [[Ben12b](#ref-5), [Ben12a](#ref-4), [Ben13](#ref-6)] in Asgarli-Inchiostro [[AI19](#ref-2)].
 
-In their work [BGK14], Berdnikov, Gorinov, and Konovalov computed the rational cohomology of the space of equations of nodal cubic and quartic plane curves, and of nodal cubic surfaces in the projective 3-space. Appendix A connects our work with theirs. As for Chow rings, Di Lorenzo [DL23] provided a general method for computing rational Chow rings for the moduli of *smooth* complete intersections in projective spaces.
+In their work [[BGK14](#ref-7)], Berdnikov, Gorinov, and Konovalov computed the rational cohomology of the space of equations of nodal cubic and quartic plane curves, and of nodal cubic surfaces in the projective 3-space. Appendix A connects our work with theirs. As for Chow rings, Di Lorenzo [[DL23](#ref-9)] provided a general method for computing rational Chow rings for the moduli of *smooth* complete intersections in projective spaces.
 
 In this paper, we restrict our consideration to plane curves but allow nodal singularities.
 
@@ -102,7 +102,7 @@ $$
 
 Here for any $F\in\operatorname{Sym}^{d}(V^{\vee})$, the space $V(F)^{\mathrm{>node}}\subset\mathbb{P}^{2}$ denotes the set of singular points of $V(F)$ where the singularity is worse than a nodal singularity. Even though $\widetilde{X}_{\mathrm{node}}$ is singular, we give in Proposition 9 a geometric description of $\widetilde{X}_{\mathrm{node}}$ which allows for computing (generators of) its Chow groups in a sufficiently simple way.
 
-We will need to compute the equivariant Chow groups of Brauer-Severi varieties in this process. Expecting it to be of independent interest, we prove a separate theorem under rather general settings, which computes for $G$ a linear algebraic group the $G$-equivariant Chow groups of $G$-equivariant Brauer-Severi varieties admitting $G$-linearized relative ample line bundles (called $G$-projective). Our theorem generalizes Vial’s results [Via13] to $G$-equivariant settings. This is given in §7.
+We will need to compute the equivariant Chow groups of Brauer-Severi varieties in this process. Expecting it to be of independent interest, we prove a separate theorem under rather general settings, which computes for $G$ a linear algebraic group the $G$-equivariant Chow groups of $G$-equivariant Brauer-Severi varieties admitting $G$-linearized relative ample line bundles (called $G$-projective). Our theorem generalizes Vial’s results [[Via13](#ref-23)] to $G$-equivariant settings. This is given in §7.
 
 In the end, we study in §6 how the tautological classes on $\mathfrak{M}_{g}$ are related to the generators in Theorems 1 and 2. The main theorem is as follows.
 
@@ -195,13 +195,13 @@ $$
 
 ###### Proof.
 
-It is enough to observe that $\varphi_{d}$ is a $\mu_{d}$-gerbe. See [EG98] for the definition of Chow rings of Artin quotient stacks $[X/G]$. ∎
+It is enough to observe that $\varphi_{d}$ is a $\mu_{d}$-gerbe. See [[EG98](#ref-11)] for the definition of Chow rings of Artin quotient stacks $[X/G]$. ∎
 
 ## 4 The Chow ring of $\mathsf{PSC}_{d}$
 
 In this section, we compute $\mathrm{CH}^{*}(\mathsf{PSC}_{d})$ and prove Theorem 2. Since it is isomorphic to $\mathrm{CH}^{*}(\widetilde{\mathsf{PSC}}_{d})$ by Lemma 5, we work mostly with the latter below. The proof here is not as complicated as the one in §5, but serves as a nice prototype to start with.
 
-By definition (see [EG98, Proposition 16]), we have
+By definition (see [[EG98](#ref-11), Proposition 16]), we have
 
 $$
 \mathrm{CH}^{*}(\widetilde{\mathsf{PSC}}_{d})=\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{sm}}), \tag{3}
@@ -245,7 +245,7 @@ $$
 p_{1}^{*}:\quad\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\mathbb{P}^{2})\xrightarrow{\sim}\mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\widetilde{X}_{\mathrm{sm}}).
 $$
 
-By the projective bundle formula [EF09, Lemma 2.3], we have
+By the projective bundle formula [[EF09](#ref-10), Lemma 2.3], we have
 
 $$
 \mathrm{CH}^{*}_{\mathrm{GL}_{3}}(\mathbb{P}^{2})=\frac{\mathbb{Q}[c_{1},c_{2},c_{3},h]}{(h^{3}+c_{1}h^{2}+c_{2}h+c_{3})}
@@ -294,7 +294,7 @@ S_{1}:\quad\mathbb{P}^{2}\times\operatorname{Sym}^{d}(V^{\vee}) & \longrightarro
 \end{align*}
 $$
 
-where $\mathcal{P}^{1}(\mathcal{O}(d))$ is the bundle of first order principal parts of $\mathcal{O}(d)$ over $\mathbb{P}^{2}$ (see [EH16, Section 7.2]). Indeed, we have that
+where $\mathcal{P}^{1}(\mathcal{O}(d))$ is the bundle of first order principal parts of $\mathcal{O}(d)$ over $\mathbb{P}^{2}$ (see [[EH16](#ref-12), Section 7.2]). Indeed, we have that
 
 $$
 \mathcal{P}^{1}(\mathcal{O}(d))=\mathcal{O}(d-1)\otimes V^{\vee}
@@ -377,7 +377,7 @@ $$
 
 where $\widetilde{q}_{2}$ is surjective and $i$ is the closed immersion introduced above.
 
-Set $\mathcal{K}_{d}=\operatorname{Sym}^{2}(\Omega_{\mathbb{P}^{2}})\otimes\mathcal{O}(d)$ and recall that it fits in the exact sequence of vector bundles on $\mathbb{P}^{2}$ [EH16, Theorem 7.2]
+Set $\mathcal{K}_{d}=\operatorname{Sym}^{2}(\Omega_{\mathbb{P}^{2}})\otimes\mathcal{O}(d)$ and recall that it fits in the exact sequence of vector bundles on $\mathbb{P}^{2}$ [[EH16](#ref-12), Theorem 7.2]
 
 $$
 0\to\mathcal{K}_{d}\to\mathcal{P}^{2}(\mathcal{O}(d))\xrightarrow{f}\mathcal{P}^{1}(\mathcal{O}(d))\to 0 \tag{8}
@@ -429,7 +429,7 @@ s:\mathcal{O}_{\mathbb{P}(\mathcal{K}_{d})}(-1)\otimes T_{\mathbb{P}^{2}} & \to\
 \end{align*}
 $$
 
-where $B_{\ell}(-,-)$ is regarded as a bilinear form on $T_{\mathbb{P}^{2}}$ with values in $\mathcal{O}(d)$. Then $\wedge^{2}s$ gives a section of the aforementioned line bundle, and $\overline{\mathbb{V}}=V(\wedge^{2}s)\subseteq\mathbb{P}(\mathcal{K}_{d})$ is exactly the Cartier divisor that it cuts out, because $B_{\ell}$ is degenerate if and only if $\wedge^{2}s=0$. In particular, $\overline{\mathbb{V}}$ is Cohen-Macaulay [Vak22, Proposition 26.2.6]. Moreover, the fibers of $\pi:\overline{\mathbb{V}}\rightarrow\mathbb{P}^{2}$ are all isomorphic to $\mathbb{P}^{1}$, so $\pi$ is flat by miracle flatness and thus also smooth. ∎
+where $B_{\ell}(-,-)$ is regarded as a bilinear form on $T_{\mathbb{P}^{2}}$ with values in $\mathcal{O}(d)$. Then $\wedge^{2}s$ gives a section of the aforementioned line bundle, and $\overline{\mathbb{V}}=V(\wedge^{2}s)\subseteq\mathbb{P}(\mathcal{K}_{d})$ is exactly the Cartier divisor that it cuts out, because $B_{\ell}$ is degenerate if and only if $\wedge^{2}s=0$. In particular, $\overline{\mathbb{V}}$ is Cohen-Macaulay [[Vak22](#ref-22), Proposition 26.2.6]. Moreover, the fibers of $\pi:\overline{\mathbb{V}}\rightarrow\mathbb{P}^{2}$ are all isomorphic to $\mathbb{P}^{1}$, so $\pi$ is flat by miracle flatness and thus also smooth. ∎
 
 The map $f$ in the sequence (8) is compatible with the surjective homomorphisms of vector bundles over $\mathbb{P}^{2}$
 
@@ -454,7 +454,7 @@ $$
 
 It is not hard to see that $\gamma_{1}$ is again surjective, so it gives $\widetilde{X}_{\mathrm{sm}}$ the structure of a vector bundle over $\mathsf{Tot}(\mathcal{K}_{d})$.
 
-By [ACG11, Chapter X, Lemma 2.3], $\widetilde{X}_{\mathrm{node}}=\gamma_{1}^{-1}(\mathbb{V})\subseteq\widetilde{X}_{\mathrm{sm}}$. In other words, $\ell\in V(F)\subseteq\mathbb{P}^{2}$ is a singularity worse than nodal if and only if $\mathrm{Hess}_{\ell}(F)$ is degenerate. We denote the further restriction (of $\gamma_{1}$ on the degenerate locus) by
+By [[ACG11](#ref-1), Chapter X, Lemma 2.3], $\widetilde{X}_{\mathrm{node}}=\gamma_{1}^{-1}(\mathbb{V})\subseteq\widetilde{X}_{\mathrm{sm}}$. In other words, $\ell\in V(F)\subseteq\mathbb{P}^{2}$ is a singularity worse than nodal if and only if $\mathrm{Hess}_{\ell}(F)$ is degenerate. We denote the further restriction (of $\gamma_{1}$ on the degenerate locus) by
 
 $$
 \gamma_{2}:=\gamma_{1}|_{\widetilde{X}_{\mathrm{node}}}=S_{2}|_{\widetilde{X}_{\mathrm{node}}}:\quad\widetilde{X}_{\mathrm{node}}\longrightarrow\mathbb{V}.
@@ -777,7 +777,7 @@ $$
 i:\mathcal{C}_{d}\to\mathbb{P}^{2}\times(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}})
 $$
 
-and the projection $Q$ (see §4) to the second factor. By [Liu06, Definition 4.7 in Section 6.4]
+and the projection $Q$ (see §4) to the second factor. By [[Liu06](#ref-16), Definition 4.7 in Section 6.4]
 
 $$
 \omega_{\pi_{2}}=\det(\mathcal{N}_{i})\otimes i^{*}(\det(\Omega^{1}_{Q})),
@@ -876,7 +876,7 @@ $$
 
 We get equation (16) by extracting the coefficient of $t_{1}+t_{2}+t_{3}$. Moreover, since $\pi_{*}\omega_{\pi}$ is a rank $\frac{(d-1)(d-2)}{2}$ bundle, we have $\tilde{\epsilon}_{d}^{*}(\lambda_{2})$ and $\tilde{\epsilon}_{d}^{*}(\lambda_{3})$ vanishes for $d<4$.
 
-When $d\geq 4$, the morphism $\tilde{\epsilon}_{d}$ factors through $\overline{\mathcal{M}}_{g}$ for $d\geq 4$. Recall Mumford’s relation (Eq. (5.5) in [Mum83]) on $\overline{\mathcal{M}}_{g}$):
+When $d\geq 4$, the morphism $\tilde{\epsilon}_{d}$ factors through $\overline{\mathcal{M}}_{g}$ for $d\geq 4$. Recall Mumford’s relation (Eq. (5.5) in [[Mum83](#ref-19)]) on $\overline{\mathcal{M}}_{g}$):
 
 $$
 c(\mathbb{E})c(\mathbb{E}^{\vee})=1.
@@ -955,7 +955,7 @@ In this setting we have the following:
 
 ###### Theorem 16.
 
-*[*Via13*, Theorem 3.2]*
+*[*[Via13](#ref-23)*, Theorem 3.2]*
 
 *Let $l\in\mathbb{Z}_{\geq 0}$ and $f:X\to B$ be as above and let $\alpha$ be an hyperplane class on $X$. Then the map*
 
@@ -992,11 +992,11 @@ Consider a $G$-representation $V$ with $\dim V=v$ such that there exists an open
 
 This is classical. We supply the reader with the references.
 
-First, by [EG98, proof of Lemma 9], we can assume $[U/G]$ is represented by a quasi-projective variety $U/G$. Moreover, since $U\to U/G$ is flat, surjective and locally of finite presentation and $U$ is smooth, by [Sta18, Lemma 74.8.4], $U/G$ is also smooth.
+First, by [[EG98](#ref-11), proof of Lemma 9], we can assume $[U/G]$ is represented by a quasi-projective variety $U/G$. Moreover, since $U\to U/G$ is flat, surjective and locally of finite presentation and $U$ is smooth, by [[Sta18](#ref-20), Lemma 74.8.4], $U/G$ is also smooth.
 
-Then $B\times U\to U$ admits a $G$-linearized relatively ample line bundle (namely the pullback of the one on $B$) and $U\to U/G$ is a $G$-torsor. Therefore by [MFK94, Proposition 7.1], $[(B\times U)/G]$ is represented by a quasi-projective variety $B_{G}$. As before, [Sta18, Lemma 74.8.4] implies that $B_{G}$ is smooth when $B$ is. It is clear that $B_{G}$ is irreducible.
+Then $B\times U\to U$ admits a $G$-linearized relatively ample line bundle (namely the pullback of the one on $B$) and $U\to U/G$ is a $G$-torsor. Therefore by [[MFK94](#ref-17), Proposition 7.1], $[(B\times U)/G]$ is represented by a quasi-projective variety $B_{G}$. As before, [[Sta18](#ref-20), Lemma 74.8.4] implies that $B_{G}$ is smooth when $B$ is. It is clear that $B_{G}$ is irreducible.
 
-Finally, the map $f_{G}$ is flat after the smooth base change $B\times U\ \to B_{G}$, and thus, by [Sta18, Lemma 35.23.27], $f_{G}$ is flat. Clearly, all the geometric fibers of $f_{G}$ are isomorphic to those of $f$, so, in order to conclude we only need to prove that $f_{G}$ is projective. First observe that, as above, $[(\mathbb{P}_{B}(E)\times U)/G]$ is represented by a variety $\mathbb{P}_{B}(E)_{G}$ and that $E_{G}=(E\times U)/G$ is a line bundle over $B_{G}$. Moreover, the map
+Finally, the map $f_{G}$ is flat after the smooth base change $B\times U\ \to B_{G}$, and thus, by [[Sta18](#ref-20), Lemma 35.23.27], $f_{G}$ is flat. Clearly, all the geometric fibers of $f_{G}$ are isomorphic to those of $f$, so, in order to conclude we only need to prove that $f_{G}$ is projective. First observe that, as above, $[(\mathbb{P}_{B}(E)\times U)/G]$ is represented by a variety $\mathbb{P}_{B}(E)_{G}$ and that $E_{G}=(E\times U)/G$ is a line bundle over $B_{G}$. Moreover, the map
 
 $$
 \mathbb{P}_{B}(E)\times U\to\mathbb{P}_{B_{G}}(E_{G})
@@ -1055,9 +1055,9 @@ $$
 \end{align*}
 $$
 
-from equivariant Chow groups to (Borel) equivariant cohomology. In this appendix, we explain how to apply the results of [Aum21] to compute the cohomology groups appearing in the codomains, though only in a range of degrees growing linearly with $d$, and show that the cycle maps are isomorphisms in that range.
+from equivariant Chow groups to (Borel) equivariant cohomology. In this appendix, we explain how to apply the results of [[Aum21](#ref-3)] to compute the cohomology groups appearing in the codomains, though only in a range of degrees growing linearly with $d$, and show that the cycle maps are isomorphisms in that range.
 
-Let us first consider the case of smooth plane curves. In [Tom14, Corollary 1, p. 431] Tommasi shows that the equivariant cohomology of the moduli of smooth plane curves (in fact, smooth hypersurfaces) vanishes in the range of degrees $0<*<(d+1)/2$ when $d\geq 3$. In particular, the cycle class map is an isomorphism in that range by Theorem 2 for $d\geq 3$. Unfortunately, we do not know what happens in the range $*\geq(d+1)/2$. On the other hand, we will prove a similar result in the case of nodal curves below. Our strategy will be to compare the space of nodal polynomials to an appropriate subspace of the continuous section space of the bundle of principal parts.
+Let us first consider the case of smooth plane curves. In [[Tom14](#ref-21), Corollary 1, p. 431] Tommasi shows that the equivariant cohomology of the moduli of smooth plane curves (in fact, smooth hypersurfaces) vanishes in the range of degrees $0<*<(d+1)/2$ when $d\geq 3$. In particular, the cycle class map is an isomorphism in that range by Theorem 2 for $d\geq 3$. Unfortunately, we do not know what happens in the range $*\geq(d+1)/2$. On the other hand, we will prove a similar result in the case of nodal curves below. Our strategy will be to compare the space of nodal polynomials to an appropriate subspace of the continuous section space of the bundle of principal parts.
 
 Let us write $\mathcal{P}^{2}(\mathcal{O}(d))$ for the total space of the bundle of second order principal parts (we shall never consider the sheaf itself in this appendix, hence no confusion will arise). As smooth (as opposed to algebraic) vector bundles, the exact sequence (8) splits and gives an isomorphism
 
@@ -1077,9 +1077,9 @@ $$
 \operatorname{Sym}^{d}(V^{\vee})\cong\Gamma(\mathbb{P}^{2},\mathcal{O}(d))
 $$
 
-we see that $\widetilde{\Delta}_{\mathrm{node}}$ consists precisely of those sections whose second order expansion have a value in $\mathfrak{T}_{\mathrm{node}}$. A direct consequence of the main theorem of [Aum21] is the following:
+we see that $\widetilde{\Delta}_{\mathrm{node}}$ consists precisely of those sections whose second order expansion have a value in $\mathfrak{T}_{\mathrm{node}}$. A direct consequence of the main theorem of [[Aum21](#ref-3)] is the following:
 
-###### Theorem 20 ([Aum21, Theorem 2.13]).
+###### Theorem 20 ([[Aum21](#ref-3), Theorem 2.13]).
 
 *Let $\Gamma_{\mathcal{C}^{0}}(-)$ denote the topological space (with the compact-open topology) of continuous sections of a bundle. The map*
 
@@ -1091,7 +1091,7 @@ $$
 
 ###### Proof.
 
-It suffices to verify the assumptions of [Aum21, Theorem 2.13]. The line bundle $\mathcal{O}(1)$ is very ample, so $\mathcal{O}(d)$ is $d$-jet ample (see [Aum21, Example 2.2]). Furthermore $\mathfrak{T}_{\mathrm{node}}$ is a subvariety of $\mathcal{P}^{2}(\mathcal{O}(d))$ of complex codimension $4$. Indeed, by Remark 7 the variety $\mathbb{V}$ has complex dimension $4$. Noting that the complex vector bundle $\mathcal{P}^{2}(\mathcal{O}(d))$ has rank $6$ over the $2$-dimensional base $\mathbb{P}^{2}$, and using that $\mathfrak{T}_{\mathrm{node}}=\mathbb{V}\oplus 0\cong\mathbb{V}$ has dimension $4$, we get the claimed codimension. In particular, in the notation of [Aum21, Definition 2.10], the excess is $e(\mathfrak{T}_{\mathrm{node}})=4$. This gives the range of degrees in the theorem. ∎
+It suffices to verify the assumptions of [[Aum21](#ref-3), Theorem 2.13]. The line bundle $\mathcal{O}(1)$ is very ample, so $\mathcal{O}(d)$ is $d$-jet ample (see [[Aum21](#ref-3), Example 2.2]). Furthermore $\mathfrak{T}_{\mathrm{node}}$ is a subvariety of $\mathcal{P}^{2}(\mathcal{O}(d))$ of complex codimension $4$. Indeed, by Remark 7 the variety $\mathbb{V}$ has complex dimension $4$. Noting that the complex vector bundle $\mathcal{P}^{2}(\mathcal{O}(d))$ has rank $6$ over the $2$-dimensional base $\mathbb{P}^{2}$, and using that $\mathfrak{T}_{\mathrm{node}}=\mathbb{V}\oplus 0\cong\mathbb{V}$ has dimension $4$, we get the claimed codimension. In particular, in the notation of [[Aum21](#ref-3), Definition 2.10], the excess is $e(\mathfrak{T}_{\mathrm{node}})=4$. This gives the range of degrees in the theorem. ∎
 
 The main advantage of the continuous section space resides in its amenability to techniques of homotopy theory. In particular, its rational cohomology is easy to compute:
 
@@ -1121,15 +1121,15 @@ $$
 S^{5}\ast D_{x}\simeq\Sigma^{6}D_{x}.
 $$
 
-By [FHT01, Proposition 13.9], the suspension $\Sigma^{6}D_{x}$ is rationally equivalent to wedge of Moore spaces. A computation, see eg. [Dam16, Table 2, page 808], shows that $H^{*}(D_{x};\mathbb{Q})\cong\Lambda(x_{1})$, hence $D_{x}$ is rationally a Moore space, and so is its suspension. We conclude that $\Sigma^{6}D_{x}$ is rationally equivalent to the Moore space $M(\mathbb{Q},7)$, or equivalently the Eilenberg–MacLane space $K(\mathbb{Q},7)$. In fact, using the complex orientation of the complex vector bundle $\mathcal{P}^{2}(\mathcal{O}(d))$, one deduces that the monodromy action is trivial on the rational cohomology of the fibre of $\mathcal{P}^{2}(\mathcal{O}(d))\smallsetminus\mathfrak{T}_{\mathrm{node}}$. Therefore, its fibrewise rationalisation is a principal $K(\mathbb{Q},7)$-bundle over $\mathbb{P}^{2}$. By definition, such a bundle is pulled back from the universal bundle over $K(\mathbb{Q},8)$, hence classified by the represented cohomology class (usually called the Euler class, see [FHT01, Example 4, page 202]). This cohomology class is in degree $8$, hence must vanish on $\mathbb{P}^{2}$, thus showing that the fibrewise rationalised bundle is trivial.
+By [[FHT01](#ref-13), Proposition 13.9], the suspension $\Sigma^{6}D_{x}$ is rationally equivalent to wedge of Moore spaces. A computation, see eg. [[Dam16](#ref-8), Table 2, page 808], shows that $H^{*}(D_{x};\mathbb{Q})\cong\Lambda(x_{1})$, hence $D_{x}$ is rationally a Moore space, and so is its suspension. We conclude that $\Sigma^{6}D_{x}$ is rationally equivalent to the Moore space $M(\mathbb{Q},7)$, or equivalently the Eilenberg–MacLane space $K(\mathbb{Q},7)$. In fact, using the complex orientation of the complex vector bundle $\mathcal{P}^{2}(\mathcal{O}(d))$, one deduces that the monodromy action is trivial on the rational cohomology of the fibre of $\mathcal{P}^{2}(\mathcal{O}(d))\smallsetminus\mathfrak{T}_{\mathrm{node}}$. Therefore, its fibrewise rationalisation is a principal $K(\mathbb{Q},7)$-bundle over $\mathbb{P}^{2}$. By definition, such a bundle is pulled back from the universal bundle over $K(\mathbb{Q},8)$, hence classified by the represented cohomology class (usually called the Euler class, see [[FHT01](#ref-13), Example 4, page 202]). This cohomology class is in degree $8$, hence must vanish on $\mathbb{P}^{2}$, thus showing that the fibrewise rationalised bundle is trivial.
 
-Now, the rational cohomology of the continuous section space is isomorphic to the cohomology of the section space of the fibrewise rationalised bundle, see eg. [Mol87, Theorem 5.3]. Using the triviality established above, we obtain rational equivalences:
+Now, the rational cohomology of the continuous section space is isomorphic to the cohomology of the section space of the fibrewise rationalised bundle, see eg. [[Mol87](#ref-18), Theorem 5.3]. Using the triviality established above, we obtain rational equivalences:
 
 $$
 \Gamma_{\mathcal{C}^{0}}(\mathbb{P}^{2},\mathcal{P}^{2}(\mathcal{O}(d))\smallsetminus\mathfrak{T}_{\mathrm{node}})_{\mathbb{Q}}\simeq\mathrm{Map}(\mathbb{P}^{2},K(\mathbb{Q},7))\simeq K(\mathbb{Q},3)\times K(\mathbb{Q},5)\times K(\mathbb{Q},7).
 $$
 
-For the last equivalence, see [Hae82] for example. The result then follows from the computation of the cohomology of the right hand side. ∎
+For the last equivalence, see [[Hae82](#ref-14)] for example. The result then follows from the computation of the cohomology of the right hand side. ∎
 
 We now turn our attention to the $\mathrm{GL}_{3}$-equivariant cohomology and the cycle class map. The following is the main result of this appendix.
 
@@ -1145,7 +1145,7 @@ $$
 
 ###### Remark 23.
 
-*When $d=4$, the cohomology groups of $\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}}$ are completely given by [BGK14, Theorem 2]. The proof below then shows that the cycle class map is an isomorphism in this case.*
+*When $d=4$, the cohomology groups of $\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}}$ are completely given by [[BGK14](#ref-7), Theorem 2]. The proof below then shows that the cycle class map is an isomorphism in this case.*
 
 ###### Remark 24.
 
@@ -1153,13 +1153,13 @@ $$
 
 ###### Proof.
 
-In [Kon22, Theorem 2] Konovalov shows that for $d\geq 4$ there is an isomorphism of rational cohomology rings
+In [[Kon22](#ref-15), Theorem 2] Konovalov shows that for $d\geq 4$ there is an isomorphism of rational cohomology rings
 
 $$
 H^{*}(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}})\cong H^{*}(\mathrm{SL}_{3}(\mathbb{C}))\otimes H^{*}_{\mathrm{SL}_{3}}(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}}).
 $$
 
-Combined with Corollary 21 and the computation $H^{*}(\mathrm{SL}_{3}(\mathbb{C}))\cong\Lambda(x_{3},x_{5})$ (see eg. [Dam16, Table 1, page 807]), we obtain an isomorphism of graded rings
+Combined with Corollary 21 and the computation $H^{*}(\mathrm{SL}_{3}(\mathbb{C}))\cong\Lambda(x_{3},x_{5})$ (see eg. [[Dam16](#ref-8), Table 1, page 807]), we obtain an isomorphism of graded rings
 
 $$
 H^{*}_{\mathrm{SL}_{3}}(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}})\cong\Lambda(x_{7}) \tag{21}

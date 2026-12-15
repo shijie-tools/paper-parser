@@ -19,7 +19,7 @@ Conversely, printers and scanners, including basic consumer models, are expected
 
 ## 2 Proof of Concept
 
-Oleh Yuschuk pioneered the printing of digital data in bitmap format onto paper, integrating Reed-Solomon error correction coding as a practical demonstration of concept (Yuschuk, 2007). Initially conceived with a semblance of programming humor, Yuschuk’s innovation may not have fully captured the extensive potential of Machine-Readable Printed Optical Data Sheets (MRPODS). A notable advantage identified by Yuschuk is the visual verifiability of data integrity; the state of the data can be assessed without necessitating the activation of any electronic storage medium. This facet of physical encoding allows for the storage and assessment of data devoid of electricity or advanced technological interfaces, contingent upon the longevity and compatibility of the encoding and decoding software.
+Oleh Yuschuk pioneered the printing of digital data in bitmap format onto paper, integrating Reed-Solomon error correction coding as a practical demonstration of concept ([Yuschuk, 2007](#ref-1)). Initially conceived with a semblance of programming humor, Yuschuk’s innovation may not have fully captured the extensive potential of Machine-Readable Printed Optical Data Sheets (MRPODS). A notable advantage identified by Yuschuk is the visual verifiability of data integrity; the state of the data can be assessed without necessitating the activation of any electronic storage medium. This facet of physical encoding allows for the storage and assessment of data devoid of electricity or advanced technological interfaces, contingent upon the longevity and compatibility of the encoding and decoding software.
 
 In an endeavor to ensure the future utility of his implementation, Yuschuk designed the software specifically for the 32-bit Windows platform, and elected to distribute it under the GPLv3 license. This licensing decision ensures the freedom to modify the source code, a critical consideration for future adaptability. Remarkably, the PaperBack software, despite its inception in 2007, remains functional on contemporary operating systems, including Windows 11 Pro 23H2 as of 2024, thereby encompassing nearly two decades of backward compatibility. This enduring functionality resonates particularly in business settings, where the integration and sustained operation of legacy software systems are prevalent.
 
@@ -41,7 +41,7 @@ The structure of data sheets can be further tailored to include headers that det
 
 ## Data Compression Using bzip2
 
-The `bzip2` compression algorithm, as implemented in the `Printer.cpp` file, significantly increases data density through a combination of the Burrows-Wheeler Transform (BWT), the Move-to-Front (MTF) transform, and Huffman coding (Lauther and Lukovszki, 2009).
+The `bzip2` compression algorithm, as implemented in the `Printer.cpp` file, significantly increases data density through a combination of the Burrows-Wheeler Transform (BWT), the Move-to-Front (MTF) transform, and Huffman coding ([Lauther and Lukovszki, 2009](#ref-2)).
 
 Let $D$ be the original data stream. The BWT rearranges $D$ into $D^{\prime}$, where similar characters are grouped together, thus forming runs of characters. This can be represented as:
 

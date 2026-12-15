@@ -18,7 +18,7 @@ from paper_parser._dom import (
     _tag_classes,
     _tag_name,
 )
-from paper_parser._inline import _prepare_footnotes
+from paper_parser._inline import CITE_REF_ATTR, _prepare_citations, _prepare_footnotes
 from paper_parser._svg import FigureCollector, require_svg_extra
 
 
@@ -36,12 +36,16 @@ def _find_document_root(doc: HtmlElement) -> HtmlElement:
     return doc
 
 
-def _preprocess_tree(root: HtmlElement) -> list[HtmlElement]:
-    """Strip noise elements in one top-down pass and collect `ltx_note` elements in document order.
+def _preprocess_tree(
+    root: HtmlElement,
+) -> tuple[list[HtmlElement], list[HtmlElement], list[HtmlElement]]:
+    """Strip noise elements in one top-down pass and collect notes, bibliographies and cites.
 
     `drop_tree()` removes each stripped element while keeping its `.tail` text intact.
     """
     notes: list[HtmlElement] = []
+    bibliographies: list[HtmlElement] = []
+    cites: list[HtmlElement] = []
     stack: list[HtmlElement] = list(reversed(root))
     while stack:
         node = stack.pop()
@@ -53,11 +57,17 @@ def _preprocess_tree(root: HtmlElement) -> list[HtmlElement]:
         if classes & _STRIP_CLASSES:
             node.drop_tree()
             continue
+        if name == "a" and CITE_REF_ATTR in node.attrib:
+            del node.attrib[CITE_REF_ATTR]
+        elif name == "cite":
+            cites.append(node)
         if "ltx_note" in classes:
             notes.append(node)
+        if "ltx_bibliography" in classes:
+            bibliographies.append(node)
         if name not in _SKIP_MATH_AND_SVG and len(node):
             stack.extend(reversed(node))
-    return notes
+    return notes, bibliographies, cites
 
 
 def _html_to_blocks(
@@ -73,8 +83,16 @@ def _html_to_blocks(
 
     effective_base_url = _resolve_html_base_url(doc, base_url)
     root = _find_document_root(doc)
-    notes = _preprocess_tree(root)
+    notes, bibliographies, cites = _preprocess_tree(root)
     has_labeled_notes, has_unmarked_notes = _prepare_footnotes(notes)
+    _prepare_citations(
+        bibliographies,
+        cites,
+        notes,
+        root=root,
+        base_url=effective_base_url,
+        raw_base_url=base_url,
+    )
     return _render_document_blocks(
         root,
         base_url=effective_base_url,

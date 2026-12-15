@@ -2,12 +2,16 @@
 
 import copy
 import re
+from collections.abc import Sequence
 from typing import NamedTuple, TypeIs
+from urllib.parse import urljoin, urlsplit
 
 from lxml.html import HtmlElement
 
 from paper_parser._dom import (
+    _SKIP_MATH_AND_SVG,
     Node,
+    _find_all_by_class,
     _find_first_by_class,
     _has_class,
     _iter_children,
@@ -31,6 +35,15 @@ from paper_parser._text import (
 _LTX_NOTE_META_CLASSES = frozenset({"ltx_note_mark", "ltx_note_type", "ltx_tag_note"})
 # The footnote label each referenced note gets before rendering, unique in the document.
 NOTE_LABEL_ATTR = "data-footnote-label"
+# The 1-based `#ref-<N>` anchor assigned to each `<cite>` bibliography link before rendering.
+CITE_REF_ATTR = "data-citation-ref"
+# Contexts inside which `<cite>` links stay plain text (nested links, code, bibliographies).
+_CITE_LISTING_CLASSES = frozenset({"ltx_listing", "ltx_lstlisting", "ltx_algorithm"})
+# Containers whose renderers never call `_render_bibliography` on descendant `ltx_bibliography`.
+_NON_BIB_CONTAINER_TAGS = frozenset(
+    {"pre", "p", "table", "h1", "h2", "h3", "h4", "h5", "h6", "figcaption", "code"}
+)
+_NON_BIB_CONTAINER_CLASSES = _CITE_LISTING_CLASSES | {"ltx_caption", "ltx_note"}
 # A note label that can serve as a GFM footnote label as it is: "1", "a".
 _PLAIN_NOTE_LABEL_RE = re.compile(r"[A-Za-z0-9]+")
 # Names for the marks LaTeX's \fnsymbol prints (∗ † ‡ § ¶ ‖, then doubled: "††") and for other
@@ -188,6 +201,164 @@ def _prepare_footnotes(notes: list[HtmlElement]) -> tuple[bool, bool]:
     return bool(used), has_unmarked
 
 
+def _render_bibitem(item: HtmlElement, *, base_url: str | None = None) -> str:
+    """Render one `ltx_bibitem` entry on a single line, without citation links."""
+    # Children are the tag span ("[13]" or "Ahmad et al. (2021)") followed by the bibblocks;
+    # joining with spaces keeps adjacent blocks from running together.
+    parts = [
+        _render_inline(child, base_url=base_url, font_spans=False, cite_links=False)
+        for child in _iter_children(item)
+    ]
+    return normalize_inline_ws(" ".join(parts))
+
+
+def _same_document_key(raw_url: str) -> tuple[str, str, str, str] | None:
+    try:
+        parsed = urlsplit(raw_url.strip())
+    except ValueError:
+        return None
+    scheme = parsed.scheme.lower()
+    if scheme not in ("http", "https") or not parsed.netloc:
+        return None
+    return (scheme, parsed.netloc.lower(), parsed.path.rstrip("/"), parsed.query)
+
+
+def _citation_target_id(
+    href: str | None, *, base_url: str | None, page_keys: set[tuple[str, str, str, str]]
+) -> str | None:
+    """Return the fragment id of a same-document bibliography href, else None.
+
+    Accepts bare `#id` fragments as well as full same-document URLs emitted by older LaTeXML
+    builds (e.g. `https://arxiv.org/html/2503.23058v1#bib.bib13` in arXiv 2503.23058v1).
+    """
+    if not href:
+        return None
+    cleaned = href.strip()
+    try:
+        parsed = urlsplit(cleaned)
+    except ValueError:
+        return None
+    fragment = parsed.fragment.strip()
+    if not fragment:
+        return None
+    if not (parsed.scheme or parsed.netloc or parsed.path or parsed.query):
+        return fragment
+    if not page_keys:
+        return None
+    scheme = parsed.scheme.lower()
+    if scheme and scheme not in ("http", "https"):
+        return None
+    try:
+        resolved = cleaned if scheme else (urljoin(base_url, cleaned) if base_url else "")
+    except ValueError:
+        return None
+    key = _same_document_key(resolved) if resolved else None
+    return fragment if key is not None and key in page_keys else None
+
+
+def _in_excluded_cite_context(a: HtmlElement) -> bool:
+    """True when `a` sits inside a context where citation links would break or nest."""
+    in_caption = False
+    in_note = False
+    for anc in a.iterancestors():
+        name = _tag_name(anc)
+        classes = _tag_classes(anc)
+        if name == "figcaption" or "ltx_caption" in classes:
+            in_caption = True
+        if "ltx_note" in classes:
+            in_note = True
+        if name == "a" or "ltx_bibliography" in classes:
+            return True
+        if not in_note and name in ("code", "pre"):
+            return True
+        # Algorithm/listing floats wrap their caption inside `<figure class="ltx_algorithm">`
+        # (arXiv 2602.00735v1 #alg1); allow links in the caption and footnotes, not in code lines.
+        if not in_caption and not in_note and (classes & _CITE_LISTING_CLASSES):
+            return True
+    return False
+
+
+def _is_rendered_bibliography(bib: HtmlElement, *, root: HtmlElement) -> bool:
+    """True when `bib` is attached to `root` and not inside an atomic non-bibliography block."""
+    if bib is root:
+        return True
+    for anc in bib.iterancestors():
+        if anc is root:
+            return True
+        if _tag_name(anc) in _NON_BIB_CONTAINER_TAGS or (
+            _tag_classes(anc) & _NON_BIB_CONTAINER_CLASSES
+        ):
+            return False
+    return False
+
+
+def _collect_bibitem_anchors(
+    bibliographies: Sequence[HtmlElement], *, root: HtmlElement, base_url: str | None
+) -> dict[str, str]:
+    """Map each non-empty `ltx_bibitem`'s HTML id to its 1-based `ref-<N>` anchor."""
+    anchors: dict[str, str] = {}
+    seen_items: set[HtmlElement] = set()
+    idx = 0
+    for bib in bibliographies:
+        if not _is_rendered_bibliography(bib, root=root):
+            continue
+        for item in _find_all_by_class(bib, "ltx_bibitem", skip_tags=_SKIP_MATH_AND_SVG):
+            if item in seen_items:
+                continue
+            seen_items.add(item)
+            if not _render_bibitem(item, base_url=base_url):
+                continue
+            idx += 1
+            raw_id = item.get("id")
+            if raw_id and (item_id := raw_id.strip()) and item_id not in anchors:
+                anchors[item_id] = f"ref-{idx}"
+    return anchors
+
+
+def _prepare_citations(
+    bibliographies: Sequence[HtmlElement],
+    cites: Sequence[HtmlElement],
+    notes: Sequence[HtmlElement],
+    *,
+    root: HtmlElement,
+    base_url: str | None = None,
+    raw_base_url: str | None = None,
+) -> None:
+    """Map each rendered `ltx_bibitem` id to its 1-based `ref-<N>` anchor and annotate matching
+    `<cite>` links in `CITE_REF_ATTR`.
+
+    LaTeXML's HTML ids (e.g. `#bib.bib67` for entry `[68]` in arXiv 2512.14480) can differ from
+    rendered order, and non-numeric bibliographies have no printed number; numbering by rendered
+    `## References` order gives one `#ref-<N>` contract for every paper.
+    """
+    if not bibliographies:
+        return
+    anchors = _collect_bibitem_anchors(bibliographies, root=root, base_url=base_url)
+    if not anchors:
+        return
+
+    page_keys = {
+        key
+        for candidate in (raw_base_url, base_url)
+        if candidate and (key := _same_document_key(candidate)) is not None
+    }
+
+    all_cites = list(cites)
+    # `_prepare_footnotes` deep-copies matched `\footnotetext` content into `\footnotemark`,
+    # creating new `<cite>` elements after `_preprocess_tree` ran.
+    for note in notes:
+        if _note_role(note) == "mark":
+            all_cites.extend(el for el in note.iter("cite") if isinstance(el, HtmlElement))
+
+    for cite in all_cites:
+        for a in cite.iter("a"):
+            if not isinstance(a, HtmlElement) or _in_excluded_cite_context(a):
+                continue
+            target_id = _citation_target_id(a.get("href"), base_url=base_url, page_keys=page_keys)
+            if target_id is not None and (ref := anchors.get(target_id)) is not None:
+                a.set(CITE_REF_ATTR, ref)
+
+
 def _note_parts(note: HtmlElement, *, base_url: str | None) -> tuple[HtmlElement | None, str]:
     """The superscript a note's text opens with, if any, and the rest of its text, on one line."""
     lead: HtmlElement | None = None
@@ -261,6 +432,7 @@ def _render_special_inline(
     *,
     base_url: str | None,
     figure_collector: FigureCollector | None,
+    cite_links: bool,
 ) -> str | None:
     """Render inline elements with dedicated handling; None means render children as text."""
     if name == "svg":
@@ -272,7 +444,9 @@ def _render_special_inline(
     if name == "math":
         return render_math(node)
     if _is_script(node):
-        return _render_script(node, base_url=base_url, figure_collector=figure_collector)
+        return _render_script(
+            node, base_url=base_url, figure_collector=figure_collector, cite_links=cite_links
+        )
     if name == "img":
         return _render_image(node, base_url=base_url)
     if name == "object":
@@ -295,7 +469,11 @@ def _escape_emphasis_chars(text: str) -> str:
 
 
 def _render_script(
-    node: HtmlElement, *, base_url: str | None, figure_collector: FigureCollector | None
+    node: HtmlElement,
+    *,
+    base_url: str | None,
+    figure_collector: FigureCollector | None,
+    cite_links: bool = True,
 ) -> str:
     """Render a superscript or subscript in text as `<sup>` / `<sub>` around its plain content.
 
@@ -312,6 +490,7 @@ def _render_script(
             font_spans=False,
             emphasis=False,
             escape_emphasis=True,
+            cite_links=cite_links,
         )
         for child in _iter_children(node)
     )
@@ -395,7 +574,9 @@ def _render_code_span(
                 )
             )
         elif _is_script(child):
-            script = _render_script(child, base_url=base_url, figure_collector=figure_collector)
+            script = _render_script(
+                child, base_url=base_url, figure_collector=figure_collector, cite_links=False
+            )
             if script:
                 _flush_code()
                 has_script = True
@@ -409,6 +590,7 @@ def _render_code_span(
                     font_spans=font_spans,
                     emphasis=emphasis,
                     escape_emphasis=escape_emphasis,
+                    cite_links=False,
                 )
             )
     _flush_code()
@@ -425,13 +607,92 @@ def _render_code_span(
     return rendered + after
 
 
-def _wrap_inline_text(name: str, inner: str, *, emphasis: bool) -> str:
+def _find_closing_backticks(text: str, start: int, fence_len: int) -> int:
+    """Index right after the matching run of exactly `fence_len` backticks, or -1."""
+    pos = start
+    end = len(text)
+    while pos < end:
+        tick = text.find("`", pos)
+        if tick < 0:
+            return -1
+        run_end = tick
+        while run_end < end and text[run_end] == "`":
+            run_end += 1
+        if run_end - tick == fence_len:
+            return run_end
+        pos = run_end
+    return -1
+
+
+def _find_closing_dollar(text: str, start: int) -> int:
+    """Index right after the closing unescaped `$` of an inline math span, or -1."""
+    pos = start
+    end = len(text)
+    while pos < end:
+        ch = text[pos]
+        if ch == "\\":
+            pos += 2
+            continue
+        if ch == "$":
+            return pos + 1
+        pos += 1
+    return -1
+
+
+def _escape_link_text(text: str) -> str:
+    """Escape unescaped `[` / `]` and a trailing unpaired `\\` outside code spans and math."""
+    out: list[str] = []
+    pos = 0
+    end = len(text)
+    while pos < end:
+        ch = text[pos]
+        if ch == "\\":
+            if pos + 1 < end:
+                out.append(text[pos : pos + 2])
+                pos += 2
+            else:
+                out.append("\\\\")
+                pos += 1
+        elif ch == "`":
+            run_end = pos
+            while run_end < end and text[run_end] == "`":
+                run_end += 1
+            close = _find_closing_backticks(text, run_end, run_end - pos)
+            stop = close if close > 0 else run_end
+            out.append(text[pos:stop])
+            pos = stop
+        elif ch == "$":
+            close = _find_closing_dollar(text, pos + 1)
+            stop = close if close > 0 else pos + 1
+            out.append(text[pos:stop])
+            pos = stop
+        elif ch in "[]":
+            out.append(f"\\{ch}")
+            pos += 1
+        else:
+            out.append(ch)
+            pos += 1
+    return "".join(out)
+
+
+def _format_citation_link(inner: str, ref: str) -> str:
+    label = inner.replace(LINE_BREAK, " ").strip()
+    if not label:
+        return ""
+    return f"[{_escape_link_text(label)}](#{ref})"
+
+
+def _wrap_inline_text(
+    node: HtmlElement, name: str, inner: str, *, emphasis: bool, cite_links: bool
+) -> str:
     """Apply Markdown emphasis / link-text formatting to rendered children."""
     if name in ("strong", "b"):
         return _wrap_emphasis(inner, "**") if emphasis else inner
     if name in ("em", "i"):
         return _wrap_emphasis(inner, "*") if emphasis else inner
     if name == "a":
+        if cite_links and (ref := node.get(CITE_REF_ATTR)) is not None:
+            return _format_citation_link(inner, ref)
         return inner.strip()
     return inner
 
@@ -467,19 +728,31 @@ def _font_runs(
     *,
     base_url: str | None,
     figure_collector: FigureCollector | None,
+    cite_links: bool,
 ) -> list[tuple[str, _Font]]:
     runs: list[tuple[str, _Font]] = []
     for child in _iter_children(node):
         if _is_font_span(child):
             inner_font = _font_within(_tag_classes(child), font)
             runs.extend(
-                _font_runs(child, inner_font, base_url=base_url, figure_collector=figure_collector)
+                _font_runs(
+                    child,
+                    inner_font,
+                    base_url=base_url,
+                    figure_collector=figure_collector,
+                    cite_links=cite_links,
+                )
             )
         else:
             # A superscript keeps no emphasis, so it sits outside the markers:
             # "**Ben Batten**<sup>∗</sup>" (arXiv 2401.11627v2, #p2.1).
             run_font = _Font() if _is_script(child) else font
-            rendered = _render_inline(child, base_url=base_url, figure_collector=figure_collector)
+            rendered = _render_inline(
+                child,
+                base_url=base_url,
+                figure_collector=figure_collector,
+                cite_links=cite_links,
+            )
             runs.append((rendered, run_font))
     return runs
 
@@ -523,7 +796,11 @@ def _nest_emphasis(runs: list[tuple[str, _Font]], outer: _Font) -> str:
 
 
 def _render_font_span(
-    node: HtmlElement, *, base_url: str | None, figure_collector: FigureCollector | None
+    node: HtmlElement,
+    *,
+    base_url: str | None,
+    figure_collector: FigureCollector | None,
+    cite_links: bool,
 ) -> str:
     """Render a LaTeXML bold/italic span (\\textbf, \\textit) as Markdown emphasis.
 
@@ -533,7 +810,7 @@ def _render_font_span(
     font = _font_within(_tag_classes(node), _Font())
     merged: list[tuple[str, _Font]] = []
     for text, run_font in _font_runs(
-        node, font, base_url=base_url, figure_collector=figure_collector
+        node, font, base_url=base_url, figure_collector=figure_collector, cite_links=cite_links
     ):
         if merged and merged[-1][1] == run_font:
             merged[-1] = (merged[-1][0] + text, run_font)
@@ -550,6 +827,7 @@ def _render_inline(
     font_spans: bool = True,
     emphasis: bool = True,
     escape_emphasis: bool = False,
+    cite_links: bool = True,
 ) -> str:
     """Render node as inline Markdown; font_spans False leaves LaTeXML bold/italic/typewriter text
     plain, for headings, caption labels and references, and emphasis False also leaves `<em>` and
@@ -560,12 +838,22 @@ def _render_inline(
     name = _tag_name(node)
     classes = _tag_classes(node)
     special = _render_special_inline(
-        node, name, classes, base_url=base_url, figure_collector=figure_collector
+        node,
+        name,
+        classes,
+        base_url=base_url,
+        figure_collector=figure_collector,
+        cite_links=cite_links,
     )
     if special is not None:
         return special
     if font_spans and _is_font_span(node):
-        return _render_font_span(node, base_url=base_url, figure_collector=figure_collector)
+        return _render_font_span(
+            node,
+            base_url=base_url,
+            figure_collector=figure_collector,
+            cite_links=cite_links,
+        )
     if _is_code_span(name, classes, font_spans=font_spans):
         return _render_code_span(
             node,
@@ -585,10 +873,11 @@ def _render_inline(
             font_spans=font_spans,
             emphasis=emphasis,
             escape_emphasis=escape_emphasis,
+            cite_links=cite_links,
         )
         for child in _iter_children(node)
     )
-    return _wrap_inline_text(name, inner, emphasis=emphasis)
+    return _wrap_inline_text(node, name, inner, emphasis=emphasis, cite_links=cite_links)
 
 
 def _find_caption_tag_span(tag: HtmlElement) -> HtmlElement | None:

@@ -10,13 +10,13 @@ Casimir operators of an algebra $\mathfrak{g}$ are elements of the center of the
 
 For some algebras, the number of Casimirs in the universal enveloping algebra is not sufficient to completely label irreducible representations. In these cases, one can introduce generalized Casimirs, which are elements of the center of a natural extension of the universal enveloping algebra including infinite sums of products of generators. In the context of this paper, we will not distinguish between generalized Casimirs and Casimirs, using the latter term for both.
 
-Amongst many others throughout physics, Casimirs have several applications in conformal field theory (CFT). For example, for finite-dimensional conformal algebras, there exist commuting differential operators associated to Casimirs [1, 2] whose eigenfunctions are conformal blocks—the building blocks of correlation functions decomposed through the operator product expansion. In two-dimensional CFTs [3], the global conformal algebra, which is isomorphic to $\mathfrak{sl}(2,\mathbb{R})\oplus\mathfrak{sl}(2,\mathbb{R})$, gets promoted to two copies of the celebrated infinite-dimensional Virasoro algebra. Many aspects of the Virasoro representation theory have been studied extensively [4]. For instance, the presence of the singular vectors [5, 6, 7] has had important consequences, as they led to exact solutions of the so-called minimal models [8]. It might thus be surprising that one of the two independent (generalized) Casimirs of the Virasoro algebra, which is of rank two, is yet to be fully determined.
+Amongst many others throughout physics, Casimirs have several applications in conformal field theory (CFT). For example, for finite-dimensional conformal algebras, there exist commuting differential operators associated to Casimirs [[1](#ref-1), [2](#ref-2)] whose eigenfunctions are conformal blocks—the building blocks of correlation functions decomposed through the operator product expansion. In two-dimensional CFTs [[3](#ref-3)], the global conformal algebra, which is isomorphic to $\mathfrak{sl}(2,\mathbb{R})\oplus\mathfrak{sl}(2,\mathbb{R})$, gets promoted to two copies of the celebrated infinite-dimensional Virasoro algebra. Many aspects of the Virasoro representation theory have been studied extensively [[4](#ref-4)]. For instance, the presence of the singular vectors [[5](#ref-5), [6](#ref-6), [7](#ref-7)] has had important consequences, as they led to exact solutions of the so-called minimal models [[8](#ref-8)]. It might thus be surprising that one of the two independent (generalized) Casimirs of the Virasoro algebra, which is of rank two, is yet to be fully determined.
 
-Virasoro Casimirs were first studied in [9] from their action on modules over the Virasoro algebra. The systematic method presented there leads to a recurrence relation that translates into level expansions for the Virasoro Casimirs. In their present form, the results of [9] are however not suited to find all-level solutions. Virasoro Casimirs also appeared in string field theory [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], where a particular choice of Casimirs is related to the string gauge-covariant action. In all cases, the Virasoro Casimir associated with the string gauge-covariant action was ultimately expanded to some low orders as in [9].
+Virasoro Casimirs were first studied in [[9](#ref-9)] from their action on modules over the Virasoro algebra. The systematic method presented there leads to a recurrence relation that translates into level expansions for the Virasoro Casimirs. In their present form, the results of [[9](#ref-9)] are however not suited to find all-level solutions. Virasoro Casimirs also appeared in string field theory [[10](#ref-10), [11](#ref-11), [12](#ref-12), [13](#ref-13), [14](#ref-14), [15](#ref-15), [16](#ref-16), [17](#ref-17), [18](#ref-18), [19](#ref-19), [20](#ref-20)], where a particular choice of Casimirs is related to the string gauge-covariant action. In all cases, the Virasoro Casimir associated with the string gauge-covariant action was ultimately expanded to some low orders as in [[9](#ref-9)].
 
-The goal of this paper is to find a complete solution for generic Virasoro Casimirs, which we will obtain with the help of a refinement of the recurrence relation due to Feigin and Fuchs [9]. Our results are general and expressible in terms of the inverse of the Shapovalov form [21, 22], which we recently determined in terms of the singular vectors and their conformal dimensions [23]. We thus provide new expressions for Virasoro Casimirs as functions of the singular vector data, although general formulae for singular vectors are only known in some simple cases [24, 25].
+The goal of this paper is to find a complete solution for generic Virasoro Casimirs, which we will obtain with the help of a refinement of the recurrence relation due to Feigin and Fuchs [[9](#ref-9)]. Our results are general and expressible in terms of the inverse of the Shapovalov form [[21](#ref-21), [22](#ref-22)], which we recently determined in terms of the singular vectors and their conformal dimensions [[23](#ref-23)]. We thus provide new expressions for Virasoro Casimirs as functions of the singular vector data, although general formulae for singular vectors are only known in some simple cases [[24](#ref-24), [25](#ref-25)].
 
-This paper is organized as follows. In Section II we present a lightning review of the Virasoro algebra to establish our notation. Section III focuses on Killing forms and shows that this approach is not suited for Casimirs of the Virasoro algebra. In Section IV we use the defining property of Casimirs to obtain the recurrence relation of Feigin and Fuchs [9]. Our approach refines their recurrence relation and allows us to solve it in all generality in terms of the inverse Shapovalov form, and ultimately singular vectors. Section V investigates relations between the generic Casimirs computed in the previous section, while we conclude with an outlook on the implications of our results in Section VI. Finally, Appendix A shows that our results extend to arbitrary algebras.
+This paper is organized as follows. In Section II we present a lightning review of the Virasoro algebra to establish our notation. Section III focuses on Killing forms and shows that this approach is not suited for Casimirs of the Virasoro algebra. In Section IV we use the defining property of Casimirs to obtain the recurrence relation of Feigin and Fuchs [[9](#ref-9)]. Our approach refines their recurrence relation and allows us to solve it in all generality in terms of the inverse Shapovalov form, and ultimately singular vectors. Section V investigates relations between the generic Casimirs computed in the previous section, while we conclude with an outlook on the implications of our results in Section VI. Finally, Appendix A shows that our results extend to arbitrary algebras.
 
 ## II Virasoro Algebra
 
@@ -90,7 +90,7 @@ $$
 
 behave as lowest-weight states in the sense that they are annihilated by the action of $L_{n>0}$. The coefficients $v_{\expectationvalue{r,s}}^{\mu}$ in (9) are functions of $r$, $s$ and $t$ and they are conventionally normalized such that $v_{\expectationvalue{r,s}}^{(1,\cdots,1)}=1$.
 
-Singular vectors can be understood by means of the Shapovalov form [21, 22], the symmetric bilinear form
+Singular vectors can be understood by means of the Shapovalov form [[21](#ref-21), [22](#ref-22)], the symmetric bilinear form
 
 $$
 [S_{\ell}(h,c)]_{\mu\nu}=\bra{h}L_{\mu}L_{-\nu}\ket{h}. \tag{10}
@@ -111,7 +111,7 @@ $$
 rs\leq\ell\end{subarray}}(h-h_{\expectationvalue{r,s}})^{p(\ell-rs)}, \tag{12}
 $$
 
-where the constant of proportionality, which does not depend on $h$, is unimportant to the current discussion. Singular vectors correspond thus to eigenvectors of the Shapovalov form with vanishing eigenvalues, $[S_{rs}(h_{\expectationvalue{r,s}},c)]_{\mu\nu}v_{\expectationvalue{r,s}}^{\nu}=0$. The latter identity implies in fact the presence of a singular vector in the Verma module $V(h_{\expectationvalue{r,s}},c)$ at level $rs$ given by (9). As such, singular vectors are orthogonal to all the other states and must be removed from modules to generate irreducible representations. As a final remark on singular vectors, we note that concrete expressions exist for $r$ or $s$ equal to one or two [24, 25] while for arbitrary $r$ and $s$ only some properties [7] and computational methods [26, 27] are known.
+where the constant of proportionality, which does not depend on $h$, is unimportant to the current discussion. Singular vectors correspond thus to eigenvectors of the Shapovalov form with vanishing eigenvalues, $[S_{rs}(h_{\expectationvalue{r,s}},c)]_{\mu\nu}v_{\expectationvalue{r,s}}^{\nu}=0$. The latter identity implies in fact the presence of a singular vector in the Verma module $V(h_{\expectationvalue{r,s}},c)$ at level $rs$ given by (9). As such, singular vectors are orthogonal to all the other states and must be removed from modules to generate irreducible representations. As a final remark on singular vectors, we note that concrete expressions exist for $r$ or $s$ equal to one or two [[24](#ref-24), [25](#ref-25)] while for arbitrary $r$ and $s$ only some properties [[7](#ref-7)] and computational methods [[26](#ref-26), [27](#ref-27)] are known.
 
 ### II.2 Casimirs
 
@@ -317,7 +317,7 @@ which reproduces the quadratic Casimir $\mathcal{Q}$ (16).
 
 ### IV.2 Local
 
-It was shown in [23] that the inverse Shapovalov form for the Virasoro algebra can be expressed in terms of products of singular vectors as
+It was shown in [[23](#ref-23)] that the inverse Shapovalov form for the Virasoro algebra can be expressed in terms of products of singular vectors as
 
 $$
 \begin{align*}
@@ -352,7 +352,7 @@ $$
 
 which is our last main result. Here it is understood that $\prod_{j=l_{\mathrm{i}}\mkern 1.0mu}^{1}a_{j}\equiv a_{l_{\mathrm{i}}\mkern 1.0mu}\cdots a_{1}$, contrary to $\prod_{j=1}^{l_{\mathrm{i}}\mkern 1.0mu}a_{j}\equiv a_{1}\cdots a_{l_{\mathrm{i}}\mkern 1.0mu}$.
 
-We note in passing that (22) is the recurrence relation presented in [9], although in [9] the $A$-matrix was left unspecified and, as a direct consequence, the recurrence relation could not be solved.
+We note in passing that (22) is the recurrence relation presented in [[9](#ref-9)], although in [[9](#ref-9)] the $A$-matrix was left unspecified and, as a direct consequence, the recurrence relation could not be solved.
 
 ## V (In)Dependence
 
@@ -439,7 +439,7 @@ From this discussion, we can identify a few possible natural choices for which C
 
 ## VI Conclusions
 
-In this work, we derived an improved version of a recurrence relation for Virasoro Casimirs due to Feigin and Fuchs [9] and solved it in terms of the inverse of the Shapovalov form. Our result, displayed in (28), yields an all-level solution for generic Virasoro Casimirs in terms of an arbitrary function of the Virasoro generator $L_{0}$. In our previous work [23], we determined the inverse Shapovalov form in terms of the singular vector data. Combining this with our result (28), we have thus succeeded in expressing generic Virasoro Casimirs as functions of the singular vectors and their conformal dimensions (36).
+In this work, we derived an improved version of a recurrence relation for Virasoro Casimirs due to Feigin and Fuchs [[9](#ref-9)] and solved it in terms of the inverse of the Shapovalov form. Our result, displayed in (28), yields an all-level solution for generic Virasoro Casimirs in terms of an arbitrary function of the Virasoro generator $L_{0}$. In our previous work [[23](#ref-23)], we determined the inverse Shapovalov form in terms of the singular vector data. Combining this with our result (28), we have thus succeeded in expressing generic Virasoro Casimirs as functions of the singular vectors and their conformal dimensions (36).
 
 Several interesting consequences arise as byproducts of our work. First, our result delineates the pole structure of generic Virasoro Casimirs, which are located at the singular vector conformal dimensions and integral shifts thereof. Moreover, any combination of generators $L_{n\neq 0}$ appearing in generic Virasoro Casimirs can be grouped into products of singular vectors $L_{\expectationvalue{r,s}}$.
 

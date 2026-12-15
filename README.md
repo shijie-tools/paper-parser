@@ -161,7 +161,7 @@ Each top-level rendered unit of the document becomes one `Block` in `blocks` (em
 - `<strong>`, `<b>` and LaTeXML bold spans become `**bold**`; `<em>`, `<i>` and italic spans become `*italic*`. Bold and italic together, from one LaTeXML span or from nested elements, give `***bold italic***`. Where one covers only part of the other, the markers nest so that CommonMark reads them back: `***Claim I**: text.*` is italic throughout with a bold start, `**Bold *tail***` bold with an italic end. Spaces around the text stay outside the markers.
 - LaTeXML superscripts and subscripts in text (`\textsuperscript`, `\textsubscript`: `<sup class="ltx_sup">`, `<sub class="ltx_sub">`) become `<sup>...</sup>` and `<sub>...</sub>` around their plain content: math stays, emphasis is dropped, and `*` and `_` outside math are escaped: `SoA.<sup>†</sup>`, `Model<sub>(128)</sub>`, `Alpha<sup>\*</sup>`. A LaTeXML bold or italic span around one closes its markers before it and opens them again after it: `*Qv*<sup>2</sup> *runs*`; `<em>`, `<i>`, `<strong>` and `<b>` keep it inside: `*Qv<sup>2</sup>*`. Footnote marks and scripts inside math are not affected.
 - `<code>` and LaTeXML typewriter spans become inline code, fenced with enough backticks. Around a LaTeXML superscript or subscript, the code closes before the script and opens again after it when more text follows: `` `rf+sa-CNN`<sup>∗</sup> ``, `` `rf+sa-CNN`<sup>∗</sup>`(Simul.)` ``; empty code spans are omitted. A typewriter span whose code text contains `$` (math) stays plain.
-- A link keeps only its text.
+- A link keeps only its text, except bibliography citation links inside `<cite>` (see References).
 
 ### Math
 
@@ -275,7 +275,7 @@ LaTeXML draws TikZ and pgfplots figures as inline `<svg class="ltx_picture">`.
 - The bibliography (`ltx_bibliography`) becomes `## References`, whatever its heading says, then one line per entry: `- [16] Jacob Devlin, ... In NAACL, 2019.` or `- Ahmad et al. (2021) Wasi Uddin Ahmad, ...`. Font spans in entries stay plain; `<em>` becomes `*...*`. Bibliography back-reference spans (`ltx_bib_cited`, "Cited by: ...") are left out.
 - It stays at its place in the document, so appendices after it follow it.
 - A bibliography without LaTeXML entries (`ltx_bibitem`) is left out.
-- Citations in the text keep their printed form: `[34]`, `(Vaswani et al., 2017)`. A paragraph of nothing but citations (a `\nocite` list) is left out.
+- Citations in the text keep their printed form, and each `<cite>` link pointing to a rendered bibliography entry in the same document becomes a Markdown link `[label](#ref-<N>)` (such as `[[34](#ref-34)]`, `([Vaswani et al., 2017](#ref-12))`, `[Radford et al. (2021)](#ref-68)`, or `<sup>[36](#ref-36)</sup>`), where `N` is the target entry's 1-based position across the document's rendered `## References` list items in document order. Unescaped `[` and `]` inside link labels (outside math) are escaped; citations inside code spans, listings or bibliographies, as well as broken or external links, stay plain text. A paragraph of nothing but citations (a `\nocite` list) is left out.
 
 ### Left out
 
