@@ -775,3 +775,41 @@ def test_convert_renders_inline_breaks_objects_pictures_and_drops_noise() -> Non
     assert with_figures.figures[figure_name].startswith(b"\x89PNG")
     figure_md = f"![Figure]({figure_name})"
     assert with_figures.markdown == "## 2 Inline Elements\n\n" + prose.format(picture=figure_md)
+
+
+def test_convert_handles_empty_comment_only_xml_decl_and_fragment_html() -> None:
+    for empty_input in ("", "   \n\t ", "\x00", "<!-- only comment -->", "<!-- a --> <!-- b -->"):
+        empty = convert(empty_input)
+        assert empty.markdown == ""
+        assert empty.blocks == ()
+
+    xml_decl = '<?xml version="1.0" encoding="ISO-8859-1"?><html><body><p>Café</p></body></html>'
+    assert convert(xml_decl).markdown == "Café"
+    assert convert("\x00<p>a\x00b</p>\x00<p>there</p>").markdown == "ab\n\nthere"
+    assert convert("<p><math><script>alert(1)</script></math>ok</p>").markdown == "ok"
+    assert convert("<p>Fragment <em>text</em>.</p>").markdown == "Fragment *text*."
+    assert convert("Just plain text.").markdown == "Just plain text."
+
+
+def test_convert_preserves_tail_text_after_stripped_elements_and_trims_note_space() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <p class="ltx_p">Before<script>bad()</script> after <button>Copy</button> tail
+      <span class="ltx_role_thanks">thanks</span> end.</p>
+      <p class="ltx_p">Lead <span class="ltx_note ltx_role_footnote"><sup
+        class="ltx_note_mark">1</sup><span class="ltx_note_outer"><span
+        class="ltx_note_content"><sup class="ltx_note_mark">1</sup><span
+        class="ltx_tag ltx_tag_note">1</span> First note.</span></span></span> and
+      <em>emph</em> <span class="ltx_note ltx_role_footnotemark"><sup
+        class="ltx_note_mark">2</sup></span><span class="ltx_note ltx_role_footnotetext"><sup
+        class="ltx_note_mark">2</sup><span class="ltx_note_outer"><span
+        class="ltx_note_content"><sup class="ltx_note_mark">2</sup><span
+        class="ltx_note_type">footnotetext: </span>Second note.</span></span></span> tail.</p>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "Before after tail end.\n\n"
+        "Lead[^1] and *emph*[^2] tail.\n\n"
+        "[^1]: First note.\n"
+        "[^2]: Second note."
+    )

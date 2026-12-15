@@ -4,9 +4,17 @@ import copy
 import re
 from typing import NamedTuple
 
-from bs4 import NavigableString, PageElement, Tag
+from lxml.html import HtmlElement
 
-from paper_parser._dom import _tag_classes
+from paper_parser._dom import (
+    Node,
+    _find_first_by_class,
+    _has_class,
+    _iter_children,
+    _tag_classes,
+    _tag_name,
+    _text_content,
+)
 from paper_parser._equations import render_math
 from paper_parser._images import _render_image, _render_image_object
 from paper_parser._svg import FigureCollector, render_inline_svg
@@ -60,11 +68,11 @@ _CAPTION_LABEL_RE = re.compile(
 )
 
 
-def _is_note(node: PageElement) -> bool:
-    return isinstance(node, Tag) and "ltx_note" in _tag_classes(node)
+def _is_note(node: Node) -> bool:
+    return isinstance(node, HtmlElement) and _has_class(node, "ltx_note")
 
 
-def _note_role(note: Tag) -> str:
+def _note_role(note: HtmlElement) -> str:
     """`mark` for \\footnotemark, `text` for \\footnotetext, `note` for every other note."""
     classes = _tag_classes(note)
     if "ltx_role_footnotemark" in classes:
@@ -74,14 +82,20 @@ def _note_role(note: Tag) -> str:
     return "note"
 
 
-def _note_content(note: Tag) -> Tag:
-    return note.find(class_="ltx_note_content") or note.find(class_="ltx_note_outer") or note
+def _note_content(note: HtmlElement) -> HtmlElement:
+    content = _find_first_by_class(note, "ltx_note_content")
+    if content is not None:
+        return content
+    outer = _find_first_by_class(note, "ltx_note_outer")
+    return outer if outer is not None else note
 
 
-def _printed_label(note: Tag) -> str:
+def _printed_label(note: HtmlElement) -> str:
     """The label LaTeXML prints for a note: its number tag, else its mark ("1", "†")."""
-    label = note.find(class_="ltx_tag_note") or note.find(class_="ltx_note_mark")
-    return normalize_inline_ws(label.get_text()) if label is not None else ""
+    label = _find_first_by_class(note, "ltx_tag_note")
+    if label is None:
+        label = _find_first_by_class(note, "ltx_note_mark")
+    return normalize_inline_ws(_text_content(label)) if label is not None else ""
 
 
 def _reference_label(printed: str, used: set[str]) -> str:
@@ -108,41 +122,56 @@ def _reference_label(printed: str, used: set[str]) -> str:
     return label
 
 
-def _copy_note_text(target: Tag, source: Tag) -> None:
+def _copy_note_text(target: HtmlElement, source: HtmlElement) -> None:
     """Give a footnotemark the text of the note it marks."""
     content = _note_content(target)
-    for child in list(content.children):
-        child.extract()
-    for child in _note_content(source).children:
-        content.append(copy.copy(child))
+    content.text = None
+    for child in list(content):
+        content.remove(child)
+    src = _note_content(source)
+    content.text = src.text
+    for child in src:
+        content.append(copy.deepcopy(child))
 
 
-def _drop_space_before(note: Tag) -> None:
+def _drop_space_before(note: HtmlElement) -> None:
     """A footnote reference follows its word directly: "dataset <note>" reads "dataset[^4]"."""
-    previous = note.previous_sibling
-    if type(previous) is NavigableString:
-        previous.replace_with(previous.rstrip())
+    prev = note.getprevious()
+    if prev is not None:
+        if prev.tail:
+            prev.tail = prev.tail.rstrip()
+        return
+    parent = note.getparent()
+    if parent is not None and parent.text:
+        parent.text = parent.text.rstrip()
 
 
-def _prepare_footnotes(root: Tag) -> None:
+def _is_removed(note: HtmlElement, removed: set[HtmlElement]) -> bool:
+    return note in removed or any(ancestor in removed for ancestor in note.iterancestors())
+
+
+def _prepare_footnotes(notes: list[HtmlElement]) -> bool:
     """Pair each footnotemark with the text it marks, and label every note that is referenced.
 
     A footnotemark takes the text of the footnotetext with its printed label, which then renders
     nowhere else; failing that, of the footnote with that label, which it prints again (arXiv
     2308.12950v3, #footnotex1 repeats footnote 1). Each referenced note gets a footnote label,
-    unique in the document, in `NOTE_LABEL_ATTR`.
+    unique in the document, in `NOTE_LABEL_ATTR`. Returns True when any notes exist in the document.
     """
-    notes = root.find_all(class_="ltx_note")
-    texts: dict[str, list[Tag]] = {}
-    footnotes: dict[str, Tag] = {}
+    if not notes:
+        return False
+    texts: dict[str, list[HtmlElement]] = {}
+    footnotes: dict[str, HtmlElement] = {}
     for note in notes:
-        if _note_role(note) == "text":
+        role = _note_role(note)
+        if role == "text":
             texts.setdefault(_printed_label(note), []).append(note)
-        elif _note_role(note) == "note":
+        elif role == "note":
             footnotes.setdefault(_printed_label(note), note)
     used: set[str] = set()
+    removed: set[HtmlElement] = set()
     for note in notes:
-        if note.decomposed or _note_role(note) == "text":
+        if _is_removed(note, removed) or _note_role(note) == "text":
             continue
         _drop_space_before(note)
         printed = _printed_label(note)
@@ -152,28 +181,30 @@ def _prepare_footnotes(root: Tag) -> None:
                 continue
             _copy_note_text(note, source)
             if _note_role(source) == "text":
-                source.decompose()
-        note[NOTE_LABEL_ATTR] = _reference_label(printed, used)
+                source.drop_tree()
+                removed.add(source)
+        note.set(NOTE_LABEL_ATTR, _reference_label(printed, used))
+    return True
 
 
-def _note_parts(note: Tag, *, base_url: str | None) -> tuple[Tag | None, str]:
+def _note_parts(note: HtmlElement, *, base_url: str | None) -> tuple[HtmlElement | None, str]:
     """The superscript a note's text opens with, if any, and the rest of its text, on one line."""
-    lead: Tag | None = None
+    lead: HtmlElement | None = None
     parts: list[str] = []
-    for child in _note_content(note).children:
-        if isinstance(child, Tag):
+    for child in _iter_children(_note_content(note)):
+        if isinstance(child, HtmlElement):
             if _tag_classes(child) & _LTX_NOTE_META_CLASSES:
                 continue
             if lead is None and _is_script(child) and not normalize_inline_ws("".join(parts)):
                 lead = child
                 continue
             parts.append(_render_inline(child, base_url=base_url))
-        elif isinstance(child, NavigableString):
-            parts.append(str(child))
+        else:
+            parts.append(child)
     return lead, normalize_inline_ws("".join(parts))
 
 
-def _note_text(note: Tag, *, base_url: str | None = None) -> str:
+def _note_text(note: HtmlElement, *, base_url: str | None = None) -> str:
     """The text of a note, without its mark, type label and number, on one line."""
     lead, text = _note_parts(note, base_url=base_url)
     if lead is None:
@@ -181,7 +212,7 @@ def _note_text(note: Tag, *, base_url: str | None = None) -> str:
     return _render_script(lead, base_url=base_url, figure_collector=None) + text
 
 
-def _render_note_paragraph(note: Tag, *, base_url: str | None = None) -> str:
+def _render_note_paragraph(note: HtmlElement, *, base_url: str | None = None) -> str:
     """A note outside running text: its printed label, a space, then its text.
 
     When the text opens with a superscript, that is the label the author printed (arXiv
@@ -196,25 +227,25 @@ def _render_note_paragraph(note: Tag, *, base_url: str | None = None) -> str:
     else:
         parts = (
             _render_inline(child, base_url=base_url, font_spans=False, emphasis=False)
-            for child in lead.children
+            for child in _iter_children(lead)
         )
         label = normalize_inline_ws("".join(parts))
     return _escape_block_start(" ".join(part for part in (label, text) if part))
 
 
-def _is_unmarked_footnotetext(note: Tag) -> bool:
+def _is_unmarked_footnotetext(note: HtmlElement) -> bool:
     """True for a footnotetext no footnotemark took: it is printed as a paragraph of its own."""
-    return _note_role(note) == "text" and not note.has_attr(NOTE_LABEL_ATTR)
+    return _note_role(note) == "text" and NOTE_LABEL_ATTR not in note.attrib
 
 
-def _render_ltx_note(tag: Tag, *, base_url: str | None = None) -> str:
+def _render_ltx_note(tag: HtmlElement, *, base_url: str | None = None) -> str:
     """Render a note in running text as its footnote reference, `[^label]`.
 
     A footnotemark that marks no text keeps its printed mark as a superscript; a footnotetext no
     mark points to renders nothing here, and the enclosing block prints it after itself.
     """
     label = tag.get(NOTE_LABEL_ATTR)
-    if isinstance(label, str):
+    if label is not None:
         return f"[^{label}]" if _note_text(tag, base_url=base_url) else ""
     if _note_role(tag) == "mark":
         printed = _printed_label(tag)
@@ -223,7 +254,7 @@ def _render_ltx_note(tag: Tag, *, base_url: str | None = None) -> str:
 
 
 def _render_special_inline(
-    node: Tag,
+    node: HtmlElement,
     name: str,
     classes: set[str],
     *,
@@ -250,10 +281,10 @@ def _render_special_inline(
     return None
 
 
-def _is_script(node: PageElement) -> bool:
+def _is_script(node: Node) -> bool:
     return (
-        isinstance(node, Tag)
-        and (node.name or "").lower() in ("sup", "sub")
+        isinstance(node, HtmlElement)
+        and _tag_name(node) in ("sup", "sub")
         and bool(_tag_classes(node) & _SCRIPT_CLASSES)
     )
 
@@ -262,25 +293,16 @@ def _escape_emphasis_chars(text: str) -> str:
     return _EMPHASIS_CHAR_RE.sub(r"\\\g<0>", text)
 
 
-def _with_escaped_text(node: Tag) -> Tag:
-    """A copy of node whose text outside math has `*` and `_` escaped; math keeps its LaTeX."""
-    escaped = copy.copy(node)
-    for text in escaped.find_all(string=True):
-        if text.find_parent("math") is None:
-            text.replace_with(_escape_emphasis_chars(str(text)))
-    return escaped
-
-
 def _render_script(
-    node: Tag, *, base_url: str | None, figure_collector: FigureCollector | None
+    node: HtmlElement, *, base_url: str | None, figure_collector: FigureCollector | None
 ) -> str:
     """Render a superscript or subscript in text as `<sup>` / `<sub>` around its plain content.
 
     Emphasis inside is dropped: LaTeXML italicises symbols there ("SoA.<sup>†</sup>", arXiv
     2401.11627v2), and `*` markers next to a word do not open emphasis ("Model*(128)*"). `*` and
-    `_` in its text are escaped.
+    `_` in its text outside math are escaped.
     """
-    name = (node.name or "").lower()
+    name = _tag_name(node)
     inner = "".join(
         _render_inline(
             child,
@@ -288,8 +310,9 @@ def _render_script(
             figure_collector=figure_collector,
             font_spans=False,
             emphasis=False,
+            escape_emphasis=True,
         )
-        for child in _with_escaped_text(node).children
+        for child in _iter_children(node)
     )
     text = normalize_inline_ws(inner)
     return f"<{name}>{text}</{name}>" if text else ""
@@ -331,13 +354,14 @@ def _is_code_span(name: str, classes: set[str], *, font_spans: bool) -> bool:
 
 
 def _render_code_span(
-    node: Tag,
+    node: HtmlElement,
     *,
     is_typewriter: bool,
     base_url: str | None,
     figure_collector: FigureCollector | None,
     font_spans: bool,
     emphasis: bool,
+    escape_emphasis: bool,
 ) -> str:
     """Render `<code>` or a LaTeXML typewriter span, keeping notes after and scripts outside.
 
@@ -355,7 +379,7 @@ def _render_code_span(
             runs.append((False, "".join(code_buf)))
             code_buf.clear()
 
-    for child in node.children:
+    for child in _iter_children(node):
         if _is_note(child):
             # A footnote on code text is no code (\texttt{pandas\footnote{...}}, arXiv
             # 2308.12950v3): its reference follows the code span.
@@ -366,9 +390,10 @@ def _render_code_span(
                     figure_collector=figure_collector,
                     font_spans=font_spans,
                     emphasis=emphasis,
+                    escape_emphasis=escape_emphasis,
                 )
             )
-        elif isinstance(child, Tag) and _is_script(child):
+        elif isinstance(child, HtmlElement) and _is_script(child):
             script = _render_script(child, base_url=base_url, figure_collector=figure_collector)
             if script:
                 _flush_code()
@@ -382,6 +407,7 @@ def _render_code_span(
                     figure_collector=figure_collector,
                     font_spans=font_spans,
                     emphasis=emphasis,
+                    escape_emphasis=escape_emphasis,
                 )
             )
     _flush_code()
@@ -419,10 +445,10 @@ _FONT_CLASSES = frozenset(
 )
 
 
-def _is_font_span(node: PageElement) -> bool:
+def _is_font_span(node: Node) -> bool:
     return (
-        isinstance(node, Tag)
-        and (node.name or "").lower() == "span"
+        isinstance(node, HtmlElement)
+        and _tag_name(node) == "span"
         and bool(_tag_classes(node) & _FONT_CLASSES)
     )
 
@@ -435,11 +461,15 @@ def _font_within(classes: set[str], outer: _Font) -> _Font:
 
 
 def _font_runs(
-    node: Tag, font: _Font, *, base_url: str | None, figure_collector: FigureCollector | None
+    node: HtmlElement,
+    font: _Font,
+    *,
+    base_url: str | None,
+    figure_collector: FigureCollector | None,
 ) -> list[tuple[str, _Font]]:
     runs: list[tuple[str, _Font]] = []
-    for child in node.children:
-        if isinstance(child, Tag) and _is_font_span(child):
+    for child in _iter_children(node):
+        if isinstance(child, HtmlElement) and _is_font_span(child):
             inner_font = _font_within(_tag_classes(child), font)
             runs.extend(
                 _font_runs(child, inner_font, base_url=base_url, figure_collector=figure_collector)
@@ -492,7 +522,7 @@ def _nest_emphasis(runs: list[tuple[str, _Font]], outer: _Font) -> str:
 
 
 def _render_font_span(
-    node: Tag, *, base_url: str | None, figure_collector: FigureCollector | None
+    node: HtmlElement, *, base_url: str | None, figure_collector: FigureCollector | None
 ) -> str:
     """Render a LaTeXML bold/italic span (\\textbf, \\textit) as Markdown emphasis.
 
@@ -512,22 +542,21 @@ def _render_font_span(
 
 
 def _render_inline(
-    node: PageElement,
+    node: Node,
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
     font_spans: bool = True,
     emphasis: bool = True,
+    escape_emphasis: bool = False,
 ) -> str:
     """Render node as inline Markdown; font_spans False leaves LaTeXML bold/italic/typewriter text
     plain, for headings, caption labels and references, and emphasis False also leaves `<em>` and
     `<strong>` plain."""
-    if isinstance(node, NavigableString):
-        return str(node)
-    if not isinstance(node, Tag):
-        return ""
+    if isinstance(node, str):
+        return _escape_emphasis_chars(node) if escape_emphasis else node
 
-    name = (node.name or "").lower()
+    name = _tag_name(node)
     classes = _tag_classes(node)
     special = _render_special_inline(
         node, name, classes, base_url=base_url, figure_collector=figure_collector
@@ -544,6 +573,7 @@ def _render_inline(
             figure_collector=figure_collector,
             font_spans=font_spans,
             emphasis=emphasis,
+            escape_emphasis=escape_emphasis,
         )
 
     inner = "".join(
@@ -553,19 +583,29 @@ def _render_inline(
             figure_collector=figure_collector,
             font_spans=font_spans,
             emphasis=emphasis,
+            escape_emphasis=escape_emphasis,
         )
-        for child in node.children
+        for child in _iter_children(node)
     )
     return _wrap_inline_text(name, inner, emphasis=emphasis)
 
 
-def _render_caption(tag: Tag, *, base_url: str | None = None) -> str:
-    tag_span = tag.find(class_=_LTX_TAG_CLASS_RE)
+def _find_caption_tag_span(tag: HtmlElement) -> HtmlElement | None:
+    for node in tag.iter():
+        if node is tag:
+            continue
+        if any(_LTX_TAG_CLASS_RE.match(cls) for cls in _tag_classes(node)):
+            return node
+    return None
+
+
+def _render_caption(tag: HtmlElement, *, base_url: str | None = None) -> str:
+    tag_span = _find_caption_tag_span(tag)
     if tag_span is not None:
         label = normalize_inline_ws(_render_inline(tag_span, base_url=base_url, font_spans=False))
         rest_parts = [
             _render_inline(child, base_url=base_url)
-            for child in tag.children
+            for child in _iter_children(tag)
             if child is not tag_span
         ]
         rest = normalize_lines("".join(rest_parts))

@@ -4,9 +4,19 @@ import re
 from dataclasses import dataclass
 from typing import Literal
 
-from bs4 import NavigableString, PageElement, Tag
+from lxml.html import HtmlElement
 
-from paper_parser._dom import _STRIP_CLASSES, _STRIP_TAGS, _tag_classes
+from paper_parser._dom import (
+    _STRIP_CLASSES,
+    _STRIP_TAGS,
+    Node,
+    _find_all_by_class,
+    _has_class,
+    _iter_children,
+    _tag_classes,
+    _tag_name,
+    _text_content,
+)
 from paper_parser._equations import EQUATION_TABLE_CLASSES, render_math
 from paper_parser._images import _render_image, _render_image_object
 from paper_parser._inline import (
@@ -101,12 +111,13 @@ _EQUATION_TABLE_CLASSES = frozenset({"ltx_equation", "ltx_equationgroup"})
 # A list set in columns puts its items in one ltx_minipage block per column, inside the <ul>
 # (arXiv 2402.19173v1 #S4.I1.i1.I1.1).
 _LIST_COLUMN_CLASS = "ltx_minipage"
+_SKIP_MATH_AND_SVG = frozenset({"math", "svg"})
 
 
-def _is_redundant_list_marker(tag: Tag, *, ordered: bool) -> bool:
-    if "ltx_tag_item" not in _tag_classes(tag):
+def _is_redundant_list_marker(tag: HtmlElement, *, ordered: bool) -> bool:
+    if not _has_class(tag, "ltx_tag_item"):
         return False
-    marker = normalize_inline_ws(tag.get_text(" ", strip=True))
+    marker = normalize_inline_ws(_text_content(tag, sep=" ", strip=True))
     if not marker:
         return True
     if ordered:
@@ -114,38 +125,37 @@ def _is_redundant_list_marker(tag: Tag, *, ordered: bool) -> bool:
     return bool(_UNORDERED_ITEM_MARKER_RE.fullmatch(marker))
 
 
-def _is_numbered_item(item: Tag) -> bool:
+def _is_numbered_item(item: HtmlElement) -> bool:
     """True for an `<ol>` item Markdown can number: its printed label is an arabic number, or it
     has none. Any other item becomes a `- ` item that keeps its label."""
-    for child in item.children:
-        if isinstance(child, Tag) and "ltx_tag_item" in _tag_classes(child):
+    for child in item:
+        if _has_class(child, "ltx_tag_item"):
             return _is_redundant_list_marker(child, ordered=True)
     return True
 
 
-def _is_item_block(node: Tag) -> bool:
-    name = (node.name or "").lower()
+def _is_item_block(node: HtmlElement) -> bool:
+    name = _tag_name(node)
     return name in _ITEM_BLOCK_TAGS or (
         name == "table" and bool(_tag_classes(node) & _EQUATION_TABLE_CLASSES)
     )
 
 
-def _count_item_blocks(node: Tag) -> int:
+def _count_item_blocks(node: HtmlElement) -> int:
     """Count the blocks in a list item, not those inside them (a nested list is one block)."""
     count = 0
-    for child in node.children:
-        if isinstance(child, Tag):
-            count += 1 if _is_item_block(child) else _count_item_blocks(child)
+    for child in node:
+        count += 1 if _is_item_block(child) else _count_item_blocks(child)
     return count
 
 
-def _render_item_blocks(item: Tag, *, ordered: bool, base_url: str | None) -> str:
+def _render_item_blocks(item: HtmlElement, *, ordered: bool, base_url: str | None) -> str:
     """Render a list item that holds several blocks as blocks, its printed marker (if it is not
     the list's own) leading the first one."""
     marker = ""
     blocks: list[str] = []
-    for child in item.children:
-        if isinstance(child, Tag) and "ltx_tag_item" in _tag_classes(child):
+    for child in _iter_children(item):
+        if isinstance(child, HtmlElement) and _has_class(child, "ltx_tag_item"):
             if not _is_redundant_list_marker(child, ordered=ordered):
                 marker = normalize_inline_ws(_render_inline(child, base_url=base_url))
         elif rendered := _render_block(child, base_url=base_url):
@@ -155,31 +165,29 @@ def _render_item_blocks(item: Tag, *, ordered: bool, base_url: str | None) -> st
     return "\n\n".join(blocks)
 
 
-def _render_item(item: Tag, *, ordered: bool, base_url: str | None) -> str:
+def _render_item(item: HtmlElement, *, ordered: bool, base_url: str | None) -> str:
     if _count_item_blocks(item) > 1:
         return _render_item_blocks(item, ordered=ordered, base_url=base_url)
     parts = [
         _render_inline(sub, base_url=base_url)
-        for sub in item.children
-        if not (isinstance(sub, Tag) and _is_redundant_list_marker(sub, ordered=ordered))
+        for sub in _iter_children(item)
+        if not (isinstance(sub, HtmlElement) and _is_redundant_list_marker(sub, ordered=ordered))
     ]
     return normalize_lines("".join(parts))
 
 
-def _list_items(tag: Tag) -> list[Tag]:
+def _list_items(tag: HtmlElement) -> list[HtmlElement]:
     """The `<li>` items of a list in document order, including those set in columns."""
-    items: list[Tag] = []
-    for child in tag.children:
-        if not isinstance(child, Tag):
-            continue
-        if (child.name or "").lower() == "li":
+    items: list[HtmlElement] = []
+    for child in tag:
+        if _tag_name(child) == "li":
             items.append(child)
-        elif _LIST_COLUMN_CLASS in _tag_classes(child):
+        elif _has_class(child, _LIST_COLUMN_CLASS):
             items.extend(_list_items(child))
     return items
 
 
-def _render_list(tag: Tag, *, ordered: bool, base_url: str | None = None) -> str:
+def _render_list(tag: HtmlElement, *, ordered: bool, base_url: str | None = None) -> str:
     """Render a list, one item per line; an item's first block sits on its marker line, its
     further blocks (and lines after a hard break) follow indented to its content."""
     items: list[str] = []
@@ -197,20 +205,20 @@ def _render_list(tag: Tag, *, ordered: bool, base_url: str | None = None) -> str
     return "\n".join(items)
 
 
-def _is_citation_only(node: Tag) -> bool:
+def _is_citation_only(node: HtmlElement) -> bool:
     """True for a paragraph of nothing but citations: how LaTeXML renders a \\nocite list (works
     put in the bibliography without being cited), a run of bare reference numbers like "2417"."""
     has_citation = False
-    for child in node.children:
-        if isinstance(child, Tag) and (child.name or "").lower() == "cite":
+    for child in _iter_children(node):
+        if isinstance(child, HtmlElement) and _tag_name(child) == "cite":
             has_citation = True
-        elif not isinstance(child, NavigableString) or child.strip():
+        elif not isinstance(child, str) or child.strip():
             return False
     return has_citation
 
 
 def _render_paragraph(
-    node: Tag,
+    node: HtmlElement,
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
@@ -229,7 +237,9 @@ def _render_paragraph(
     return "\n\n".join(blocks)
 
 
-def _render_heading(node: Tag, name: str, classes: set[str], *, base_url: str | None = None) -> str:
+def _render_heading(
+    node: HtmlElement, name: str, classes: set[str], *, base_url: str | None = None
+) -> str:
     heading_text = normalize_inline_ws(_render_inline(node, base_url=base_url, font_spans=False))
     if not heading_text:
         return ""
@@ -238,17 +248,18 @@ def _render_heading(node: Tag, name: str, classes: set[str], *, base_url: str | 
     return f"{'#' * int(name[1])} {heading_text}"
 
 
-def _render_bibliography(node: Tag, *, base_url: str | None = None) -> str:
+def _render_bibliography(node: HtmlElement, *, base_url: str | None = None) -> str:
     """Render a LaTeXML bibliography as `## References` with one `- <tag> <entry>` line per item.
 
     Keeping the reference list lets numeric citations such as "[34]" be resolved to a paper.
     """
     entries: list[str] = []
-    for item in node.find_all(class_="ltx_bibitem"):
+    for item in _find_all_by_class(node, "ltx_bibitem", skip_tags=_SKIP_MATH_AND_SVG):
         # Children are the tag span ("[13]" or "Ahmad et al. (2021)") followed by the bibblocks;
         # joining with spaces keeps adjacent blocks from running together.
         parts = [
-            _render_inline(child, base_url=base_url, font_spans=False) for child in item.children
+            _render_inline(child, base_url=base_url, font_spans=False)
+            for child in _iter_children(item)
         ]
         entry = normalize_inline_ws(" ".join(parts))
         if entry:
@@ -259,30 +270,34 @@ def _render_bibliography(node: Tag, *, base_url: str | None = None) -> str:
 
 
 def _render_child_blocks(
-    node: Tag,
+    node: HtmlElement,
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
 ) -> str:
     parts = [
         _render_block(child, base_url=base_url, figure_collector=figure_collector)
-        for child in node.children
+        for child in _iter_children(node)
     ]
     return "\n\n".join(part for part in parts if part)
 
 
-def _with_footnotes(rendered: str, node: Tag, *, base_url: str | None) -> str:
+def _with_footnotes(
+    rendered: str, node: HtmlElement, *, base_url: str | None, has_footnotes: bool
+) -> str:
     """Follow a block with the definitions of the footnotes it refers to, one per line, in mark
     order, then with each footnotetext in it that no mark points to, as a paragraph.
 
     They go right after the block, never at the end of the document: callers split documents by
     section, and a definition must stay in the section of its reference.
     """
+    if not has_footnotes:
+        return rendered
     definitions: list[str] = []
     paragraphs: list[str] = []
-    for note in node.find_all(class_="ltx_note"):
+    for note in _find_all_by_class(node, "ltx_note", skip_tags=_SKIP_MATH_AND_SVG):
         label = note.get(NOTE_LABEL_ATTR)
-        if isinstance(label, str) and f"[^{label}]" in rendered:
+        if label is not None and f"[^{label}]" in rendered:
             definitions.append(f"[^{label}]: {_note_text(note, base_url=base_url)}")
         elif _is_unmarked_footnotetext(note):
             paragraphs.append(_render_note_paragraph(note, base_url=base_url))
@@ -291,7 +306,7 @@ def _with_footnotes(rendered: str, node: Tag, *, base_url: str | None) -> str:
 
 
 def _render_flex_row(
-    cells: list[PageElement],
+    cells: list[Node],
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
@@ -306,17 +321,17 @@ def _render_flex_row(
 
 
 def _render_flex_figure(
-    node: Tag,
+    node: HtmlElement,
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
 ) -> str:
     """Render a LaTeXML `ltx_flex_figure` row by row; `ltx_flex_break` starts a new row."""
-    rows: list[list[PageElement]] = [[]]
-    for child in node.children:
-        if isinstance(child, Tag) and "ltx_flex_break" in _tag_classes(child):
+    rows: list[list[Node]] = [[]]
+    for child in _iter_children(node):
+        if isinstance(child, HtmlElement) and _has_class(child, "ltx_flex_break"):
             rows.append([])
-        elif isinstance(child, Tag) or str(child).strip():
+        elif isinstance(child, HtmlElement) or child.strip():
             rows[-1].append(child)
     parts = [
         _render_flex_row(row, base_url=base_url, figure_collector=figure_collector) for row in rows
@@ -325,7 +340,7 @@ def _render_flex_figure(
 
 
 def _render_blockquote(
-    node: Tag,
+    node: HtmlElement,
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
@@ -336,8 +351,8 @@ def _render_blockquote(
     return "\n".join(f"> {line}" if line else ">" for line in inner.splitlines())
 
 
-def _render_pre(node: Tag) -> str:
-    code = node.get_text("", strip=False).strip("\n")
+def _render_pre(node: HtmlElement) -> str:
+    code = _text_content(node).strip("\n")
     if not code.strip():
         return ""
     fence = dynamic_fence(code)
@@ -345,7 +360,7 @@ def _render_pre(node: Tag) -> str:
 
 
 def _render_element_by_name(
-    node: Tag,
+    node: HtmlElement,
     name: str,
     classes: set[str],
     *,
@@ -381,14 +396,14 @@ def _render_element_by_name(
 
 
 def _render_leaf_block(
-    node: Tag,
+    node: HtmlElement,
+    name: str,
+    classes: set[str],
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
 ) -> str | None:
     """Render a block that is not a plain container; None means its children are the blocks."""
-    name = (node.name or "").lower()
-    classes = _tag_classes(node)
     if name == "svg":
         return render_inline_svg(node, figure_collector=figure_collector)
     if name in _STRIP_TAGS or (classes & _STRIP_CLASSES):
@@ -407,20 +422,24 @@ def _render_leaf_block(
 
 
 def _render_block(
-    node: PageElement,
+    node: Node,
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
 ) -> str:
     """Render an inner block (inside a list item, quote or figure) as Markdown."""
-    if isinstance(node, NavigableString):
-        return normalize_inline_ws(str(node))
-    if not isinstance(node, Tag):
-        return ""
+    if isinstance(node, str):
+        return normalize_inline_ws(node)
     if _is_unmarked_footnotetext(node):
         # The top-level block around it prints it after itself, in _with_footnotes.
         return ""
-    rendered = _render_leaf_block(node, base_url=base_url, figure_collector=figure_collector)
+    rendered = _render_leaf_block(
+        node,
+        _tag_name(node),
+        _tag_classes(node),
+        base_url=base_url,
+        figure_collector=figure_collector,
+    )
     if rendered is None:
         return _render_child_blocks(node, base_url=base_url, figure_collector=figure_collector)
     return rendered
@@ -460,18 +479,20 @@ def _leaf_block_type(name: str, classes: set[str]) -> _BlockType:
     return _TAG_BLOCK_TYPES.get(name, "paragraph")
 
 
-def _raw_id(tag: Tag) -> str | None:
+def _raw_id(tag: HtmlElement) -> str | None:
     raw = tag.get("id")
-    if isinstance(raw, str):
+    if raw:
         cleaned = raw.strip()
         return cleaned or None
     return None
 
 
-def _block_id(node: Tag, block_type: _BlockType, seen_ids: set[str]) -> str | None:
+def _block_id(node: HtmlElement, block_type: _BlockType, seen_ids: set[str]) -> str | None:
     candidate = _raw_id(node)
-    if candidate is None and block_type == "heading" and isinstance(node.parent, Tag):
-        candidate = _raw_id(node.parent)
+    if candidate is None and block_type == "heading":
+        parent = node.getparent()
+        if parent is not None:
+            candidate = _raw_id(parent)
     if candidate is None or candidate in seen_ids:
         return None
     seen_ids.add(candidate)
@@ -483,26 +504,28 @@ def _heading_level(markdown: str) -> int:
 
 
 def _collect_top_blocks(
-    node: PageElement,
+    node: Node,
     *,
     part: _BlockPart,
     seen_ids: set[str],
     out: list[Block],
     base_url: str | None,
     figure_collector: FigureCollector | None,
+    has_footnotes: bool,
 ) -> None:
-    if isinstance(node, NavigableString):
-        markdown = normalize_markdown(normalize_inline_ws(str(node)))
+    if isinstance(node, str):
+        markdown = normalize_markdown(normalize_inline_ws(node))
         if markdown:
             out.append(Block(id=None, type="paragraph", part=part, level=None, markdown=markdown))
         return
-    if not isinstance(node, Tag):
-        return
+    name = _tag_name(node)
     classes = _tag_classes(node)
     current_part = _node_part(classes, part)
-    rendered = _render_leaf_block(node, base_url=base_url, figure_collector=figure_collector)
+    rendered = _render_leaf_block(
+        node, name, classes, base_url=base_url, figure_collector=figure_collector
+    )
     if rendered is None:
-        for child in node.children:
+        for child in _iter_children(node):
             _collect_top_blocks(
                 child,
                 part=current_part,
@@ -510,13 +533,15 @@ def _collect_top_blocks(
                 out=out,
                 base_url=base_url,
                 figure_collector=figure_collector,
+                has_footnotes=has_footnotes,
             )
         return
     has_own_body = bool(normalize_markdown(rendered))
-    markdown = normalize_markdown(_with_footnotes(rendered, node, base_url=base_url))
+    markdown = normalize_markdown(
+        _with_footnotes(rendered, node, base_url=base_url, has_footnotes=has_footnotes)
+    )
     if not markdown:
         return
-    name = (node.name or "").lower()
     block_type: _BlockType = _leaf_block_type(name, classes) if has_own_body else "paragraph"
     block_id = _block_id(node, block_type, seen_ids) if has_own_body else None
     level = _heading_level(markdown) if block_type == "heading" else None
@@ -526,10 +551,11 @@ def _collect_top_blocks(
 
 
 def _render_document_blocks(
-    root: Tag,
+    root: HtmlElement,
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
+    has_footnotes: bool = True,
 ) -> tuple[Block, ...]:
     blocks: list[Block] = []
     _collect_top_blocks(
@@ -539,5 +565,6 @@ def _render_document_blocks(
         out=blocks,
         base_url=base_url,
         figure_collector=figure_collector,
+        has_footnotes=has_footnotes,
     )
     return tuple(blocks)

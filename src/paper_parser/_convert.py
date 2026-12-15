@@ -3,26 +3,64 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from bs4 import BeautifulSoup, Tag
-from bs4.builder._htmlparser import HTMLParserTreeBuilder
+from lxml.html import HtmlElement
 
 from paper_parser._blocks import Block, _render_document_blocks
-from paper_parser._dom import _STRIP_CLASSES_LIST, _STRIP_TAGS, _resolve_html_base_url, _tag_classes
+from paper_parser._dom import (
+    _STRIP_CLASSES,
+    _STRIP_TAGS,
+    _find_first_by_class,
+    _find_first_tag,
+    _has_class,
+    _parse_html,
+    _resolve_html_base_url,
+    _tag_classes,
+    _tag_name,
+)
 from paper_parser._inline import _prepare_footnotes
 from paper_parser._svg import FigureCollector, require_svg_extra
 
+# Subtrees whose descendants never hold page chrome or footnotes; skipping them avoids walking
+# thousands of MathML elements inside `<math>` and vector primitives inside `<svg>`.
+_PREPROCESS_SKIP_TAGS = frozenset({"math", "svg"})
 
-def _close_open_items(root: Tag) -> None:
-    """Move each `<li>` that the parser nested in the `<li>` before it to follow that item.
 
-    LaTeXML leaves the items of a list set in columns open until the column ends (arXiv
-    2402.19173v1 #S4.I1.i1.I1.i1: `<li>C ... <li>C# ...</li></li>`). A browser closes an open
-    item at the next `<li>`; html.parser nests the next item inside it instead.
+def _find_document_root(doc: HtmlElement) -> HtmlElement:
+    for finder in (
+        lambda: _find_first_by_class(doc, "ltx_document", tag_name="article"),
+        lambda: _find_first_by_class(doc, "ltx_page_content", tag_name="div"),
+        lambda: _find_first_tag(doc, "article"),
+        lambda: _find_first_tag(doc, "main"),
+        lambda: _find_first_tag(doc, "body"),
+    ):
+        found = finder()
+        if found is not None:
+            return found
+    return doc
+
+
+def _preprocess_tree(root: HtmlElement) -> list[HtmlElement]:
+    """Strip noise elements in one top-down pass and collect `ltx_note` elements in document order.
+
+    `drop_tree()` removes each stripped element while keeping its `.tail` text intact.
     """
-    for item in root.find_all("li"):
-        parent = item.parent
-        if parent is not None and (parent.name or "").lower() == "li":
-            parent.insert_after(item.extract())
+    notes: list[HtmlElement] = []
+    stack: list[HtmlElement] = list(reversed(root))
+    while stack:
+        node = stack.pop()
+        name = _tag_name(node)
+        if name in _STRIP_TAGS and not (name == "svg" and _has_class(node, "ltx_picture")):
+            node.drop_tree()
+            continue
+        classes = _tag_classes(node)
+        if classes & _STRIP_CLASSES:
+            node.drop_tree()
+            continue
+        if "ltx_note" in classes:
+            notes.append(node)
+        if name not in _PREPROCESS_SKIP_TAGS and len(node):
+            stack.extend(reversed(node))
+    return notes
 
 
 def _html_to_blocks(
@@ -32,37 +70,19 @@ def _html_to_blocks(
     figure_collector: FigureCollector | None = None,
 ) -> tuple[Block, ...]:
     """Convert arXiv LaTeXML / ar5iv HTML into ordered top-level Markdown blocks."""
-    if not html or not html.strip():
+    doc = _parse_html(html)
+    if doc is None:
         return ()
 
-    builder = HTMLParserTreeBuilder(preserve_whitespace_tags={"pre", "textarea", "span"})
-    soup = BeautifulSoup(html, builder=builder)
-    effective_base_url = _resolve_html_base_url(soup, base_url)
-
-    root: Tag = (
-        soup.find("article", class_="ltx_document")
-        or soup.find("div", class_="ltx_page_content")
-        or soup.find("article")
-        or soup.find("main")
-        or soup.body
-        or soup
-    )
-
-    for tag in list(root.find_all(_STRIP_TAGS)):
-        if tag.attrs is None:
-            continue
-        if (tag.name or "").lower() == "svg" and "ltx_picture" in _tag_classes(tag):
-            continue
-        tag.decompose()
-
-    for tag in list(root.find_all(class_=_STRIP_CLASSES_LIST)):
-        if tag.attrs is not None:
-            tag.decompose()
-
-    _close_open_items(root)
-    _prepare_footnotes(root)
+    effective_base_url = _resolve_html_base_url(doc, base_url)
+    root = _find_document_root(doc)
+    notes = _preprocess_tree(root)
+    has_footnotes = _prepare_footnotes(notes)
     return _render_document_blocks(
-        root, base_url=effective_base_url, figure_collector=figure_collector
+        root,
+        base_url=effective_base_url,
+        figure_collector=figure_collector,
+        has_footnotes=has_footnotes,
     )
 
 

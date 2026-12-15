@@ -2,7 +2,7 @@
 
 from urllib.parse import urljoin, urlsplit
 
-from bs4 import Tag
+from lxml.html import HtmlElement
 
 from paper_parser._dom import _has_whitespace_or_control_chars, _url_reference
 from paper_parser._text import normalize_inline_ws
@@ -41,14 +41,14 @@ def _render_image_url(raw_src: object, *, raw_alt: object, base_url: str | None)
     return f"![{safe_alt}]({safe_url})"
 
 
-def _render_image(tag: Tag, *, base_url: str | None = None) -> str:
+def _render_image(tag: HtmlElement, *, base_url: str | None = None) -> str:
     raw_alt = tag.get("alt")
     if raw_alt == _PLACEHOLDER_ALT:
         raw_alt = None
     return _render_image_url(tag.get("src"), raw_alt=raw_alt, base_url=base_url)
 
 
-def _render_image_object(tag: Tag, *, base_url: str | None = None) -> str:
+def _render_image_object(tag: HtmlElement, *, base_url: str | None = None) -> str:
     raw_type = tag.get("type")
     media_type = raw_type.split(";", 1)[0].strip().lower() if isinstance(raw_type, str) else ""
     if not media_type.startswith("image/"):

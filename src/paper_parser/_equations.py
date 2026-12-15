@@ -2,9 +2,20 @@ import re
 from collections.abc import Callable
 from typing import Literal, NamedTuple
 
-from bs4 import NavigableString, PageElement, Tag
+from lxml.html import HtmlElement
 
-from paper_parser._dom import _STRIP_TAGS, _collect_table_rows, _row_cells, _tag_classes
+from paper_parser._dom import (
+    _STRIP_TAGS,
+    Node,
+    _collect_table_rows,
+    _find_first_tag,
+    _has_class,
+    _iter_children,
+    _row_cells,
+    _tag_classes,
+    _tag_name,
+    _text_content,
+)
 from paper_parser._text import normalize_inline_ws
 
 EQUATION_TABLE_CLASSES = frozenset({"ltx_equation", "ltx_equationgroup", "ltx_eqn_table"})
@@ -23,7 +34,7 @@ _MAX_EQN_INLINE_PROSE_CHARS = 48
 
 # Renders an element as inline Markdown: _inline's renderer, with the document's base URL bound.
 # _inline imports this module, so the renderer comes in as an argument.
-type RenderInline = Callable[[Tag], str]
+type RenderInline = Callable[[HtmlElement], str]
 
 
 def _is_escaped(text: str, idx: int) -> bool:
@@ -97,17 +108,44 @@ def _strip_wrapping_math_delimiters(latex: str) -> str:
     )
 
 
-def extract_math_latex(tag: Tag) -> str:
+def _find_tex_annotation(tag: HtmlElement) -> HtmlElement | None:
+    first_any: HtmlElement | None = None
+    for node in tag.iter("annotation"):
+        if node is tag:
+            continue
+        if first_any is None:
+            first_any = node
+        encoding = node.get("encoding")
+        if encoding and _TEX_ENCODING_RE.search(encoding):
+            return node
+    return first_any
+
+
+def _math_text_chunks(node: Node, out: list[str]) -> None:
+    if isinstance(node, str):
+        stripped = node.strip()
+        if stripped:
+            out.append(stripped)
+        return
+    if _tag_name(node) in _STRIP_TAGS:
+        return
+    for child in _iter_children(node):
+        _math_text_chunks(child, out)
+
+
+def extract_math_latex(tag: HtmlElement) -> str:
     alttext = tag.get("alttext")
-    latex = alttext.strip() if isinstance(alttext, str) else ""
+    latex = alttext.strip() if alttext else ""
     if not latex:
-        annotation = tag.find("annotation", attrs={"encoding": _TEX_ENCODING_RE})
-        if annotation is None:
-            annotation = tag.find("annotation")
+        annotation = _find_tex_annotation(tag)
         if annotation is not None:
-            latex = annotation.get_text(" ", strip=True)
+            chunks: list[str] = []
+            _math_text_chunks(annotation, chunks)
+            latex = " ".join(chunks)
     if not latex:
-        latex = normalize_inline_ws(tag.get_text(" ", strip=True))
+        chunks = []
+        _math_text_chunks(tag, chunks)
+        latex = normalize_inline_ws(" ".join(chunks))
     return _strip_wrapping_math_delimiters(latex) if latex else ""
 
 
@@ -116,27 +154,27 @@ def strip_leading_displaystyle(latex: str) -> str:
     return _LEADING_DISPLAYSTYLE_RE.sub("", latex).strip()
 
 
-def render_math(tag: Tag) -> str:
+def render_math(tag: HtmlElement) -> str:
     latex = extract_math_latex(tag)
     if not latex:
         return ""
-    if str(tag.get("display", "")).lower() == "block":
+    if (tag.get("display") or "").lower() == "block":
         return f"\n$$\n{latex}\n$$\n"
     return f"${latex}$"
 
 
-def _is_equation_number_cell(cell: Tag) -> bool:
-    if "ltx_eqn_eqno" in _tag_classes(cell):
+def _is_equation_number_cell(cell: HtmlElement) -> bool:
+    if _has_class(cell, "ltx_eqn_eqno"):
         return True
-    if cell.find("math") is not None:
+    if _find_first_tag(cell, "math") is not None:
         return False
     meaningful_children = [
         child
-        for child in cell.children
-        if (isinstance(child, NavigableString) and str(child).strip())
-        or (isinstance(child, Tag) and (child.name or "").lower() not in _STRIP_TAGS)
+        for child in _iter_children(cell)
+        if (isinstance(child, str) and child.strip())
+        or (isinstance(child, HtmlElement) and _tag_name(child) not in _STRIP_TAGS)
     ]
-    if len(meaningful_children) == 1 and isinstance(meaningful_children[0], Tag):
+    if len(meaningful_children) == 1 and isinstance(meaningful_children[0], HtmlElement):
         return bool(_tag_classes(meaningful_children[0]) & _EQUATION_TAG_CLASSES)
     return False
 
@@ -166,8 +204,8 @@ def _append_equation_tag(latex: str, eqno_label: str) -> str:
     return f"{latex}{sep}\\tag{{{eqno_label}}}"
 
 
-def _extract_equation_tag(cell: Tag) -> str | None:
-    raw = normalize_inline_ws(cell.get_text(" ", strip=True))
+def _extract_equation_tag(cell: HtmlElement) -> str | None:
+    raw = normalize_inline_ws(_text_content(cell, sep=" ", strip=True))
     if not raw:
         return None
     if raw.startswith("(") and raw.endswith(")") and len(raw) >= 2:
@@ -177,18 +215,16 @@ def _extract_equation_tag(cell: Tag) -> str | None:
 
 
 def _collect_equation_cell_tokens(
-    node: PageElement,
+    node: Node,
     out: list[tuple[Literal["math", "text"], str]],
     notes: list[str],
     *,
     render_inline: RenderInline,
 ) -> None:
-    if isinstance(node, NavigableString):
-        out.append(("text", str(node)))
+    if isinstance(node, str):
+        out.append(("text", node))
         return
-    if not isinstance(node, Tag):
-        return
-    name = (node.name or "").lower()
+    name = _tag_name(node)
     if name in _STRIP_TAGS:
         return
     if name == "math":
@@ -196,12 +232,12 @@ def _collect_equation_cell_tokens(
         if cleaned_latex:
             out.append(("math", cleaned_latex))
         return
-    if "ltx_note" in _tag_classes(node):
+    if _has_class(node, "ltx_note"):
         note = render_inline(node)
         if note:
             notes.append(note)
         return
-    for child in node.children:
+    for child in _iter_children(node):
         _collect_equation_cell_tokens(child, out, notes, render_inline=render_inline)
 
 
@@ -265,18 +301,18 @@ def _join_equation_tokens(tokens: list[tuple[Literal["math", "text", "punct"], s
     return "".join(parts).strip()
 
 
-def _is_empty_equation_pad_cell(cell: Tag, *, require_no_math: bool) -> bool:
+def _is_empty_equation_pad_cell(cell: HtmlElement, *, require_no_math: bool) -> bool:
     if not (_tag_classes(cell) & _EQUATION_PAD_CLASSES):
         return False
-    if require_no_math and cell.find("math") is not None:
+    if require_no_math and _find_first_tag(cell, "math") is not None:
         return False
-    if cell.find("img") is not None:
+    if _find_first_tag(cell, "img") is not None:
         return False
-    return not normalize_inline_ws(cell.get_text(" ", strip=True))
+    return not normalize_inline_ws(_text_content(cell, sep=" ", strip=True))
 
 
 def _append_equation_cell(
-    cell: Tag,
+    cell: HtmlElement,
     row_tokens: list[tuple[Literal["math", "text", "punct"], str]],
     prose_fallbacks: list[str],
     note_fallbacks: list[str],
@@ -314,7 +350,9 @@ def _append_equation_cell(
     return cell_has_math
 
 
-def _render_equation_row_inline(cells: list[Tag], *, render_inline: RenderInline) -> list[str]:
+def _render_equation_row_inline(
+    cells: list[HtmlElement], *, render_inline: RenderInline
+) -> list[str]:
     inline_parts = [
         part
         for cell in cells
@@ -353,13 +391,13 @@ def _render_display_equation_blocks(
     return blocks
 
 
-def _render_equation_row(tr: Tag, *, render_inline: RenderInline) -> list[str]:
+def _render_equation_row(tr: HtmlElement, *, render_inline: RenderInline) -> list[str]:
     cells = _row_cells(tr)
     if not cells:
         return []
 
     eqno_label: str | None = None
-    formula_cells: list[Tag] = []
+    formula_cells: list[HtmlElement] = []
     for cell in cells:
         if not _is_equation_number_cell(cell):
             formula_cells.append(cell)
@@ -383,7 +421,7 @@ def _render_equation_row(tr: Tag, *, render_inline: RenderInline) -> list[str]:
     return _render_display_equation_blocks(row_tokens, prose_fallbacks, note_fallbacks, eqno_label)
 
 
-def _render_align_cell(cell: Tag, *, render_inline: RenderInline) -> str | None:
+def _render_align_cell(cell: HtmlElement, *, render_inline: RenderInline) -> str | None:
     """LaTeX of one align column; None when the cell carries prose, notes or nested tables."""
     tokens: list[tuple[Literal["math", "text", "punct"], str]] = []
     prose_fallbacks: list[str] = []
@@ -399,9 +437,9 @@ def _render_align_cell(cell: Tag, *, render_inline: RenderInline) -> str | None:
     return _join_equation_tokens(tokens)
 
 
-def _rowspan(cell: Tag) -> int:
+def _rowspan(cell: HtmlElement) -> int:
     try:
-        return max(1, int(str(cell.get("rowspan", "1")).strip()))
+        return max(1, int((cell.get("rowspan") or "1").strip()))
     except ValueError:
         return 1
 
@@ -414,7 +452,7 @@ class _AlignRow(NamedTuple):
     eqno_rows: int
 
 
-def _render_align_row(tr: Tag, *, render_inline: RenderInline) -> _AlignRow | None:
+def _render_align_row(tr: HtmlElement, *, render_inline: RenderInline) -> _AlignRow | None:
     """One row of an align group, without its tag; None if the row is not plain math."""
     eqno_label: str | None = None
     eqno_rows = 1
@@ -436,7 +474,7 @@ def _render_align_row(tr: Tag, *, render_inline: RenderInline) -> _AlignRow | No
     return _AlignRow(" & ".join(columns), eqno_label, eqno_rows)
 
 
-def _number_spans_all_rows(rows: list[Tag]) -> bool:
+def _number_spans_all_rows(rows: list[HtmlElement]) -> bool:
     """True when the first row's equation-number cell spans every row of the group.
 
     That is one equation written over several rows, which LaTeXML marks as an
@@ -449,7 +487,9 @@ def _number_spans_all_rows(rows: list[Tag]) -> bool:
     return False
 
 
-def _render_align_group(table: Tag, rows: list[Tag], *, render_inline: RenderInline) -> str | None:
+def _render_align_group(
+    table: HtmlElement, rows: list[HtmlElement], *, render_inline: RenderInline
+) -> str | None:
     """Keep a multi-row LaTeX align group as one aligned block instead of one block per row.
 
     `align*` (not `align`) so renderers never auto-number rows; numbered rows keep `\\tag`, on the
@@ -458,7 +498,7 @@ def _render_align_group(table: Tag, rows: list[Tag], *, render_inline: RenderInl
     """
     if len(rows) < 2:
         return None
-    if "ltx_eqn_align" not in _tag_classes(table) and not _number_spans_all_rows(rows):
+    if not _has_class(table, "ltx_eqn_align") and not _number_spans_all_rows(rows):
         return None
     aligned: list[_AlignRow] = []
     for tr in rows:
@@ -478,7 +518,7 @@ def _render_align_group(table: Tag, rows: list[Tag], *, render_inline: RenderInl
     return f"$$\n\\begin{{align*}}\n{body}\n\\end{{align*}}\n$$"
 
 
-def render_equation_table(table: Tag, *, render_inline: RenderInline) -> str:
+def render_equation_table(table: HtmlElement, *, render_inline: RenderInline) -> str:
     rows = _collect_table_rows(table)
     if not rows:
         return ""

@@ -4,8 +4,10 @@ import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 
-from bs4 import NavigableString, PageElement, Tag
+from lxml import html as lxml_html
+from lxml.html import HtmlElement
 
+from paper_parser._dom import _STRIP_TAGS, Node, _iter_children, _tag_name
 from paper_parser._text import _WHITESPACE_RUN_RE
 
 logger = logging.getLogger(__name__)
@@ -119,16 +121,14 @@ def require_svg_extra() -> None:
         raise ImportError(_MISSING_SVG_EXTRA) from exc
 
 
-def _extract_mathml_label_text(node: PageElement) -> str:
-    if isinstance(node, NavigableString):
-        return str(node)
-    if not isinstance(node, Tag):
-        return ""
-    name = (node.name or "").lower()
-    if name == "annotation":
+def _extract_mathml_label_text(node: Node) -> str:
+    if isinstance(node, str):
+        return node
+    name = _tag_name(node)
+    if name == "annotation" or name in _STRIP_TAGS:
         return ""
     if name == "mover":
-        children = [child for child in node.children if isinstance(child, Tag)]
+        children = list(node)
         if len(children) == 2:
             base = _extract_mathml_label_text(children[0]).strip()
             over = _extract_mathml_label_text(children[1]).strip()
@@ -139,22 +139,19 @@ def _extract_mathml_label_text(node: PageElement) -> str:
             if over in ("¯", "−", "-"):
                 return f"{base}\u0304"
             return base
-    return "".join(_extract_mathml_label_text(child) for child in node.children)
+    return "".join(_extract_mathml_label_text(child) for child in _iter_children(node))
 
 
-def _collect_foreignobject_runs(node: PageElement, raw_runs: list[tuple[str, str | None]]) -> None:
-    if isinstance(node, NavigableString):
-        val = str(node)
-        if val:
-            raw_runs.append((val, None))
+def _collect_foreignobject_runs(node: Node, raw_runs: list[tuple[str, str | None]]) -> None:
+    if isinstance(node, str):
+        if node:
+            raw_runs.append((node, None))
         return
-    if not isinstance(node, Tag):
-        return
-    name = (node.name or "").lower()
-    if name == "annotation":
+    name = _tag_name(node)
+    if name == "annotation" or name in _STRIP_TAGS:
         return
     if name in ("msub", "msup"):
-        children = [child for child in node.children if isinstance(child, Tag)]
+        children = list(node)
         if len(children) == 2:
             _collect_foreignobject_runs(children[0], raw_runs)
             script_text = _extract_mathml_label_text(children[1]).strip()
@@ -166,11 +163,11 @@ def _collect_foreignobject_runs(node: PageElement, raw_runs: list[tuple[str, str
         if moved:
             raw_runs.append((moved, None))
         return
-    for child in node.children:
+    for child in _iter_children(node):
         _collect_foreignobject_runs(child, raw_runs)
 
 
-def _append_foreignobject_as_svg_text(fo: Tag, parent_el: ET.Element) -> None:
+def _append_foreignobject_as_svg_text(fo: HtmlElement, parent_el: ET.Element) -> None:
     style = str(fo.get("style") or "")
     font_match = _SVG_FONT_SIZE_RE.search(style)
     font_size = font_match.group(1) if font_match is not None else "9pt"
@@ -271,23 +268,22 @@ def _pad_svg_viewbox(attrs: dict[str, str]) -> bool:
     return True
 
 
-def _sanitize_svg_attr_value(key_l: str, attr_val: str | list[str]) -> str | None:
+def _sanitize_svg_attr_value(key_l: str, attr_val: str) -> str | None:
     """Return the cleaned value of an allowlisted attribute, or None to drop it."""
-    val = " ".join(attr_val) if isinstance(attr_val, list) else str(attr_val)
-    if "url(" in val.lower() or "javascript:" in val.lower():
+    if "url(" in attr_val.lower() or "javascript:" in attr_val.lower():
         return None
     if key_l == "style":
-        return _sanitize_svg_style(val) or None
+        return _sanitize_svg_style(attr_val) or None
     if key_l in ("stroke-dasharray", "stroke-dashoffset"):
-        return _SVG_PT_UNIT_RE.sub(r"\1", val)
-    return val
+        return _SVG_PT_UNIT_RE.sub(r"\1", attr_val)
+    return attr_val
 
 
-def _svg_element_attrs(node: Tag, out_name: str) -> dict[str, str]:
+def _svg_element_attrs(node: HtmlElement, out_name: str) -> dict[str, str]:
     attrs: dict[str, str] = {}
     if out_name == "svg":
         attrs["xmlns"] = "http://www.w3.org/2000/svg"
-    for attr_key, attr_val in node.attrs.items():
+    for attr_key, attr_val in node.attrib.items():
         key_l = attr_key.lower()
         if key_l not in _ALLOWED_SVG_ATTRS:
             continue
@@ -297,19 +293,17 @@ def _svg_element_attrs(node: Tag, out_name: str) -> dict[str, str]:
     return attrs
 
 
-def _copy_svg_children(node: Tag, el: ET.Element, out_name: str) -> None:
-    for child in node.children:
-        if isinstance(child, Tag):
+def _copy_svg_children(node: HtmlElement, el: ET.Element, out_name: str) -> None:
+    for child in _iter_children(node):
+        if isinstance(child, HtmlElement):
             _copy_svg_node(child, el)
-        elif isinstance(child, NavigableString) and out_name in ("text", "tspan"):
-            txt = str(child)
-            if txt.strip():
-                el.text = (el.text or "") + txt
+        elif out_name in ("text", "tspan") and child.strip():
+            el.text = (el.text or "") + child
 
 
-def _copy_svg_node(node: Tag, parent: ET.Element | None) -> ET.Element | None:
+def _copy_svg_node(node: HtmlElement, parent: ET.Element | None) -> ET.Element | None:
     """Copy an allowlisted SVG subtree into ElementTree, dropping everything else."""
-    name = (node.name or "").lower()
+    name = _tag_name(node)
     if name == "foreignobject":
         if parent is not None:
             _append_foreignobject_as_svg_text(node, parent)
@@ -333,8 +327,8 @@ def _copy_svg_node(node: Tag, parent: ET.Element | None) -> ET.Element | None:
     return el
 
 
-def _sanitize_inline_svg_bytes(svg_tag: Tag) -> bytes | None:
-    raw_len = len(str(svg_tag))
+def _sanitize_inline_svg_bytes(svg_tag: HtmlElement) -> bytes | None:
+    raw_len = len(lxml_html.tostring(svg_tag, encoding="utf-8", with_tail=False))
     if raw_len == 0 or raw_len > _MAX_SVG_INPUT_BYTES:
         return None
     root = _copy_svg_node(svg_tag, None)
@@ -343,7 +337,7 @@ def _sanitize_inline_svg_bytes(svg_tag: Tag) -> bytes | None:
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
-def _rasterize_inline_svg_to_png(svg_tag: Tag) -> bytes | None:
+def _rasterize_inline_svg_to_png(svg_tag: HtmlElement) -> bytes | None:
     # Imported here, outside the try below: PyMuPDF is the optional svg extra.
     import pymupdf
 
@@ -371,7 +365,7 @@ def _rasterize_inline_svg_to_png(svg_tag: Tag) -> bytes | None:
         return None
 
 
-def render_inline_svg(tag: Tag, *, figure_collector: FigureCollector | None) -> str:
+def render_inline_svg(tag: HtmlElement, *, figure_collector: FigureCollector | None) -> str:
     """Render an inline `svg.ltx_picture` as a link to its PNG, or as the not-rendered marker."""
     if figure_collector is None or len(figure_collector.figures) >= _MAX_INLINE_SVG_FIGURES:
         return _INLINE_SVG_PLACEHOLDER

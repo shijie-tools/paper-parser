@@ -1,8 +1,13 @@
-"""DOM helpers shared by the renderers: class lookup, table rows, noise to strip and URLs."""
+"""DOM helpers shared by the renderers: parsing, traversal, classes, noise and URLs."""
 
+from collections.abc import Iterator
 from urllib.parse import urljoin, urlsplit
 
-from bs4 import BeautifulSoup, Tag
+from lxml import etree
+from lxml import html as lxml_html
+from lxml.html import HtmlElement
+
+type Node = HtmlElement | str
 
 _UNSAFE_IMAGE_SCHEMES = frozenset({"data", "javascript", "vbscript", "file", "blob"})
 
@@ -22,41 +27,117 @@ _STRIP_CLASSES = frozenset(
         "ltx_role_address",
     }
 )
-_STRIP_CLASSES_LIST = tuple(sorted(_STRIP_CLASSES))
 
 
-def _tag_classes(tag: Tag) -> set[str]:
-    raw = tag.get("class")
-    if isinstance(raw, list):
-        return {str(cls) for cls in raw}
-    if isinstance(raw, str):
-        return set(raw.split())
-    return set()
+def _parse_html(raw: str) -> HtmlElement | None:
+    """Parse an HTML document or fragment into an `HtmlElement`, or None when empty."""
+    cleaned = raw.replace("\x00", "")
+    if not cleaned.strip():
+        return None
+    # Pass UTF-8 bytes so an `<?xml ... encoding="..."?>` declaration in a decoded str does not
+    # fail, and keep external network/entity loading off for untrusted HTML.
+    parser = lxml_html.HTMLParser(
+        encoding="utf-8",
+        recover=True,
+        remove_comments=True,
+        remove_pis=True,
+        no_network=True,
+        collect_ids=False,
+    )
+    try:
+        return lxml_html.document_fromstring(
+            cleaned.encode("utf-8", errors="ignore"), parser=parser
+        )
+    except etree.ParserError:
+        return None
 
 
-def _collect_table_rows(table: Tag) -> list[Tag]:
-    rows: list[Tag] = []
-    for child in table.children:
-        if not isinstance(child, Tag):
-            continue
-        child_name = (child.name or "").lower()
+def _tag_name(el: HtmlElement) -> str:
+    tag = el.tag
+    return tag.lower() if isinstance(tag, str) else ""
+
+
+def _tag_classes(el: HtmlElement) -> set[str]:
+    raw = el.get("class")
+    return set(raw.split()) if raw else set()
+
+
+def _has_class(el: HtmlElement, class_name: str) -> bool:
+    raw = el.get("class")
+    return raw is not None and class_name in raw.split()
+
+
+def _iter_children(el: HtmlElement) -> Iterator[Node]:
+    """Yield direct text chunks and child elements of `el` in document order."""
+    if el.text:
+        yield el.text
+    for child in el:
+        yield child
+        if child.tail:
+            yield child.tail
+
+
+def _text_content(el: HtmlElement, *, sep: str = "", strip: bool = False) -> str:
+    """Return text under `el`, optionally stripping each text chunk and joining with `sep`."""
+    if strip:
+        return sep.join(part for raw in el.itertext() if (part := raw.strip()))
+    return sep.join(el.itertext())
+
+
+def _find_first_tag(root: HtmlElement, tag_name: str) -> HtmlElement | None:
+    for node in root.iter():
+        if node is not root and _tag_name(node) == tag_name:
+            return node
+    return None
+
+
+def _find_first_by_class(
+    root: HtmlElement,
+    class_name: str,
+    *,
+    tag_name: str | None = None,
+    skip_tags: frozenset[str] = frozenset(),
+) -> HtmlElement | None:
+    """Return the first descendant matching `class_name` (and optional `tag_name`)."""
+    stack: list[HtmlElement] = list(reversed(root))
+    while stack:
+        node = stack.pop()
+        name = _tag_name(node)
+        if (tag_name is None or name == tag_name) and _has_class(node, class_name):
+            return node
+        if name not in skip_tags and len(node):
+            stack.extend(reversed(node))
+    return None
+
+
+def _find_all_by_class(
+    root: HtmlElement, class_name: str, *, skip_tags: frozenset[str] = frozenset()
+) -> list[HtmlElement]:
+    """Return all descendants carrying `class_name` in document order."""
+    matches: list[HtmlElement] = []
+    stack: list[HtmlElement] = list(reversed(root))
+    while stack:
+        node = stack.pop()
+        if _has_class(node, class_name):
+            matches.append(node)
+        if _tag_name(node) not in skip_tags and len(node):
+            stack.extend(reversed(node))
+    return matches
+
+
+def _collect_table_rows(table: HtmlElement) -> list[HtmlElement]:
+    rows: list[HtmlElement] = []
+    for child in table:
+        child_name = _tag_name(child)
         if child_name == "tr":
             rows.append(child)
         elif child_name in ("thead", "tbody", "tfoot"):
-            rows.extend(
-                sub
-                for sub in child.children
-                if isinstance(sub, Tag) and (sub.name or "").lower() == "tr"
-            )
+            rows.extend(sub for sub in child if _tag_name(sub) == "tr")
     return rows
 
 
-def _row_cells(tr: Tag) -> list[Tag]:
-    return [
-        cell
-        for cell in tr.children
-        if isinstance(cell, Tag) and (cell.name or "").lower() in ("th", "td")
-    ]
+def _row_cells(tr: HtmlElement) -> list[HtmlElement]:
+    return [cell for cell in tr if _tag_name(cell) in ("th", "td")]
 
 
 def _has_whitespace_or_control_chars(value: str) -> bool:
@@ -86,14 +167,14 @@ def _normalize_http_base_url(raw_url: str) -> str | None:
     return cleaned
 
 
-def _resolve_html_base_url(soup: BeautifulSoup, base_url: str | None) -> str | None:
+def _resolve_html_base_url(doc: HtmlElement, base_url: str | None) -> str | None:
     if not isinstance(base_url, str):
         return None
     effective_base = _normalize_http_base_url(base_url)
     if effective_base is None:
         return None
 
-    base_tag = soup.find("base", href=True)
+    base_tag = next((tag for tag in doc.iter("base") if tag.get("href") is not None), None)
     if base_tag is None:
         return effective_base
 

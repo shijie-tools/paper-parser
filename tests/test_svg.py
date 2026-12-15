@@ -3,9 +3,10 @@ import re
 import sys
 
 import pytest
-from bs4 import BeautifulSoup, Tag
+from lxml.html import HtmlElement
 
 from paper_parser import convert
+from paper_parser._dom import _find_first_tag, _parse_html
 from paper_parser._svg import _sanitize_inline_svg_bytes
 
 # A pgfplots figure trimmed from arXiv 2402.18614v1 (CC BY 4.0): LaTeXML inlines TikZ drawings as
@@ -75,9 +76,11 @@ def test_convert_works_without_pymupdf_when_render_svg_is_off(
     assert result.markdown == f"*[Inline SVG figure not rendered]*\n\n{_CAPTION_MD}"
 
 
-def _first_tag(html: str, name: str) -> Tag:
-    tag = BeautifulSoup(html, "html.parser").find(name)
-    assert isinstance(tag, Tag)
+def _first_tag(html: str, name: str) -> HtmlElement:
+    doc = _parse_html(html)
+    assert doc is not None
+    tag = _find_first_tag(doc, name.lower())
+    assert tag is not None
     return tag
 
 
@@ -212,3 +215,18 @@ def test_sanitize_inline_svg_writes_foreignobject_overline_in_a_subscript_as_a_m
         '<tspan dy="2.2" font-size="72%">|𝕍\u0304</tspan><tspan dy="-2.2">\u200b</tspan>'
         "<tspan>)</tspan></text>"
     ).encode() in (_sanitize_inline_svg_bytes(svg) or b"")
+
+
+def test_sanitize_inline_svg_ignores_tail_size_and_strips_script_style_in_foreignobject() -> None:
+    big_tail = "x" * (600 * 1024)
+    svg = _first_tag(
+        '<p><svg viewBox="0 0 100 50"><foreignObject width="50" height="20">'
+        "<style>.x{color:red}</style><script>evil()</script><span>Label</span>"
+        f"</foreignObject></svg>{big_tail}</p>",
+        "svg",
+    )
+    sanitized = _sanitize_inline_svg_bytes(svg)
+    assert sanitized is not None
+    assert b"<tspan>Label</tspan>" in sanitized
+    assert b"evil()" not in sanitized
+    assert b"color:red" not in sanitized

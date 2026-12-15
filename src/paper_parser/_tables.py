@@ -4,7 +4,7 @@ import re
 from functools import partial
 from typing import NamedTuple
 
-from bs4 import Tag
+from lxml.html import HtmlElement
 
 from paper_parser._dom import _collect_table_rows, _row_cells, _tag_classes
 from paper_parser._equations import EQUATION_TABLE_CLASSES, render_equation_table
@@ -22,12 +22,12 @@ _INTEGER_PART_RE = re.compile(r"^[-+±−]?\d+$")
 _FRACTION_PART_RE = re.compile(r"^[.,]\d")
 
 
-def _parse_span_attr(tag: Tag, attr: str) -> int:
+def _parse_span_attr(tag: HtmlElement, attr: str) -> int:
     raw = tag.get(attr)
     if raw is None:
         return 1
     try:
-        value = int(str(raw).strip())
+        value = int(raw.strip())
     except ValueError:
         return 1
     return max(1, min(value, _MAX_TABLE_SPAN))
@@ -47,7 +47,7 @@ class _TableSlot(NamedTuple):
     nopad_right: bool = False
 
 
-def _table_grid(rows: list[Tag], *, base_url: str | None) -> list[list[_TableSlot | None]]:
+def _table_grid(rows: list[HtmlElement], *, base_url: str | None) -> list[list[_TableSlot | None]]:
     grid: list[list[_TableSlot | None]] = []
     for row_idx, tr in enumerate(rows):
         while len(grid) <= row_idx:
@@ -242,7 +242,7 @@ def _merged_header(grid: list[list[_TableSlot | None]], count: int, max_cols: in
     return header
 
 
-def _render_table(table: Tag, *, base_url: str | None = None) -> str:
+def _render_table(table: HtmlElement, *, base_url: str | None = None) -> str:
     if _tag_classes(table) & EQUATION_TABLE_CLASSES:
         return render_equation_table(
             table, render_inline=partial(_render_inline, base_url=base_url)
