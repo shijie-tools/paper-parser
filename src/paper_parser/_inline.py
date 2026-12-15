@@ -149,16 +149,17 @@ def _is_removed(note: HtmlElement, removed: set[HtmlElement]) -> bool:
     return note in removed or any(ancestor in removed for ancestor in note.iterancestors())
 
 
-def _prepare_footnotes(notes: list[HtmlElement]) -> bool:
+def _prepare_footnotes(notes: list[HtmlElement]) -> tuple[bool, bool]:
     """Pair each footnotemark with the text it marks, and label every note that is referenced.
 
     A footnotemark takes the text of the footnotetext with its printed label, which then renders
     nowhere else; failing that, of the footnote with that label, which it prints again (arXiv
     2308.12950v3, #footnotex1 repeats footnote 1). Each referenced note gets a footnote label,
-    unique in the document, in `NOTE_LABEL_ATTR`. Returns True when any notes exist in the document.
+    unique in the document, in `NOTE_LABEL_ATTR`. Returns `(has_labeled, has_unmarked)`: whether
+    any note got a footnote label, and whether any footnotetext stayed unmarked.
     """
     if not notes:
-        return False
+        return False, False
     texts: dict[str, list[HtmlElement]] = {}
     footnotes: dict[str, HtmlElement] = {}
     for note in notes:
@@ -183,7 +184,8 @@ def _prepare_footnotes(notes: list[HtmlElement]) -> bool:
                 source.drop_tree()
                 removed.add(source)
         note.set(NOTE_LABEL_ATTR, _reference_label(printed, used))
-    return True
+    has_unmarked = any(not _is_removed(note, removed) for queue in texts.values() for note in queue)
+    return bool(used), has_unmarked
 
 
 def _note_parts(note: HtmlElement, *, base_url: str | None) -> tuple[HtmlElement | None, str]:

@@ -74,12 +74,13 @@ def _html_to_blocks(
     effective_base_url = _resolve_html_base_url(doc, base_url)
     root = _find_document_root(doc)
     notes = _preprocess_tree(root)
-    has_footnotes = _prepare_footnotes(notes)
+    has_labeled_notes, has_unmarked_notes = _prepare_footnotes(notes)
     return _render_document_blocks(
         root,
         base_url=effective_base_url,
         figure_collector=figure_collector,
-        has_footnotes=has_footnotes,
+        has_labeled_notes=has_labeled_notes,
+        has_unmarked_notes=has_unmarked_notes,
     )
 
 

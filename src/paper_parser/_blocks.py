@@ -283,7 +283,12 @@ def _render_child_blocks(
 
 
 def _with_footnotes(
-    rendered: str, node: HtmlElement, *, base_url: str | None, has_footnotes: bool
+    rendered: str,
+    node: HtmlElement,
+    *,
+    base_url: str | None,
+    has_labeled_notes: bool,
+    has_unmarked_notes: bool,
 ) -> str:
     """Follow a block with the definitions of the footnotes it refers to, one per line, in mark
     order, then with each footnotetext in it that no mark points to, as a paragraph.
@@ -291,7 +296,7 @@ def _with_footnotes(
     They go right after the block, never at the end of the document: callers split documents by
     section, and a definition must stay in the section of its reference.
     """
-    if not has_footnotes:
+    if not has_unmarked_notes and (not has_labeled_notes or "[^" not in rendered):
         return rendered
     definitions: list[str] = []
     paragraphs: list[str] = []
@@ -301,6 +306,8 @@ def _with_footnotes(
             definitions.append(f"[^{label}]: {_note_text(note, base_url=base_url)}")
         elif _is_unmarked_footnotetext(note):
             paragraphs.append(_render_note_paragraph(note, base_url=base_url))
+    if not definitions and not paragraphs:
+        return rendered
     parts = [rendered, "\n".join(definitions), *paragraphs]
     return "\n\n".join(part for part in parts if part)
 
@@ -511,12 +518,18 @@ def _collect_top_blocks(
     out: list[Block],
     base_url: str | None,
     figure_collector: FigureCollector | None,
-    has_footnotes: bool,
+    has_labeled_notes: bool,
+    has_unmarked_notes: bool,
 ) -> None:
     if isinstance(node, str):
-        markdown = normalize_markdown(normalize_inline_ws(node))
-        if markdown:
-            out.append(Block(id=None, type="paragraph", part=part, level=None, markdown=markdown))
+        if not node or node.isspace():
+            return
+        if text := normalize_inline_ws(node):
+            markdown = normalize_markdown(text)
+            if markdown:
+                out.append(
+                    Block(id=None, type="paragraph", part=part, level=None, markdown=markdown)
+                )
         return
     name = _tag_name(node)
     classes = _tag_classes(node)
@@ -533,15 +546,22 @@ def _collect_top_blocks(
                 out=out,
                 base_url=base_url,
                 figure_collector=figure_collector,
-                has_footnotes=has_footnotes,
+                has_labeled_notes=has_labeled_notes,
+                has_unmarked_notes=has_unmarked_notes,
             )
         return
-    has_own_body = bool(normalize_markdown(rendered))
-    markdown = normalize_markdown(
-        _with_footnotes(rendered, node, base_url=base_url, has_footnotes=has_footnotes)
+    own_body = normalize_markdown(rendered)
+    with_notes = _with_footnotes(
+        rendered,
+        node,
+        base_url=base_url,
+        has_labeled_notes=has_labeled_notes,
+        has_unmarked_notes=has_unmarked_notes,
     )
+    markdown = own_body if with_notes is rendered else normalize_markdown(with_notes)
     if not markdown:
         return
+    has_own_body = bool(own_body)
     block_type: _BlockType = _leaf_block_type(name, classes) if has_own_body else "paragraph"
     block_id = _block_id(node, block_type, seen_ids) if has_own_body else None
     level = _heading_level(markdown) if block_type == "heading" else None
@@ -555,7 +575,8 @@ def _render_document_blocks(
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
-    has_footnotes: bool = True,
+    has_labeled_notes: bool = True,
+    has_unmarked_notes: bool = True,
 ) -> tuple[Block, ...]:
     blocks: list[Block] = []
     _collect_top_blocks(
@@ -565,6 +586,7 @@ def _render_document_blocks(
         out=blocks,
         base_url=base_url,
         figure_collector=figure_collector,
-        has_footnotes=has_footnotes,
+        has_labeled_notes=has_labeled_notes,
+        has_unmarked_notes=has_unmarked_notes,
     )
     return tuple(blocks)
