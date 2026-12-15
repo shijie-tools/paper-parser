@@ -203,10 +203,10 @@ We describe several improvements of our previous work Gong et al. (2022); Galkow
 
 ## References
 
-- Collino and Monk (1998) F. Collino and P. Monk The perfectly matched layer in curvilinear coordinates. SIAM Journal on Scientific Computing 19 (6), pp. 2061–2090. Cited by: item (ii).
-- Dai et al. (2022) R. Dai, A. Modave, J. Remacle, and C. Geuzaine Multidirectional sweeping preconditioners with non-overlapping checkerboard domain decomposition for helmholtz problems. Journal of Computational Physics 453, pp. 110887. Cited by: §2.
-- Galkowski et al. (2024) J. Galkowski, S. Gong, I. G. Graham, D. Lafontaine, and E. A. Spence Convergence of overlapping domain decomposition methods with PML transmission conditions applied to nontrapping Helmholtz problems. arXiv preprint arXiv:2404.02156. Cited by: §2, §2, §2, §2, §2, §5.
-- Galkowski et al. (2025) J. Galkowski, S. Gong, I. G. Graham, D. Lafontaine, and E. A. Spence Schwarz methods with PMLs for Helmholtz problems: fast convergence at high frequency. arXiv preprint arXiv:2408.16580, to appear in proceedings of DD28. Cited by: §2, §5.
-- Gong et al. (2022) S. Gong, M. J. Gander, I. G. Graham, D. Lafontaine, and E. A. Spence Convergence of parallel overlapping domain decomposition methods for the Helmholtz equation. Numerische Mathematik 152 (2), pp. 259–306. Cited by: §5.
-- Leng and Ju (2022) W. Leng and L. Ju Trace transfer-based diagonal sweeping domain decomposition method for the Helmholtz equation: algorithms and convergence analysis. Journal of Computational Physics 455, pp. 110980. Cited by: §2.
-- Taus et al. (2020) M. Taus, L. Zepeda-Núñez, R. J. Hewett, and L. Demanet L-sweeps: a scalable, parallel preconditioner for the high-frequency Helmholtz equation. Journal of Computational Physics 420, pp. 109706. Cited by: §2.
+- Collino and Monk (1998) F. Collino and P. Monk The perfectly matched layer in curvilinear coordinates. SIAM Journal on Scientific Computing 19 (6), pp. 2061–2090.
+- Dai et al. (2022) R. Dai, A. Modave, J. Remacle, and C. Geuzaine Multidirectional sweeping preconditioners with non-overlapping checkerboard domain decomposition for helmholtz problems. Journal of Computational Physics 453, pp. 110887.
+- Galkowski et al. (2024) J. Galkowski, S. Gong, I. G. Graham, D. Lafontaine, and E. A. Spence Convergence of overlapping domain decomposition methods with PML transmission conditions applied to nontrapping Helmholtz problems. arXiv preprint arXiv:2404.02156.
+- Galkowski et al. (2025) J. Galkowski, S. Gong, I. G. Graham, D. Lafontaine, and E. A. Spence Schwarz methods with PMLs for Helmholtz problems: fast convergence at high frequency. arXiv preprint arXiv:2408.16580, to appear in proceedings of DD28.
+- Gong et al. (2022) S. Gong, M. J. Gander, I. G. Graham, D. Lafontaine, and E. A. Spence Convergence of parallel overlapping domain decomposition methods for the Helmholtz equation. Numerische Mathematik 152 (2), pp. 259–306.
+- Leng and Ju (2022) W. Leng and L. Ju Trace transfer-based diagonal sweeping domain decomposition method for the Helmholtz equation: algorithms and convergence analysis. Journal of Computational Physics 455, pp. 110980.
+- Taus et al. (2020) M. Taus, L. Zepeda-Núñez, R. J. Hewett, and L. Demanet L-sweeps: a scalable, parallel preconditioner for the high-frequency Helmholtz equation. Journal of Computational Physics 420, pp. 109706.

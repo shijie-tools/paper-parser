@@ -1,6 +1,7 @@
 """Render block elements as Markdown: paragraphs, lists, quotes, headings, figures, references."""
 
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
@@ -112,6 +113,17 @@ _EQUATION_TABLE_CLASSES = frozenset({"ltx_equation", "ltx_equationgroup"})
 # A list set in columns puts its items in one ltx_minipage block per column, inside the <ul>
 # (arXiv 2402.19173v1 #S4.I1.i1.I1.1).
 _LIST_COLUMN_CLASS = "ltx_minipage"
+# Block/media tags that distinguish a real figure or table body from a caption-only `<figure>`
+# emitted for `\captionof{table}` (arXiv 2512.14480 #S4.F3.fig2). Inline `<svg class="ltx_picture">`
+# is checked separately before `_STRIP_TAGS`.
+_FLOAT_CONTENT_TAGS = frozenset(
+    {"img", "object", "table", "math", "pre", "p", "ul", "ol", "blockquote", "figure"}
+)
+# Leaf block tags that `_collect_top_blocks` renders atomically rather than descending into.
+_ATOMIC_BLOCK_TAGS = frozenset(
+    {"table", "blockquote", "ul", "ol", "p", "pre", "h1", "h2", "h3", "h4", "h5", "h6"}
+)
+_NON_COMPOUND_CLASSES = _CODE_FLOAT_CLASSES | {"ltx_bibliography", "ltx_note"}
 
 
 def _is_redundant_list_marker(tag: HtmlElement, *, ordered: bool) -> bool:
@@ -282,13 +294,23 @@ def _render_child_blocks(
     return "\n\n".join(part for part in parts if part)
 
 
+def _block_notes(nodes: Sequence[HtmlElement], *, include_self: bool) -> list[HtmlElement]:
+    notes: list[HtmlElement] = []
+    for root in nodes:
+        if include_self and _has_class(root, "ltx_note"):
+            notes.append(root)
+        notes.extend(_find_all_by_class(root, "ltx_note", skip_tags=_SKIP_MATH_AND_SVG))
+    return notes
+
+
 def _with_footnotes(
     rendered: str,
-    node: HtmlElement,
+    nodes: Sequence[HtmlElement],
     *,
     base_url: str | None,
     has_labeled_notes: bool,
     has_unmarked_notes: bool,
+    include_self: bool = False,
 ) -> str:
     """Follow a block with the definitions of the footnotes it refers to, one per line, in mark
     order, then with each footnotetext in it that no mark points to, as a paragraph.
@@ -300,7 +322,7 @@ def _with_footnotes(
         return rendered
     definitions: list[str] = []
     paragraphs: list[str] = []
-    for note in _find_all_by_class(node, "ltx_note", skip_tags=_SKIP_MATH_AND_SVG):
+    for note in _block_notes(nodes, include_self=include_self):
         label = note.get(NOTE_LABEL_ATTR)
         if label is not None and f"[^{label}]" in rendered:
             definitions.append(f"[^{label}]: {_note_text(note, base_url=base_url)}")
@@ -310,6 +332,17 @@ def _with_footnotes(
         return rendered
     parts = [rendered, "\n".join(definitions), *paragraphs]
     return "\n\n".join(part for part in parts if part)
+
+
+def _flex_rows(node: HtmlElement) -> list[list[Node]]:
+    """Split an `ltx_flex_figure` into non-empty rows separated by `ltx_flex_break`."""
+    rows: list[list[Node]] = [[]]
+    for child in _iter_children(node):
+        if isinstance(child, HtmlElement) and _has_class(child, "ltx_flex_break"):
+            rows.append([])
+        elif isinstance(child, HtmlElement) or child.strip():
+            rows[-1].append(child)
+    return [row for row in rows if row]
 
 
 def _render_flex_row(
@@ -334,14 +367,9 @@ def _render_flex_figure(
     figure_collector: FigureCollector | None = None,
 ) -> str:
     """Render a LaTeXML `ltx_flex_figure` row by row; `ltx_flex_break` starts a new row."""
-    rows: list[list[Node]] = [[]]
-    for child in _iter_children(node):
-        if isinstance(child, HtmlElement) and _has_class(child, "ltx_flex_break"):
-            rows.append([])
-        elif isinstance(child, HtmlElement) or child.strip():
-            rows[-1].append(child)
     parts = [
-        _render_flex_row(row, base_url=base_url, figure_collector=figure_collector) for row in rows
+        _render_flex_row(row, base_url=base_url, figure_collector=figure_collector)
+        for row in _flex_rows(node)
     ]
     return "\n\n".join(part for part in parts if part)
 
@@ -462,15 +490,154 @@ def _node_part(classes: set[str], inherited: _BlockPart) -> _BlockPart:
     return inherited
 
 
-def _figure_block_type(classes: set[str]) -> _BlockType:
+def _is_caption(node: HtmlElement) -> bool:
+    return _tag_name(node) == "figcaption" or _has_class(node, "ltx_caption")
+
+
+def _has_own_caption(fig: HtmlElement) -> bool:
+    """True when `fig` owns a caption directly (not inside a nested `<figure>`)."""
+    stack: list[HtmlElement] = list(reversed(fig))
+    while stack:
+        el = stack.pop()
+        name = _tag_name(el)
+        if name == "figure" or name in _SKIP_MATH_AND_SVG:
+            continue
+        if _is_caption(el):
+            return True
+        if len(el):
+            stack.extend(reversed(el))
+    return False
+
+
+def _has_captioned_inner_figure(root: HtmlElement) -> bool:
+    """True when `root` has a reachable descendant `<figure>` that carries its own caption."""
+    stack: list[HtmlElement] = list(reversed(root))
+    while stack:
+        el = stack.pop()
+        name = _tag_name(el)
+        if name == "figure" and _has_own_caption(el):
+            return True
+        if name in _SKIP_MATH_AND_SVG or name in _ATOMIC_BLOCK_TAGS:
+            continue
+        if _tag_classes(el) & _NON_COMPOUND_CLASSES:
+            continue
+        if len(el):
+            stack.extend(reversed(el))
+    return False
+
+
+def _is_compound_figure_wrapper(node: HtmlElement, name: str, classes: set[str]) -> bool:
+    """True for a captionless `<figure>` used solely to lay out independent captioned floats
+    (arXiv 2402.19173v1 #A2.T27, 2512.14480 #S4.F3)."""
+    return (
+        name == "figure"
+        and not (classes & _NON_COMPOUND_CLASSES)
+        and not _has_own_caption(node)
+        and _has_captioned_inner_figure(node)
+    )
+
+
+def _is_compound_flex_wrapper(node: HtmlElement, classes: set[str]) -> bool:
+    """True for a captionless `ltx_flex_figure` laying out independent captioned floats."""
+    return (
+        "ltx_flex_figure" in classes
+        and not (classes & _NON_COMPOUND_CLASSES)
+        and not _has_own_caption(node)
+        and _has_captioned_inner_figure(node)
+    )
+
+
+def _is_caption_only_figure(fig: HtmlElement) -> bool:
+    """True for a `<figure>` holding only caption(s), as LaTeXML emits for `\\captionof{table}`
+    beside a resized tabular (arXiv 2512.14480 #S4.F3.fig2)."""
+    has_caption = False
+    stack: list[Node] = list(reversed(list(_iter_children(fig))))
+    while stack:
+        item = stack.pop()
+        if isinstance(item, str):
+            if item.strip():
+                return False
+            continue
+        if _is_caption(item):
+            has_caption = True
+            continue
+        name = _tag_name(item)
+        classes = _tag_classes(item)
+        if name == "svg" and "ltx_picture" in classes:
+            return False
+        if name in _STRIP_TAGS or (classes & _STRIP_CLASSES):
+            continue
+        if name in _FLOAT_CONTENT_TAGS or (classes & _LISTING_CLASSES):
+            return False
+        stack.extend(reversed(list(_iter_children(item))))
+    return has_caption
+
+
+def _top_figures_in(nodes: Sequence[Node]) -> list[HtmlElement]:
+    """Top-most `<figure>` elements inside `nodes`, not descending into nested figures."""
+    figures: list[HtmlElement] = []
+    stack: list[HtmlElement] = [n for n in reversed(nodes) if isinstance(n, HtmlElement)]
+    while stack:
+        el = stack.pop()
+        name = _tag_name(el)
+        if name == "figure":
+            figures.append(el)
+            continue
+        if name not in _SKIP_MATH_AND_SVG and len(el):
+            stack.extend(reversed(el))
+    return figures
+
+
+def _paired_caption_figure(row: list[Node]) -> HtmlElement | None:
+    """Return the caption-only `<figure>` if a flex row pairs sibling content with exactly one."""
+    if len(row) < 2:
+        return None
+    figures = _top_figures_in(row)
+    if len(figures) == 1 and _is_caption_only_figure(figures[0]):
+        return figures[0]
+    return None
+
+
+def _has_figure_media(nodes: Sequence[HtmlElement]) -> bool:
+    stack: list[HtmlElement] = list(reversed(nodes))
+    while stack:
+        el = stack.pop()
+        name = _tag_name(el)
+        if name in ("img", "object") or (name == "svg" and _has_class(el, "ltx_picture")):
+            return True
+        if name not in _SKIP_MATH_AND_SVG and len(el):
+            stack.extend(reversed(el))
+    return False
+
+
+def _figure_block_type(
+    classes: set[str],
+    *,
+    media_nodes: Sequence[HtmlElement] = (),
+    inherited_float_type: _BlockType | None = None,
+) -> _BlockType:
     if "ltx_table" in classes:
         return "table"
     if classes & _CODE_FLOAT_CLASSES:
         return "code"
+    # LaTeXML gives minipage panels inside `<figure class="ltx_table">` the class `ltx_figure`
+    # (arXiv 2402.19173v1 #A2.T27); inherit "table" unless the panel holds figure media.
+    if (
+        inherited_float_type == "table"
+        and "ltx_figure_panel" in classes
+        and not _has_figure_media(media_nodes)
+    ):
+        return "table"
     return "figure"
 
 
-def _leaf_block_type(name: str, classes: set[str]) -> _BlockType:
+def _leaf_block_type(
+    name: str,
+    classes: set[str],
+    *,
+    node: HtmlElement | None = None,
+    inherited_float_type: _BlockType | None = None,
+) -> _BlockType:
     if name == "svg":
         return "figure"
     if "ltx_bibliography" in classes:
@@ -480,7 +647,10 @@ def _leaf_block_type(name: str, classes: set[str]) -> _BlockType:
     if classes & _LISTING_CLASSES:
         return "code"
     if name == "figure" or "ltx_flex_figure" in classes:
-        return _figure_block_type(classes)
+        media_nodes = (node,) if node is not None else ()
+        return _figure_block_type(
+            classes, media_nodes=media_nodes, inherited_float_type=inherited_float_type
+        )
     if name == "table":
         return "equation" if (classes & EQUATION_TABLE_CLASSES) else "table"
     return _TAG_BLOCK_TYPES.get(name, "paragraph")
@@ -510,6 +680,130 @@ def _heading_level(markdown: str) -> int:
     return len(markdown) - len(markdown.lstrip("#"))
 
 
+def _append_block(
+    rendered: str,
+    *,
+    note_nodes: Sequence[HtmlElement],
+    id_node: HtmlElement | None,
+    block_type: _BlockType,
+    part: _BlockPart,
+    seen_ids: set[str],
+    out: list[Block],
+    base_url: str | None,
+    has_labeled_notes: bool,
+    has_unmarked_notes: bool,
+    include_self_notes: bool = False,
+) -> None:
+    own_body = normalize_markdown(rendered)
+    with_notes = _with_footnotes(
+        rendered,
+        note_nodes,
+        base_url=base_url,
+        has_labeled_notes=has_labeled_notes,
+        has_unmarked_notes=has_unmarked_notes,
+        include_self=include_self_notes,
+    )
+    markdown = own_body if with_notes is rendered else normalize_markdown(with_notes)
+    if not markdown:
+        return
+    has_own_body = bool(own_body)
+    effective_type: _BlockType = block_type if has_own_body else "paragraph"
+    block_id = (
+        _block_id(id_node, effective_type, seen_ids)
+        if has_own_body and id_node is not None
+        else None
+    )
+    level = _heading_level(markdown) if effective_type == "heading" else None
+    out.append(Block(id=block_id, type=effective_type, part=part, level=level, markdown=markdown))
+
+
+def _collect_flex_figure_blocks(
+    node: HtmlElement,
+    *,
+    part: _BlockPart,
+    inherited_float_type: _BlockType | None,
+    seen_ids: set[str],
+    out: list[Block],
+    base_url: str | None,
+    figure_collector: FigureCollector | None,
+    has_labeled_notes: bool,
+    has_unmarked_notes: bool,
+) -> None:
+    """Collect top-level blocks from a compound `ltx_flex_figure` row by row."""
+    row_float_type: _BlockType | None = (
+        "table" if (_tag_classes(node) & {"ltx_table", "ltx_flex_table"}) else inherited_float_type
+    )
+    for row in _flex_rows(node):
+        row_elements = [cell for cell in row if isinstance(cell, HtmlElement)]
+        caption_fig = _paired_caption_figure(row)
+        if caption_fig is not None:
+            rendered = _render_flex_row(row, base_url=base_url, figure_collector=figure_collector)
+            _append_block(
+                rendered,
+                note_nodes=row_elements,
+                id_node=caption_fig,
+                block_type=_figure_block_type(
+                    _tag_classes(caption_fig),
+                    media_nodes=row_elements,
+                    inherited_float_type=row_float_type,
+                ),
+                part=part,
+                seen_ids=seen_ids,
+                out=out,
+                base_url=base_url,
+                has_labeled_notes=has_labeled_notes,
+                has_unmarked_notes=has_unmarked_notes,
+                include_self_notes=True,
+            )
+            continue
+        if len(row) >= 2 and not _top_figures_in(row):
+            # Collect each cell once so SVG rasterisation never runs twice; merge into one
+            # side-by-side figure block only when every cell renders as a single bare image link.
+            trial_ids = set(seen_ids)
+            per_cell: list[list[Block]] = []
+            for cell in row:
+                cell_blocks: list[Block] = []
+                _collect_top_blocks(
+                    cell,
+                    part=part,
+                    inherited_float_type=row_float_type,
+                    seen_ids=trial_ids,
+                    out=cell_blocks,
+                    base_url=base_url,
+                    figure_collector=figure_collector,
+                    has_labeled_notes=has_labeled_notes,
+                    has_unmarked_notes=has_unmarked_notes,
+                )
+                per_cell.append(cell_blocks)
+            if all(len(cb) == 1 and _IMAGE_LINK_RE.fullmatch(cb[0].markdown) for cb in per_cell):
+                out.append(
+                    Block(
+                        id=None,
+                        type="figure",
+                        part=part,
+                        level=None,
+                        markdown=" ".join(cb[0].markdown for cb in per_cell),
+                    )
+                )
+            else:
+                seen_ids.update(trial_ids)
+                for cb in per_cell:
+                    out.extend(cb)
+            continue
+        for cell in row:
+            _collect_top_blocks(
+                cell,
+                part=part,
+                inherited_float_type=row_float_type,
+                seen_ids=seen_ids,
+                out=out,
+                base_url=base_url,
+                figure_collector=figure_collector,
+                has_labeled_notes=has_labeled_notes,
+                has_unmarked_notes=has_unmarked_notes,
+            )
+
+
 def _collect_top_blocks(
     node: Node,
     *,
@@ -520,6 +814,7 @@ def _collect_top_blocks(
     figure_collector: FigureCollector | None,
     has_labeled_notes: bool,
     has_unmarked_notes: bool,
+    inherited_float_type: _BlockType | None = None,
 ) -> None:
     if isinstance(node, str):
         if not node or node.isspace():
@@ -534,14 +829,15 @@ def _collect_top_blocks(
     name = _tag_name(node)
     classes = _tag_classes(node)
     current_part = _node_part(classes, part)
-    rendered = _render_leaf_block(
-        node, name, classes, base_url=base_url, figure_collector=figure_collector
-    )
-    if rendered is None:
+    if _is_compound_figure_wrapper(node, name, classes):
+        child_float_type: _BlockType | None = (
+            "table" if "ltx_table" in classes else inherited_float_type
+        )
         for child in _iter_children(node):
             _collect_top_blocks(
                 child,
                 part=current_part,
+                inherited_float_type=child_float_type,
                 seen_ids=seen_ids,
                 out=out,
                 base_url=base_url,
@@ -550,23 +846,49 @@ def _collect_top_blocks(
                 has_unmarked_notes=has_unmarked_notes,
             )
         return
-    own_body = normalize_markdown(rendered)
-    with_notes = _with_footnotes(
+    if _is_compound_flex_wrapper(node, classes):
+        _collect_flex_figure_blocks(
+            node,
+            part=current_part,
+            inherited_float_type=inherited_float_type,
+            seen_ids=seen_ids,
+            out=out,
+            base_url=base_url,
+            figure_collector=figure_collector,
+            has_labeled_notes=has_labeled_notes,
+            has_unmarked_notes=has_unmarked_notes,
+        )
+        return
+    rendered = _render_leaf_block(
+        node, name, classes, base_url=base_url, figure_collector=figure_collector
+    )
+    if rendered is None:
+        for child in _iter_children(node):
+            _collect_top_blocks(
+                child,
+                part=current_part,
+                inherited_float_type=inherited_float_type,
+                seen_ids=seen_ids,
+                out=out,
+                base_url=base_url,
+                figure_collector=figure_collector,
+                has_labeled_notes=has_labeled_notes,
+                has_unmarked_notes=has_unmarked_notes,
+            )
+        return
+    _append_block(
         rendered,
-        node,
+        note_nodes=(node,),
+        id_node=node,
+        block_type=_leaf_block_type(
+            name, classes, node=node, inherited_float_type=inherited_float_type
+        ),
+        part=current_part,
+        seen_ids=seen_ids,
+        out=out,
         base_url=base_url,
         has_labeled_notes=has_labeled_notes,
         has_unmarked_notes=has_unmarked_notes,
-    )
-    markdown = own_body if with_notes is rendered else normalize_markdown(with_notes)
-    if not markdown:
-        return
-    has_own_body = bool(own_body)
-    block_type: _BlockType = _leaf_block_type(name, classes) if has_own_body else "paragraph"
-    block_id = _block_id(node, block_type, seen_ids) if has_own_body else None
-    level = _heading_level(markdown) if block_type == "heading" else None
-    out.append(
-        Block(id=block_id, type=block_type, part=current_part, level=level, markdown=markdown)
     )
 
 

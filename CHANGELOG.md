@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/). The output format is part of the public API, so every output change gets an entry.
 
+## [Unreleased]
+
+### Fixed
+
+- Bibliography back-reference spans (`ltx_bib_cited`, e.g. `Cited by: §1, §1, Table 1.`) are now stripped from `ltx_bibitem` entries instead of rendering as dead plain-text references at the end of bibliography lines: `- [18] S. Y. Gadre et al. DataComp, 2023. Cited by: §1, §1.` → `- [18] S. Y. Gadre et al. DataComp, 2023.`.
+- Captionless outer `<figure>` and `ltx_flex_figure` layout wrappers that hold independent captioned `<figure>` panels (such as side-by-side minipage floats or mixed figures and `\captionof{table}` tables) now split into separate top-level `Block` items with their own `id` and `type`, keeping `Conversion.markdown` unchanged except that footnotes inside an unwrapped panel now follow that panel's own block, while captioned `<figure>` elements with `(a)`/`(b)` subpanels remain a single block: e.g. one `Block(id="A2.T27", type="table")` wrapping two minipage tables → `Block(id="A2.T27.fig1", type="table")` and `Block(id="A2.T27.fig2", type="table")`.
+
 ## [0.4.0] - 2026-12-15
 
 ### Changed

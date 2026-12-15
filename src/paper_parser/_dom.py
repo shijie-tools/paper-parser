@@ -28,6 +28,9 @@ _STRIP_CLASSES = frozenset(
         "ltx_role_affiliation",
         # The authors' addresses as a note after the abstract (arXiv 2402.18614v1).
         "ltx_role_address",
+        # Bibliography back-reference spans ("Cited by: §1, ...") inside ltx_bibitem
+        # (arXiv 2602.00735v1, 2605.01940v1, 2512.14480).
+        "ltx_bib_cited",
     }
 )
 

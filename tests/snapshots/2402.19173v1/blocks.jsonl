@@ -445,7 +445,8 @@
 {"id": "A2", "type": "heading", "part": "appendix", "level": 2}
 {"id": "A2.SS1", "type": "heading", "part": "appendix", "level": 3}
 {"id": "A2.SS1.p1.1", "type": "paragraph", "part": "appendix", "level": null}
-{"id": "A2.T27", "type": "table", "part": "appendix", "level": null}
+{"id": "A2.T27.fig1", "type": "table", "part": "appendix", "level": null}
+{"id": "A2.T27.fig2", "type": "table", "part": "appendix", "level": null}
 {"id": "A3", "type": "heading", "part": "appendix", "level": 2}
 {"id": "A3.SS1", "type": "heading", "part": "appendix", "level": 3}
 {"id": "A3.I1", "type": "list", "part": "appendix", "level": null}

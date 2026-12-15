@@ -420,3 +420,330 @@ def test_block_is_frozen_and_asdict_serializes_to_json() -> None:
 
     with pytest.raises(FrozenInstanceError):
         result.blocks[0].markdown = "changed"  # type: ignore[misc]  # verifies frozen dataclass
+
+
+def test_convert_splits_captionless_figure_wrapping_mixed_figure_and_captionof_tables() -> None:
+    # A captionless minipage figure wrapping one figure and two tables whose captions come from
+    # \captionof{table} as sibling caption-only <figure class="ltx_table"> cells (arXiv 2512.14480
+    # #S4.F3) splits into one figure block and two table blocks with their own ids and footnotes.
+    html = """
+    <html><body><article class="ltx_document">
+      <figure id="S4.F3" class="ltx_figure">
+        <div class="ltx_flex_figure">
+          <div class="ltx_flex_cell ltx_flex_size_2">
+            <figure id="S4.F3.fig1" class="ltx_figure ltx_figure_panel ltx_minipage">
+              <img src="https://arxiv.org/html/2512.14480v1/plot.png" alt="Distribution" />
+              <figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_figure">Figure 3:
+                </span>Similarity distribution.</figcaption>
+            </figure>
+          </div>
+          <div class="ltx_flex_cell ltx_flex_size_2">
+            <figure id="S4.F3.fig2" class="ltx_figure ltx_figure_panel ltx_minipage">
+              <div class="ltx_flex_figure">
+                <div class="ltx_flex_cell ltx_flex_size_2">
+                  <div id="S4.F3.fig2.1" class="ltx_inline-block ltx_figure_panel">
+                    <span class="ltx_transformed_inner">
+                      <table id="S4.F3.fig2.1.1" class="ltx_tabular">
+                        <tr><th>Part</th><th>GFLOPs<span class="ltx_note ltx_role_footnote"><sup
+                          class="ltx_note_mark">1</sup><span class="ltx_note_outer"><span
+                          class="ltx_note_content"><span class="ltx_tag ltx_tag_note">1</span>Per
+                          image.</span></span></span></th></tr>
+                        <tr><td>Head</td><td>0.05</td></tr>
+                      </table>
+                    </span>
+                  </div>
+                </div>
+                <div class="ltx_flex_cell ltx_flex_size_2">
+                  <figure id="S4.T3" class="ltx_table ltx_figure_panel">
+                    <figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_table">Table 3:
+                      </span>FLOPs count.</figcaption>
+                  </figure>
+                </div>
+                <div class="ltx_flex_break"></div>
+                <div class="ltx_flex_cell ltx_flex_size_2">
+                  <div id="S4.F3.fig2.2" class="ltx_inline-block ltx_figure_panel">
+                    <span class="ltx_transformed_inner">
+                      <table id="S4.F3.fig2.2.1" class="ltx_tabular">
+                        <tr><th>Metric</th><th>Value</th></tr>
+                        <tr><td>Slope</td><td>0.14</td></tr>
+                      </table>
+                    </span>
+                  </div>
+                </div>
+                <div class="ltx_flex_cell ltx_flex_size_2">
+                  <figure id="S4.T4" class="ltx_table ltx_figure_panel">
+                    <figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_table">Table 4:
+                      </span>Summary<span class="ltx_note ltx_role_footnote"><sup
+                      class="ltx_note_mark">2</sup><span class="ltx_note_outer"><span
+                      class="ltx_note_content"><span class="ltx_tag ltx_tag_note">2</span>Over 1k
+                      words.</span></span></span>.</figcaption>
+                  </figure>
+                </div>
+              </div>
+            </figure>
+          </div>
+        </div>
+      </figure>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert [(block.id, block.type, block.part) for block in result.blocks] == [
+        ("S4.F3.fig1", "figure", "body"),
+        ("S4.T3", "table", "body"),
+        ("S4.T4", "table", "body"),
+    ]
+    assert result.blocks[0].markdown == (
+        "![Distribution](https://arxiv.org/html/2512.14480v1/plot.png)\n\n"
+        "**Figure 3:** Similarity distribution."
+    )
+    assert result.blocks[1].markdown == (
+        "| Part | GFLOPs[^1] |\n| --- | --- |\n| Head | 0.05 |\n\n"
+        "**Table 3:** FLOPs count.\n\n"
+        "[^1]: Per image."
+    )
+    assert result.blocks[2].markdown == (
+        "| Metric | Value |\n| --- | --- |\n| Slope | 0.14 |\n\n"
+        "**Table 4:** Summary[^2].\n\n"
+        "[^2]: Over 1k words."
+    )
+    assert result.markdown == "\n\n".join(block.markdown for block in result.blocks)
+
+
+def test_convert_splits_captionless_table_float_wrapping_minipage_tables() -> None:
+    # Two side-by-side tables in a captionless <figure class="ltx_table"> (arXiv 2402.19173v1
+    # #A2.T27): LaTeXML gives the inner minipages `ltx_figure`, so they inherit "table" from the
+    # unwrapped outer table float.
+    html = """
+    <html><body><article class="ltx_document">
+      <section id="A2" class="ltx_appendix">
+        <figure id="A2.T27" class="ltx_table">
+          <div class="ltx_flex_figure ltx_flex_table">
+            <div class="ltx_flex_cell ltx_flex_size_2">
+              <figure id="A2.T27.fig1" class="ltx_figure ltx_figure_panel ltx_minipage">
+                <figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_figure">Table 26:
+                  </span>Left table.</figcaption>
+                <table class="ltx_tabular">
+                  <tr><th>A</th><th>B</th></tr>
+                  <tr><td>1</td><td>2</td></tr>
+                </table>
+              </figure>
+            </div>
+            <div class="ltx_flex_cell ltx_flex_size_2">
+              <figure id="A2.T27.fig2" class="ltx_figure ltx_figure_panel ltx_minipage">
+                <figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_figure">Table 27:
+                  </span>Right table.</figcaption>
+                <table class="ltx_tabular">
+                  <tr><th>C</th><th>D</th></tr>
+                  <tr><td>3</td><td>4</td></tr>
+                </table>
+              </figure>
+            </div>
+          </div>
+        </figure>
+      </section>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert [(block.id, block.type, block.part) for block in result.blocks] == [
+        ("A2.T27.fig1", "table", "appendix"),
+        ("A2.T27.fig2", "table", "appendix"),
+    ]
+    assert result.blocks[0].markdown.startswith("**Table 26:** Left table.\n\n| A | B |")
+    assert result.blocks[1].markdown.startswith("**Table 27:** Right table.\n\n| C | D |")
+    assert result.markdown == "\n\n".join(block.markdown for block in result.blocks)
+
+
+def test_convert_splits_captionless_figure_wrapping_side_by_side_figures() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <figure id="S4.F8" class="ltx_figure">
+        <div class="ltx_flex_figure">
+          <div class="ltx_flex_cell ltx_flex_size_2">
+            <figure id="S4.F7" class="ltx_figure ltx_figure_panel ltx_minipage">
+              <img src="https://arxiv.org/html/2401.00001v1/a.png" alt="Left" />
+              <figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_figure">Figure 7:
+                </span>First.</figcaption>
+            </figure>
+          </div>
+          <div class="ltx_flex_cell ltx_flex_size_2">
+            <figure id="S4.F8.fig2" class="ltx_figure ltx_figure_panel ltx_minipage">
+              <img src="https://arxiv.org/html/2401.00001v1/b.png" alt="Right" />
+              <figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_figure">Figure 8:
+                </span>Second.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </figure>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert [(block.id, block.type) for block in result.blocks] == [
+        ("S4.F7", "figure"),
+        ("S4.F8.fig2", "figure"),
+    ]
+    assert result.markdown == "\n\n".join(block.markdown for block in result.blocks)
+
+
+def test_convert_keeps_captioned_figure_with_subpanels_as_one_block() -> None:
+    # Subfigures/subtables sharing an outer caption (arXiv 1701.06639v1 #S5.F2, 2112.12750v1
+    # #S5.T3) stay a single block with the outer figure's id and type.
+    html = """
+    <html><body><article class="ltx_document">
+      <figure id="S5.F2" class="ltx_figure ltx_panels_gallery">
+        <div class="ltx_flex_figure">
+          <div class="ltx_flex_cell ltx_flex_size_2">
+            <figure id="S5.F2.sf1" class="ltx_figure ltx_figure_panel">
+              <img src="https://arxiv.org/html/1701.06639v1/a.png" alt="A" />
+              <figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_figure">(a)</span>
+                First panel.</figcaption>
+            </figure>
+          </div>
+          <div class="ltx_flex_cell ltx_flex_size_2">
+            <figure id="S5.F2.sf2" class="ltx_figure ltx_figure_panel">
+              <img src="https://arxiv.org/html/1701.06639v1/b.png" alt="B" />
+              <figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_figure">(b)</span>
+                Second panel.</figcaption>
+            </figure>
+          </div>
+        </div>
+        <figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_figure">Figure 2:
+          </span>Combined panels.</figcaption>
+      </figure>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert [(block.id, block.type) for block in result.blocks] == [("S5.F2", "figure")]
+    assert "**(a)** First panel." in result.blocks[0].markdown
+    assert "**Figure 2:** Combined panels." in result.blocks[0].markdown
+
+
+def test_convert_keeps_captioned_ltx_flex_figure_with_subpanels_as_one_block() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <figure id="S5.F2" class="ltx_figure ltx_flex_figure">
+        <div class="ltx_flex_cell ltx_flex_size_2">
+          <figure id="S5.F2.sf1" class="ltx_figure ltx_figure_panel">
+            <img src="https://arxiv.org/html/1701.06639v1/a.png" alt="A" />
+            <figcaption class="ltx_caption"><span class="ltx_tag">(a)</span> First.</figcaption>
+          </figure>
+        </div>
+        <div class="ltx_flex_cell ltx_flex_size_2">
+          <figure id="S5.F2.sf2" class="ltx_figure ltx_figure_panel">
+            <img src="https://arxiv.org/html/1701.06639v1/b.png" alt="B" />
+            <figcaption class="ltx_caption"><span class="ltx_tag">(b)</span> Second.</figcaption>
+          </figure>
+        </div>
+        <figcaption class="ltx_caption"><span class="ltx_tag">Figure 2:</span> Combined.
+        </figcaption>
+      </figure>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert [(block.id, block.type) for block in result.blocks] == [("S5.F2", "figure")]
+    assert "**Figure 2:** Combined." in result.blocks[0].markdown
+
+
+def test_convert_does_not_treat_inline_svg_figure_as_caption_only_in_flex_row() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <figure id="S4.F1" class="ltx_figure">
+        <div class="ltx_flex_figure">
+          <div class="ltx_flex_cell"><p id="S4.p1" class="ltx_p">Introductory note.</p></div>
+          <div class="ltx_flex_cell">
+            <figure id="S4.F2" class="ltx_figure ltx_figure_panel">
+              <svg class="ltx_picture" viewBox="0 0 10 10"><path d="M 0 0 L 10 10"/></svg>
+              <figcaption class="ltx_caption"><span class="ltx_tag">Figure 2:</span>
+                TikZ diagram.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </figure>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert [(block.id, block.type) for block in result.blocks] == [
+        ("S4.p1", "paragraph"),
+        ("S4.F2", "figure"),
+    ]
+    assert result.blocks[0].markdown == "Introductory note."
+    assert (
+        result.blocks[1].markdown
+        == "*[Inline SVG figure not rendered]*\n\n**Figure 2:** TikZ diagram."
+    )
+
+
+def test_convert_classifies_paired_image_cell_inside_table_wrapper_as_figure() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <figure id="S4.T1" class="ltx_table">
+        <div class="ltx_flex_figure ltx_flex_table">
+          <div class="ltx_flex_cell">
+            <img src="https://arxiv.org/html/2512.14480v1/plot.png" alt="Plot" />
+          </div>
+          <div class="ltx_flex_cell">
+            <figure id="S4.F1" class="ltx_figure ltx_figure_panel">
+              <figcaption class="ltx_caption"><span class="ltx_tag">Figure 1:</span>
+                Plot.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </figure>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert [(block.id, block.type) for block in result.blocks] == [("S4.F1", "figure")]
+    assert result.blocks[0].markdown == (
+        "![Plot](https://arxiv.org/html/2512.14480v1/plot.png)\n\n**Figure 1:** Plot."
+    )
+
+
+def test_convert_rasterizes_svg_once_in_mixed_unwrapped_flex_row(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # A mixed row (inline SVG + paragraph) inside an unwrapped ltx_flex_figure must render its
+    # inline SVG only once, so it does not double-count against the 40-figure limit.
+    calls: list[str | None] = []
+
+    def fake_rasterize(svg_tag: object) -> bytes:
+        calls.append(getattr(svg_tag, "get", lambda _: None)("id"))
+        return b"fake-png-bytes"
+
+    monkeypatch.setattr("paper_parser._svg._rasterize_inline_svg_to_png", fake_rasterize)
+    html = """
+    <html><body><article class="ltx_document">
+      <figure id="S4.F1" class="ltx_figure">
+        <div class="ltx_flex_figure">
+          <div class="ltx_flex_cell">
+            <svg id="pic1" class="ltx_picture" viewBox="0 0 10 10"><path d="M 0 0 L 10 10"/></svg>
+          </div>
+          <div class="ltx_flex_cell"><p id="note1" class="ltx_p">Side note.</p></div>
+          <div class="ltx_flex_break"></div>
+          <div class="ltx_flex_cell">
+            <figure id="S4.F2" class="ltx_figure ltx_figure_panel">
+              <img src="https://arxiv.org/html/2512.14480v1/b.png" alt="B" />
+              <figcaption class="ltx_caption"><span class="ltx_tag">Figure 2:</span> B.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </figure>
+    </article></body></html>
+    """
+    result = convert(html, render_svg=True)
+
+    assert len(calls) == 1
+    assert [(block.id, block.type) for block in result.blocks] == [
+        ("pic1", "figure"),
+        ("note1", "paragraph"),
+        ("S4.F2", "figure"),
+    ]
+    assert len(result.figures) == 1
+    filename = next(iter(result.figures))
+    assert result.blocks[0].markdown == f"![Figure]({filename})"

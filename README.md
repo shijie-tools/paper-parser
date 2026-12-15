@@ -133,9 +133,10 @@ Each top-level rendered unit of the document becomes one `Block` in `blocks` (em
   - `"heading"`: `<h1>`–`<h6>`. `level` equals the number of `#` in `markdown` (so `## Abstract`, rendered from `<h6 class="ltx_title_abstract">`, has `level == 2`).
   - `"paragraph"`: `<p>`, standalone `ltx_note` elements (`\footnotetext` outside a block), standalone captions, and stray top-level text.
   - `"equation"`: equation tables (`ltx_equation`, `ltx_equationgroup`, `ltx_eqn_table`) and top-level `<math>`.
-  - `"table"`: `<figure>` (or `ltx_flex_figure`) carrying `ltx_table`, and any non-equation `<table>`.
+  - `"table"`: `<figure>` (or `ltx_flex_figure`) carrying `ltx_table`, a `ltx_figure_panel` without figure media unwrapped from an `ltx_table` wrapper, and any non-equation `<table>`.
   - `"code"`: `<pre>`, listings and algorithms (`ltx_listing`, `ltx_lstlisting`, `ltx_algorithm`), and `<figure>` floats carrying `ltx_float_algorithm` or `ltx_float_listing`.
   - `"figure"`: any other `<figure>` or `ltx_flex_figure`, and top-level `<img>`, `<object>` or inline `<svg class="ltx_picture">`.
+  - A captionless `<figure>` (or `ltx_flex_figure`) that wraps independent captioned `<figure>` panels (such as side-by-side minipage floats) is unwrapped so each inner float becomes its own top-level block with its own `id` and `type`; inside an unwrapped `ltx_flex_figure`, a row pairing sibling content with one caption-only `<figure>` (such as LaTeXML's `\captionof{table}`) becomes a single block taking that `<figure>`'s `id` and `type`. A `<figure>` with its own caption and subpanels (such as `(a)`, `(b)`) stays one block.
   - `"list"`: `<ul>` and `<ol>`.
   - `"quote"`: `<blockquote>`.
   - `"references"`: `ltx_bibliography` as a single block for the entire bibliography (entries are not split into individual blocks).
@@ -271,7 +272,7 @@ LaTeXML draws TikZ and pgfplots figures as inline `<svg class="ltx_picture">`.
 
 ### References
 
-- The bibliography (`ltx_bibliography`) becomes `## References`, whatever its heading says, then one line per entry: `- [16] Jacob Devlin, ... In NAACL, 2019.` or `- Ahmad et al. (2021) Wasi Uddin Ahmad, ...`. Font spans in entries stay plain; `<em>` becomes `*...*`.
+- The bibliography (`ltx_bibliography`) becomes `## References`, whatever its heading says, then one line per entry: `- [16] Jacob Devlin, ... In NAACL, 2019.` or `- Ahmad et al. (2021) Wasi Uddin Ahmad, ...`. Font spans in entries stay plain; `<em>` becomes `*...*`. Bibliography back-reference spans (`ltx_bib_cited`, "Cited by: ...") are left out.
 - It stays at its place in the document, so appendices after it follow it.
 - A bibliography without LaTeXML entries (`ltx_bibitem`) is left out.
 - Citations in the text keep their printed form: `[34]`, `(Vaswani et al., 2017)`. A paragraph of nothing but citations (a `\nocite` list) is left out.
@@ -280,6 +281,7 @@ LaTeXML draws TikZ and pgfplots figures as inline `<svg class="ltx_picture">`.
 
 - Page chrome: `<script>`, `<style>`, `<noscript>`, `<nav>`, `<footer>`, `<button>`, and LaTeXML's page header, navigation bar and footer.
 - Front matter other than the title and abstract: authors, affiliations and author notes (`ltx_authors`), dates, subject classification, `\thanks` notes, affiliation notes and address notes (`ltx_role_address`).
+- Bibliography back-reference blocks (`ltx_bib_cited`, "Cited by: ...").
 - Empty headings, paragraphs, quotes and code blocks.
 
 ## Development
