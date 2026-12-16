@@ -8,15 +8,15 @@ Code: https://github.com/facebookresearch/SLIP
 
 ## 1 Introduction
 
-Much of the recent progress in deep learning has been driven by the paradigm of pre-training powerful, general-purpose representations that transfer well to a variety of specific applications. Within computer vision, supervised learning on image classification and self-supervised learning on unlabeled images comprise the two primary approaches to representation learning. After AlexNet [[37](#ref-37)], researchers soon realized that supervised pre-training yields a generic visual backbone which can be repurposed for many different tasks [[21](#ref-21)]. Today, most state-of-the-art results still depend on supervised pre-training, and scaling to massive amounts of data, such as Google’s proprietary JFT dataset, remains one of the most reliable methods for improving downstream performance. Self-supervised learning, a form of unsupervised learning, found tremendous success first in the domain of language [[16](#ref-16), [46](#ref-46)], but has also made significant recent progress in vision. A major motivation for studying self-supervised learning has been a desire to supersede supervised pre-training and its reliance on labor-intensive human annotation. Indeed, self-supervised pre-training has outperformed supervised learning for some time now on small datasets, but only recently with the development of contrastive methods [[9](#ref-9), [27](#ref-27)] has it begun to improve performance on larger datasets such as ImageNet.
+Much of the recent progress in deep learning has been driven by the paradigm of pre-training powerful, general-purpose representations that transfer well to a variety of specific applications. Within computer vision, supervised learning on image classification and self-supervised learning on unlabeled images comprise the two primary approaches to representation learning. After AlexNet [37], researchers soon realized that supervised pre-training yields a generic visual backbone which can be repurposed for many different tasks [21]. Today, most state-of-the-art results still depend on supervised pre-training, and scaling to massive amounts of data, such as Google’s proprietary JFT dataset, remains one of the most reliable methods for improving downstream performance. Self-supervised learning, a form of unsupervised learning, found tremendous success first in the domain of language [16, 46], but has also made significant recent progress in vision. A major motivation for studying self-supervised learning has been a desire to supersede supervised pre-training and its reliance on labor-intensive human annotation. Indeed, self-supervised pre-training has outperformed supervised learning for some time now on small datasets, but only recently with the development of contrastive methods [9, 27] has it begun to improve performance on larger datasets such as ImageNet.
 
 ![Figure](https://arxiv.org/html/2112.12750v1/teaser.svg)
 
 **Figure 1:** **SLIP pre-training on YFCC15M.** Combining image-only self-superivsion and image-text supervision simultaneously improves zero-shot transfer and linear classification on ImageNet.
 
-Both supervised and self-supervised pre-training today rely heavily on ImageNet (*i.e*. ImageNet-1K) [[47](#ref-47)], a highly curated dataset with particular idiosyncrasies and biases [[55](#ref-55)]. The YFCC100M dataset [[53](#ref-53)] was released in 2015 and remains the largest publicly-accessible collection of images. To date, the field of representation learning has found much less use for this dataset. On the other hand, the full ImageNet dataset of 14M images (*i.e*. ImageNet-22K) has become very popular for its role in training Vision Transformer models which require a larger amount of data than ImageNet-1K [[17](#ref-17), [1](#ref-1)]. Why are uncurated datasets not more common in the study of representation learning? There are a few possible reasons. Most immediately, uncurated datasets also lack labels and so long as supervised pre-training remains the simpler and more accessible option for most researchers, datasets like YFCC100M are a non-starter. As we confirm again later in this work, the standard self-supervised evaluation task of ImageNet classification from frozen features heavily biases results against models not also pre-trained on ImageNet [[5](#ref-5)]. Finally, while progress on ImageNet has been encouraging, there has not been strong evidence that current self-supervised methods scale well to larger uncurated datasets [[54](#ref-54)].
+Both supervised and self-supervised pre-training today rely heavily on ImageNet (*i.e*. ImageNet-1K) [47], a highly curated dataset with particular idiosyncrasies and biases [55]. The YFCC100M dataset [53] was released in 2015 and remains the largest publicly-accessible collection of images. To date, the field of representation learning has found much less use for this dataset. On the other hand, the full ImageNet dataset of 14M images (*i.e*. ImageNet-22K) has become very popular for its role in training Vision Transformer models which require a larger amount of data than ImageNet-1K [17, 1]. Why are uncurated datasets not more common in the study of representation learning? There are a few possible reasons. Most immediately, uncurated datasets also lack labels and so long as supervised pre-training remains the simpler and more accessible option for most researchers, datasets like YFCC100M are a non-starter. As we confirm again later in this work, the standard self-supervised evaluation task of ImageNet classification from frozen features heavily biases results against models not also pre-trained on ImageNet [5]. Finally, while progress on ImageNet has been encouraging, there has not been strong evidence that current self-supervised methods scale well to larger uncurated datasets [54].
 
-Recently, CLIP [[45](#ref-45)] introduced an exciting new approach to representation learning. It re-examines language supervision for learning visual representations, and catapults it into contention with label supervision and self-supervision. CLIP requires only images and free-form text captions, thus revitalizing the use of YFCC100M in representation learning. In addition to no longer requiring label annotations, CLIP accuracy also scales well to large datasets and models. The best results for CLIP are achieved with big models on a curated dataset of 400M images and captions, though promising results are also shown on a subset of YFCC100M. CLIP also enables many exciting new applications with its flexible language-guided capabilities.
+Recently, CLIP [45] introduced an exciting new approach to representation learning. It re-examines language supervision for learning visual representations, and catapults it into contention with label supervision and self-supervision. CLIP requires only images and free-form text captions, thus revitalizing the use of YFCC100M in representation learning. In addition to no longer requiring label annotations, CLIP accuracy also scales well to large datasets and models. The best results for CLIP are achieved with big models on a curated dataset of 400M images and captions, though promising results are also shown on a subset of YFCC100M. CLIP also enables many exciting new applications with its flexible language-guided capabilities.
 
 ![Figure](https://arxiv.org/html/2112.12750v1/figures/schematic.png)
 
@@ -30,15 +30,15 @@ In order to explore these questions, we introduce SLIP (Self-supervision meets L
 
 #### Language supervision.
 
-Early work explored learning visual representations from image captions, even before the advent of deep learning [[44](#ref-44)]. DeViSE [[19](#ref-19)] jointly embeds images and textual class labels within a shared semantic space, allowing the model to recognize classes that were not explicitly trained for. Initial attempts at leveraging the YFCC dataset for representation learning included predicting the bag-of-words representation [[33](#ref-33)] or n-gram occurrence [[39](#ref-39)] from images. ICMLM [[48](#ref-48)] and VirTex [[15](#ref-15)] showed that language supervision on COCO Captions produced useful visual representations. Prior to CLIP, Multimodal Contrastive Training [[62](#ref-62)] adds contrastive image-image and language-image losses to VirTex which further improve performance. CLIP [[45](#ref-45)] quickly garnered significant attention for its simplicity, scale, and strong results. Developed concurrently, ALIGN [[31](#ref-31)], uses a larger but noisier uncurated dataset and shows similar results.
+Early work explored learning visual representations from image captions, even before the advent of deep learning [44]. DeViSE [19] jointly embeds images and textual class labels within a shared semantic space, allowing the model to recognize classes that were not explicitly trained for. Initial attempts at leveraging the YFCC dataset for representation learning included predicting the bag-of-words representation [33] or n-gram occurrence [39] from images. ICMLM [48] and VirTex [15] showed that language supervision on COCO Captions produced useful visual representations. Prior to CLIP, Multimodal Contrastive Training [62] adds contrastive image-image and language-image losses to VirTex which further improve performance. CLIP [45] quickly garnered significant attention for its simplicity, scale, and strong results. Developed concurrently, ALIGN [31], uses a larger but noisier uncurated dataset and shows similar results.
 
 #### Self-supervised learning.
 
-Earlier self-supervised learning methods have shown subpar scaling with dataset size [[24](#ref-24)]. Contrastive learning methods ushered in rapid progress [[57](#ref-57), [60](#ref-60), [27](#ref-27), [9](#ref-9)] due to their simplicity and effectiveness. Recent methods for self-supervised learning also propose a variety of alternatives to the contrastive objective such as self-distillation [[25](#ref-25), [6](#ref-6)], or input reconstruction [[1](#ref-1), [26](#ref-26)].
+Earlier self-supervised learning methods have shown subpar scaling with dataset size [24]. Contrastive learning methods ushered in rapid progress [57, 60, 27, 9] due to their simplicity and effectiveness. Recent methods for self-supervised learning also propose a variety of alternatives to the contrastive objective such as self-distillation [25, 6], or input reconstruction [1, 26].
 
 #### Multi-modal multi-task learning.
 
-MURAL [[30](#ref-30)] extends ALIGN to the multi-lingual setting and introduces a cross-lingual objective to improve multi-lingual image and text retrieval. Concurrently to this work, DeCLIP [[40](#ref-40)] adds several additional training objectives and more data collected in-house to CLIP in order to improve data efficiency.
+MURAL [30] extends ALIGN to the multi-lingual setting and introduces a cross-lingual objective to improve multi-lingual image and text retrieval. Concurrently to this work, DeCLIP [40] adds several additional training objectives and more data collected in-house to CLIP in order to improve data efficiency.
 
 ## 3 SLIP Framework
 
@@ -46,13 +46,13 @@ We introduce SLIP, a framework for combining language supervision and image self
 
 ### 3.1 Contrastive Language-Image Pre-training
 
-Radford et al. [[45](#ref-45)] demonstrated the ability of contrastive learning (CLIP) on corresponding images and captions to learn powerful visual representations. CLIP first embeds images and text with separate modality-specific models. These vectors are then projected into a shared embedding space and normalized. The InfoNCE loss is computed using these final embeddings, with corresponding images and captions as positive pairs and all non-matching images and captions as negative pairs.
+Radford et al. [45] demonstrated the ability of contrastive learning (CLIP) on corresponding images and captions to learn powerful visual representations. CLIP first embeds images and text with separate modality-specific models. These vectors are then projected into a shared embedding space and normalized. The InfoNCE loss is computed using these final embeddings, with corresponding images and captions as positive pairs and all non-matching images and captions as negative pairs.
 
-Non-contrastive alternatives for language supervision include predicting the bag-of-words representation of the caption [[33](#ref-33)] or the original caption [[48](#ref-48), [15](#ref-15)] from the image. However, these methods appear to yield weaker results than CLIP. The contrastive objective also enables image classification without re-training dataset-specific classification layers (zero-shot transfer).
+Non-contrastive alternatives for language supervision include predicting the bag-of-words representation of the caption [33] or the original caption [48, 15] from the image. However, these methods appear to yield weaker results than CLIP. The contrastive objective also enables image classification without re-training dataset-specific classification layers (zero-shot transfer).
 
 ### 3.2 Image Self-Supervision
 
-View-based self-supervised learning, in which models are trained to represent views or augmentations of the same image similarly, has yielded strong results across a variety of different formulations. In this work we primarily use an adaptation of SimCLR [[9](#ref-9), [10](#ref-10)], a representative example of these methods, as the self-supervised objective in SLIP. However, other frameworks can be swapped in quite easily, and we explore this in Section 6. We focus on the Vision Transformer [[17](#ref-17)] architecture for its simplicity and good performance. We follow MoCo v3 [[11](#ref-11)] on the hyperparameter settings for training self-supervised Vision Transformers, which will be described later in Section 4.1.
+View-based self-supervised learning, in which models are trained to represent views or augmentations of the same image similarly, has yielded strong results across a variety of different formulations. In this work we primarily use an adaptation of SimCLR [9, 10], a representative example of these methods, as the self-supervised objective in SLIP. However, other frameworks can be swapped in quite easily, and we explore this in Section 6. We focus on the Vision Transformer [17] architecture for its simplicity and good performance. We follow MoCo v3 [11] on the hyperparameter settings for training self-supervised Vision Transformers, which will be described later in Section 4.1.
 
 ### 3.3 Our Method
 
@@ -62,7 +62,7 @@ SLIP increases the number of images processed which results in approximately 3$\
 
 ## 4 Improved Training Procedure
 
-The authors of CLIP focus primarily on training with a large private dataset of 400M image-text pairs, where the large scale of data lessens the need for regularization and data augmentation. While re-implementing CLIP, we found some simple adjustments primarily to data augmentation which significantly improved performance when pre-trained on YFCC15M. Our improved training procedure achieves 34.6% zero-shot transfer to ImageNet with a modified[^1] ResNet-50, exceeding the original result of 31.3%. Another re-implementation achieves 32.7% accuracy on ImageNet [[29](#ref-29)]. In our experiments we focus primarily on the Vision Transformer model family for their strong scaling behavior [[17](#ref-17)]. We train all Vision Transformer models with our improved procedure as well, in order to set strong baselines for comparing our methods.
+The authors of CLIP focus primarily on training with a large private dataset of 400M image-text pairs, where the large scale of data lessens the need for regularization and data augmentation. While re-implementing CLIP, we found some simple adjustments primarily to data augmentation which significantly improved performance when pre-trained on YFCC15M. Our improved training procedure achieves 34.6% zero-shot transfer to ImageNet with a modified[^1] ResNet-50, exceeding the original result of 31.3%. Another re-implementation achieves 32.7% accuracy on ImageNet [29]. In our experiments we focus primarily on the Vision Transformer model family for their strong scaling behavior [17]. We train all Vision Transformer models with our improved procedure as well, in order to set strong baselines for comparing our methods.
 
 [^1]: The initial 7$\times$7 conv is replaced by three 3$\times$3 convs; global average pooling is replaced by a self-attention pooling layer with 14M parameters.
 
@@ -70,15 +70,15 @@ The authors of CLIP focus primarily on training with a large private dataset of 
 
 #### Datasets.
 
-We focus primarily on a 15M subset of YFCC100M [[53](#ref-53)] filtered by Radford et al. [[45](#ref-45)] consisting of English-only titles and descriptions, which we refer to as YFCC15M. We also evaluate on Conceptual Captions 3M (CC3M) [[49](#ref-49)] and Conceptual Captions 12M (CC12M) [[8](#ref-8)].
+We focus primarily on a 15M subset of YFCC100M [53] filtered by Radford et al. [45] consisting of English-only titles and descriptions, which we refer to as YFCC15M. We also evaluate on Conceptual Captions 3M (CC3M) [49] and Conceptual Captions 12M (CC12M) [8].
 
 #### Data Augmentation.
 
-During training, we randomly sample a valid caption for each image (i.e. title or description for YFCC15M). Images for the CLIP branch are randomly resized and cropped to between 50% and 100% of the original image, which we refer to as global cropping. In the self-supervised branch we sample two views with the augmentation from MoCo v3 [[9](#ref-9)].
+During training, we randomly sample a valid caption for each image (i.e. title or description for YFCC15M). Images for the CLIP branch are randomly resized and cropped to between 50% and 100% of the original image, which we refer to as global cropping. In the self-supervised branch we sample two views with the augmentation from MoCo v3 [9].
 
 #### Architecture.
 
-We use the original ViT-B/16 and ViT-L/16 architectures from the ViT paper [[17](#ref-17)] for our image encoders, as well as a ViT-S/16 architecture [[56](#ref-56)] which is comparable to ResNet-50 in FLOPs and parameters. For our text encoders, we use the smallest text Transformer model from CLIP which contains 38M parameters and uses byte-pair encoding with a 49K token vocabulary, and maximum context length of 77.
+We use the original ViT-B/16 and ViT-L/16 architectures from the ViT paper [17] for our image encoders, as well as a ViT-S/16 architecture [56] which is comparable to ResNet-50 in FLOPs and parameters. For our text encoders, we use the smallest text Transformer model from CLIP which contains 38M parameters and uses byte-pair encoding with a 49K token vocabulary, and maximum context length of 77.
 
 For the CLIP objective, our model projects the image and caption embeddings into a 512-dim space with separate learned linear projections. In the self-supervised branch, we use the 3-layer MLP projection head with 4096-dim hidden layers to transform the image embeddings into a 256-dim output space.
 
@@ -96,9 +96,9 @@ We use the same setup as MoCo v3 to evaluate linear classification performance. 
 
 #### End-to-end Finetuning Evaluation.
 
-To finetune our models on ImageNet, we use the training procedure from BeiT [[1](#ref-1)]. This procedure employs significant regularization and data augmentation, as well as layerwise learning rate decay which exponentially decays the learning rate across layers. We disable relative positional embedding, layer scaling, and average pooling across tokens. For ViT-B and ViT-S we train for 100 epochs, while on ViT-L we train for 50 epochs.
+To finetune our models on ImageNet, we use the training procedure from BeiT [1]. This procedure employs significant regularization and data augmentation, as well as layerwise learning rate decay which exponentially decays the learning rate across layers. We disable relative positional embedding, layer scaling, and average pooling across tokens. For ViT-B and ViT-S we train for 100 epochs, while on ViT-L we train for 50 epochs.
 
-For finetuning on smaller downstream datasets, we use the simpler DeiT training procedure [[56](#ref-56)].
+For finetuning on smaller downstream datasets, we use the simpler DeiT training procedure [56].
 
 **Algorithm 1** SLIP-SimCLR: PyTorch-like Pseudocode
 
@@ -205,7 +205,7 @@ In this setting we also observe the synergy between language supervision and ima
 
 We see in Table 1 that finetuning performance is somewhat less affected by pre-training on YFCC15M than linear performance is affected, possibly because the model is allowed to adapt to the target distribution. Both SimCLR and MoCo v3 experience -0.3% drops in finetuning accuracy when pre-trained on YFCC15M instead of ImageNet, which is still quite significant for this setting. We re-iterate that the results in Table 2 are not directly comparable with methods which are pre-trained on ImageNet-1K.
 
-When finetuning on ImageNet, CLIP is particularly weak: ViT-S and ViT-B performance is below even that of training from a random weight initialization [[56](#ref-56)]. The performance of CLIP does not scale well with model size either, as CLIP ViT-L performance is only +0.5% above CLIP ViT-B. On the other hand, self-supervised learning does quite well in this setting, especially with the larger models. SimCLR ViT-L enjoys a +3.0% gain in accuracy over CLIP ViT-L, and SLIP ViT-L does slightly better than SimCLR ViT-L, though by a very marginal amount. These results suggest that the subpar finetuning performance of CLIP is mostly solved with self-supervision.
+When finetuning on ImageNet, CLIP is particularly weak: ViT-S and ViT-B performance is below even that of training from a random weight initialization [56]. The performance of CLIP does not scale well with model size either, as CLIP ViT-L performance is only +0.5% above CLIP ViT-B. On the other hand, self-supervised learning does quite well in this setting, especially with the larger models. SimCLR ViT-L enjoys a +3.0% gain in accuracy over CLIP ViT-L, and SLIP ViT-L does slightly better than SimCLR ViT-L, though by a very marginal amount. These results suggest that the subpar finetuning performance of CLIP is mostly solved with self-supervision.
 
 ### 5.2 Model and Compute Scaling
 
@@ -245,7 +245,7 @@ We also investigate the scaling behavior of SLIP with more compute (longer train
 
 **Table 4:** Zero-shot transfer evaluation with ViT S, B, and L on a variety of classification benchmarks. Best results in **bold**. SLIP outperforms CLIP on most of the tasks, frequently with a significant margin. With longer pre-training epochs, the performance can be further improved.
 
-While evaluating classification performance on ImageNet gives a broad overview of representation quality, it is also informative to measure performance on a variety of narrowly targeted downstream datasets. In Table 4 we evaluate zero-shot transfer on a battery of downstream image classification tasks compiled by [[45](#ref-45)]. These datasets span many different domains including everyday scenes such as traffic signs, specialized domains such as medical and satellite imagery, video frames, rendered text with and without visual context, and more. We remove Pascal VOC and replace NABirds with CUB-200-2011. To preprocess the datasets into a unified pipeline we use the extra scripts included in VISSL [[23](#ref-23)]. We catalog chance performance along with short descriptions of the datasets in the appendix.
+While evaluating classification performance on ImageNet gives a broad overview of representation quality, it is also informative to measure performance on a variety of narrowly targeted downstream datasets. In Table 4 we evaluate zero-shot transfer on a battery of downstream image classification tasks compiled by [45]. These datasets span many different domains including everyday scenes such as traffic signs, specialized domains such as medical and satellite imagery, video frames, rendered text with and without visual context, and more. We remove Pascal VOC and replace NABirds with CUB-200-2011. To preprocess the datasets into a unified pipeline we use the extra scripts included in VISSL [23]. We catalog chance performance along with short descriptions of the datasets in the appendix.
 
 For a given model size, the relative ranking between methods appears surprisingly inconsistent. On a few datasets such as Rendered SST2, KITTI depth, and PatchCamelyon (PCAM) it appears at first glance that smaller models and less training improve performance. However we note that performance on these datasets is only around chance performance, likely because these datasets have little overlap with the semantic distribution of YFCC15M, and thus an unreliable indicator of representation quality. Performance is stronger on categories are well represented in YFCC15M, such as Food-101, Oxford Pets, Caltech-101, and STL-10. On these datasets we see that larger models and training for longer with SLIP more generally improve zero-shot transfer accuracy. We view these results on tasks with more reasonable representation in YFCC15M as more informative of representation quality.
 
@@ -264,7 +264,7 @@ We also provide linear classification results on these benchmarks in the appendi
 | YFCC15M | CLIP | 37.6 | 72.1 | 80.5 |
 |  | SLIP | 42.8 | 66.5 | 82.6 |
 
-**Table 5:** SLIP *vs*. CLIP ImageNet with ViT-B/16 on CC3M [[49](#ref-49)], CC12M [[8](#ref-8)], two smaller uncurated datasets.
+**Table 5:** SLIP *vs*. CLIP ImageNet with ViT-B/16 on CC3M [49], CC12M [8], two smaller uncurated datasets.
 
 In addition to YFCC15M, we experiment with two additional image-text datasets: CC12M and CC3M. In Table 5, we train ViT-B/16 with both SLIP and CLIP on CC12M and CC3M, and compare against our previous numbers on YFCC15M. SLIP maintains its margin of improvement over CLIP in all ImageNet evaluation settings. Notably, pre-training SLIP on CC12M instead of YCC15M yields lower zero-shot accuracy but actually results in higher linear and finetuning performance. CLIP sees an even more surprising boost to finetuning performance of +1.6%.
 
@@ -274,15 +274,15 @@ Our improved training recipe (see Section 4.1) largely alleviates overfitting by
 
 | Method | 0-shot | Linear | Finetuned |
 | --- | --- | --- | --- |
-| SLIP-SimCLR [[9](#ref-9)] | 42.8 | 72.1 | 82.6 |
-| SLIP-MoCo v3 [[11](#ref-11)] | 41.8 | 71.4 | 82.4 |
-| SLIP-BYOL [[25](#ref-25)] | 41.3 | 71.1 | 82.2 |
-| SLIP-BEiT [[1](#ref-1)] | 39.1 | 66.5 | 82.2 |
+| SLIP-SimCLR [9] | 42.8 | 72.1 | 82.6 |
+| SLIP-MoCo v3 [11] | 41.8 | 71.4 | 82.4 |
+| SLIP-BYOL [25] | 41.3 | 71.1 | 82.2 |
+| SLIP-BEiT [1] | 39.1 | 66.5 | 82.2 |
 | None (CLIP) | 37.6 | 66.5 | 80.5 |
 
 **Table 6:** We evaluate ViT-B/16 with several SLIP variants using different self-supervised frameworks. SLIP works the best with SimCLR among several other self-supervised frameworks, but all variants outperform CLIP.
 
-As noted in Section 3.2, SLIP enables the use of many different self-supervision methods. We ran several experiments on ViT-B/16 with different alternatives to SimCLR, in particular MoCo v3 [[11](#ref-11)], BYOL [[25](#ref-25)], and BeiT [[1](#ref-1)]. Similar to how we tuned the hyperparameters for SLIP-SimCLR, we largely keep the original self-supervised hyperparameters and add in the CLIP objective and text encoder. MoCo v3 and BeiT are already designed for ViT, but with BYOL we tuned the learning rate and weight decay while copying the data augmentation and projector/predictor architecture from MoCo v3. We also lightly tune different scaling parameters for the self-supervised loss. All models are trained for 25 epochs on YFCC15M.
+As noted in Section 3.2, SLIP enables the use of many different self-supervision methods. We ran several experiments on ViT-B/16 with different alternatives to SimCLR, in particular MoCo v3 [11], BYOL [25], and BeiT [1]. Similar to how we tuned the hyperparameters for SLIP-SimCLR, we largely keep the original self-supervised hyperparameters and add in the CLIP objective and text encoder. MoCo v3 and BeiT are already designed for ViT, but with BYOL we tuned the learning rate and weight decay while copying the data augmentation and projector/predictor architecture from MoCo v3. We also lightly tune different scaling parameters for the self-supervised loss. All models are trained for 25 epochs on YFCC15M.
 
 Our results in Table 6 show that all three alternatives underperform SLIP-SimCLR, despite being individually stronger self-supervised methods. Most surprising is the result that SLIP-BEiT performs the worst despite BEiT being the strongest self-supervised method tested here. This may be due to a greater input discrepancy between pre-training and deployment stage. Nonetheless, all these suboptimal variants of SLIP still improve performance over CLIP.
 
@@ -294,7 +294,7 @@ An alternative to SLIP would be to simply initialize the image encoder of CLIP w
 
 #### Is SLIP just CLIP with data augmentation?
 
-We examine the effects of adding further data augmentation to CLIP and whether this explains the performance improvements seen in SLIP. The SimCLR augmentation can be separated into two components: color (jitter or grayscale) + blur, and resize crop + flip. We train CLIP with these two components individually and also with the full SimCLR augmentation. When training with color + blur, we use the original CLIP cropping strategy from [[45](#ref-45)] in which we resize the shorter side to 224px then perform a random square crop. Our results are shown in Table 8. While augmentation and resize crop + flip hurt performance, color + blur do improve zero-shot transfer performance by +0.8% which is still far below the gain by SLIP.
+We examine the effects of adding further data augmentation to CLIP and whether this explains the performance improvements seen in SLIP. The SimCLR augmentation can be separated into two components: color (jitter or grayscale) + blur, and resize crop + flip. We train CLIP with these two components individually and also with the full SimCLR augmentation. When training with color + blur, we use the original CLIP cropping strategy from [45] in which we resize the shorter side to 224px then perform a random square crop. Our results are shown in Table 8. While augmentation and resize crop + flip hurt performance, color + blur do improve zero-shot transfer performance by +0.8% which is still far below the gain by SLIP.
 
 #### Can we fully decouple self-supervision from language supervision?
 
@@ -332,15 +332,15 @@ These trends remain consistent on longer training schedules with the exception o
 
 #### Evaluating representation quality.
 
-Prior work on representation learning has argued against end-to-end finetuning for its sensitivity to optimization hyperparameters [[24](#ref-24)], and against linear classification for being too contrived [[63](#ref-63)]. We note that zero-shot transfer, along with linear classification and end-to-end finetuning, can be viewed as one cohesive paradigm for evaluating representation quality. Zero-shot transfer represents the strictest setting, where the exemplar vector for each class must be specified through natural language. Linear classification is a relaxation of zero-shot transfer, in which the class exemplars are optimized on training data. Finally, end-to-end finetuning represents a further relaxation of linear classification where all model parameters are allowed to adapt to training data. Representation quality should be assessed by performance across multiple settings, in the same way that an ROC curve offers a more holistic account of model performance than evaluation at a single operating point.
+Prior work on representation learning has argued against end-to-end finetuning for its sensitivity to optimization hyperparameters [24], and against linear classification for being too contrived [63]. We note that zero-shot transfer, along with linear classification and end-to-end finetuning, can be viewed as one cohesive paradigm for evaluating representation quality. Zero-shot transfer represents the strictest setting, where the exemplar vector for each class must be specified through natural language. Linear classification is a relaxation of zero-shot transfer, in which the class exemplars are optimized on training data. Finally, end-to-end finetuning represents a further relaxation of linear classification where all model parameters are allowed to adapt to training data. Representation quality should be assessed by performance across multiple settings, in the same way that an ROC curve offers a more holistic account of model performance than evaluation at a single operating point.
 
 #### Zero-shot ImageNet monitor.
 
-SLIP may also serve as a useful framework within which to evaluate new methods for self-supervised learning. Training loss on the pre-text task is a poor predictor of downstream performance, so a simple external metric like kNN accuracy is important for quickly estimating performance and diagnosing training issues such as overfitting or instability. However, kNN classification requires encoding and storing every single training image and naive inference requires very expensive matrix multiplications. The memory bank kNN monitor [[11](#ref-11)] alleviates this cost but is not feasible when pre-training on unlabeled datasets such as YFCC100M. Instead, zero-shot evaluations on ImageNet are virtually as fast as evaluating validation accuracy in the supervised setting.
+SLIP may also serve as a useful framework within which to evaluate new methods for self-supervised learning. Training loss on the pre-text task is a poor predictor of downstream performance, so a simple external metric like kNN accuracy is important for quickly estimating performance and diagnosing training issues such as overfitting or instability. However, kNN classification requires encoding and storing every single training image and naive inference requires very expensive matrix multiplications. The memory bank kNN monitor [11] alleviates this cost but is not feasible when pre-training on unlabeled datasets such as YFCC100M. Instead, zero-shot evaluations on ImageNet are virtually as fast as evaluating validation accuracy in the supervised setting.
 
 #### Ethical considerations.
 
-SLIP faces all of the same ethical considerations as CLIP, both in terms of the harmful applications it may enable, as well as the potential for amplifying and perpetuating problematic behavior in the real world. CLIP’s ability to leverage noisy and minimally filtered data scraped from the open internet has already spurred researchers to begin collecting data in a more careless manner than previously possible for supervised learning [[3](#ref-3)]. A more cautious and responsible approach to selecting training data may alleviate the most egregious model behaviors.
+SLIP faces all of the same ethical considerations as CLIP, both in terms of the harmful applications it may enable, as well as the potential for amplifying and perpetuating problematic behavior in the real world. CLIP’s ability to leverage noisy and minimally filtered data scraped from the open internet has already spurred researchers to begin collecting data in a more careless manner than previously possible for supervised learning [3]. A more cautious and responsible approach to selecting training data may alleviate the most egregious model behaviors.
 
 #### Practical limitations.
 
@@ -418,17 +418,17 @@ From the downstream results in Table 4, we note that pre-training on uncurated d
 
 #### Datasets.
 
-YFCC15M [[46](#ref-46), [53](#ref-53)] contains raw HTML captions and titles which we lightly preprocess before training. We unescape the HTML then remove HTML tags and urls with simple regex matching.
+YFCC15M [46, 53] contains raw HTML captions and titles which we lightly preprocess before training. We unescape the HTML then remove HTML tags and urls with simple regex matching.
 
-CC3M [[49](#ref-49)] is collected from an initial set of 5B candidate images, of which 99.9% are filtered out according to simple image and text heuristics for quality and content. Many of these filters are relaxed by CC12M [[8](#ref-8)] in order to collect a bigger and potentially noisier dataset. CC3M also hypernymizes proper nouns, numbers, and infrequent entities to make the dataset more amenable to training and evaluating image captioning systems, the original design for the dataset. In contrast, CC12M only replaces person names for privacy. Our versions of these datasets contain 3.1M and 11.0 M images respectively, due to asset removal.
+CC3M [49] is collected from an initial set of 5B candidate images, of which 99.9% are filtered out according to simple image and text heuristics for quality and content. Many of these filters are relaxed by CC12M [8] in order to collect a bigger and potentially noisier dataset. CC3M also hypernymizes proper nouns, numbers, and infrequent entities to make the dataset more amenable to training and evaluating image captioning systems, the original design for the dataset. In contrast, CC12M only replaces person names for privacy. Our versions of these datasets contain 3.1M and 11.0 M images respectively, due to asset removal.
 
 #### Pre-training.
 
-During pre-training we use a cosine learning rate decay schedule with 1 epoch ($\scriptstyle\sim$3500 iterations) of linear warmup when training on YFCC15M. When pre-training for 100 epochs we use 2 warmup epochs. On YFCC15M (14.6M images), we train for 25 epochs and on CC12M (11.0M images) we train for 35 epochs. This amounts to approximately the same number of iterations as 300 epochs on ImageNet-1K [[47](#ref-47)]. Due to the smaller size of CC3M (3.1M images), we train for 40 epochs to reduce overfitting. We trained on up to sixteen 8$\times$ V100-32GB servers, and to fit SLIP ViT-Large/16 in memory we accumulated gradients over two steps.
+During pre-training we use a cosine learning rate decay schedule with 1 epoch ($\scriptstyle\sim$3500 iterations) of linear warmup when training on YFCC15M. When pre-training for 100 epochs we use 2 warmup epochs. On YFCC15M (14.6M images), we train for 25 epochs and on CC12M (11.0M images) we train for 35 epochs. This amounts to approximately the same number of iterations as 300 epochs on ImageNet-1K [47]. Due to the smaller size of CC3M (3.1M images), we train for 40 epochs to reduce overfitting. We trained on up to sixteen 8$\times$ V100-32GB servers, and to fit SLIP ViT-Large/16 in memory we accumulated gradients over two steps.
 
 #### End-to-end Finetuning.
 
-We use a similar training recipe for finetuning all models on ImageNet based on the ImageNet finetuning recipe from BeiT [[1](#ref-1)] using AdamW and a batch size of 1024 with learning rate of 4e-3 and weight decay of 0.05, along with various data augmentations and regularization methods. As we increase model size we also increase regularization. For ViT-S we set drop path to 0 and layer decay to 0.65, for ViT-B we set drop path to 0.1 and layer decay to 0.65, and for ViT-L we set drop path to 0.
+We use a similar training recipe for finetuning all models on ImageNet based on the ImageNet finetuning recipe from BeiT [1] using AdamW and a batch size of 1024 with learning rate of 4e-3 and weight decay of 0.05, along with various data augmentations and regularization methods. As we increase model size we also increase regularization. For ViT-S we set drop path to 0 and layer decay to 0.65, for ViT-B we set drop path to 0.1 and layer decay to 0.65, and for ViT-L we set drop path to 0.
 
 ## Appendix B Full Scaling Results
 
@@ -468,31 +468,31 @@ However, with HatefulMemes and Rendered SST2, two datasets which require OCR cap
 
 | Dataset | Metric | Chance performance | Description |
 | --- | --- | --- | --- |
-| Food-101 [[4](#ref-4)] | acc | 1.0 | 101 categories of food dishes |
-| CIFAR-10 [[36](#ref-36)] | acc | 10.0 | 10 categories of animals and vehicles |
-| CIFAR-100 [[36](#ref-36)] | acc | 1.0 | 100 categories of animals, vehicles, plants, objects, scenes, people |
-| CUB-200-2011 [[59](#ref-59)] | acc | 0.8 | 200 species of mostly North American birds |
-| SUN397 [[61](#ref-61)] | acc | 2.2 | 397 categories of various indoor and outdoor scenes |
-| Stanford Cars [[35](#ref-35)] | acc | 0.8 | 196 categories of cars (make, model, and year) |
-| FGVC Aircraft [[41](#ref-41)] | mean per class | 1.0 | 102 categories of aircraft (manufacturer, family, and variant) |
-| Describable Textures [[13](#ref-13)] | acc | 2.1 | 47 categories of texture patches |
-| Oxford Pets [[43](#ref-43)] | mean per class | 2.7 | 37 breeds of cats and dogs |
-| Caltech-101 [[18](#ref-18)] | mean per class | 5.2 | 101 categories of objects |
-| Oxford Flowers [[42](#ref-42)] | mean per class | 1.5 | 102 species of common UK flowers |
-| MNIST [[38](#ref-38)] | acc | 10.0 | 10 categories of handwritten digits |
-| FER-2013 [[22](#ref-22)] | acc | 24.7 | 7 categories of human facial emotions |
-| STL-10 [[14](#ref-14)] | acc | 11.4 | 10 categories of animals and vehicles |
-| EuroSat [[28](#ref-28)] | acc | 10.0 | 10 categories of land from satellite imagery |
-| RESISC45 [[12](#ref-12)] | acc | 2.2 | 45 categories of land from satellite imagery and aerial photography |
-| GTSRB [[52](#ref-52)] | acc | 5.9 | 43 categories of German traffic signs |
-| KITTI Distance [[20](#ref-20)] | acc | 31.0 | 4 categories of traffic scenes with nearby cars in varying positions |
-| Country211 [[45](#ref-45), [53](#ref-53)] | acc | 0.5 | 211 countries represented by geo-tagged images |
-| Patch Camelyon [[58](#ref-58), [2](#ref-2)] | acc | 50.0 | 2 classes of metastatic or benign lymph node slide patches |
-| UCF101 Frames [[51](#ref-51)] | acc | 1.3 | 101 categories of human actions using the middle frame of each clip |
-| Kinetics 700 Frames [[7](#ref-7)] | mean(acc1, acc5) | 0.4 | 700 categories of human actions using the middle frame of each clip |
-| Clevr Counts [[32](#ref-32)] | acc | 12.9 | 8 categories of rendered scenes with varying numbers of objects |
-| Hateful Memes [[34](#ref-34)] | ROC AUC | 50.0 | 2 categories of hateful or not hateful image macros |
-| Rendered SST2 [[45](#ref-45), [50](#ref-50)] | acc | 50.1 | 2 classes of positive or negative movie reviews rendered as text |
-| ImageNet [[47](#ref-47)] | acc | 0.1 | 1000 categories of objects |
+| Food-101 [4] | acc | 1.0 | 101 categories of food dishes |
+| CIFAR-10 [36] | acc | 10.0 | 10 categories of animals and vehicles |
+| CIFAR-100 [36] | acc | 1.0 | 100 categories of animals, vehicles, plants, objects, scenes, people |
+| CUB-200-2011 [59] | acc | 0.8 | 200 species of mostly North American birds |
+| SUN397 [61] | acc | 2.2 | 397 categories of various indoor and outdoor scenes |
+| Stanford Cars [35] | acc | 0.8 | 196 categories of cars (make, model, and year) |
+| FGVC Aircraft [41] | mean per class | 1.0 | 102 categories of aircraft (manufacturer, family, and variant) |
+| Describable Textures [13] | acc | 2.1 | 47 categories of texture patches |
+| Oxford Pets [43] | mean per class | 2.7 | 37 breeds of cats and dogs |
+| Caltech-101 [18] | mean per class | 5.2 | 101 categories of objects |
+| Oxford Flowers [42] | mean per class | 1.5 | 102 species of common UK flowers |
+| MNIST [38] | acc | 10.0 | 10 categories of handwritten digits |
+| FER-2013 [22] | acc | 24.7 | 7 categories of human facial emotions |
+| STL-10 [14] | acc | 11.4 | 10 categories of animals and vehicles |
+| EuroSat [28] | acc | 10.0 | 10 categories of land from satellite imagery |
+| RESISC45 [12] | acc | 2.2 | 45 categories of land from satellite imagery and aerial photography |
+| GTSRB [52] | acc | 5.9 | 43 categories of German traffic signs |
+| KITTI Distance [20] | acc | 31.0 | 4 categories of traffic scenes with nearby cars in varying positions |
+| Country211 [45, 53] | acc | 0.5 | 211 countries represented by geo-tagged images |
+| Patch Camelyon [58, 2] | acc | 50.0 | 2 classes of metastatic or benign lymph node slide patches |
+| UCF101 Frames [51] | acc | 1.3 | 101 categories of human actions using the middle frame of each clip |
+| Kinetics 700 Frames [7] | mean(acc1, acc5) | 0.4 | 700 categories of human actions using the middle frame of each clip |
+| Clevr Counts [32] | acc | 12.9 | 8 categories of rendered scenes with varying numbers of objects |
+| Hateful Memes [34] | ROC AUC | 50.0 | 2 categories of hateful or not hateful image macros |
+| Rendered SST2 [45, 50] | acc | 50.1 | 2 classes of positive or negative movie reviews rendered as text |
+| ImageNet [47] | acc | 0.1 | 1000 categories of objects |
 
 **Table 12:** Info sheet for classification datasets. Chance performance is computed by assuming random predictions of the labels in proportion to their frequency in the test set.

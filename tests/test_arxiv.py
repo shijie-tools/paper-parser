@@ -524,6 +524,28 @@ def test_convert_arxiv_raises_import_error_before_fetching_when_svg_extra_is_mis
     assert fake.calls == []
 
 
+def test_convert_arxiv_links_citations_only_when_requested(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    url = _ARXIV + "2305.18290"
+    citation_extra = (
+        '<div class="ltx_para"><p class="ltx_p">See <cite class="ltx_cite">[<a '
+        'href="#bib.bib1" class="ltx_ref">1</a>]</cite>.</p></div>\n'
+        '<section id="bib" class="ltx_bibliography"><ul class="ltx_biblist">'
+        '<li id="bib.bib1" class="ltx_bibitem"><span class="ltx_tag">[1]</span> '
+        '<span class="ltx_bibblock">Author, 2024.</span></li></ul></section>\n'
+    )
+    html = _arxiv_page_html(None, extra=citation_extra)
+    _install_fetch(monkeypatch, {url: _Page(url=url, html=html)})
+
+    plain = convert_arxiv("2305.18290")
+    assert "See [1]." in plain.markdown
+    assert "#ref-" not in plain.markdown
+
+    linked = convert_arxiv("2305.18290", link_citations=True)
+    assert "See [[1](#ref-1)]." in linked.markdown
+
+
 # --- The wire, faked below the real _fetch ----------------------------------------------------
 
 

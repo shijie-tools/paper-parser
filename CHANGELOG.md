@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/). The output format is part of the public API, so every output change gets an entry.
 
+## [Unreleased]
+
+### Changed
+
+- **Breaking:** Bibliography citation linking (`[label](#ref-<N>)`) is now opt-in via `convert(..., link_citations=False)` and `convert_arxiv(..., link_citations=False)` instead of always on. By default (`link_citations=False`), citations stay plain text: e.g. `Following [[34](#ref-34)]` → `Following [34]`, `Queues ([Mora et al., 2014](#ref-2))` → `Queues (Mora et al., 2014)`, `reflection.<sup>[36](#ref-36)</sup>` → `reflection.<sup>36</sup>`. Pass `link_citations=True` to keep the `v0.5.0` `#ref-<N>` Markdown links.
+
 ## [0.5.0] - 2026-12-16
 
 ### Changed

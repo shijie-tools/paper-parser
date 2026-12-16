@@ -47,6 +47,7 @@ Notes:
 - SVG `<ellipse>`, `<polyline>` and `<tspan>` in inline figures.
 - Display `<math>` outside an equation table: the only display math outside a `<table>` equation (two formulas in 2505.03349v1) sits in span-based equation tables inside a paragraph.
 - SVG rasterising (`render_svg=True`): snapshots always convert with SVG rendering off, because the PNG bytes depend on the PyMuPDF version, so the rasterising rule changes no snapshot. Unit tests cover it.
+- Bibliography citation linking (`link_citations=True`): snapshots convert with the default `link_citations=False`, so citation linking changes no snapshot. Unit tests cover it (including real snapshot inputs in `tests/test_references.py`).
 - A `\captionof{table}` sibling caption-only `<figure class="ltx_table">` paired with a resized tabular inside an unwrapped `ltx_flex_figure` row (seen in arXiv 2512.14480 #S4.F3.fig2). Unit tests cover it.
 
 Until a case covers them, unit tests use short snippets.

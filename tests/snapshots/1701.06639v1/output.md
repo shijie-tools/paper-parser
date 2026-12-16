@@ -12,21 +12,21 @@ Graph polynomials, Counting Complexity, Chromatic Polynomial,
 
 ## 1 Introduction
 
-By a classical result of R. Ladner, and its generalization by K. Ambos-Spies, [[Lad75](#ref-41), [AS87](#ref-6)], there are infinitely many degrees (via polynomial time reducibility) between ${\mathbf{P}}$ and ${\mathbf{NP}}$, and between ${\mathbf{P}}$ and $\#{\mathbf{P}}$, provided ${\mathbf{P}}\neq{\mathbf{NP}}$. In contrast to this, the complexity of evaluating partition functions or counting graph homomorphisms satisfies a dichotomy theorem: either evaluation is in ${\mathbf{P}}$ or it is $\#{\mathbf{P}}$-complete, [[DG00](#ref-21), [BG05](#ref-9), [CCL13](#ref-13)]. For the definition of the complexity class $\#{\mathbf{P}}$, see [[GJ79](#ref-27)] or [[Pap94](#ref-50)].
+By a classical result of R. Ladner, and its generalization by K. Ambos-Spies, [Lad75, AS87], there are infinitely many degrees (via polynomial time reducibility) between ${\mathbf{P}}$ and ${\mathbf{NP}}$, and between ${\mathbf{P}}$ and $\#{\mathbf{P}}$, provided ${\mathbf{P}}\neq{\mathbf{NP}}$. In contrast to this, the complexity of evaluating partition functions or counting graph homomorphisms satisfies a dichotomy theorem: either evaluation is in ${\mathbf{P}}$ or it is $\#{\mathbf{P}}$-complete, [DG00, BG05, CCL13]. For the definition of the complexity class $\#{\mathbf{P}}$, see [GJ79] or [Pap94].
 
 In accordance with the literature in graph theory a finite graph $G=(V(G),E(G))$ with $n(G)=|V(G)|$ and $e(G)=|E(G)|$ has *order* $n(G)$ and *size* $e(G)$. Otherwise, the *size of a finite set* is its cardinality.
 
-In this paper we study the *complexity of the evaluation* of generalized univariate chromatic polynomials, as introduced in [[MZ06](#ref-49)] and further studied in [[KMZ08](#ref-37), [KMZ11](#ref-38)]. They will be called in the sequel $\mathbf{CP}$-colorings (for **C**ounting **P**olynomials). Among these we find:
+In this paper we study the *complexity of the evaluation* of generalized univariate chromatic polynomials, as introduced in [MZ06] and further studied in [KMZ08, KMZ11]. They will be called in the sequel $\mathbf{CP}$-colorings (for **C**ounting **P**olynomials). Among these we find:
 
 ###### Examples 1.1.
 
 - (i) *Trivial (unrestricted) vertex colorings using at most* $k$ *colors are just functions* $V(G)\rightarrow[k]$*. We denote by* $\chi_{trivial}(G;k)$ *the number of trivial colorings of* $G$*, hence* $\chi_{trivial}(G;k)=k^{|V(G)|}\in{\mathbb{Z}}[k]$*.*
 - (ii) *Proper vertex colorings using at most* $k$ *colors, where two neighboring vertices receive different colors, are counted by* $\chi(G;k)$*, the classical chromatic polynomial .*
 - (iii) *Proper edge colorings using at most* $k$ *colors, where two edges with a common vertex receive different colors, are counted by* $\chi_{edge}(G;k)$*, the edge chromatic polynomial. We note that they are exactly the proper vertex colorings of the line graph* $L(G)$ *of* $G$*.*
-- (iv) *Convex colorings using at most* $k$ *colors are vertex colorings, which are not necessarily proper, but where each color class induces a connected subgraph. They are counted by* $\chi_{convex}(G;k)$*. Convex colorings are first introduced in* *[*[MS07](#ref-48)*]**.*
-- (v) *Harmonious colorings using at most* $k$ *colors are proper vertex colorings such that no two edges have end-vertices receiving the same pair of colors. They were introduced in* *[*[HK83](#ref-32), [EM95](#ref-25), [Edw97](#ref-23)*]**. We denote the number of harmonious colorings using at most* $k$ *colors by* $\chi_{harm}(G;k)$*. The graph parameter* $\chi_{harm}(G;X)$ *is a polynomial in* $k$ *by* *[*[MZ06](#ref-49), [KMZ11](#ref-38)*]* *which was further studied more recently in* *[*[DBG17](#ref-20)*]**.*
+- (iv) *Convex colorings using at most* $k$ *colors are vertex colorings, which are not necessarily proper, but where each color class induces a connected subgraph. They are counted by* $\chi_{convex}(G;k)$*. Convex colorings are first introduced in* *[*MS07*]**.*
+- (v) *Harmonious colorings using at most* $k$ *colors are proper vertex colorings such that no two edges have end-vertices receiving the same pair of colors. They were introduced in* *[*HK83, EM95, Edw97*]**. We denote the number of harmonious colorings using at most* $k$ *colors by* $\chi_{harm}(G;k)$*. The graph parameter* $\chi_{harm}(G;X)$ *is a polynomial in* $k$ *by* *[*MZ06, KMZ11*]* *which was further studied more recently in* *[*DBG17*]**.*
 - (vi) *For a fixed connected graph* $H$*,* $DU(H)$*-colorings are vertex colorings, where each color class induces a disjoint collection of copies of* $H$*. The graph parameter counting the number of* $DU(H)$*-colorings with at most* $k$ *colors is a polynomial in* $k$*, and the corresponding graph polynomial is denoted by* $\chi_{DU(H)}(G;k)$*.*
-- (vii) *For a fixed* $t\in{\mathbb{N}}^{+}$*, an* $mcc_{t}$*-coloring using at most* $k$ *colors is a vertex coloring, where the connected components of the subgraphs induced by each color class have at most* $t$ *vertices. They were previously studied in* *[*[ADOV03](#ref-3)*]* *and* *[*[LMST07](#ref-43)*]**. The graph parameter* $\chi_{mcc_{t}}(G;k)$ *counting the number of* $mcc_{t}$*-colorings with at most* $k$ *colors is also a polynomial in* $k$ *but not in* $t$*.*
+- (vii) *For a fixed* $t\in{\mathbb{N}}^{+}$*, an* $mcc_{t}$*-coloring using at most* $k$ *colors is a vertex coloring, where the connected components of the subgraphs induced by each color class have at most* $t$ *vertices. They were previously studied in* *[*ADOV03*]* *and* *[*LMST07*]**. The graph parameter* $\chi_{mcc_{t}}(G;k)$ *counting the number of* $mcc_{t}$*-colorings with at most* $k$ *colors is also a polynomial in* $k$ *but not in* $t$*.*
 - (viii) *For a fixed graph* $H$*, an* $H$*-free coloring using at most* $k$ *colors is a vertex coloring in which every color class induces an* $H$*-free graph. For* $H=K_{2}$ *these are the proper vertex colorings. The graph parameter* $\chi_{H-free}(G;k)$ *counting the number of* $H$*free colorings with at most* $k$ *colors is also a polynomial in* $k$*.*
 
 More examples are presented in Section 2, where we also discuss a general theorem which allows us to find infinitely many generalized chromatic polynomials, and in Section 6.
@@ -88,7 +88,7 @@ In Section 3.1 we shall see an example where $\mathrm{EASY}(P)={\mathbb{N}}$ non
 
 In the case of the chromatic polynomial $\chi(G;X)$, N. Linial set the paradigm in the following theorem:
 
-###### Theorem 1.3 ([[Lin86](#ref-42)]).
+###### Theorem 1.3 ([Lin86]).
 
 $\mathrm{\#PHARD}(\chi)={\mathbf{F}}-\{0,1,2\}$ *and $\mathrm{EASY}(\chi)=\{0,1,2\}$.*
 
@@ -107,7 +107,7 @@ This allows one for $a\not\in{\mathbb{N}}$ to evaluate $\chi(G,a-n)$ by computin
 
 ###### Proof of Theorem 1.3.
 
-First one proves that $\chi(G;3)$ is $\#{\mathbf{P}}$-complete directly, as in [[Lin86](#ref-42)]. For the cases $a\in{\mathbb{N}}-\{0,1,2\}$ one uses (ii) of Linial’s trick iteratively to reduce the computation of $\chi(G;3)$ to the computation of $\chi(G;a)$. For the cases $a\in{\mathbf{F}}-{\mathbb{N}}$ one uses (iii) of Linial’s trick to compute $\chi(G;a-n)$ for $n=0,1,\dots,n(G)$. By Lagrange interpolation the polynomial $\chi(G;X)$ is thereby determined since the degree of $\chi(G;X)$ is $n(G)$. In particular computing $\chi(G;3)$ is polynomial time reducible to computing $\chi(G;a)$. Hence, Theorem 1.3 follows. ∎
+First one proves that $\chi(G;3)$ is $\#{\mathbf{P}}$-complete directly, as in [Lin86]. For the cases $a\in{\mathbb{N}}-\{0,1,2\}$ one uses (ii) of Linial’s trick iteratively to reduce the computation of $\chi(G;3)$ to the computation of $\chi(G;a)$. For the cases $a\in{\mathbf{F}}-{\mathbb{N}}$ one uses (iii) of Linial’s trick to compute $\chi(G;a-n)$ for $n=0,1,\dots,n(G)$. By Lagrange interpolation the polynomial $\chi(G;X)$ is thereby determined since the degree of $\chi(G;X)$ is $n(G)$. In particular computing $\chi(G;3)$ is polynomial time reducible to computing $\chi(G;a)$. Hence, Theorem 1.3 follows. ∎
 
 Similarly, for the generating matching polynomial
 
@@ -115,7 +115,7 @@ $$
 gm(G;X)=\sum_{M\subseteq E(G)}X^{|M|},
 $$
 
-we have, see [[AM](#ref-4)][^2].
+we have, see [AM][^2].
 
 [^2]: It appears that this was known as folklore, but we could not find a suitable reference.
 
@@ -154,7 +154,7 @@ To get a complete description of the full complexity spectrum of $P(G;a)$, one n
 - (i) Enough points $a\in{\mathbb{N}}$ for which the complexity of $P_{a}(G)=P(G;a)$ is known, and
 - (ii) some form of reducibility between $P_{a}(G)$ and $P_{b}(G)$ for the remaining values $a,b\in{\mathbf{F}}$.
 
-From the literature we often, but not always, can get enough information for (i). We give here new results for (i), namely Theorems 3.5, 3.14 and 5.6. For (ii) we try to adapt Linial’s Trick, which in some cases is more or less straightforward, while in other cases requires finding a new gadget as in Theorem 3.2. A precise description of what is needed for (ii) is given in [[BDM10](#ref-7)], which also covers the case for multivariate graph polynomials.
+From the literature we often, but not always, can get enough information for (i). We give here new results for (i), namely Theorems 3.5, 3.14 and 5.6. For (ii) we try to adapt Linial’s Trick, which in some cases is more or less straightforward, while in other cases requires finding a new gadget as in Theorem 3.2. A precise description of what is needed for (ii) is given in [BDM10], which also covers the case for multivariate graph polynomials.
 
 ### 1.4 The Difficult Point Dichotomy
 
@@ -163,7 +163,7 @@ We say that a univariate graph polynomial has the *Difficult Point Dichotomy* if
 - (i) for every $a\in{\mathbf{F}}$ either $a\in\mathrm{EASY}(P)$ or $a\in\mathrm{\#PHARD}(P)$, and
 - (ii) $\mathrm{EASY}(P)={\mathbf{F}}$ or $\mathrm{EASY}(P)\subseteq{\mathbb{N}}$.
 
-In [[Mak08a](#ref-44), [MKR13](#ref-46)] it is conjectured that, for every univariate graph polynomial $P(G;X)$ definable in Second Order Logic ${\mathrm{SOL}}$, the set $\mathrm{EASY}(P)$ is either finite or $\mathrm{EASY}(P)={\mathbf{F}}$ and that $\mathrm{EASY}(P)\cup\mathrm{\#PHARD}(P)={\mathbf{F}}$. In [[Mak08a](#ref-44)] the same was also conjectured for univariate graph polynomials definable in Monadic Second Order Logic ${\mathrm{MSOL}}$. The example of $\chi_{harm}(G;X)$ is ${\mathrm{SOL}}$-definable and therefore disproves the conjecture for ${\mathrm{SOL}}$-definable graph polynomials. However, it was shown in [[KM14](#ref-35)] that $\chi_{harm}(G;X)$ is not ${\mathrm{MSOL}}$-definable. Rather than conjecturing frivolously, we state some problems.
+In [Mak08a, MKR13] it is conjectured that, for every univariate graph polynomial $P(G;X)$ definable in Second Order Logic ${\mathrm{SOL}}$, the set $\mathrm{EASY}(P)$ is either finite or $\mathrm{EASY}(P)={\mathbf{F}}$ and that $\mathrm{EASY}(P)\cup\mathrm{\#PHARD}(P)={\mathbf{F}}$. In [Mak08a] the same was also conjectured for univariate graph polynomials definable in Monadic Second Order Logic ${\mathrm{MSOL}}$. The example of $\chi_{harm}(G;X)$ is ${\mathrm{SOL}}$-definable and therefore disproves the conjecture for ${\mathrm{SOL}}$-definable graph polynomials. However, it was shown in [KM14] that $\chi_{harm}(G;X)$ is not ${\mathrm{MSOL}}$-definable. Rather than conjecturing frivolously, we state some problems.
 
 ###### Problem 1.6.
 
@@ -176,13 +176,13 @@ In [[Mak08a](#ref-44), [MKR13](#ref-46)] it is conjectured that, for every univa
 
 ### Outline of the paper
 
-In Section 2 we give a simplified proof of the result from [[MZ06](#ref-49)] that not only counting proper graph colorings, but counting many other graph colorings, give rise to infinitely many generalized chromatic graph polynomials. We give many explicit examples, and show that there are infinitely many such graph polynomials which are mutually semantically incomparable, cf. [[MRB14](#ref-47), [KMR17](#ref-36)]. In Sections 3 and 5 we analyze in detail the graph polynomials from Table 1 and 2. In Section 4 we give the proof that counting convex colorings with $2$ colors is $\#{\mathbf{P}}$-complete (Theorem 3.5). In Section 6 we discuss graph polynomials for which we have only partial results. Finally, in Section 7 we summarize our conclusions and list some open problems.
+In Section 2 we give a simplified proof of the result from [MZ06] that not only counting proper graph colorings, but counting many other graph colorings, give rise to infinitely many generalized chromatic graph polynomials. We give many explicit examples, and show that there are infinitely many such graph polynomials which are mutually semantically incomparable, cf. [MRB14, KMR17]. In Sections 3 and 5 we analyze in detail the graph polynomials from Table 1 and 2. In Section 4 we give the proof that counting convex colorings with $2$ colors is $\#{\mathbf{P}}$-complete (Theorem 3.5). In Section 6 we discuss graph polynomials for which we have only partial results. Finally, in Section 7 we summarize our conclusions and list some open problems.
 
 ## 2 One, two, many chromatic polynomials
 
 Let $G=(V(G),E(G))$ be a finite graph and $k\in{\mathbb{N}}^{+}$ a positive integer. We denote the set $\{1,\ldots,k\}$ by $[k]$. Unless otherwise stated all graphs are simple, i.e., loop-free and without multiple edges. A *vertex (edge) coloring $f$* with $k$ colors is a function $f:V(G)\rightarrow[k]$ ($f:E(G)\rightarrow[k]$). The coloring $f$ is *proper* if no two vertices (edges) with a common edge (vertex) have the same color.
 
-Let $\chi(G;k)$ ($\chi_{edge}(G;k)$) denote the number of *proper* vertex (edge) colorings of $G$ with $k$ colors. In 1912 G. Birkhoff [[Bir12](#ref-10)] noticed that $\chi(G;k)$ and $\chi_{edge}(G;k)$ are polynomials in ${\mathbb{Z}}[k]$, and therefore can be extended to polynomials in ${\mathbb{C}}[X]$, denoted, by abuse of notation, by $\chi(G;X)$ and $\chi_{edge}(G;X)$. Birkhoff’s proof for $\chi(G;X)$ was based on a recurrence relation involving deletion and contraction of edges, which was generalized and led, in its most general form, to the Tutte polynomial. For $\chi_{edge}(G;X)$ one simply observes that
+Let $\chi(G;k)$ ($\chi_{edge}(G;k)$) denote the number of *proper* vertex (edge) colorings of $G$ with $k$ colors. In 1912 G. Birkhoff [Bir12] noticed that $\chi(G;k)$ and $\chi_{edge}(G;k)$ are polynomials in ${\mathbb{Z}}[k]$, and therefore can be extended to polynomials in ${\mathbb{C}}[X]$, denoted, by abuse of notation, by $\chi(G;X)$ and $\chi_{edge}(G;X)$. Birkhoff’s proof for $\chi(G;X)$ was based on a recurrence relation involving deletion and contraction of edges, which was generalized and led, in its most general form, to the Tutte polynomial. For $\chi_{edge}(G;X)$ one simply observes that
 
 $$
 \chi(L(G);X)=\chi_{edge}(G;X), \tag{*}
@@ -240,7 +240,7 @@ $$
 
 This establishes the following result, first shown in [MZ06]:
 
-###### Theorem 2.1 ([[MZ06](#ref-49)]).
+###### Theorem 2.1 ([MZ06]).
 
 *If $\Phi$ is a $\mathbf{CP}$-property, the counting function $\chi_{\Phi}(G;k)$ is a polynomial in ${\mathbb{Z}}[k]$.*
 
@@ -274,7 +274,7 @@ Let $\mathcal{P}$ be any graph property (a class of finite graphs closed under g
 
 A function $f:V(G)\rightarrow[k]$ is a $\mathcal{P}$*-coloring* if for every $i\in[k]$ the set $f^{-1}(i)$ induces a graph $G[f^{-1}(i)]\in\mathcal{P}$. Clearly, this is a $\mathbf{CP}$-coloring for any graph property $\mathcal{P}$. Hence $\chi_{\mathcal{P}}(G;k)$, the number of $\mathcal{P}$-colorings of $G$ with at most $k$ colors, is a polynomial in $k$.
 
-###### Theorem 2.3 ([[KMR17](#ref-36)]).
+###### Theorem 2.3 ([KMR17]).
 
 *There are infinitely many graph polynomials of the form $\chi_{\mathcal{P}}(G;k)$ with mutually incomparable distinctive power.*
 
@@ -298,12 +298,12 @@ denote the number of such colorings. Then, for $k\in\mathbb{N}$ and a graph $G$,
 
 *In Problem 2.4 it may be reasonable to impose some complexity restrictions on $\mathcal{P}_{1}$ and $\mathcal{P}_{2}$, e.g., we might require them to be in ${\mathbf{NP}}$.*
 
-Let $\mathcal{AH}$ be any additive induced hereditary property (closed under taking induced subgraphs and disjoint unions). $\mathcal{AH}$-colorings have been studied in [[Bro96](#ref-12), [Far04](#ref-26)], in which the following is shown:
+Let $\mathcal{AH}$ be any additive induced hereditary property (closed under taking induced subgraphs and disjoint unions). $\mathcal{AH}$-colorings have been studied in [Bro96, Far04], in which the following is shown:
 
 ###### Theorem 2.5.
 
-- (i) *(**[*[Bro96](#ref-12)*]**) There are uncountably many induced hereditary properties* $\mathcal{AH}$ *of graphs. Therefore,* $\chi_{\mathcal{AH}}(G;k)$ *may not be computable.*
-- (ii) *(**[*[Far04](#ref-26)*]**)* $\chi_{\mathcal{AH}}(G;k)$ *is* ${\mathbf{NP}}$*-hard, unless* $\mathcal{AH}$ *is the class of empty (=edgeless) graphs.*
+- (i) *(**[*Bro96*]**) There are uncountably many induced hereditary properties* $\mathcal{AH}$ *of graphs. Therefore,* $\chi_{\mathcal{AH}}(G;k)$ *may not be computable.*
+- (ii) *(**[*Far04*]**)* $\chi_{\mathcal{AH}}(G;k)$ *is* ${\mathbf{NP}}$*-hard, unless* $\mathcal{AH}$ *is the class of empty (=edgeless) graphs.*
 
 Table 3 unifies the $\mathbf{CP}$-colorings considered in Table 1 as $\mathcal{P}_{1}$-colorings such that the union of any two color classes induces a graph in $\mathcal{P}_{2}$. Table 3 also contains the definitions of *acyclic colorings, $t$-improper colorings* and *co-colorings*, which will be discussed in Section 6.
 
@@ -420,9 +420,9 @@ The following is easily verified:
   \chi_{convex}(G\sqcup K_{1};k)=k\cdot\chi_{convex}(G;k-1).
   $$
 
-In [[Mak08b](#ref-45)], it was asked whether $\chi_{convex}(-;2)$ is $\#{\mathbf{P}}$-hard. The question was answered in the positive and posted in [[GN08](#ref-28)], but remained unpublished. Note that the number of convex colorings using at most two colors is equal to zero if $G$ has three or more connected components and equal to two if $G$ has exactly two connected components. So we may restrict our attention to connected graphs.
+In [Mak08b], it was asked whether $\chi_{convex}(-;2)$ is $\#{\mathbf{P}}$-hard. The question was answered in the positive and posted in [GN08], but remained unpublished. Note that the number of convex colorings using at most two colors is equal to zero if $G$ has three or more connected components and equal to two if $G$ has exactly two connected components. So we may restrict our attention to connected graphs.
 
-###### Theorem 3.5 (A. Goodall and S. Noble, [[GN08](#ref-28)]).
+###### Theorem 3.5 (A. Goodall and S. Noble, [GN08]).
 
 *Evaluating $\chi_{convex}(G;X)$ for $X=2$ on connected graphs is $\#{\mathbf{P}}$-complete.*
 
@@ -456,7 +456,7 @@ Let $v\in V(H)$. We define $\Box_{H,v}(G)$ to be the graph with vertex set $V(G)
 - (ii) *For every* $a,b\in{\mathbb{N}}$ *and* $b>a$*,* $\chi_{DU(H)}(G;a)$ *is polynomial time reducible to* $\chi_{DU(H)}(G;b)$*.*
 - (iii) *For every* $a_{0}\in{\mathbf{F}}-{\mathbb{N}}$*, computing the coefficients of* $\chi_{DU(H)}(G;X)$ *is polynomial time reducible to* $\chi_{DU(H)}(G;a_{0})$*.*
 
-The proof is the same as in [[Lin86](#ref-42)]. For the convenience of the reader we sketch it here.
+The proof is the same as in [Lin86]. For the convenience of the reader we sketch it here.
 
 ###### Proof.
 
@@ -476,16 +476,16 @@ In the following $\alpha$ is a nonnegative integer.
   **Input:** Graph $G$. If $\alpha\geq 1$ then $n(G)={\alpha}\cdot m$.\
   **Output:** The number of partitions of $V(G)$ into sets $V_{i}$ such that each $V_{i}$ induces a clique (for $\alpha=0$) or induces a copy of $K_{\alpha}$ (for $\alpha\geq 1$).
 
-We note for $\alpha=0$ this is the classical clique cover decision problem of Richard Karp’s original 21 problems, see [[GJ79](#ref-27)].
+We note for $\alpha=0$ this is the classical clique cover decision problem of Richard Karp’s original 21 problems, see [GJ79].
 
 From the literature we know the following:
 
 ###### Theorem 3.9.
 
-- (i) $\mathrm{CliqueCover_{0}}$ *is* ${\mathbf{NP}}$*-complete and* $\#\mathrm{CliqueCover_{0}}$ *is* $\#{\mathbf{P}}$*-complete,* *[*[GJ79](#ref-27), [HIMRS98](#ref-30)*]**.*
+- (i) $\mathrm{CliqueCover_{0}}$ *is* ${\mathbf{NP}}$*-complete and* $\#\mathrm{CliqueCover_{0}}$ *is* $\#{\mathbf{P}}$*-complete,* *[*GJ79, HIMRS98*]**.*
 - (ii) $\mathrm{CliqueCover_{1}}$ *and* $\#\mathrm{CliqueCover_{1}}$ *are both trivial.*
-- (iii) $\mathrm{CliqueCover_{2}}$ *is the same as finding a perfect matching, and is in* ${\mathbf{P}}$*, and* $\#\mathrm{CliqueCover_{2}}$ *is* $\#{\mathbf{P}}$*-complete by* *[*[Val79](#ref-52)*]**.*
-- (iv) $\mathrm{CliqueCover_{3}}$ *is* ${\mathbf{NP}}$*-complete and* $\#\mathrm{CliqueCover_{3}}$ *is* $\#{\mathbf{P}}$*-complete,* *[*[KH83](#ref-34), [HIMRS98](#ref-30)*]**.*
+- (iii) $\mathrm{CliqueCover_{2}}$ *is the same as finding a perfect matching, and is in* ${\mathbf{P}}$*, and* $\#\mathrm{CliqueCover_{2}}$ *is* $\#{\mathbf{P}}$*-complete by* *[*Val79*]**.*
+- (iv) $\mathrm{CliqueCover_{3}}$ *is* ${\mathbf{NP}}$*-complete and* $\#\mathrm{CliqueCover_{3}}$ *is* $\#{\mathbf{P}}$*-complete,* *[*KH83, HIMRS98*]**.*
 
 ###### Problem 3.10.
 
@@ -502,7 +502,7 @@ The connection between $\#\mathrm{CliqueCover_{\alpha}}$ and $\chi_{DU(K_{\alpha
 
 If $n=n(G)$ is divisible by $\alpha$, the maximal value $k$ such that $\hat{\chi}_{DU(K_{\alpha})}(G;k)\neq 0$ is $k=\frac{n}{\alpha}$. In this case the subgraph induced by each color class is isomorphic to $K_{\alpha}$, and there are $\left(\frac{n}{\alpha}\right)!$ many such colorings. ∎
 
-We will prove that $\chi_{DU(K_{\alpha})}(G;2)$ is $\#{\mathbf{P}}$-hard for every $\alpha\geq 2$ in Theorem 3.14 below by describing a polynomial time reduction from the $\#{\mathbf{P}}$-hard problem $\#\alpha\mbox{-}\mathrm{of}\mbox{-}2\alpha\mbox{-}\mathrm{SAT}$. From [[CH96](#ref-17)] we know that $\#\alpha\mbox{-}\mathrm{of}\mbox{-}2\alpha\mbox{-}\mathrm{SAT}$ is $\#{\mathbf{P}}$-complete.
+We will prove that $\chi_{DU(K_{\alpha})}(G;2)$ is $\#{\mathbf{P}}$-hard for every $\alpha\geq 2$ in Theorem 3.14 below by describing a polynomial time reduction from the $\#{\mathbf{P}}$-hard problem $\#\alpha\mbox{-}\mathrm{of}\mbox{-}2\alpha\mbox{-}\mathrm{SAT}$. From [CH96] we know that $\#\alpha\mbox{-}\mathrm{of}\mbox{-}2\alpha\mbox{-}\mathrm{SAT}$ is $\#{\mathbf{P}}$-complete.
 
 - **Problem:** $\#\alpha\mbox{-}\mathrm{of}\mbox{-}2\alpha\mbox{-}\mathrm{SAT}$\
   **Input:** $2\alpha$CNF formula $\Theta$.\
@@ -540,7 +540,7 @@ For the direction (b)$\Rightarrow$(a) of (ii), let $c$ be a consistent coloring 
 
 As a consequence of Lemma 3.12 we have $\#\alpha\mbox{-}\mathrm{of}\mbox{-}2\alpha\mbox{-}\mathrm{SAT}(\Theta)=\chi_{DU(K_{\alpha})}(\overline{G}_{\Theta};2)$.
 
-From [[CH96](#ref-17)] we have:
+From [CH96] we have:
 
 ###### Theorem 3.13.
 
@@ -576,9 +576,9 @@ Moreover, for $\alpha\geq 1$ the Difficult Point Dichotomy is true for $\chi_{DU
 
 ## 4 Counting convex colorings is $\#{\mathbf{P}}$-complete: the proof
 
-The purpose of this section is to prove Theorem 3.5. This answers a question originally asked in [[Mak08b](#ref-45)], whether the problem of counting the number of convex colorings using at most two colors, i.e. computing $\chi_{convex}(-;2)$, is $\#$P-complete on connected graphs.
+The purpose of this section is to prove Theorem 3.5. This answers a question originally asked in [Mak08b], whether the problem of counting the number of convex colorings using at most two colors, i.e. computing $\chi_{convex}(-;2)$, is $\#$P-complete on connected graphs.
 
-This section follows almost verbatim the preprint posted as [[GN08](#ref-28)].
+This section follows almost verbatim the preprint posted as [GN08].
 
 ### 4.1 Cuts, crossing sets, and cocircuits
 
@@ -612,7 +612,7 @@ We prove Theorem 3.5 by a sequence of reductions involving the following problem
 
 It is easy to see that each of these problems is a member of $\#$P.
 
-The following result is from Valiant’s seminal paper on $\#$P [[Val79](#ref-52)].
+The following result is from Valiant’s seminal paper on $\#$P [Val79].
 
 ###### Theorem 4.2.
 
@@ -623,7 +623,7 @@ We will establish the following reductions.
 - $\#$Monotone 2-SAT $\propto\#$Max Cut $\propto\#$Required Size Cocircuits\
   $\propto\#$Cocircuits $\propto$ $\chi_{convex}(-;2)$
 
-Combining Theorem 4.2 with these reductions shows that each of the five problems that we have discussed is $\#$P-complete. As far as we are aware, each of these reductions is new. We have not been able to find a reference showing that $\#$Max Cut is $\#P$ complete. Perhaps it is correct to describe this result as ‘folklore’. In any case we provide a proof below. Some similar problems, but not exactly what we consider here, are shown to be $\#P$ complete in [[PB83](#ref-51)].
+Combining Theorem 4.2 with these reductions shows that each of the five problems that we have discussed is $\#$P-complete. As far as we are aware, each of these reductions is new. We have not been able to find a reference showing that $\#$Max Cut is $\#P$ complete. Perhaps it is correct to describe this result as ‘folklore’. In any case we provide a proof below. Some similar problems, but not exactly what we consider here, are shown to be $\#P$ complete in [PB83].
 
 ###### Lemma 4.3.
 
@@ -677,7 +677,7 @@ To see this, suppose that $C$ is a cocircuit of $G_{l}$. If the crossing set of 
 
 Otherwise the crossing set $C$ contains at most one edge from each path in $G_{l}$ corresponding to an edge of $G$. Suppose the crossing set of $C$ contains $k$ such edges. Let $A$ denote the corresponding edges in $G$. Then $A$ is the crossing set of a cocircuit in $G$ of size $k$. From each such cocircuit we can construct $l^{k}$ cocircuits of $G_{l}$ by choosing one edge from each path corresponding to an edge in $A$. The claim then follows.
 
-If we compute $N(G_{1}),\ldots,N(G_{m})$ then we may retrieve $N_{1}(G),\ldots,N_{m}(G)$ by using Gaussian elimination because the matrix of coefficients of the linear equations is an invertible Vandermonde matrix. The fact that the Gaussian elimination may be carried out in polynomial time follows from [[Edm67](#ref-22)]. ∎
+If we compute $N(G_{1}),\ldots,N(G_{m})$ then we may retrieve $N_{1}(G),\ldots,N_{m}(G)$ by using Gaussian elimination because the matrix of coefficients of the linear equations is an invertible Vandermonde matrix. The fact that the Gaussian elimination may be carried out in polynomial time follows from [Edm67]. ∎
 
 ###### Lemma 4.6.
 
@@ -710,15 +710,15 @@ $$
 
 Although $\chi_{e}dge(G;k)=\chi(L(G);k)$, where $L(G)$ is the line graph of $G$, not every graph $G$ is the line graph of some graph $G^{\prime}$.
 
-The class of all finite line graphs, $\mathcal{LG}$, has been completely characterized, [[Bei70](#ref-8), [BLS99](#ref-11)].
+The class of all finite line graphs, $\mathcal{LG}$, has been completely characterized, [Bei70, BLS99].
 
-###### Theorem 5.1 (Beineke, 1970, [[Bei70](#ref-8)]).
+###### Theorem 5.1 (Beineke, 1970, [Bei70]).
 
 *There are nine graphs $F_{i}:1\leq i\leq 9$, each with at most $6$ vertices, such that $G\in\mathcal{LG}$ if and only if no $F_{i}$ is an induced subgraph of $G$.*
 
 The complexity spectrum of the chromatic polynomial restricted to the class $\mathcal{LG}$ has, to the best of our knowledge, not been studied.
 
-Surprisingly, the complexity of counting proper edge colorings was proven $\#{\mathbf{P}}$-hard only recently, [[CGW14](#ref-16)]:
+Surprisingly, the complexity of counting proper edge colorings was proven $\#{\mathbf{P}}$-hard only recently, [CGW14]:
 
 ###### Theorem 5.2 (J. Y. Cai, H. Guo, T. Williams, 2014).
 
@@ -727,9 +727,9 @@ Surprisingly, the complexity of counting proper edge colorings was proven $\#{\m
 - (i) $\chi_{edge}(G;k)$ *is* $\#{\mathbf{P}}$*-hard over planar* $r$*-regular graphs for all* $k\geq r\geq 3$*.*
 - (ii) $\chi_{edge}$ *is trivially tractable when* $k\geq r\geq 3$ *does not hold.*
 
-The proof given in [[CGW14](#ref-16)] reduces $\chi_{edge}(G;k)$ to computation of the diagonal of the Tutte polynomial $T(G;X,X)$ using several intermediate steps via holants[^4].
+The proof given in [CGW14] reduces $\chi_{edge}(G;k)$ to computation of the diagonal of the Tutte polynomial $T(G;X,X)$ using several intermediate steps via holants[^4].
 
-[^4]: For background on holants, cf. [[Val08](#ref-53), [CLX11](#ref-19)]
+[^4]: For background on holants, cf. [Val08, CLX11]
 
 ###### Problem 5.3.
 
@@ -772,9 +772,9 @@ We next establish a complexity result.
 
 **Figure 2:** Clause gadget 2a for a clause $c=\mathrm{NAE}_{4}(x_{1},x_{2},x_{3},x_{4})$ and a bridge 2b connecting two vertices labeled by the same variable $x_{1}$ in two different clauses $c_{1}=\mathrm{NAE}_{4}(x_{1},y_{2},y_{3},y_{4})$ and $c_{2}=\mathrm{NAE}_{4}(x_{1},z_{2},z_{3},z_{4})$.
 
-To prove Theorem 5.6 we use a result due to Creignou and Hermann [[CH96](#ref-17)]. Let $\mathrm{NAE}_{k}$ be a Boolean relation of arity $k$ of all tuples having at least one $0$ and at least one $1$, i.e. $\mathrm{NAE}_{k}=\{0,1\}^{k}\smallsetminus\{0\cdots 0,1\cdots 1\}$, commonly called the not-all-equal relation. Let $\mathrm{NAE}_{k}(x_{1},\dots,x_{k})$ be a constraint which is satisfied only by all tuples from the relation $\mathrm{NAE}_{k}$. A $\mathrm{NAE}_{k}$ formula $\varphi=c_{1}\land\cdots\land c_{n}$ is satisfied if each clause $c_{i}$ is not-all-equal satisfied. Given a CNF formula $\varphi$, the counting problem $\#\mathrm{NAE}_{k}\mathrm{SAT}$ asks for the number of not-all-equal satisfying assignments of $\varphi$.
+To prove Theorem 5.6 we use a result due to Creignou and Hermann [CH96]. Let $\mathrm{NAE}_{k}$ be a Boolean relation of arity $k$ of all tuples having at least one $0$ and at least one $1$, i.e. $\mathrm{NAE}_{k}=\{0,1\}^{k}\smallsetminus\{0\cdots 0,1\cdots 1\}$, commonly called the not-all-equal relation. Let $\mathrm{NAE}_{k}(x_{1},\dots,x_{k})$ be a constraint which is satisfied only by all tuples from the relation $\mathrm{NAE}_{k}$. A $\mathrm{NAE}_{k}$ formula $\varphi=c_{1}\land\cdots\land c_{n}$ is satisfied if each clause $c_{i}$ is not-all-equal satisfied. Given a CNF formula $\varphi$, the counting problem $\#\mathrm{NAE}_{k}\mathrm{SAT}$ asks for the number of not-all-equal satisfying assignments of $\varphi$.
 
-###### Theorem 5.7 ([[CH96](#ref-17)]).
+###### Theorem 5.7 ([CH96]).
 
 $\#\mathrm{NAE}_{k}\mathrm{SAT}$ *is $\#{\mathbf{P}}$-complete for each $k\geq 3$.*
 
@@ -846,8 +846,8 @@ A function $f:V(G)\to[k]$ is an $H$-free coloring if no color class induces a gr
 
 ###### Theorem 5.10.
 
-- (i) *(**[*[ABCM98](#ref-1)*]**)* $\chi_{H-free}(G;k)$ *is* $\#{\mathbf{P}}$*-hard for every* $k\geq 3$ *and* $H$ *with at least* $2$ *vertices.*
-- (ii) *(**[*[Ach97](#ref-2)*]**)* $\chi_{H-free}(G;2)$ *is* ${\mathbf{NP}}$*-hard for every* $H$ *with at most* $2$ *vertices.*
+- (i) *(**[*ABCM98*]**)* $\chi_{H-free}(G;k)$ *is* $\#{\mathbf{P}}$*-hard for every* $k\geq 3$ *and* $H$ *with at least* $2$ *vertices.*
+- (ii) *(**[*Ach97*]**)* $\chi_{H-free}(G;2)$ *is* ${\mathbf{NP}}$*-hard for every* $H$ *with at most* $2$ *vertices.*
 
 It is easy to see that for $X=0,1$ we have the following evaluations:
 
@@ -884,10 +884,10 @@ Instead of counting colorings one can look at the corresponding decision problem
 
 We consider the following colorings:
 
-- (i) Let $t\in\mathbb{N}$. A function $c:V(G)\rightarrow[k]$ is a $t$*-improper coloring* if every color induces a graph of maximal degree $t$. $t$-improper colorings were studied in [[CGJ97](#ref-15)]. They originate in certain network problems.
-- (ii) A function $c:V(G)\rightarrow[k]$ is an *acyclic coloring* if it is proper and there is no two colored cycle in $G$. Acyclic colorings were introduced in [[Gru73](#ref-29)] and further studied in [[AMR91](#ref-5)].
-- (iii) A function $f:V(G)\rightarrow[k]$ is a *co-coloring* if every color class induces a graph which is either a clique or an independent set. Co-colorings were first studied in [[HJL77](#ref-31)].
-- (iv) A function $f:E(G)\rightarrow[k]$ is a rainbow-path coloring (rainbow coloring for short) if every two vertices are connected by a path in which every two edges are colored differently. Rainbow colorings were first introduced in [[CJMZ08](#ref-18)].
+- (i) Let $t\in\mathbb{N}$. A function $c:V(G)\rightarrow[k]$ is a $t$*-improper coloring* if every color induces a graph of maximal degree $t$. $t$-improper colorings were studied in [CGJ97]. They originate in certain network problems.
+- (ii) A function $c:V(G)\rightarrow[k]$ is an *acyclic coloring* if it is proper and there is no two colored cycle in $G$. Acyclic colorings were introduced in [Gru73] and further studied in [AMR91].
+- (iii) A function $f:V(G)\rightarrow[k]$ is a *co-coloring* if every color class induces a graph which is either a clique or an independent set. Co-colorings were first studied in [HJL77].
+- (iv) A function $f:E(G)\rightarrow[k]$ is a rainbow-path coloring (rainbow coloring for short) if every two vertices are connected by a path in which every two edges are colored differently. Rainbow colorings were first introduced in [CJMZ08].
 - (v) A function $f:V(G)\to[k]$ is an injective coloring if it is injective on the open neighborhood of every vertex. $f$ does not have to be a proper coloring. In other words, if there is a path of length $2$ between $v$ and $u$ then $u$ and $v$ must have different colors.
 
 Let $\Phi_{t-imp}$, $\Phi_{acyc}$, $\Phi_{co-co}$, $\Phi_{rainbow}$, and $\Phi_{inject}$ denote respectively the coloring properties of $t$-improper colorings for fixed $t\in\mathbb{N}$, acyclic colorings, co-colorings, rainbow colorings, and injective colorings. Clearly, each of these coloring properties $\Phi$ is a $\mathbf{CP}$-property, and hence the number of colorings in each $\Phi$ is a polynomial in $k$. We denote by $\chi_{t-imp}(G;k)$, $\chi_{acyc}(G;k)$, $\chi_{co-co}(G;k)$, $\chi_{rainbow}(G;k)$, and $\chi_{inject}(G;k)$ the graph polynomials $\chi_{\Phi}(G;k)$ counting colorings with at most $k$ colors of a graph $G$ in the corresponding $\Phi$.
@@ -905,7 +905,7 @@ From the literature, we have that each of the graph polynomials defined in Secti
 
 ###### Proof.
 
-The case of $t$-improper colorings in Theorem 6.2(i) follows directly from [[CGJ97](#ref-15)]. The case of co-colorings is proven in [[EGK91](#ref-24)]. The case of rainbow colorings is proven in [[CFMY11](#ref-14)]. The case of injective colorings follows directly from [[HKSS02](#ref-33)]. Theorem 6.2(ii) is proven in [[Kos78](#ref-39)]. ∎
+The case of $t$-improper colorings in Theorem 6.2(i) follows directly from [CGJ97]. The case of co-colorings is proven in [EGK91]. The case of rainbow colorings is proven in [CFMY11]. The case of injective colorings follows directly from [HKSS02]. Theorem 6.2(ii) is proven in [Kos78]. ∎
 
 For $t$-improper colorings we are able to give a dichotomy theorem for graphs with multiple edges:
 
@@ -949,7 +949,7 @@ A solution of the following problem would complete the dichotomy:
 
 ## 7 Conclusions and open problems
 
-In the light of the discovery of many univariate graph polynomials in [[KMZ11](#ref-38)], and the fact that infinitely many of them are incomparable in expressive power, Theorem 2.3, we initiated the systematic study of these graph polynomials. Inspired by N. Linial’s work in [[Lin86](#ref-42)] we have concentrated in this paper on the complexity of evaluating these graph polynomials. We have introduced the full and the discrete complexity spectrum of univariate graph polynomials. In this paper we concentrated our attention on graph polynomials arising from graph colorings previously studied in the literature.
+In the light of the discovery of many univariate graph polynomials in [KMZ11], and the fact that infinitely many of them are incomparable in expressive power, Theorem 2.3, we initiated the systematic study of these graph polynomials. Inspired by N. Linial’s work in [Lin86] we have concentrated in this paper on the complexity of evaluating these graph polynomials. We have introduced the full and the discrete complexity spectrum of univariate graph polynomials. In this paper we concentrated our attention on graph polynomials arising from graph colorings previously studied in the literature.
 
 Throughout the paper we have listed[^5] open problems we encountered in our explorations. They mostly ask for the complete determination of the full complexity spectrum for specific graph polynomials. Among the more interesting challenges we have the following:
 
@@ -968,7 +968,7 @@ We have not found a single graph polynomial which does not have a complexity spe
 
 Here are some candidates for logically defined classes[^6] of univariate graph polynomials
 
-[^6]: For a discussion of logically defined classes of graph polynomials, see [[Mak08a](#ref-44), [MKR13](#ref-46), [KMZ11](#ref-38), [Kot12](#ref-40)].
+[^6]: For a discussion of logically defined classes of graph polynomials, see [Mak08a, MKR13, KMZ11, Kot12].
 
 - (i) All ${\mathrm{SOL}}$-definable graph polynomials.
 - (ii) All ${\mathrm{MSOL}}$-definable graph polynomials.

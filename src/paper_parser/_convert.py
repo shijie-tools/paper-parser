@@ -38,10 +38,14 @@ def _find_document_root(doc: HtmlElement) -> HtmlElement:
 
 def _preprocess_tree(
     root: HtmlElement,
+    *,
+    collect_citations: bool = False,
 ) -> tuple[list[HtmlElement], list[HtmlElement], list[HtmlElement]]:
-    """Strip noise elements in one top-down pass and collect notes, bibliographies and cites.
+    """Strip noise elements in one top-down pass and collect notes, and optionally citations.
 
     `drop_tree()` removes each stripped element while keeping its `.tail` text intact.
+    Pre-existing `CITE_REF_ATTR` attributes on `<a>` are always stripped so untrusted HTML
+    cannot spoof citation links regardless of `collect_citations`.
     """
     notes: list[HtmlElement] = []
     bibliographies: list[HtmlElement] = []
@@ -59,11 +63,11 @@ def _preprocess_tree(
             continue
         if name == "a" and CITE_REF_ATTR in node.attrib:
             del node.attrib[CITE_REF_ATTR]
-        elif name == "cite":
+        elif collect_citations and name == "cite":
             cites.append(node)
         if "ltx_note" in classes:
             notes.append(node)
-        if "ltx_bibliography" in classes:
+        if collect_citations and "ltx_bibliography" in classes:
             bibliographies.append(node)
         if name not in _SKIP_MATH_AND_SVG and len(node):
             stack.extend(reversed(node))
@@ -75,6 +79,7 @@ def _html_to_blocks(
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
+    link_citations: bool = False,
 ) -> tuple[Block, ...]:
     """Convert arXiv LaTeXML / ar5iv HTML into ordered top-level Markdown blocks."""
     doc = _parse_html(html)
@@ -83,16 +88,17 @@ def _html_to_blocks(
 
     effective_base_url = _resolve_html_base_url(doc, base_url)
     root = _find_document_root(doc)
-    notes, bibliographies, cites = _preprocess_tree(root)
+    notes, bibliographies, cites = _preprocess_tree(root, collect_citations=link_citations)
     has_labeled_notes, has_unmarked_notes = _prepare_footnotes(notes)
-    _prepare_citations(
-        bibliographies,
-        cites,
-        notes,
-        root=root,
-        base_url=effective_base_url,
-        raw_base_url=base_url,
-    )
+    if link_citations:
+        _prepare_citations(
+            bibliographies,
+            cites,
+            notes,
+            root=root,
+            base_url=effective_base_url,
+            raw_base_url=base_url,
+        )
     return _render_document_blocks(
         root,
         base_url=effective_base_url,
@@ -114,7 +120,12 @@ class Conversion:
 
 
 def convert(
-    html: str, *, base_url: str | None = None, render_svg: bool = False, figure_prefix: str = ""
+    html: str,
+    *,
+    base_url: str | None = None,
+    render_svg: bool = False,
+    figure_prefix: str = "",
+    link_citations: bool = False,
 ) -> Conversion:
     """Convert one LaTeXML-generated HTML document (arXiv HTML, ar5iv) into Markdown.
 
@@ -127,16 +138,23 @@ def convert(
             `Conversion.figures`. Off, each one becomes `*[Inline SVG figure not rendered]*`.
         figure_prefix: Put before each rasterised figure's filename in its Markdown link,
             `![Figure](<figure_prefix>svg_<16 hex digits>.png)`.
+        link_citations: Render `<cite>` links targeting a rendered bibliography entry in the
+            same document as Markdown links `[label](#ref-<N>)`, where `N` is the target
+            entry's 1-based position in `## References`. Off, citations stay plain text.
 
     Raises:
         ImportError: `render_svg=True` without PyMuPDF (the `paper-parser[svg]` extra).
     """
-    if not render_svg:
-        blocks = _html_to_blocks(html, base_url=base_url)
-        markdown = "\n\n".join(block.markdown for block in blocks)
-        return Conversion(markdown=markdown, figures={}, blocks=blocks)
-    require_svg_extra()
-    collector = FigureCollector(prefix=figure_prefix)
-    blocks = _html_to_blocks(html, base_url=base_url, figure_collector=collector)
+    collector: FigureCollector | None = None
+    if render_svg:
+        require_svg_extra()
+        collector = FigureCollector(prefix=figure_prefix)
+    blocks = _html_to_blocks(
+        html, base_url=base_url, figure_collector=collector, link_citations=link_citations
+    )
     markdown = "\n\n".join(block.markdown for block in blocks)
-    return Conversion(markdown=markdown, figures=collector.figures, blocks=blocks)
+    return Conversion(
+        markdown=markdown,
+        figures=collector.figures if collector is not None else {},
+        blocks=blocks,
+    )

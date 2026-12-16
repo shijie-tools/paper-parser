@@ -1,6 +1,10 @@
+from pathlib import Path
+
 from support import read_fixture
 
 from paper_parser import convert
+
+_SNAPSHOTS = Path(__file__).resolve().parent / "snapshots"
 
 
 def test_convert_drops_paragraphs_of_only_citations() -> None:
@@ -22,7 +26,8 @@ def test_convert_drops_paragraphs_of_only_citations() -> None:
 
 
 def test_convert_renders_numeric_bibliography_as_references_list() -> None:
-    md = convert(read_fixture("arxiv_latexml_bibliography.html")).markdown
+    html = read_fixture("arxiv_latexml_bibliography.html")
+    md = convert(html).markdown
 
     assert (
         "## References\n\n"
@@ -36,9 +41,15 @@ def test_convert_renders_numeric_bibliography_as_references_list() -> None:
     # The bibliography stays at its document position: after the body, before the appendix.
     assert md.index("Visual tokens make masked") < md.index("## References")
     assert md.index("## References") < md.index("Appendix A Architecture Variants")
-    # Inline citations link to the 1-based position of their target entry in ## References.
-    assert "Masked language modeling [[13](#ref-1)] works well for text." in md
-    assert "Following [[34](#ref-2)], we use the image tokenizer learned by dVAE." in md
+    # Inline citations stay plain text by default.
+    assert "Masked language modeling [13] works well for text." in md
+    assert "Following [34], we use the image tokenizer learned by dVAE." in md
+    assert "#ref-" not in md
+
+    # With link_citations=True, inline citations link to their 1-based position in ## References.
+    linked = convert(html, link_citations=True).markdown
+    assert "Masked language modeling [[13](#ref-1)] works well for text." in linked
+    assert "Following [[34](#ref-2)], we use the image tokenizer learned by dVAE." in linked
 
 
 def test_convert_renders_author_year_bibliography_tags() -> None:
@@ -83,7 +94,9 @@ def test_convert_renders_author_year_bibliography_tags() -> None:
         "URL https://example.org/tidepool/2016.\n"
         "- Mora et al. (2014) Mora, H. et al. Notes on sparse queues."
     )
-    assert "Queues ([Mora et al., 2014](#ref-2)) grow." in md
+    assert "Queues (Mora et al., 2014) grow." in md
+    linked = convert(html, link_citations=True).markdown
+    assert "Queues ([Mora et al., 2014](#ref-2)) grow." in linked
 
 
 def test_convert_without_bibliography_keeps_citations_plain_and_preserves_other_sections() -> None:
@@ -92,8 +105,8 @@ def test_convert_without_bibliography_keeps_citations_plain_and_preserves_other_
     bib_end = html.index("</section>", bib_start) + len("</section>")
     html_without_bibliography = html[:bib_start] + html[bib_end:]
 
-    md = convert(html).markdown
-    md_without_bib = convert(html_without_bibliography).markdown
+    md = convert(html, link_citations=True).markdown
+    md_without_bib = convert(html_without_bibliography, link_citations=True).markdown
 
     # Without a bibliography, citations stay plain text with no dead #ref- links.
     assert "Following [34], we use the image tokenizer learned by dVAE." in md_without_bib
@@ -161,7 +174,7 @@ def test_convert_maps_citation_links_by_rendered_reference_order_not_html_id() -
       </section>
     </article></body></html>
     """
-    md = convert(html).markdown
+    md = convert(html, link_citations=True).markdown
 
     assert md == (
         "Following [Radford et al. (2021)](#ref-2); [Li et al. (2024)](#ref-1), we train CLIP.\n\n"
@@ -196,7 +209,12 @@ def test_convert_resolves_same_document_url_citations_and_ignores_other_links() 
       </article></body>
     </html>
     """
-    md = convert(html, base_url="https://arxiv.org/html/2503.23058").markdown
+    plain = convert(html, base_url="https://arxiv.org/html/2503.23058").markdown
+    assert "See Section 1, [13, 99, ext], and outside." in plain
+    assert "javascript:" not in plain
+    assert "#ref-" not in plain
+
+    md = convert(html, base_url="https://arxiv.org/html/2503.23058", link_citations=True).markdown
 
     assert ("See Section 1, [[13](#ref-1), 99, ext], and outside.") in md
     assert "javascript:" not in md
@@ -226,7 +244,7 @@ def test_convert_handles_superscript_bracketed_code_and_footnote_citations() -> 
       </section>
     </article></body></html>
     """
-    md = convert(html).markdown
+    md = convert(html, link_citations=True).markdown
 
     assert (
         "Claim<sup>[36](#ref-1)</sup>, [Shen \\[2024\\]](#ref-1), `in_code`, and note[^1].\n\n"
@@ -248,7 +266,7 @@ def test_convert_ignores_malformed_citation_hrefs_without_raising() -> None:
       </section>
     </article></body></html>
     """
-    md = convert(html, base_url="https://arxiv.org/html/2503.23058v1").markdown
+    md = convert(html, base_url="https://arxiv.org/html/2503.23058v1", link_citations=True).markdown
 
     assert "Bad one, two and good [three](#ref-1)." in md
 
@@ -284,7 +302,7 @@ def test_convert_links_algorithm_caption_citations_and_excludes_code_and_bibitem
       </section>
     </article></body></html>
     """
-    md = convert(html).markdown
+    md = convert(html, link_citations=True).markdown
 
     assert "**Algorithm 1** Solver from [Smith (2020)](#ref-1)" in md
     assert "1: step 1" in md
@@ -310,7 +328,7 @@ def test_convert_escapes_trailing_backslash_and_preserves_code_brackets_in_citat
       </section>
     </article></body></html>
     """
-    md = convert(html).markdown
+    md = convert(html, link_citations=True).markdown
 
     assert "Trail [Author\\\\](#ref-1), code [`arr[0]`](#ref-1), and math [$x[0]$](#ref-1)." in md
 
@@ -329,7 +347,23 @@ def test_convert_ignores_unrendered_bibliography_inside_pre_when_numbering_citat
       </section>
     </article></body></html>
     """
-    md = convert(html).markdown
+    md = convert(html, link_citations=True).markdown
 
     assert "See [[1](#ref-1)]." in md
     assert "## References\n\n- [1] Real ref." in md
+
+
+def test_convert_link_citations_on_real_snapshot_papers() -> None:
+    # Default snapshots run with link_citations=False; pin real LaTeXML citation styles here
+    # (numeric, author-year, same-document full URLs with <base href>, and superscripts).
+    cases = [
+        ("2112.12750v1", "After AlexNet [[37](#ref-37)]"),
+        ("2402.19173v1", "([Chen et al., 2021](#ref-30);"),
+        ("2503.23058v1", "large and complicated [[13](#ref-13)]"),
+        ("2605.01940v1", "in reflection.<sup>[36](#ref-36)</sup>"),
+    ]
+    for case_id, expected_snippet in cases:
+        html = (_SNAPSHOTS / case_id / "input.html").read_text(encoding="utf-8")
+        result = convert(html, base_url=f"https://arxiv.org/html/{case_id}", link_citations=True)
+        assert expected_snippet in result.markdown
+        assert result.markdown == "\n\n".join(block.markdown for block in result.blocks)
