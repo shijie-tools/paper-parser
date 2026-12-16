@@ -2,7 +2,7 @@
 
 import re
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from typing import Literal
 
 from lxml.html import HtmlElement
@@ -120,7 +120,7 @@ _LIST_COLUMN_CLASS = "ltx_minipage"
 _FLOAT_CONTENT_TAGS = frozenset(
     {"img", "object", "table", "math", "pre", "p", "ul", "ol", "blockquote", "figure"}
 )
-# Leaf block tags that `_collect_top_blocks` renders atomically rather than descending into.
+# Leaf block tags that `_BlockCollector.collect` renders atomically rather than descending into.
 _ATOMIC_BLOCK_TAGS = frozenset(
     {"table", "blockquote", "ul", "ol", "p", "pre", "h1", "h2", "h3", "h4", "h5", "h6"}
 )
@@ -675,216 +675,162 @@ def _heading_level(markdown: str) -> int:
     return len(markdown) - len(markdown.lstrip("#"))
 
 
-def _append_block(
-    rendered: str,
-    *,
-    note_nodes: Sequence[HtmlElement],
-    id_node: HtmlElement | None,
-    block_type: _BlockType,
-    part: _BlockPart,
-    seen_ids: set[str],
-    out: list[Block],
-    base_url: str | None,
-    has_labeled_notes: bool,
-    has_unmarked_notes: bool,
-    include_self_notes: bool = False,
-) -> None:
-    own_body = normalize_markdown(rendered)
-    with_notes = _with_footnotes(
-        rendered,
-        note_nodes,
-        base_url=base_url,
-        has_labeled_notes=has_labeled_notes,
-        has_unmarked_notes=has_unmarked_notes,
-        include_self=include_self_notes,
-    )
-    markdown = own_body if with_notes is rendered else normalize_markdown(with_notes)
-    if not markdown:
-        return
-    has_own_body = bool(own_body)
-    effective_type: _BlockType = block_type if has_own_body else "paragraph"
-    block_id = (
-        _block_id(id_node, effective_type, seen_ids)
-        if has_own_body and id_node is not None
-        else None
-    )
-    level = _heading_level(markdown) if effective_type == "heading" else None
-    out.append(Block(id=block_id, type=effective_type, part=part, level=level, markdown=markdown))
+@dataclass(slots=True)
+class _BlockCollector:
+    """Document-level state shared across top-level block collection."""
 
+    base_url: str | None = None
+    figure_collector: FigureCollector | None = None
+    has_labeled_notes: bool = True
+    has_unmarked_notes: bool = True
+    seen_ids: set[str] = field(default_factory=set)
+    blocks: list[Block] = field(default_factory=list)
 
-def _collect_flex_figure_blocks(
-    node: HtmlElement,
-    *,
-    part: _BlockPart,
-    inherited_float_type: _BlockType | None,
-    seen_ids: set[str],
-    out: list[Block],
-    base_url: str | None,
-    figure_collector: FigureCollector | None,
-    has_labeled_notes: bool,
-    has_unmarked_notes: bool,
-) -> None:
-    """Collect top-level blocks from a compound `ltx_flex_figure` row by row."""
-    row_float_type: _BlockType | None = (
-        "table" if (_tag_classes(node) & {"ltx_table", "ltx_flex_table"}) else inherited_float_type
-    )
-    for row in _flex_rows(node):
-        row_elements = [cell for cell in row if isinstance(cell, HtmlElement)]
-        caption_fig = _paired_caption_figure(row)
-        if caption_fig is not None:
-            rendered = _render_flex_row(row, base_url=base_url, figure_collector=figure_collector)
-            _append_block(
-                rendered,
-                note_nodes=row_elements,
-                id_node=caption_fig,
-                block_type=_figure_block_type(
-                    _tag_classes(caption_fig),
-                    media_nodes=row_elements,
-                    inherited_float_type=row_float_type,
-                ),
-                part=part,
-                seen_ids=seen_ids,
-                out=out,
-                base_url=base_url,
-                has_labeled_notes=has_labeled_notes,
-                has_unmarked_notes=has_unmarked_notes,
-                include_self_notes=True,
-            )
-            continue
-        if len(row) >= 2 and not _top_figures_in(row):
-            # Collect each cell once so SVG rasterisation never runs twice; merge into one
-            # side-by-side figure block only when every cell renders as a single bare image link.
-            trial_ids = set(seen_ids)
-            per_cell: list[list[Block]] = []
-            for cell in row:
-                cell_blocks: list[Block] = []
-                _collect_top_blocks(
-                    cell,
-                    part=part,
-                    inherited_float_type=row_float_type,
-                    seen_ids=trial_ids,
-                    out=cell_blocks,
-                    base_url=base_url,
-                    figure_collector=figure_collector,
-                    has_labeled_notes=has_labeled_notes,
-                    has_unmarked_notes=has_unmarked_notes,
-                )
-                per_cell.append(cell_blocks)
-            if all(len(cb) == 1 and _IMAGE_LINK_RE.fullmatch(cb[0].markdown) for cb in per_cell):
-                out.append(
-                    Block(
-                        id=None,
-                        type="figure",
-                        part=part,
-                        level=None,
-                        markdown=" ".join(cb[0].markdown for cb in per_cell),
-                    )
-                )
-            else:
-                seen_ids.update(trial_ids)
-                for cb in per_cell:
-                    out.extend(cb)
-            continue
-        for cell in row:
-            _collect_top_blocks(
-                cell,
-                part=part,
-                inherited_float_type=row_float_type,
-                seen_ids=seen_ids,
-                out=out,
-                base_url=base_url,
-                figure_collector=figure_collector,
-                has_labeled_notes=has_labeled_notes,
-                has_unmarked_notes=has_unmarked_notes,
-            )
-
-
-def _collect_top_blocks(
-    node: Node,
-    *,
-    part: _BlockPart,
-    seen_ids: set[str],
-    out: list[Block],
-    base_url: str | None,
-    figure_collector: FigureCollector | None,
-    has_labeled_notes: bool,
-    has_unmarked_notes: bool,
-    inherited_float_type: _BlockType | None = None,
-) -> None:
-    if isinstance(node, str):
-        if not node or node.isspace():
+    def append(
+        self,
+        rendered: str,
+        *,
+        note_nodes: Sequence[HtmlElement],
+        id_node: HtmlElement | None,
+        block_type: _BlockType,
+        part: _BlockPart,
+        include_self_notes: bool = False,
+    ) -> None:
+        own_body = normalize_markdown(rendered)
+        with_notes = _with_footnotes(
+            rendered,
+            note_nodes,
+            base_url=self.base_url,
+            has_labeled_notes=self.has_labeled_notes,
+            has_unmarked_notes=self.has_unmarked_notes,
+            include_self=include_self_notes,
+        )
+        markdown = own_body if with_notes is rendered else normalize_markdown(with_notes)
+        if not markdown:
             return
-        if text := normalize_inline_ws(node):
-            markdown = normalize_markdown(text)
-            if markdown:
-                out.append(
-                    Block(id=None, type="paragraph", part=part, level=None, markdown=markdown)
+        has_own_body = bool(own_body)
+        effective_type: _BlockType = block_type if has_own_body else "paragraph"
+        block_id = (
+            _block_id(id_node, effective_type, self.seen_ids)
+            if has_own_body and id_node is not None
+            else None
+        )
+        level = _heading_level(markdown) if effective_type == "heading" else None
+        self.blocks.append(
+            Block(id=block_id, type=effective_type, part=part, level=level, markdown=markdown)
+        )
+
+    def collect_flex_figure(
+        self,
+        node: HtmlElement,
+        *,
+        part: _BlockPart,
+        inherited_float_type: _BlockType | None,
+    ) -> None:
+        """Collect top-level blocks from a compound `ltx_flex_figure` row by row."""
+        row_float_type: _BlockType | None = (
+            "table"
+            if (_tag_classes(node) & {"ltx_table", "ltx_flex_table"})
+            else inherited_float_type
+        )
+        for row in _flex_rows(node):
+            row_elements = [cell for cell in row if isinstance(cell, HtmlElement)]
+            caption_fig = _paired_caption_figure(row)
+            if caption_fig is not None:
+                rendered = _render_flex_row(
+                    row, base_url=self.base_url, figure_collector=self.figure_collector
                 )
-        return
-    name = _tag_name(node)
-    classes = _tag_classes(node)
-    current_part = _node_part(classes, part)
-    if _is_compound_figure_wrapper(node, name, classes):
-        child_float_type: _BlockType | None = (
-            "table" if "ltx_table" in classes else inherited_float_type
-        )
-        for child in _iter_children(node):
-            _collect_top_blocks(
-                child,
-                part=current_part,
-                inherited_float_type=child_float_type,
-                seen_ids=seen_ids,
-                out=out,
-                base_url=base_url,
-                figure_collector=figure_collector,
-                has_labeled_notes=has_labeled_notes,
-                has_unmarked_notes=has_unmarked_notes,
+                self.append(
+                    rendered,
+                    note_nodes=row_elements,
+                    id_node=caption_fig,
+                    block_type=_figure_block_type(
+                        _tag_classes(caption_fig),
+                        media_nodes=row_elements,
+                        inherited_float_type=row_float_type,
+                    ),
+                    part=part,
+                    include_self_notes=True,
+                )
+                continue
+            if len(row) >= 2 and not _top_figures_in(row):
+                # Collect each cell once so SVG rasterisation never runs twice; merge into one
+                # side-by-side figure block only when every cell renders as a single bare image
+                # link.
+                trial_ids = set(self.seen_ids)
+                per_cell: list[list[Block]] = []
+                for cell in row:
+                    trial = replace(self, seen_ids=trial_ids, blocks=[])
+                    trial.collect(cell, part=part, inherited_float_type=row_float_type)
+                    per_cell.append(trial.blocks)
+                if all(
+                    len(cb) == 1 and _IMAGE_LINK_RE.fullmatch(cb[0].markdown) for cb in per_cell
+                ):
+                    self.blocks.append(
+                        Block(
+                            id=None,
+                            type="figure",
+                            part=part,
+                            level=None,
+                            markdown=" ".join(cb[0].markdown for cb in per_cell),
+                        )
+                    )
+                else:
+                    self.seen_ids.update(trial_ids)
+                    for cb in per_cell:
+                        self.blocks.extend(cb)
+                continue
+            for cell in row:
+                self.collect(cell, part=part, inherited_float_type=row_float_type)
+
+    def collect(
+        self,
+        node: Node,
+        *,
+        part: _BlockPart,
+        inherited_float_type: _BlockType | None = None,
+    ) -> None:
+        if isinstance(node, str):
+            if not node or node.isspace():
+                return
+            if text := normalize_inline_ws(node):
+                markdown = normalize_markdown(text)
+                if markdown:
+                    self.blocks.append(
+                        Block(id=None, type="paragraph", part=part, level=None, markdown=markdown)
+                    )
+            return
+        name = _tag_name(node)
+        classes = _tag_classes(node)
+        current_part = _node_part(classes, part)
+        if _is_compound_figure_wrapper(node, name, classes):
+            child_float_type: _BlockType | None = (
+                "table" if "ltx_table" in classes else inherited_float_type
             )
-        return
-    if _is_compound_flex_wrapper(node, classes):
-        _collect_flex_figure_blocks(
-            node,
+            for child in _iter_children(node):
+                self.collect(child, part=current_part, inherited_float_type=child_float_type)
+            return
+        if _is_compound_flex_wrapper(node, classes):
+            self.collect_flex_figure(
+                node, part=current_part, inherited_float_type=inherited_float_type
+            )
+            return
+        rendered = _render_leaf_block(
+            node, name, classes, base_url=self.base_url, figure_collector=self.figure_collector
+        )
+        if rendered is None:
+            for child in _iter_children(node):
+                self.collect(child, part=current_part, inherited_float_type=inherited_float_type)
+            return
+        self.append(
+            rendered,
+            note_nodes=(node,),
+            id_node=node,
+            block_type=_leaf_block_type(
+                name, classes, node=node, inherited_float_type=inherited_float_type
+            ),
             part=current_part,
-            inherited_float_type=inherited_float_type,
-            seen_ids=seen_ids,
-            out=out,
-            base_url=base_url,
-            figure_collector=figure_collector,
-            has_labeled_notes=has_labeled_notes,
-            has_unmarked_notes=has_unmarked_notes,
         )
-        return
-    rendered = _render_leaf_block(
-        node, name, classes, base_url=base_url, figure_collector=figure_collector
-    )
-    if rendered is None:
-        for child in _iter_children(node):
-            _collect_top_blocks(
-                child,
-                part=current_part,
-                inherited_float_type=inherited_float_type,
-                seen_ids=seen_ids,
-                out=out,
-                base_url=base_url,
-                figure_collector=figure_collector,
-                has_labeled_notes=has_labeled_notes,
-                has_unmarked_notes=has_unmarked_notes,
-            )
-        return
-    _append_block(
-        rendered,
-        note_nodes=(node,),
-        id_node=node,
-        block_type=_leaf_block_type(
-            name, classes, node=node, inherited_float_type=inherited_float_type
-        ),
-        part=current_part,
-        seen_ids=seen_ids,
-        out=out,
-        base_url=base_url,
-        has_labeled_notes=has_labeled_notes,
-        has_unmarked_notes=has_unmarked_notes,
-    )
 
 
 def _render_document_blocks(
@@ -895,15 +841,11 @@ def _render_document_blocks(
     has_labeled_notes: bool = True,
     has_unmarked_notes: bool = True,
 ) -> tuple[Block, ...]:
-    blocks: list[Block] = []
-    _collect_top_blocks(
-        root,
-        part="body",
-        seen_ids=set(),
-        out=blocks,
+    collector = _BlockCollector(
         base_url=base_url,
         figure_collector=figure_collector,
         has_labeled_notes=has_labeled_notes,
         has_unmarked_notes=has_unmarked_notes,
     )
-    return tuple(blocks)
+    collector.collect(root, part="body")
+    return tuple(collector.blocks)
