@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/). The output format is part of the public API, so every output change gets an entry.
 
+## [Unreleased]
+
+### Fixed
+
+- Multi-row table headers without a `colspan` in the first row (wrapped single-column headers bounded by `\toprule` and the first `\midrule`, headers whose second row carries a shared `colspan` sub-label, and explicit multi-row `<thead>` blocks) now merge into the single Markdown header row instead of dropping the second header row into the body: e.g. `|  | Middle |` + body `| Model | Eastern |` → `| Model | Middle Eastern |`, and `| **Descriptive Instructions** | **Lazy Instructions** |` + body `| **Pass@1** |  |` → `| **Descriptive Instructions** **Pass@1** | **Lazy Instructions** **Pass@1** |`.
+- Table normalization now drops completely empty spacer columns (empty in both the header and every body row) and omits strut-only tables whose cells are all empty: e.g. `| CLIP-RN | 50 |  | 86.4 |` → `| CLIP-RN | 50 | 86.4 |`, and 1×1 empty rule tables (`|  |\n| --- |`) are omitted.
+- A `<figure>` whose direct children cleanly partition into two or more `[content, <figcaption>]` (or `[<figcaption>, content]`) pairs (such as multiple tables or a table and a figure sharing one float environment) now splits into separate top-level `Block` items with each slice's own `type`, primary content `id` and footnotes, keeping `Conversion.markdown` unchanged except that footnotes inside a split slice now follow that slice's own block: e.g. one `Block(id="A1.F22", type="table")` holding a table and a figure → `Block(id="A1.F22.2", type="table")` and `Block(id="A1.F22.g1", type="figure")`.
+
 ## [0.6.0] - 2026-12-16
 
 ### Changed

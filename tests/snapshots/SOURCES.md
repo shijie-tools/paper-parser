@@ -49,5 +49,6 @@ Notes:
 - SVG rasterising (`render_svg=True`): snapshots always convert with SVG rendering off, because the PNG bytes depend on the PyMuPDF version, so the rasterising rule changes no snapshot. Unit tests cover it.
 - Bibliography citation linking (`link_citations=True`): snapshots convert with the default `link_citations=False`, so citation linking changes no snapshot. Unit tests cover it (including real snapshot inputs in `tests/test_references.py`).
 - A `\captionof{table}` sibling caption-only `<figure class="ltx_table">` paired with a resized tabular inside an unwrapped `ltx_flex_figure` row (seen in arXiv 2512.14480 #S4.F3.fig2). Unit tests cover it.
+- A `<figure>` whose direct children alternate between float bodies and multiple `<figcaption>` elements (seen in arXiv 2103.00020v1 #A1.F22 and #A6.T20.fig1, whose license forbids committing it), and an explicit multi-row `<thead>` without `colspan`. Unit tests cover both.
 
 Until a case covers them, unit tests use short snippets.

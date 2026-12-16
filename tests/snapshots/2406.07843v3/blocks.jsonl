@@ -2,7 +2,6 @@
 {"id": null, "type": "heading", "part": "body", "level": 1}
 {"id": "abstract1", "type": "heading", "part": "abstract", "level": 2}
 {"id": "abstract1.1", "type": "paragraph", "part": "abstract", "level": null}
-{"id": "p1.1", "type": "table", "part": "body", "level": null}
 {"id": "S1", "type": "heading", "part": "body", "level": 2}
 {"id": "S1.p1.1", "type": "paragraph", "part": "body", "level": null}
 {"id": "S1.p2.1", "type": "paragraph", "part": "body", "level": null}

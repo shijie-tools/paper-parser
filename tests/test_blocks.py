@@ -747,3 +747,157 @@ def test_convert_rasterizes_svg_once_in_mixed_unwrapped_flex_row(
     assert len(result.figures) == 1
     filename = next(iter(result.figures))
     assert result.blocks[0].markdown == f"![Figure]({filename})"
+
+
+def test_convert_splits_figure_with_multiple_direct_figcaptions_for_mixed_table_and_figure() -> (
+    None
+):
+    # The structure of arXiv 2103.00020v1 (#A1.F22), with invented text: one
+    # `<figure class="ltx_table">` holding flat sibling `[content, figcaption]` pairs for a table
+    # and a figure. Each pair becomes its own block with its own id, type and footnotes.
+    html = """
+    <html><body><article class="ltx_document">
+      <section id="A1" class="ltx_appendix">
+        <figure id="A1.F22" class="ltx_table">
+          <div class="ltx_flex_figure ltx_flex_table">
+            <div class="ltx_flex_cell ltx_flex_size_1">
+              <table id="A1.F22.2" class="ltx_tabular ltx_figure_panel">
+                <tr><th>Model</th><th>Acc<span class="ltx_note ltx_role_footnote"><sup
+                  class="ltx_note_mark">1</sup><span class="ltx_note_outer"><span
+                  class="ltx_note_content"><span class="ltx_tag ltx_tag_note">1</span>Top-1
+                  score.</span></span></span></th></tr>
+                <tr><td>Base</td><td>81.1</td></tr>
+              </table>
+            </div>
+          </div>
+          <figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_table">Table 11:
+            </span>Summary scores.</figcaption>
+          <div class="ltx_flex_figure">
+            <div class="ltx_flex_cell ltx_flex_size_1">
+              <object id="A1.F22.g1" type="image/svg+xml"
+                data="https://arxiv.org/html/2103.00020v1/plot.svg"
+                class="ltx_graphics ltx_figure_panel"></object>
+            </div>
+          </div>
+          <figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_table">Figure 22:
+            </span>Comparison curve<span class="ltx_note ltx_role_footnote"><sup
+            class="ltx_note_mark">2</sup><span class="ltx_note_outer"><span
+            class="ltx_note_content"><span class="ltx_tag ltx_tag_note">2</span>Averaged over
+            runs.</span></span></span>.</figcaption>
+        </figure>
+      </section>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert [(block.id, block.type, block.part) for block in result.blocks] == [
+        ("A1.F22.2", "table", "appendix"),
+        ("A1.F22.g1", "figure", "appendix"),
+    ]
+    assert result.blocks[0].markdown == (
+        "| Model | Acc[^1] |\n| --- | --- |\n| Base | 81.1 |\n\n"
+        "**Table 11:** Summary scores.\n\n"
+        "[^1]: Top-1 score."
+    )
+    assert result.blocks[1].markdown == (
+        "![Figure](https://arxiv.org/html/2103.00020v1/plot.svg)\n\n"
+        "**Figure 22:** Comparison curve[^2].\n\n"
+        "[^2]: Averaged over runs."
+    )
+    assert result.markdown == "\n\n".join(block.markdown for block in result.blocks)
+
+
+def test_convert_splits_figure_with_multiple_direct_figcaptions_for_stacked_tables() -> None:
+    # The structure of arXiv 2103.00020v1 (#A6.T20.fig1), with invented text, plus the
+    # caption-before-body layout: each `[table, figcaption]` or `[figcaption, table]` pair splits
+    # cleanly.
+    html = """
+    <html><body><article class="ltx_document">
+      <section id="A6" class="ltx_appendix">
+        <figure id="A6.T20.fig1" class="ltx_table ltx_minipage">
+          <div class="ltx_flex_figure ltx_flex_table">
+            <div class="ltx_flex_cell ltx_flex_size_1">
+              <table id="A6.T20.fig1.2" class="ltx_tabular ltx_figure_panel">
+                <tr><th>Param</th><th>Value</th></tr>
+                <tr><td>Batch</td><td>32</td></tr>
+              </table>
+            </div>
+          </div>
+          <figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_table">Table 18:
+            </span>Common settings.</figcaption>
+          <div class="ltx_flex_figure">
+            <div class="ltx_flex_cell ltx_flex_size_1">
+              <table id="A6.T20.fig1.3" class="ltx_tabular ltx_figure_panel">
+                <tr><th>Model</th><th>LR</th></tr>
+                <tr><td>Small</td><td>1e-4</td></tr>
+              </table>
+            </div>
+          </div>
+          <figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_table">Table 19:
+            </span>Small settings.</figcaption>
+          <div class="ltx_flex_figure">
+            <div class="ltx_flex_cell ltx_flex_size_1">
+              <table class="ltx_tabular ltx_figure_panel">
+                <tr><th>Model</th><th>LR</th></tr>
+                <tr><td>Large</td><td>5e-5</td></tr>
+              </table>
+            </div>
+          </div>
+          <figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_table">Table 20:
+            </span>Large settings.</figcaption>
+        </figure>
+        <figure id="A6.T22" class="ltx_table">
+          <figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_table">Table 21:
+            </span>Top captioned first.</figcaption>
+          <table id="A6.T22.1" class="ltx_tabular">
+            <tr><th>K</th><th>V</th></tr>
+            <tr><td>a</td><td>1</td></tr>
+          </table>
+          <figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_table">Table 22:
+            </span>Top captioned second.</figcaption>
+          <table id="A6.T22.2" class="ltx_tabular">
+            <tr><th>K</th><th>V</th></tr>
+            <tr><td>b</td><td>2</td></tr>
+          </table>
+        </figure>
+      </section>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert [(block.id, block.type, block.part) for block in result.blocks] == [
+        ("A6.T20.fig1.2", "table", "appendix"),
+        ("A6.T20.fig1.3", "table", "appendix"),
+        (None, "table", "appendix"),
+        ("A6.T22.1", "table", "appendix"),
+        ("A6.T22.2", "table", "appendix"),
+    ]
+    assert result.blocks[0].markdown.endswith("**Table 18:** Common settings.")
+    assert result.blocks[1].markdown.endswith("**Table 19:** Small settings.")
+    assert result.blocks[2].markdown.endswith("**Table 20:** Large settings.")
+    assert result.blocks[3].markdown.startswith("**Table 21:** Top captioned first.")
+    assert result.blocks[4].markdown.startswith("**Table 22:** Top captioned second.")
+    assert result.markdown == "\n\n".join(block.markdown for block in result.blocks)
+
+
+def test_convert_keeps_figure_with_two_captions_framing_one_table_as_one_block() -> None:
+    # A single table framed by both a top caption and a bottom note caption does not alternate
+    # cleanly into pairs, so it stays one block with the outer figure's id.
+    html = """
+    <html><body><article class="ltx_document">
+      <figure id="S4.T1" class="ltx_table">
+        <figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_table">Table 1:
+          </span>Results.</figcaption>
+        <table id="S4.T1.1" class="ltx_tabular">
+          <tr><th>A</th><th>B</th></tr>
+          <tr><td>1</td><td>2</td></tr>
+        </table>
+        <figcaption class="ltx_caption">Notes on methodology.</figcaption>
+      </figure>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert [(block.id, block.type) for block in result.blocks] == [("S4.T1", "table")]
+    assert "**Table 1:** Results." in result.blocks[0].markdown
+    assert "**Notes on methodology.**" in result.blocks[0].markdown

@@ -986,9 +986,8 @@ These results give further evidence that the StarCoder2 “Issue” format is a 
 
 **Table 13:** Performance of instructional code editing on the CanItEdit benchmark (Cassano et al., 2024). The results for non-StarCoder2 models are from the benchmark paper.
 
-| **Model** | **Format** | **Descriptive Instructions** | **Lazy Instructions** |
+| **Model** | **Format** | **Descriptive Instructions** **Pass@1** | **Lazy Instructions** **Pass@1** |
 | --- | --- | --- | --- |
-|  |  | **Pass@1** |  |
 | StarCoderBase-3B | Commit | 19.62 | 12.78 |
 | StarCoder2-3B | Issue | 21.68 | 15.91 |
 | DeepSeekCoder-Instruct-1.3B | Instruct | **25.83** | **18.33** |

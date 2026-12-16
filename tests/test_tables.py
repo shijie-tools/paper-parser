@@ -256,3 +256,169 @@ def test_convert_clamps_pathological_colspan_and_rowspan() -> None:
     assert col_count <= 101
     for line in table_lines:
         assert line.count("|") - 1 == col_count
+
+
+def test_convert_merges_ruled_multi_row_headers_without_colspan() -> None:
+    # The structure of arXiv 2103.00020v1 (#S7.T5.2, #S7.T6.2, #A5.T14.2), with invented text:
+    # a top rule above row 0, wrapped single-column labels on rows 0-1 without colspan, and a full
+    # midrule on row 2 opening the body. A numeric row without a rule above it never joins.
+    html = """
+    <html><body><article class="ltx_document">
+      <table class="ltx_tabular">
+        <tr>
+          <td class="ltx_td ltx_border_tt"></td>
+          <td class="ltx_td ltx_border_tt"></td>
+          <td class="ltx_td ltx_border_tt">North</td>
+          <td class="ltx_td ltx_border_tt">South</td>
+        </tr>
+        <tr>
+          <td class="ltx_td">Model</td>
+          <td class="ltx_td">Base</td>
+          <td class="ltx_td">Coast</td>
+          <td class="ltx_td">Valley</td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_t">Alpha</td>
+          <td class="ltx_td ltx_border_t">81.0</td>
+          <td class="ltx_td ltx_border_t">82.5</td>
+          <td class="ltx_td ltx_border_t">79.4</td>
+        </tr>
+      </table>
+      <table class="ltx_tabular">
+        <tr>
+          <td class="ltx_td ltx_border_tt">Run</td>
+          <td class="ltx_td ltx_border_tt">Score</td>
+        </tr>
+        <tr>
+          <td class="ltx_td">One</td>
+          <td class="ltx_td">42.0</td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_t">Two</td>
+          <td class="ltx_td ltx_border_t">45.5</td>
+        </tr>
+      </table>
+      <table class="ltx_tabular">
+        <tr>
+          <td class="ltx_td ltx_border_tt" colspan="2">Section Title</td>
+        </tr>
+        <tr>
+          <td class="ltx_td">Key</td>
+          <td class="ltx_td">Value</td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_t">Second</td>
+          <td class="ltx_td ltx_border_t">Entry</td>
+        </tr>
+      </table>
+    </article></body></html>
+    """
+    md = convert(html).markdown
+
+    assert (
+        "| Model | Base | North Coast | South Valley |\n"
+        "| --- | --- | --- | --- |\n"
+        "| Alpha | 81.0 | 82.5 | 79.4 |"
+    ) in md
+    assert "| Run | Score |\n| --- | --- |\n| One | 42.0 |\n| Two | 45.5 |" in md
+    assert "| Section Title |  |\n| --- | --- |\n| Key | Value |\n| Second | Entry |" in md
+
+
+def test_convert_merges_multi_row_header_when_last_header_row_has_colspan() -> None:
+    # The structure of arXiv 2402.19173v1 (#S7.T13.5), with invented text: row 0 has rowspan=2
+    # labels and separate column names, while row 1 has a shared colspan sub-label above the
+    # header rule. Every column with its own header label keeps it and receives the shared label.
+    html = """
+    <html><body><article class="ltx_document">
+      <table class="ltx_tabular"><tbody>
+        <tr>
+          <td class="ltx_td ltx_border_tt" rowspan="2">Model</td>
+          <td class="ltx_td ltx_border_tt" rowspan="2">Format</td>
+          <td class="ltx_td ltx_border_tt">Short Prompt</td>
+          <td class="ltx_td ltx_border_tt">Long Prompt</td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_t" colspan="2">Pass@1</td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_t">Model-A</td>
+          <td class="ltx_td ltx_border_t">Text</td>
+          <td class="ltx_td ltx_border_t">19.6</td>
+          <td class="ltx_td ltx_border_t">12.8</td>
+        </tr>
+      </tbody></table>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "| Model | Format | Short Prompt Pass@1 | Long Prompt Pass@1 |\n"
+        "| --- | --- | --- | --- |\n"
+        "| Model-A | Text | 19.6 | 12.8 |"
+    )
+
+
+def test_convert_merges_explicit_multi_row_thead_without_colspan_or_rules() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <table>
+        <thead>
+          <tr><th></th><th>West</th><th>East</th></tr>
+          <tr><th>Item</th><th>Coast</th><th>Coast</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Pine</td><td>10</td><td>14</td></tr>
+        </tbody>
+      </table>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "| Item | West Coast | East Coast |\n| --- | --- | --- |\n| Pine | 10 | 14 |"
+    )
+
+
+def test_convert_drops_completely_empty_columns_and_all_empty_tables() -> None:
+    # Spacer columns empty in header and every body row (arXiv 2103.00020v1 #A1.T10.2,
+    # 2402.18614v1 #S3.T1.7) are dropped, while columns with either a header label or body values
+    # stay. A strut-only table whose cells are all empty (arXiv 2312.10275v2 #p1.1) is omitted.
+    html = """
+    <html><body><article class="ltx_document">
+      <table class="ltx_tabular">
+        <tr>
+          <td class="ltx_td"></td>
+          <td class="ltx_td ltx_border_r">Variant</td>
+          <td class="ltx_td"></td>
+          <td class="ltx_td">Score</td>
+          <td class="ltx_td">Notes</td>
+          <td class="ltx_td"></td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_t" rowspan="2">Family-A</td>
+          <td class="ltx_td ltx_border_r ltx_border_t">Small</td>
+          <td class="ltx_td ltx_border_t"></td>
+          <td class="ltx_td ltx_border_t">81.1</td>
+          <td class="ltx_td ltx_border_t"></td>
+          <td class="ltx_td ltx_border_t"></td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_r">Large</td>
+          <td class="ltx_td"></td>
+          <td class="ltx_td">89.2</td>
+          <td class="ltx_td"></td>
+          <td class="ltx_td"></td>
+        </tr>
+      </table>
+      <table id="p1.1" class="ltx_tabular ltx_align_top">
+        <tbody>
+          <tr><td><span class="ltx_rule" style="width:0.0pt;height:24.0pt;"></span></td></tr>
+        </tbody>
+      </table>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert len(result.blocks) == 1
+    assert result.markdown == (
+        "|  | Variant | Score | Notes |\n"
+        "| --- | --- | --- | --- |\n"
+        "| Family-A | Small | 81.1 |  |\n"
+        "| Family-A | Large | 89.2 |  |"
+    )

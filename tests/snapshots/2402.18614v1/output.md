@@ -97,32 +97,32 @@ For the transfer learning experiments, we fine-tuned each model on the target da
 
 **Table 1:** Analyses for transfer learning using RN50/RN101 models pretrained on the ImageNet (Source **S**) and finetuned on the transfer datasets (Target **T**).
 
-|  | **Transfer data** | **Model** | **RN50** | **RN101** |  |
-| --- | --- | --- | --- | --- | --- |
-| **In Domain** | ImageNet (**S**) | Trainable Model | $75.25$ | ${\bf 79.20}$ |  |
-| **In Domain** | ImageNet (**S**) | SW | ${\bf 77.93}$ | $79.13$ |  |
-| **In Domain** |  | Fixed Model (ours) | $76.72$ | $77.29$ |  |
-| **In Domain** | CIFAR100 (**T**) | Trainable Model | $61.59$ | $59.86$ |  |
-| **In Domain** | CIFAR100 (**T**) | SW | ${\bf 62.55}$ | $60.30$ |  |
-| **In Domain** | CIFAR100 (**T**) | Fixed Model (ours) | $62.33$ | ${\bf 62.38}$ |  |
-| **In Domain** | CIFAR10 (**T**) | Trainable Model | ${\bf 89.56}$ | $87.93$ |  |
-| **In Domain** | CIFAR10 (**T**) | SW | $88.68$ | ${\bf 88.43}$ |  |
-| **In Domain** | CIFAR10 (**T**) | Fixed Model (ours) | $89.33$ | $88.38$ |  |
-| **In Domain** | STL10 (**T**) | Trainable Model | $60.03$ | $56.32$ |  |
-| **In Domain** | STL10 (**T**) | SW | $63.32$ | $61.91$ |  |
-|  | STL10 (**T**) | Fixed Model (ours) | ${\bf 63.73}$ | ${\bf 65.17}$ |  |
-| **Out of Domain** | SVHN (**T**) | Trainable model | $95.10$ | $95.56$ |  |
-| **Out of Domain** | SVHN (**T**) | SW | ${\bf 95.67}$ | ${\bf 95.67}$ |  |
-| **Out of Domain** | SVHN (**T**) | Fixed Model (ours) | $94.40$ | $95.02$ |  |
-| **Out of Domain** | Pets (**T**) | Trainable Model | $40.50$ | $46.47$ |  |
-| **Out of Domain** | Pets (**T**) | SW | $39.22$ | $45.10$ |  |
-| **Out of Domain** | Pets (**T**) | Fixed Model (ours) | ${\bf 48.32}$ | ${\bf 53.17}$ |  |
-| **Out of Domain** | Flowers (**T**) | Trainable model | $38.05$ | $37.09$ |  |
-| **Out of Domain** | Flowers (**T**) | SW | $41.56$ | $44.07$ |  |
-| **Out of Domain** | Flowers (**T**) | Fixed Model (ours) | ${\bf 60.30}$ | ${\bf 57.03}$ |  |
-| **Out of Domain** | DTD (**T**) | Trainable model | $29.09$ | $28.24$ |  |
-| **Out of Domain** | DTD (**T**) | SW | $24.62$ | $30.74$ |  |
-| **Out of Domain** | DTD (**T**) | Fixed Model (ours) | ${\bf 40.90}$ | ${\bf 34.68}$ |  |
+|  | **Transfer data** | **Model** | **RN50** | **RN101** |
+| --- | --- | --- | --- | --- |
+| **In Domain** | ImageNet (**S**) | Trainable Model | $75.25$ | ${\bf 79.20}$ |
+| **In Domain** | ImageNet (**S**) | SW | ${\bf 77.93}$ | $79.13$ |
+| **In Domain** |  | Fixed Model (ours) | $76.72$ | $77.29$ |
+| **In Domain** | CIFAR100 (**T**) | Trainable Model | $61.59$ | $59.86$ |
+| **In Domain** | CIFAR100 (**T**) | SW | ${\bf 62.55}$ | $60.30$ |
+| **In Domain** | CIFAR100 (**T**) | Fixed Model (ours) | $62.33$ | ${\bf 62.38}$ |
+| **In Domain** | CIFAR10 (**T**) | Trainable Model | ${\bf 89.56}$ | $87.93$ |
+| **In Domain** | CIFAR10 (**T**) | SW | $88.68$ | ${\bf 88.43}$ |
+| **In Domain** | CIFAR10 (**T**) | Fixed Model (ours) | $89.33$ | $88.38$ |
+| **In Domain** | STL10 (**T**) | Trainable Model | $60.03$ | $56.32$ |
+| **In Domain** | STL10 (**T**) | SW | $63.32$ | $61.91$ |
+|  | STL10 (**T**) | Fixed Model (ours) | ${\bf 63.73}$ | ${\bf 65.17}$ |
+| **Out of Domain** | SVHN (**T**) | Trainable model | $95.10$ | $95.56$ |
+| **Out of Domain** | SVHN (**T**) | SW | ${\bf 95.67}$ | ${\bf 95.67}$ |
+| **Out of Domain** | SVHN (**T**) | Fixed Model (ours) | $94.40$ | $95.02$ |
+| **Out of Domain** | Pets (**T**) | Trainable Model | $40.50$ | $46.47$ |
+| **Out of Domain** | Pets (**T**) | SW | $39.22$ | $45.10$ |
+| **Out of Domain** | Pets (**T**) | Fixed Model (ours) | ${\bf 48.32}$ | ${\bf 53.17}$ |
+| **Out of Domain** | Flowers (**T**) | Trainable model | $38.05$ | $37.09$ |
+| **Out of Domain** | Flowers (**T**) | SW | $41.56$ | $44.07$ |
+| **Out of Domain** | Flowers (**T**) | Fixed Model (ours) | ${\bf 60.30}$ | ${\bf 57.03}$ |
+| **Out of Domain** | DTD (**T**) | Trainable model | $29.09$ | $28.24$ |
+| **Out of Domain** | DTD (**T**) | SW | $24.62$ | $30.74$ |
+| **Out of Domain** | DTD (**T**) | Fixed Model (ours) | ${\bf 40.90}$ | ${\bf 34.68}$ |
 
 The results presented in Table 1 highlight the effectiveness of utilizing DNN models trained with fixed ETF classifiers for transfer learning tasks. We have split the results into “In-domain" and “Out-Of-Domain" categories to showcase the difference in accuracy of models between both domain-specific and domain-agnostic transfer learning tasks.
 

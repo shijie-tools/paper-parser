@@ -6,7 +6,7 @@ from typing import NamedTuple
 
 from lxml.html import HtmlElement
 
-from paper_parser._dom import _collect_table_rows, _row_cells, _tag_classes
+from paper_parser._dom import _collect_table_rows, _row_cells, _tag_classes, _tag_name
 from paper_parser._equations import EQUATION_TABLE_CLASSES, render_equation_table
 from paper_parser._inline import _render_inline
 from paper_parser._text import normalize_inline_ws
@@ -141,6 +141,19 @@ def _join_split_numbers(
     return joined
 
 
+def _is_full_width_row(row: list[_TableSlot | None], row_idx: int, max_cols: int) -> bool:
+    """True when one cell starting in this row spans every column of the table."""
+    return (
+        len(row) == max_cols
+        and row[0] is not None
+        and row[0].origin_row == row_idx
+        and all(
+            slot is not None and slot.spanned_column and slot.origin_row == row_idx
+            for slot in row[1:]
+        )
+    )
+
+
 def _groups_columns(row: list[_TableSlot | None], row_idx: int, max_cols: int) -> bool:
     """True when a cell starting in this row spans some of the columns but not all of them.
 
@@ -150,16 +163,7 @@ def _groups_columns(row: list[_TableSlot | None], row_idx: int, max_cols: int) -
     spans = any(
         slot is not None and slot.spanned_column and slot.origin_row == row_idx for slot in row
     )
-    full_width = (
-        len(row) == max_cols
-        and row[0] is not None
-        and row[0].origin_row == row_idx
-        and all(
-            slot is not None and slot.spanned_column and slot.origin_row == row_idx
-            for slot in row[1:]
-        )
-    )
-    return spans and not full_width
+    return spans and not _is_full_width_row(row, row_idx, max_cols)
 
 
 def _is_below_full_rule(row: list[_TableSlot | None], row_idx: int, max_cols: int) -> bool:
@@ -195,7 +199,38 @@ def _label_row_count(grid: list[list[_TableSlot | None]], max_cols: int) -> int:
     return count
 
 
-def _header_row_count(grid: list[list[_TableSlot | None]], max_cols: int) -> int:
+def _leading_thead_rows(rows: list[HtmlElement]) -> int:
+    """Count leading `<tr>` elements placed directly inside `<thead>`."""
+    count = 0
+    for tr in rows:
+        parent = tr.getparent()
+        if parent is not None and _tag_name(parent) == "thead":
+            count += 1
+        else:
+            break
+    return count
+
+
+def _ruled_header_row_count(grid: list[list[_TableSlot | None]], max_cols: int) -> int:
+    """Count leading non-numeric rows bounded by a top rule on row 0 and the first full rule below.
+
+    LaTeX tables wrap long single-column headers over two rows between `\\toprule` and `\\midrule`
+    without using `\\multicolumn` (arXiv 2103.00020v1 #S7.T5.2, #S7.T6.2, #A5.T14.2), or place a
+    shared sub-label below row 0 without a colspan in row 0 (arXiv 2402.19173v1 #S7.T13.5).
+    """
+    if not _is_below_full_rule(grid[0], 0, max_cols) or _is_full_width_row(grid[0], 0, max_cols):
+        return 1
+    for row_idx in range(1, len(grid)):
+        if _is_below_full_rule(grid[row_idx], row_idx, max_cols):
+            if row_idx > 1 and all(not _holds_numbers(grid[idx], idx) for idx in range(row_idx)):
+                return row_idx
+            return 1
+    return 1
+
+
+def _header_row_count(
+    grid: list[list[_TableSlot | None]], max_cols: int, rows: list[HtmlElement]
+) -> int:
     """How many leading rows form the header: the first, then each next row while the row above
     groups columns under one label (a colspan narrower than the table) and no rule across the
     table separates the two rows.
@@ -207,7 +242,8 @@ def _header_row_count(grid: list[list[_TableSlot | None]], max_cols: int) -> int
 
     A table ruled across above every one of its leading label rows, from the top, has no rule
     that marks the header's end (arXiv 2602.00735v1, #Ch0.T3.5.1). There the label rows are the
-    header.
+    header. When no colspan groups the first row, an explicit multi-row `<thead>` or a block of
+    non-numeric rows between a top rule and the first full rule below it forms the header.
     """
     labels = _label_row_count(grid, max_cols)
     if labels > 1 and all(_is_below_full_rule(grid[idx], idx, max_cols) for idx in range(labels)):
@@ -219,22 +255,37 @@ def _header_row_count(grid: list[list[_TableSlot | None]], max_cols: int) -> int
         if _is_below_full_rule(grid[count], count, max_cols):
             break
         count += 1
-    return count
+    if count > 1:
+        return count
+    thead_rows = _leading_thead_rows(rows)
+    if 1 < thead_rows < len(grid):
+        return thead_rows
+    return _ruled_header_row_count(grid, max_cols)
 
 
 def _merged_header(grid: list[list[_TableSlot | None]], count: int, max_cols: int) -> list[str]:
     """One header cell per column, joining its labels top-down ("HumanEval pass@1").
 
-    A column that the last header row spans into (a number split over two columns, say) stays
-    blank: only columns with a label of their own repeat the group label above.
+    A column spanned across every header row without a label of its own (a number split over two
+    columns, say) stays blank; a column that has its own label in an earlier header row keeps it
+    even when a later header row spans across it (arXiv 2402.19173v1 #S7.T13.5).
     """
     header: list[str] = []
     for col in range(max_cols):
         last = grid[count - 1][col] if col < len(grid[count - 1]) else None
+        has_own_label = any(
+            (slot := row[col] if col < len(row) else None) is not None
+            and not slot.spanned_column
+            and slot.text
+            for row in grid[:count]
+        )
+        if (last is None or last.spanned_column) and not has_own_label:
+            header.append("")
+            continue
         parts: list[str] = []
         for row in grid[:count]:
             slot = row[col] if col < len(row) else None
-            if last is None or last.spanned_column or slot is None or not slot.text:
+            if slot is None or not slot.text:
                 continue
             if not parts or parts[-1] != slot.text:
                 parts.append(slot.text)
@@ -261,7 +312,7 @@ def _render_table(table: HtmlElement, *, base_url: str | None = None) -> str:
         grid = _join_split_numbers(grid, boundaries)
         max_cols -= len(boundaries)
 
-    header_count = _header_row_count(grid, max_cols)
+    header_count = _header_row_count(grid, max_cols, rows)
     body_rows: list[list[str]] = []
     for row in grid[header_count:]:
         cells: list[str] = []
@@ -273,7 +324,19 @@ def _render_table(table: HtmlElement, *, base_url: str | None = None) -> str:
             cells.append(slot.text if keep and slot is not None else "")
         body_rows.append(cells)
 
-    header = "| " + " | ".join(_merged_header(grid, header_count, max_cols)) + " |"
-    separator = "| " + " | ".join("---" for _ in range(max_cols)) + " |"
+    header_cells = _merged_header(grid, header_count, max_cols)
+    # Drop spacer columns that are empty in both the header and every body row (arXiv
+    # 2103.00020v1 #A1.T10.2, 2402.18614v1 #S3.T1.7), and omit all-empty strut tables
+    # (arXiv 2312.10275v2 #p1.1).
+    non_empty_cols = [
+        col for col in range(max_cols) if header_cells[col] or any(row[col] for row in body_rows)
+    ]
+    if not non_empty_cols:
+        return ""
+    header_cells = [header_cells[col] for col in non_empty_cols]
+    body_rows = [[row[col] for col in non_empty_cols] for row in body_rows]
+
+    header = "| " + " | ".join(header_cells) + " |"
+    separator = "| " + " | ".join("---" for _ in non_empty_cols) + " |"
     body_lines = ["| " + " | ".join(row) + " |" for row in body_rows]
     return "\n".join([header, separator, *body_lines])

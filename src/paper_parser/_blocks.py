@@ -605,6 +605,122 @@ def _has_figure_media(nodes: Sequence[HtmlElement]) -> bool:
     return False
 
 
+def _is_direct_figcaption(node: Node) -> bool:
+    return isinstance(node, HtmlElement) and _tag_name(node) == "figcaption"
+
+
+def _is_ignored_figure_child(node: Node) -> bool:
+    if isinstance(node, str):
+        return not node.strip()
+    name = _tag_name(node)
+    classes = _tag_classes(node)
+    if name == "svg" and "ltx_picture" in classes:
+        return False
+    return name in _STRIP_TAGS or bool(classes & _STRIP_CLASSES)
+
+
+def _split_multi_caption_figure(
+    node: HtmlElement, name: str, classes: set[str]
+) -> list[list[Node]] | None:
+    """Split a `<figure>` holding flat alternating `[content, <figcaption>]` pairs into groups.
+
+    LaTeX authors sometimes put multiple `\\caption` or `\\captionof` floats inside one float
+    environment so they stay on the same page; LaTeXML emits them as flat sibling blocks and
+    direct `<figcaption>` elements inside one `<figure>` (arXiv 2103.00020v1 #A1.F22,
+    #A6.T20.fig1). Returns None unless the children partition cleanly into two or more
+    caption-last or caption-first pairs.
+    """
+    if name != "figure" or (classes & _NON_COMPOUND_CLASSES):
+        return None
+    items = [child for child in _iter_children(node) if not _is_ignored_figure_child(child)]
+    caption_count = sum(1 for item in items if _is_direct_figcaption(item))
+    if caption_count < 2:
+        return None
+
+    starts_with_cap = _is_direct_figcaption(items[0])
+    ends_with_cap = _is_direct_figcaption(items[-1])
+    if starts_with_cap == ends_with_cap:
+        return None
+
+    groups: list[list[Node]] = []
+    if ends_with_cap:
+        buf: list[Node] = []
+        for item in items:
+            if _is_direct_figcaption(item):
+                if not buf:
+                    return None
+                groups.append([*buf, item])
+                buf = []
+            else:
+                buf.append(item)
+        return groups if len(groups) >= 2 and not buf else None
+
+    current: list[Node] = []
+    for item in items:
+        if _is_direct_figcaption(item):
+            if current:
+                if len(current) < 2:
+                    return None
+                groups.append(current)
+            current = [item]
+        else:
+            current.append(item)
+    if len(current) < 2:
+        return None
+    groups.append(current)
+    return groups if len(groups) >= 2 else None
+
+
+def _group_block_type(
+    content_elements: Sequence[HtmlElement], *, fallback: _BlockType
+) -> _BlockType:
+    """Classify a split multi-caption float slice from its HTML tags and classes alone."""
+    has_media = False
+    has_table = False
+    has_code = False
+    stack: list[HtmlElement] = list(reversed(content_elements))
+    while stack:
+        el = stack.pop()
+        name = _tag_name(el)
+        classes = _tag_classes(el)
+        if name in ("img", "object") or (name == "svg" and "ltx_picture" in classes):
+            has_media = True
+            continue
+        if name == "table" and not (classes & EQUATION_TABLE_CLASSES):
+            has_table = True
+            continue
+        if name == "pre" or (classes & _LISTING_CLASSES):
+            has_code = True
+            continue
+        if name not in _SKIP_MATH_AND_SVG and len(el):
+            stack.extend(reversed(el))
+    if has_media and not has_table:
+        return "figure"
+    if has_table and not has_media:
+        return "table"
+    if has_code and not has_table and not has_media:
+        return "code"
+    return fallback
+
+
+def _group_id_node(content_elements: Sequence[HtmlElement]) -> HtmlElement | None:
+    """Return the primary content element of a split float slice so `_block_id` reads its id."""
+    stack: list[HtmlElement] = list(reversed(content_elements))
+    while stack:
+        el = stack.pop()
+        name = _tag_name(el)
+        classes = _tag_classes(el)
+        if (
+            name in ("table", "img", "object", "pre", "figure")
+            or (name == "svg" and "ltx_picture" in classes)
+            or bool(classes & _LISTING_CLASSES)
+        ):
+            return el
+        if name not in _SKIP_MATH_AND_SVG and len(el):
+            stack.extend(reversed(el))
+    return content_elements[0] if len(content_elements) == 1 else None
+
+
 def _figure_block_type(
     classes: set[str],
     *,
@@ -814,6 +930,29 @@ class _BlockCollector:
             self.collect_flex_figure(
                 node, part=current_part, inherited_float_type=inherited_float_type
             )
+            return
+        if (groups := _split_multi_caption_figure(node, name, classes)) is not None:
+            fallback_type = _figure_block_type(classes, inherited_float_type=inherited_float_type)
+            for group in groups:
+                parts = [
+                    _render_block(
+                        item, base_url=self.base_url, figure_collector=self.figure_collector
+                    )
+                    for item in group
+                ]
+                group_rendered = "\n\n".join(part for part in parts if part)
+                group_elements = [item for item in group if isinstance(item, HtmlElement)]
+                content_elements = [
+                    item for item in group_elements if not _is_direct_figcaption(item)
+                ]
+                self.append(
+                    group_rendered,
+                    note_nodes=group_elements,
+                    id_node=_group_id_node(content_elements),
+                    block_type=_group_block_type(content_elements, fallback=fallback_type),
+                    part=current_part,
+                    include_self_notes=True,
+                )
             return
         rendered = _render_leaf_block(
             node, name, classes, base_url=self.base_url, figure_collector=self.figure_collector
