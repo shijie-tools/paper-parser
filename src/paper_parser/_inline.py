@@ -27,7 +27,6 @@ from paper_parser._text import (
     _escape_block_start,
     inline_code_ticks,
     normalize_inline_ws,
-    normalize_lines,
 )
 
 # The parts of a LaTeXML note that are not its text: the mark, the "footnote:" type label, and the
@@ -79,6 +78,14 @@ _CAPTION_LABEL_RE = re.compile(
     r"^(?P<label>(?:Figure|Fig\.|Table|Algorithm|Listing)\s+[A-Za-z0-9.]+)\s*(?P<sep>[:.])?\s*(?P<rest>.*)$",
     re.IGNORECASE | re.DOTALL,
 )
+# A 4-digit publication year inside an author-year `ltx_tag_bibitem`: "(2021)", "(2024a)",
+# "[1998]", "[2024a]" (arXiv 2205.07459v1, 2505.23833v1, 2503.23058v1).
+_BIBITEM_YEAR_RE = re.compile(r"(?<!\d)\d{4}(?!\d)")
+# Leading token of a bibliography tag or block before whitespace or separator punctuation:
+# "Akhbardeh" in "Akhbardeh, F.", "Barrera-Ballesteros" in "Barrera-Ballesteros J. K.",
+# "d’Avila" in "d’Avila Garcez, A." (arXiv 2505.23833v1, 2506.13124v1).
+_BIBITEM_LEAD_TOKEN_RE = re.compile(r"^\W*([^\s,;:()\[\]]+)")
+_NON_WORD_RE = re.compile(r"[\W_]+")
 
 
 def _is_note(node: Node) -> TypeIs[HtmlElement]:
@@ -201,14 +208,58 @@ def _prepare_footnotes(notes: list[HtmlElement]) -> tuple[bool, bool]:
     return bool(used), has_unmarked
 
 
+def _bibitem_lead_word(text: str) -> str:
+    match = _BIBITEM_LEAD_TOKEN_RE.match(text)
+    if match is None:
+        return ""
+    return _NON_WORD_RE.sub("", match.group(1)).casefold()
+
+
+def _is_redundant_bibitem_tag(tag_text: str, block_text: str) -> bool:
+    """True when `tag_text` is an author-year label repeating the start of `block_text`."""
+    if not tag_text or not block_text:
+        return False
+    if tag_text.startswith("[") and tag_text.endswith("]"):
+        return False
+    if _BIBITEM_YEAR_RE.search(tag_text) is None:
+        return False
+    tag_lead = _bibitem_lead_word(tag_text)
+    if not tag_lead or not any(ch.isalpha() for ch in tag_lead):
+        return False
+    return tag_lead == _bibitem_lead_word(block_text)
+
+
 def _render_bibitem(item: HtmlElement, *, base_url: str | None = None) -> str:
     """Render one `ltx_bibitem` entry on a single line, without citation links."""
-    # Children are the tag span ("[13]" or "Ahmad et al. (2021)") followed by the bibblocks;
-    # joining with spaces keeps adjacent blocks from running together.
-    parts = [
-        _render_inline(child, base_url=base_url, font_spans=False, cite_links=False)
+    # Children are the tag span ("[13]" or "Akhbardeh et al. (2021)") followed by the bibblocks;
+    # joining with spaces keeps adjacent blocks from running together. Natbib author-year items
+    # repeat the leading author surname in `ltx_tag_bibitem` and the immediately following
+    # `ltx_bibblock` (arXiv 2205.07459v1, 2505.23833v1); omit the tag when it duplicates it.
+    rendered: list[tuple[HtmlElement | None, str]] = [
+        (
+            child if isinstance(child, HtmlElement) else None,
+            _render_inline(child, base_url=base_url, font_spans=False, cite_links=False),
+        )
         for child in _iter_children(item)
     ]
+    skip_idx: int | None = None
+    for idx, (child, text) in enumerate(rendered):
+        if child is None or not _has_class(child, "ltx_tag_bibitem"):
+            continue
+        tag_text = normalize_inline_ws(text)
+        for next_child, next_text in rendered[idx + 1 :]:
+            block_text = normalize_inline_ws(next_text)
+            if not block_text:
+                continue
+            if (
+                next_child is not None
+                and _has_class(next_child, "ltx_bibblock")
+                and _is_redundant_bibitem_tag(tag_text, block_text)
+            ):
+                skip_idx = idx
+            break
+        break
+    parts = [text for idx, (_, text) in enumerate(rendered) if idx != skip_idx]
     return normalize_inline_ws(" ".join(parts))
 
 
@@ -898,11 +949,13 @@ def _render_caption(tag: HtmlElement, *, base_url: str | None = None) -> str:
             for child in _iter_children(tag)
             if child is not tag_span
         ]
-        rest = normalize_lines("".join(rest_parts))
+        # Manual line breaks inside \caption (arXiv 2205.07459v1, 2103.00020) collapse to spaces
+        # just like headings and table cells rather than becoming Markdown hard breaks.
+        rest = normalize_inline_ws("".join(rest_parts))
         if label:
             return f"**{label}** {rest}" if rest else f"**{label}**"
 
-    text = normalize_lines(_render_inline(tag, base_url=base_url, font_spans=False))
+    text = normalize_inline_ws(_render_inline(tag, base_url=base_url, font_spans=False))
     if not text:
         return ""
     match = _CAPTION_LABEL_RE.match(text)

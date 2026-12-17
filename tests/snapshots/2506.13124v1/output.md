@@ -265,69 +265,69 @@ The Jupyter script for parameter recovery tests with IZI can be downloaded from 
 
 ## References
 
-- Allen et al. (2008) Allen M. G., Groves B. A., Dopita M. A., Sutherland R. S., Kewley L. J., 2008, ApJS, 178, 20
-- Aller (1954) Aller L. H., 1954, ApJ, 120, 401
-- Barrera-Ballesteros et al. (2017) Barrera-Ballesteros J. K., Sánchez S. F., Heckman T., Blanc G. A., MaNGA Team 2017, ApJ, 844, 80
-- Bell et al. (2004) Bell E. F., et al., 2004, ApJ, 608, 752
-- Blanc et al. (2015) Blanc G. A., Kewley L., Vogt F. P. A., Dopita M. A., 2015, ApJ, 798, 99
-- Block et al. (2002) Block D. L., Bournaud F., Combes F., Puerari I., Buta R., 2002, A&A, 394, L35
-- Brinchmann et al. (1998) Brinchmann J., et al., 1998, ApJ, 499, 112
-- Byler et al. (2017) Byler N., Dalcanton J. J., Conroy C., Johnson B. D., 2017, ApJ, 840, 44
-- Calzetti et al. (2000) Calzetti D., Armus L., Bohlin R. C., Kinney A. L., Koornneef J., Storchi-Bergmann T., 2000, ApJ, 533, 682
-- Chilingarian et al. (2017) Chilingarian I. V., Zolotukhin I. Y., Katkov I. Y., Melchior A.-L., Rubtsov E. V., Grishin K. A., 2017, ApJS, 228, 14
-- Congiu et al. (2023) Congiu E., et al., 2023, A&A, 672, A148
-- Conroy (2013) Conroy C., 2013, ARA&A, 51, 393
-- Conselice (2014) Conselice C. J., 2014, ARA&A, 52, 291
-- Conselice et al. (2003) Conselice C. J., Bershady M. A., Dickinson M., Papovich C., 2003, AJ, 126, 1183
-- De Vis et al. (2019) De Vis P., et al., 2019, A&A, 623, A5
-- Diaz et al. (1991) Diaz A. I., Terlevich E., Vilchez J. M., Pagel B. E. J., Edmunds M. G., 1991, MNRAS, 253, 245
-- Dopita et al. (2013) Dopita M. A., Sutherland R. S., Nicholls D. C., Kewley L. J., Vogt F. P. A., 2013, ApJS, 208, 10
-- Eldridge & Stanway (2022) Eldridge J. J., Stanway E. R., 2022, ARA&A, 60, 455
-- Ferland et al. (1998) Ferland G. J., Korista K. T., Verner D. A., Ferguson J. W., Kingdon J. B., Verner E. M., 1998, PASP, 110, 761
-- Ferland et al. (2017) Ferland G. J., et al., 2017, RMxAA, 53, 385
-- Foreman-Mackey et al. (2013) Foreman-Mackey D., Hogg D. W., Lang D., Goodman J., 2013, PASP, 125, 306
-- Foreman-Mackey et al. (2019) Foreman-Mackey D., et al., 2019, JOSS, 4, 1864
-- Garner et al. (2025) Garner R., Kennicutt R., Rousseau-Nepton L., Olivier G. M., Fernández-Arenas D., Robert C., Martin R. P., Amram P., 2025, ApJ, 978, 70
-- Gelman et al. (2013) Gelman A., Carlin J. B., Stern H. S., Dunson D. B., Vehtari A., Rubin D. B., 2013, Bayesian Data Analysis, Third Edition (Chapman & Hall/CRC Texts in Statistical Science). Chapman and Hall/CRC
-- Ho et al. (2017) Ho I. T., et al., 2017, ApJ, 846, 39
-- Hogg & Foreman-Mackey (2018) Hogg D. W., Foreman-Mackey D., 2018, ApJS, 236, 11
-- Jung et al. (2024) Jung I., et al., 2024, ApJ, 967, 73
-- Kennicutt (1998) Kennicutt Jr. R. C., 1998, ARA&A, 36, 189
-- Kennicutt & Evans (2012) Kennicutt R. C., Evans N. J., 2012, ARA&A, 50, 531
-- Kewley & Dopita (2002) Kewley L. J., Dopita M. A., 2002, ApJS, 142, 35
-- Kewley & Ellison (2008) Kewley L. J., Ellison S. L., 2008, ApJ, 681, 1183
-- Klessen & Glover (2023) Klessen R. S., Glover S. C. O., 2023, ARA&A, 61, 65
-- Kobulnicky & Kewley (2004) Kobulnicky H. A., Kewley L. J., 2004, ApJ, 617, 240
-- Kreckel et al. (2019) Kreckel K., et al., 2019, ApJ, 887, 80
-- Levesque et al. (2010) Levesque E. M., Kewley L. J., Larson K. L., 2010, AJ, 139, 712
-- Lilly et al. (2003) Lilly S. J., Carollo C. M., Stockton A. N., 2003, ApJ, 597, 730
-- Lotz et al. (2008) Lotz J. M., et al., 2008, ApJ, 672, 177
-- Lotz et al. (2011) Lotz J. M., Jonsson P., Cox T. J., Croton D., Primack J. R., Somerville R. S., Stewart K., 2011, ApJ, 742, 103
-- Madau & Dickinson (2014) Madau P., Dickinson M., 2014, ARA&A, 52, 415
-- Maiolino & Mannucci (2019) Maiolino R., Mannucci F., 2019, A&ARv, 27, 3
-- McKee & Ostriker (2007) McKee C. F., Ostriker E. C., 2007, ARA&A, 45, 565
-- Mingozzi et al. (2020) Mingozzi M., et al., 2020, A&A, 636, A42
-- Méndez-Delgado et al. (2023) Méndez-Delgado J. E., et al., 2023, MNRAS, 523, 2952
-- Nomoto et al. (2013) Nomoto K., Kobayashi C., Tominaga N., 2013, ARA&A, 51, 457
-- Osterbrock & Ferland (2005) Osterbrock D. E., Ferland G. J., 2005, Astrophysics of Gaseous Nebulae and Active Galactic Nuclei, 2nd edn. University Science Books, U.S.
-- Papovich et al. (2011) Papovich C., Finkelstein S. L., Ferguson H. C., Lotz J. M., Giavalisco M., 2011, MNRAS, 412, 1123
-- Peimbert (1967) Peimbert M., 1967, ApJ, 150, 825
-- Peimbert et al. (2017) Peimbert M., Peimbert A., Delgado-Inglada G., 2017, PASP, 129, 082001
-- Puls et al. (2008) Puls J., Vink J. S., Najarro F., 2008, A&ARv, 16, 209
-- Pérez-Montero (2014) Pérez-Montero E., 2014, MNRAS, 441, 2663
-- Pérez-Montero (2017) Pérez-Montero E., 2017, PASP, 129, 043001
-- Sancisi et al. (2008) Sancisi R., Fraternali F., Oosterloo T., van der Hulst T., 2008, A&ARv, 15, 189
-- Sharma (2017) Sharma S., 2017, ARA&A, 55, 213
-- Shields (1990) Shields G. A., 1990, ARA&A, 28, 525
-- Shinn (2020) Shinn J.-H., 2020, MNRAS, 499, 1073
-- Shinn (2022) Shinn J.-H., 2022, MNRAS, 517, 474
-- Sivia & Skilling (2006) Sivia D., Skilling J., 2006, Data Analysis: A Bayesian Tutorial. Oxford University Press
-- Sutherland & Dopita (1993) Sutherland R. S., Dopita M. A., 1993, ApJS, 88, 253
-- Tacconi et al. (2008) Tacconi L. J., et al., 2008, ApJ, 680, 246
-- Thomas et al. (2018) Thomas A. D., Dopita M. A., Kewley L. J., Groves B. A., Sutherland R. S., Hopkins A. M., Blanc G. A., 2018, ApJ, 856, 89
-- Whitaker et al. (2011) Whitaker K. E., et al., 2011, ApJ, 735, 86
-- Xu et al. (2022) Xu H., et al., 2022, Nature, 609, 685
-- Yorke (1986) Yorke H. W., 1986, ARA&A, 24, 49
-- Zhang et al. (2017) Zhang K., et al., 2017, MNRAS, 466, 3217
-- Zinnecker & Yorke (2007) Zinnecker H., Yorke H. W., 2007, ARA&A, 45, 481
-- von Toussaint (2011) von Toussaint U., 2011, RvMP, 83, 943
+- Allen M. G., Groves B. A., Dopita M. A., Sutherland R. S., Kewley L. J., 2008, ApJS, 178, 20
+- Aller L. H., 1954, ApJ, 120, 401
+- Barrera-Ballesteros J. K., Sánchez S. F., Heckman T., Blanc G. A., MaNGA Team 2017, ApJ, 844, 80
+- Bell E. F., et al., 2004, ApJ, 608, 752
+- Blanc G. A., Kewley L., Vogt F. P. A., Dopita M. A., 2015, ApJ, 798, 99
+- Block D. L., Bournaud F., Combes F., Puerari I., Buta R., 2002, A&A, 394, L35
+- Brinchmann J., et al., 1998, ApJ, 499, 112
+- Byler N., Dalcanton J. J., Conroy C., Johnson B. D., 2017, ApJ, 840, 44
+- Calzetti D., Armus L., Bohlin R. C., Kinney A. L., Koornneef J., Storchi-Bergmann T., 2000, ApJ, 533, 682
+- Chilingarian I. V., Zolotukhin I. Y., Katkov I. Y., Melchior A.-L., Rubtsov E. V., Grishin K. A., 2017, ApJS, 228, 14
+- Congiu E., et al., 2023, A&A, 672, A148
+- Conroy C., 2013, ARA&A, 51, 393
+- Conselice C. J., 2014, ARA&A, 52, 291
+- Conselice C. J., Bershady M. A., Dickinson M., Papovich C., 2003, AJ, 126, 1183
+- De Vis P., et al., 2019, A&A, 623, A5
+- Diaz A. I., Terlevich E., Vilchez J. M., Pagel B. E. J., Edmunds M. G., 1991, MNRAS, 253, 245
+- Dopita M. A., Sutherland R. S., Nicholls D. C., Kewley L. J., Vogt F. P. A., 2013, ApJS, 208, 10
+- Eldridge J. J., Stanway E. R., 2022, ARA&A, 60, 455
+- Ferland G. J., Korista K. T., Verner D. A., Ferguson J. W., Kingdon J. B., Verner E. M., 1998, PASP, 110, 761
+- Ferland G. J., et al., 2017, RMxAA, 53, 385
+- Foreman-Mackey D., Hogg D. W., Lang D., Goodman J., 2013, PASP, 125, 306
+- Foreman-Mackey D., et al., 2019, JOSS, 4, 1864
+- Garner R., Kennicutt R., Rousseau-Nepton L., Olivier G. M., Fernández-Arenas D., Robert C., Martin R. P., Amram P., 2025, ApJ, 978, 70
+- Gelman A., Carlin J. B., Stern H. S., Dunson D. B., Vehtari A., Rubin D. B., 2013, Bayesian Data Analysis, Third Edition (Chapman & Hall/CRC Texts in Statistical Science). Chapman and Hall/CRC
+- Ho I. T., et al., 2017, ApJ, 846, 39
+- Hogg D. W., Foreman-Mackey D., 2018, ApJS, 236, 11
+- Jung I., et al., 2024, ApJ, 967, 73
+- Kennicutt Jr. R. C., 1998, ARA&A, 36, 189
+- Kennicutt R. C., Evans N. J., 2012, ARA&A, 50, 531
+- Kewley L. J., Dopita M. A., 2002, ApJS, 142, 35
+- Kewley L. J., Ellison S. L., 2008, ApJ, 681, 1183
+- Klessen R. S., Glover S. C. O., 2023, ARA&A, 61, 65
+- Kobulnicky H. A., Kewley L. J., 2004, ApJ, 617, 240
+- Kreckel K., et al., 2019, ApJ, 887, 80
+- Levesque E. M., Kewley L. J., Larson K. L., 2010, AJ, 139, 712
+- Lilly S. J., Carollo C. M., Stockton A. N., 2003, ApJ, 597, 730
+- Lotz J. M., et al., 2008, ApJ, 672, 177
+- Lotz J. M., Jonsson P., Cox T. J., Croton D., Primack J. R., Somerville R. S., Stewart K., 2011, ApJ, 742, 103
+- Madau P., Dickinson M., 2014, ARA&A, 52, 415
+- Maiolino R., Mannucci F., 2019, A&ARv, 27, 3
+- McKee C. F., Ostriker E. C., 2007, ARA&A, 45, 565
+- Mingozzi M., et al., 2020, A&A, 636, A42
+- Méndez-Delgado J. E., et al., 2023, MNRAS, 523, 2952
+- Nomoto K., Kobayashi C., Tominaga N., 2013, ARA&A, 51, 457
+- Osterbrock D. E., Ferland G. J., 2005, Astrophysics of Gaseous Nebulae and Active Galactic Nuclei, 2nd edn. University Science Books, U.S.
+- Papovich C., Finkelstein S. L., Ferguson H. C., Lotz J. M., Giavalisco M., 2011, MNRAS, 412, 1123
+- Peimbert M., 1967, ApJ, 150, 825
+- Peimbert M., Peimbert A., Delgado-Inglada G., 2017, PASP, 129, 082001
+- Puls J., Vink J. S., Najarro F., 2008, A&ARv, 16, 209
+- Pérez-Montero E., 2014, MNRAS, 441, 2663
+- Pérez-Montero E., 2017, PASP, 129, 043001
+- Sancisi R., Fraternali F., Oosterloo T., van der Hulst T., 2008, A&ARv, 15, 189
+- Sharma S., 2017, ARA&A, 55, 213
+- Shields G. A., 1990, ARA&A, 28, 525
+- Shinn J.-H., 2020, MNRAS, 499, 1073
+- Shinn J.-H., 2022, MNRAS, 517, 474
+- Sivia D., Skilling J., 2006, Data Analysis: A Bayesian Tutorial. Oxford University Press
+- Sutherland R. S., Dopita M. A., 1993, ApJS, 88, 253
+- Tacconi L. J., et al., 2008, ApJ, 680, 246
+- Thomas A. D., Dopita M. A., Kewley L. J., Groves B. A., Sutherland R. S., Hopkins A. M., Blanc G. A., 2018, ApJ, 856, 89
+- Whitaker K. E., et al., 2011, ApJ, 735, 86
+- Xu H., et al., 2022, Nature, 609, 685
+- Yorke H. W., 1986, ARA&A, 24, 49
+- Zhang K., et al., 2017, MNRAS, 466, 3217
+- Zinnecker H., Yorke H. W., 2007, ARA&A, 45, 481
+- von Toussaint U., 2011, RvMP, 83, 943

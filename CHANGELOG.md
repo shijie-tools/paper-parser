@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/). The output format is part of the public API, so every output change gets an entry.
 
+## [Unreleased]
+
+### Fixed
+
+- Redundant author-year `ltx_tag_bibitem` labels (containing a 4-digit year, not `[...]` or numeric numbering) whose leading author word matches the start of the immediately following `ltx_bibblock` are now omitted instead of repeating the author and year at the start of bibliography entries, while preserving numeric/key tags (`[1]`, `1.`, `[Vas17]`), non-matching tags, and `#ref-<N>` citation numbering: e.g. `- Akhbardeh et al. (2021) Akhbardeh, F., ...` → `- Akhbardeh, F., ...`.
+- Line breaks (`<br>`, including `<br class="ltx_break">` with surrounding whitespace or em-spaces) inside captions (`<figcaption>` / `ltx_caption`) now collapse into a single space like headings and table cells instead of emitting CommonMark hard line breaks (`\`): e.g. `**Algorithm 1** ... Pytorch-like\\\nParallel Pseudocode` → `**Algorithm 1** ... Pytorch-like Parallel Pseudocode`. Paragraphs and list items keep hard line breaks.
+
 ## [0.6.2] - 2026-12-17
 
 ### Fixed

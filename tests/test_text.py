@@ -377,9 +377,9 @@ def test_convert_line_breaks_in_headings_and_table_cells_stay_spaces() -> None:
     )
 
 
-def test_convert_line_breaks_in_captions_and_list_items_become_hard_breaks() -> None:
-    # A caption with a break after its first sentence; the structure follows arXiv 2205.07459v1
-    # (#alg1.5), the text is invented. List items break the same way, the next line indented.
+def test_convert_line_breaks_in_captions_become_spaces_and_list_items_keep_hard_breaks() -> None:
+    # A caption with a manual line break (arXiv 2205.07459v1, #alg1.5) collapses to a single line
+    # like headings and table cells; list items and paragraphs still emit Markdown hard breaks.
     html = """
     <html><body><article class="ltx_document">
 <figure class="ltx_figure"><img src="https://example.org/a.png" alt="A">
@@ -396,8 +396,37 @@ by halves.<br class="ltx_break"/><span class="ltx_text">Bins</span> are filled l
     """
     assert convert(html).markdown == (
         "![A](https://example.org/a.png)\n\n"
-        "**Figure 2:** Sorting by halves.\\\nBins are filled left first.\n\n"
+        "**Figure 2:** Sorting by halves. Bins are filled left first.\n\n"
         "- First line,\\\n  second line."
+    )
+
+
+def test_convert_folds_figcaption_line_breaks_and_em_spaces_without_affecting_body() -> None:
+    # Dual-column papers often insert manual line breaks and em-space padding inside \caption
+    # (arXiv 2205.07459v1 / 2103.00020); collapse them inside <figcaption> (figures, tables,
+    # algorithms) while leaving body <p> breaks as hard line breaks.
+    html = """
+    <html><body><article class="ltx_document">
+      <figure class="ltx_float ltx_float_algorithm">
+        <figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_float">Algorithm 1 </span
+          ><span>Greedy / Lookahead Decoding in Pytorch-like<br class="ltx_break"><span
+          >\u2003\u2003\u2003</span> Parallel Pseudocode</span></figcaption>
+        <div class="ltx_listing"><div class="ltx_listingline">1: return x</div></div>
+      </figure>
+      <figure class="ltx_table">
+        <figcaption class="ltx_caption">Table 1:<br class="ltx_break"><span>\u2003</span>Summary \
+results</figcaption>
+        <table class="ltx_tabular"><tbody><tr><td>A</td></tr></tbody></table>
+      </figure>
+      <p class="ltx_p">Body line one.<br class="ltx_break">Body line two.</p>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "**Algorithm 1** Greedy / Lookahead Decoding in Pytorch-like Parallel Pseudocode\n\n"
+        "```algorithm\n1: return x\n```\n\n"
+        "**Table 1:** Summary results\n\n"
+        "| A |\n| --- |\n\n"
+        "Body line one.\\\nBody line two."
     )
 
 

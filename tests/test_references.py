@@ -52,7 +52,7 @@ def test_convert_renders_numeric_bibliography_as_references_list() -> None:
     assert "Following [[34](#ref-2)], we use the image tokenizer learned by dVAE." in linked
 
 
-def test_convert_renders_author_year_bibliography_tags() -> None:
+def test_convert_renders_author_year_bibliography_without_duplicate_tags() -> None:
     html = """
     <html><body><article class="ltx_document">
       <section class="ltx_section"><h2 class="ltx_title">1 Introduction</h2>
@@ -88,15 +88,110 @@ def test_convert_renders_author_year_bibliography_tags() -> None:
 
     assert md.endswith(
         "## References\n\n"
-        "- Lind et al. (2016) Lind, K., Okafor, B., and Sato, R. "
+        "- Lind, K., Okafor, B., and Sato, R. "
         "tidepool: A small, testable library for queue simulation. "
         "In *SimCon 2016, Tools Track*, pp. 12–19, 2016. "
         "URL https://example.org/tidepool/2016.\n"
-        "- Mora et al. (2014) Mora, H. et al. Notes on sparse queues."
+        "- Mora, H. et al. Notes on sparse queues."
     )
     assert "Queues (Mora et al., 2014) grow." in md
     linked = convert(html, link_citations=True).markdown
     assert "Queues ([Mora et al., 2014](#ref-2)) grow." in linked
+
+
+def test_convert_drops_redundant_author_year_bibitem_tags_and_preserves_ref_order() -> None:
+    # Natbib author-year entries (e.g. arXiv 2205.07459v1, 2505.23833v1, 2503.23058v1) repeat the
+    # leading surname in `ltx_tag_bibitem` and the immediately following `ltx_bibblock`.
+    html = """
+    <html><body><article class="ltx_document">
+      <p class="ltx_p">See <cite class="ltx_cite"><a href="#bib.bib3"
+        class="ltx_ref">Bunke and Shearer (1998)</a>; <a href="#bib.bib1"
+        class="ltx_ref">Akhbardeh et al. (2021)</a>; <a href="#bib.bib4"
+        class="ltx_ref">Žižka (2024a)</a></cite>.</p>
+      <section id="bib" class="ltx_bibliography">
+        <h2 class="ltx_title ltx_title_bibliography">References</h2>
+        <ul class="ltx_biblist">
+          <li id="bib.bib1" class="ltx_bibitem"><span
+            class="ltx_tag ltx_role_refnum ltx_tag_bibitem">Akhbardeh et al. (2021)</span><span
+            class="ltx_bibblock">Akhbardeh, F., Arkhangorodsky, A., et al. Findings, 2021.</span>
+          </li>
+          <li id="bib.bib2" class="ltx_bibitem"><span
+            class="ltx_tag ltx_role_refnum ltx_tag_bibitem">d’Avila Garcez &amp; Lamb (2020)</span>
+            <span class="ltx_bibblock">d'Avila Garcez, A. and Lamb, L. C., 2020.</span></li>
+          <li id="bib.bib3" class="ltx_bibitem"><span
+            class="ltx_tag ltx_role_refnum ltx_tag_bibitem">Bunke and Shearer [1998]</span>
+            <span class="ltx_bibblock">BUNKE, H., Shearer, K., 1998.</span></li>
+          <li id="bib.bib4" class="ltx_bibitem"><span
+            class="ltx_tag ltx_role_refnum ltx_tag_bibitem">Žižka [2024a]</span>
+            <span class="ltx_bibblock">Žižka, J., 2024a.</span></li>
+        </ul>
+      </section>
+    </article></body></html>
+    """
+    md = convert(html).markdown
+    assert md.endswith(
+        "## References\n\n"
+        "- Akhbardeh, F., Arkhangorodsky, A., et al. Findings, 2021.\n"
+        "- d'Avila Garcez, A. and Lamb, L. C., 2020.\n"
+        "- BUNKE, H., Shearer, K., 1998.\n"
+        "- Žižka, J., 2024a."
+    )
+    linked = convert(html, link_citations=True).markdown
+    assert (
+        "See [Bunke and Shearer (1998)](#ref-3); "
+        "[Akhbardeh et al. (2021)](#ref-1); [Žižka (2024a)](#ref-4)."
+    ) in linked
+
+
+def test_convert_keeps_numeric_key_and_mismatched_bibitem_tags() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <section id="bib" class="ltx_bibliography">
+        <h2 class="ltx_title ltx_title_bibliography">References</h2>
+        <ul class="ltx_biblist">
+          <li id="bib.bib1" class="ltx_bibitem"><span
+            class="ltx_tag ltx_role_refnum ltx_tag_bibitem">[1]</span>
+            <span class="ltx_bibblock">Alpha, A., 2020.</span></li>
+          <li id="bib.bib2" class="ltx_bibitem"><span
+            class="ltx_tag ltx_role_refnum ltx_tag_bibitem">1.</span>
+            <span class="ltx_bibblock">Beta, B., 2021.</span></li>
+          <li id="bib.bib3" class="ltx_bibitem"><span
+            class="ltx_tag ltx_role_refnum ltx_tag_bibitem">[Vas17]</span>
+            <span class="ltx_bibblock">Vaswani, A., 2017.</span></li>
+          <li id="bib.bib4" class="ltx_bibitem"><span
+            class="ltx_tag ltx_role_refnum ltx_tag_bibitem">[Smith, 2020]</span>
+            <span class="ltx_bibblock">Smith, A., 2020.</span></li>
+          <li id="bib.bib5" class="ltx_bibitem"><span
+            class="ltx_tag ltx_role_refnum ltx_tag_bibitem">2024.</span>
+            <span class="ltx_bibblock">2024 Report.</span></li>
+          <li id="bib.bib6" class="ltx_bibitem"><span
+            class="ltx_tag ltx_role_refnum ltx_tag_bibitem">Alpha (n.d.)</span>
+            <span class="ltx_bibblock">Alpha, A., 2020.</span></li>
+          <li id="bib.bib7" class="ltx_bibitem"><span
+            class="ltx_tag ltx_role_refnum ltx_tag_bibitem">Ahmad et al. (2021)</span>
+            <span class="ltx_bibblock">Wasi Uddin Ahmad, et al., 2021.</span></li>
+          <li id="bib.bib8" class="ltx_bibitem"><span
+            class="ltx_tag ltx_role_refnum ltx_tag_bibitem">Bao &amp; Gu (2020)</span>
+            <span class="ltx_bibblock">J. Bao and L. Gu, 2020.</span></li>
+          <li id="bib.bib9" class="ltx_bibitem"><span
+            class="ltx_tag ltx_role_refnum ltx_tag_bibitem">Solo (2023)</span></li>
+        </ul>
+      </section>
+    </article></body></html>
+    """
+    md = convert(html).markdown
+    assert md == (
+        "## References\n\n"
+        "- [1] Alpha, A., 2020.\n"
+        "- 1. Beta, B., 2021.\n"
+        "- [Vas17] Vaswani, A., 2017.\n"
+        "- [Smith, 2020] Smith, A., 2020.\n"
+        "- 2024. 2024 Report.\n"
+        "- Alpha (n.d.) Alpha, A., 2020.\n"
+        "- Ahmad et al. (2021) Wasi Uddin Ahmad, et al., 2021.\n"
+        "- Bao & Gu (2020) J. Bao and L. Gu, 2020.\n"
+        "- Solo (2023)"
+    )
 
 
 def test_convert_without_bibliography_keeps_citations_plain_and_preserves_other_sections() -> None:

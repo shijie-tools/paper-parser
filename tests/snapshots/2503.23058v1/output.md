@@ -240,34 +240,34 @@ The author would like to express his profound gratitude to Dr. Bruno Rossi and P
 
 ## References
 
-- Bunke and Shearer [1998] Bunke, H., Shearer, K., 1998. A graph distance metric based on the maximal common subgraph. Pattern recognition letters 19, 255–259.
-- Crutchfield and Young [1989] Crutchfield, J., Young, K., 1989. Inferring statistical complexity. Physical review letters 63, 105–108.
-- Crutchfield et al. [2000] Crutchfield, J.P., Feldman, D.P., Shalizi, C.R., 2000. Comment i on “simple measure for complexity”. Physical review E 62, 2996.
-- Dali [2014] Dali, L., 2014. Complexity measurement of large-scale software system based on complex network. Journal of Networks 9, 1317.
+- Bunke, H., Shearer, K., 1998. A graph distance metric based on the maximal common subgraph. Pattern recognition letters 19, 255–259.
+- Crutchfield, J., Young, K., 1989. Inferring statistical complexity. Physical review letters 63, 105–108.
+- Crutchfield, J.P., Feldman, D.P., Shalizi, C.R., 2000. Comment i on “simple measure for complexity”. Physical review E 62, 2996.
+- Dali, L., 2014. Complexity measurement of large-scale software system based on complex network. Journal of Networks 9, 1317.
 - [5] DeepMind, . URL: https://www.deepmind.com/.
-- Edmonds [1999] Edmonds, B.M., 1999. Syntactic measures of complexity. University of Manchester Manchester, UK.
-- Efatmaneshnik and Ryan [2016] Efatmaneshnik, M., Ryan, M.J., 2016. A general framework for measuring system complexity. Complexity 21, 533–546.
-- Evans et al. [2002] Evans, S.C., Hershey, J.E., Saulnier, G., 2002. Kolmogorov complexity estimation and analysis, in: 6th World Conf. on Systemics, Cybernetics and Informatics.
-- Feldman and Crutchfield [1998] Feldman, D.P., Crutchfield, J.P., 1998. Measures of statistical complexity: Why? Physics Letters A 238, 244–252.
-- Gao and Li [2009] Gao, S., Li, C., 2009. Complex network model for software system and complexity measurement, in: 2009 WRI World Congress on Computer Science and Information Engineering, IEEE. pp. 624–628.
-- Gell-Mann [2002] Gell-Mann, M., 2002. What is complexity?, in: Complexity and industrial clusters: Dynamics and models in theory and practice. Springer, pp. 13–24.
-- Hanyan et al. [2017] Hanyan, L., Shihai, W., Bin, L., Peng, X., 2017. Software complexity measurement based on complex network, in: 2017 8th IEEE International Conference on Software Engineering and Service Science (ICSESS), IEEE. pp. 262–265.
-- Koch [2007] Koch, S., 2007. Software evolution in open source projects—a large-scale investigation. Journal of Software Maintenance and Evolution: Research and Practice 19, 361–382.
-- Kolmogorov [1965] Kolmogorov, A.N., 1965. Three approaches to the quantitative definition ofinformation’. Problems of information transmission 1, 1–7.
-- Ladyman et al. [2013] Ladyman, J., Lambert, J., Wiesner, K., 2013. What is a complex system? European Journal for Philosophy of Science 3, 33–67.
-- López-Ruiz et al. [1995] López-Ruiz, R., Mancini, H., Calbet, X., 1995. A statistical measure of complexity. Physics Letters A 209, 321–326.
-- Ma et al. [2010] Ma, Y.T., He, K.Q., Li, B., Liu, J., Zhou, X.Y., 2010. A hybrid set of complexity metrics for large-scale object-oriented software systems. Journal of Computer Science and Technology 25, 1184–1201.
-- Mowshowitz and Dehmer [2012] Mowshowitz, A., Dehmer, M., 2012. Entropy and the complexity of graphs revisited. Entropy 14, 559–570.
-- Myers [2003] Myers, C.R., 2003. Software systems as complex networks: Structure, function, and evolvability of software collaboration graphs. Physical review E 68, 046116.
+- Edmonds, B.M., 1999. Syntactic measures of complexity. University of Manchester Manchester, UK.
+- Efatmaneshnik, M., Ryan, M.J., 2016. A general framework for measuring system complexity. Complexity 21, 533–546.
+- Evans, S.C., Hershey, J.E., Saulnier, G., 2002. Kolmogorov complexity estimation and analysis, in: 6th World Conf. on Systemics, Cybernetics and Informatics.
+- Feldman, D.P., Crutchfield, J.P., 1998. Measures of statistical complexity: Why? Physics Letters A 238, 244–252.
+- Gao, S., Li, C., 2009. Complex network model for software system and complexity measurement, in: 2009 WRI World Congress on Computer Science and Information Engineering, IEEE. pp. 624–628.
+- Gell-Mann, M., 2002. What is complexity?, in: Complexity and industrial clusters: Dynamics and models in theory and practice. Springer, pp. 13–24.
+- Hanyan, L., Shihai, W., Bin, L., Peng, X., 2017. Software complexity measurement based on complex network, in: 2017 8th IEEE International Conference on Software Engineering and Service Science (ICSESS), IEEE. pp. 262–265.
+- Koch, S., 2007. Software evolution in open source projects—a large-scale investigation. Journal of Software Maintenance and Evolution: Research and Practice 19, 361–382.
+- Kolmogorov, A.N., 1965. Three approaches to the quantitative definition ofinformation’. Problems of information transmission 1, 1–7.
+- Ladyman, J., Lambert, J., Wiesner, K., 2013. What is a complex system? European Journal for Philosophy of Science 3, 33–67.
+- López-Ruiz, R., Mancini, H., Calbet, X., 1995. A statistical measure of complexity. Physics Letters A 209, 321–326.
+- Ma, Y.T., He, K.Q., Li, B., Liu, J., Zhou, X.Y., 2010. A hybrid set of complexity metrics for large-scale object-oriented software systems. Journal of Computer Science and Technology 25, 1184–1201.
+- Mowshowitz, A., Dehmer, M., 2012. Entropy and the complexity of graphs revisited. Entropy 14, 559–570.
+- Myers, C.R., 2003. Software systems as complex networks: Structure, function, and evolvability of software collaboration graphs. Physical review E 68, 046116.
 - [20] OpenAI, . URL: https://openai.com/.
-- Shannon [1948] Shannon, C.E., 1948. A mathematical theory of communication. The Bell system technical journal 27, 379–423.
-- Shiner et al. [1999] Shiner, J.S., Davison, M., Landsberg, P.T., 1999. Simple measure for complexity. Physical review E 59, 1459.
-- Tabilo Alvarez et al. [2023] Tabilo Alvarez, J., Ramírez-Correa, P., et al., 2023. A brief review of systems, cybernetics, and complexity. Complexity 2023.
-- Tanenbaum [2003] Tanenbaum, A.S., 2003. Computer networks. Pearson Education India.
-- Turing et al. [1936] Turing, A.M., et al., 1936. On computable numbers, with an application to the entscheidungsproblem. J. of Math 58, 5.
-- Valverde and Solé [2003] Valverde, S., Solé, R.V., 2003. Hierarchical small worlds in software architecture. arXiv preprint cond-mat/0307278 .
-- Wolpert and Macready [2007] Wolpert, D.H., Macready, W., 2007. Using self-dissimilarity to quantify complexity. Complexity 12, 77–85.
-- Žižka [2024a] Žižka, J., 2024a. OMNeT++ model of multi-layer software system URL: https://figshare.com/articles/software/OMNeT_model_of_multi-layer_software_system/25465798, doi:10.6084/m9.figshare.25465798.v1.
-- Žižka [2024b] Žižka, J., 2024b. Statistical complexity measure (SCM) in Python URL: https://figshare.com/articles/software/Statistical_complexity_measure_SCM_in_Python/25466836, doi:10.6084/m9.figshare.25466836.v1.
-- Žižka [2024c] Žižka, J., 2024c. Statistical Complexity of Sofware Systems Represented as Multi-layer Networks - data URL: https://figshare.com/articles/figure/Statistical_Complexity_of_Sofware_Systems_Represented_as_Multi-layer_Networks_-_data/25465795, doi:10.6084/m9.figshare.25465795.v1.
-- Žižka et al. [2023] Žižka, J., Rossi, B., Pitner, T., 2023. Towards a definition of complex software system, in: Ganzha, M., Maciaszek, L., Paprzycki, M., Ślęzak, D. (Eds.), Position Papers of the 18th Conference on Computer Science and Intelligence Systems, PTI. p. 119–126.
+- Shannon, C.E., 1948. A mathematical theory of communication. The Bell system technical journal 27, 379–423.
+- Shiner, J.S., Davison, M., Landsberg, P.T., 1999. Simple measure for complexity. Physical review E 59, 1459.
+- Tabilo Alvarez, J., Ramírez-Correa, P., et al., 2023. A brief review of systems, cybernetics, and complexity. Complexity 2023.
+- Tanenbaum, A.S., 2003. Computer networks. Pearson Education India.
+- Turing, A.M., et al., 1936. On computable numbers, with an application to the entscheidungsproblem. J. of Math 58, 5.
+- Valverde, S., Solé, R.V., 2003. Hierarchical small worlds in software architecture. arXiv preprint cond-mat/0307278 .
+- Wolpert, D.H., Macready, W., 2007. Using self-dissimilarity to quantify complexity. Complexity 12, 77–85.
+- Žižka, J., 2024a. OMNeT++ model of multi-layer software system URL: https://figshare.com/articles/software/OMNeT_model_of_multi-layer_software_system/25465798, doi:10.6084/m9.figshare.25465798.v1.
+- Žižka, J., 2024b. Statistical complexity measure (SCM) in Python URL: https://figshare.com/articles/software/Statistical_complexity_measure_SCM_in_Python/25466836, doi:10.6084/m9.figshare.25466836.v1.
+- Žižka, J., 2024c. Statistical Complexity of Sofware Systems Represented as Multi-layer Networks - data URL: https://figshare.com/articles/figure/Statistical_Complexity_of_Sofware_Systems_Represented_as_Multi-layer_Networks_-_data/25465795, doi:10.6084/m9.figshare.25465795.v1.
+- Žižka, J., Rossi, B., Pitner, T., 2023. Towards a definition of complex software system, in: Ganzha, M., Maciaszek, L., Paprzycki, M., Ślęzak, D. (Eds.), Position Papers of the 18th Conference on Computer Science and Intelligence Systems, PTI. p. 119–126.
