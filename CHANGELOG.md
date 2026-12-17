@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/). The output format is part of the public API, so every output change gets an entry.
 
+## [0.6.5] - 2026-12-17
+
+### Changed
+
+- Split internal converter modules into `_footnotes.py`, `_references.py`, and `_figures.py` while keeping a strict one-way import DAG, cached rendered `ltx_bibitem` strings across citation preparation and bibliography rendering, and streamlined hot-path class checks and plain-text leaf spans in `_render_inline`. The public API, `Block` schema, and conversion output (`markdown`, `blocks`, and `figures`) are unchanged byte for byte, while whole-paper conversion is ~18–32% faster across the 19-paper snapshot suite.
+
 ## [0.6.4] - 2026-12-17
 
 ### Fixed
