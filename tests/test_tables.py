@@ -375,6 +375,85 @@ def test_convert_merges_explicit_multi_row_thead_without_colspan_or_rules() -> N
     )
 
 
+def test_convert_does_not_merge_body_row_pulled_into_guessed_thead() -> None:
+    # The structure of arXiv 2512.14480 (#S4.F3.fig2.2.1), with invented text: LaTeXML's
+    # ltx_guessed_headers pulls the first body row below \midrule (ltx_border_t on every column)
+    # into <thead>. Neither a full rule nor a numeric row nor a row under a full-width title joins
+    # the header when row 0 has no colspan.
+    html = """
+    <html><body><article class="ltx_document">
+      <table class="ltx_tabular ltx_guessed_headers ltx_align_middle">
+        <thead class="ltx_thead">
+          <tr class="ltx_tr">
+            <th class="ltx_td ltx_th ltx_th_column ltx_th_row ltx_border_tt"><span
+              class="ltx_text ltx_font_bold">Metric</span></th>
+            <th class="ltx_td ltx_th ltx_th_column ltx_border_tt"><span
+              class="ltx_text ltx_font_bold">Base</span></th>
+            <th class="ltx_td ltx_th ltx_th_column ltx_border_tt"><span
+              class="ltx_text ltx_font_bold">Ours</span></th>
+          </tr>
+          <tr class="ltx_tr">
+            <th class="ltx_td ltx_th ltx_th_column ltx_th_row ltx_border_t">Sample count</th>
+            <th class="ltx_td ltx_th ltx_th_column ltx_border_t">992</th>
+            <th class="ltx_td ltx_th ltx_th_column ltx_border_t">992</th>
+          </tr>
+        </thead>
+        <tbody class="ltx_tbody">
+          <tr class="ltx_tr">
+            <th class="ltx_td ltx_th ltx_th_row">Spread</th>
+            <td class="ltx_td">0.0340</td>
+            <td class="ltx_td">0.0213</td>
+          </tr>
+        </tbody>
+      </table>
+      <table class="ltx_tabular ltx_guessed_headers">
+        <thead>
+          <tr>
+            <th class="ltx_td ltx_border_tt">Field</th>
+            <th class="ltx_td ltx_border_tt">Mode</th>
+          </tr>
+          <tr>
+            <th class="ltx_td ltx_border_t">Encoder</th>
+            <th class="ltx_td ltx_border_t">Frozen</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Decoder</td><td>Tuned</td></tr>
+        </tbody>
+      </table>
+      <table class="ltx_tabular ltx_guessed_headers">
+        <thead>
+          <tr><th>Metric</th><th>Value</th></tr>
+          <tr><th>Count</th><th>42</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Rate</td><td>0.5</td></tr>
+        </tbody>
+      </table>
+      <table class="ltx_tabular">
+        <thead>
+          <tr><th colspan="2">Section</th></tr>
+          <tr><th>Key</th><th>Label</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Alpha</td><td>Beta</td></tr>
+        </tbody>
+      </table>
+    </article></body></html>
+    """
+    md = convert(html).markdown
+
+    assert (
+        "| **Metric** | **Base** | **Ours** |\n"
+        "| --- | --- | --- |\n"
+        "| Sample count | 992 | 992 |\n"
+        "| Spread | 0.0340 | 0.0213 |"
+    ) in md
+    assert ("| Field | Mode |\n| --- | --- |\n| Encoder | Frozen |\n| Decoder | Tuned |") in md
+    assert ("| Metric | Value |\n| --- | --- |\n| Count | 42 |\n| Rate | 0.5 |") in md
+    assert ("| Section |  |\n| --- | --- |\n| Key | Label |\n| Alpha | Beta |") in md
+
+
 def test_convert_drops_completely_empty_columns_and_all_empty_tables() -> None:
     # Spacer columns empty in header and every body row (arXiv 2103.00020v1 #A1.T10.2,
     # 2402.18614v1 #S3.T1.7) are dropped, while columns with either a header label or body values

@@ -211,6 +211,27 @@ def _leading_thead_rows(rows: list[HtmlElement]) -> int:
     return count
 
 
+def _thead_header_row_count(
+    grid: list[list[_TableSlot | None]], max_cols: int, rows: list[HtmlElement]
+) -> int:
+    """Count leading `<thead>` rows that belong to the header when row 0 has no colspan.
+
+    LaTeXML's header guesser (`ltx_guessed_headers`) can pull the first body row below `\\midrule`
+    into `<thead>` (arXiv 2512.14480 #S4.F3.fig2.2.1: `Total words | 992 | 992` with
+    `ltx_border_t`). Stop before any full horizontal rule or numeric row, and keep a full-width
+    title row alone.
+    """
+    limit = min(_leading_thead_rows(rows), len(grid) - 1)
+    if limit <= 1 or _is_full_width_row(grid[0], 0, max_cols):
+        return 1
+    count = 1
+    while count < limit:
+        if _is_below_full_rule(grid[count], count, max_cols) or _holds_numbers(grid[count], count):
+            break
+        count += 1
+    return count
+
+
 def _ruled_header_row_count(grid: list[list[_TableSlot | None]], max_cols: int) -> int:
     """Count leading non-numeric rows bounded by a top rule on row 0 and the first full rule below.
 
@@ -242,8 +263,9 @@ def _header_row_count(
 
     A table ruled across above every one of its leading label rows, from the top, has no rule
     that marks the header's end (arXiv 2602.00735v1, #Ch0.T3.5.1). There the label rows are the
-    header. When no colspan groups the first row, an explicit multi-row `<thead>` or a block of
-    non-numeric rows between a top rule and the first full rule below it forms the header.
+    header. When no colspan groups the first row, leading non-numeric unruled rows in `<thead>` or
+    a block of non-numeric rows between a top rule and the first full rule below it form the
+    header.
     """
     labels = _label_row_count(grid, max_cols)
     if labels > 1 and all(_is_below_full_rule(grid[idx], idx, max_cols) for idx in range(labels)):
@@ -257,9 +279,9 @@ def _header_row_count(
         count += 1
     if count > 1:
         return count
-    thead_rows = _leading_thead_rows(rows)
-    if 1 < thead_rows < len(grid):
-        return thead_rows
+    thead_count = _thead_header_row_count(grid, max_cols, rows)
+    if thead_count > 1:
+        return thead_count
     return _ruled_header_row_count(grid, max_cols)
 
 

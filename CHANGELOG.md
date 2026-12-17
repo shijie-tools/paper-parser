@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/). The output format is part of the public API, so every output change gets an entry.
 
+## [Unreleased]
+
+### Fixed
+
+- Multi-row `<thead>` merging without a row-0 `colspan` now stops before any full horizontal rule (`ltx_border_t` / `ltx_border_tt`) or numeric row and keeps full-width title rows alone, so body rows pulled into `<thead>` by LaTeXML's `ltx_guessed_headers` stay in the table body: e.g. `| **Metric** Total words | **CLIP** 992 | **SuperCLIP** 992 |` → `| **Metric** | **CLIP** | **SuperCLIP** |` followed by body row `| Total words | 992 | 992 |`.
+
 ## [0.6.1] - 2026-12-17
 
 ### Fixed
