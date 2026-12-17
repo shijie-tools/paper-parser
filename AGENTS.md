@@ -18,7 +18,7 @@ This file > the `paper-parser-conventions` skill (`.claude/skills/`) > the `pyth
 
 ## Full gate
 
-`bash scripts/check.sh` (Git Bash on Windows). The agent that commits runs it once before each commit; CI runs it again after a push.
+`bash scripts/check.sh` (Git Bash on Windows). The agent that commits runs it once before each code commit; a `chore(release)` commit that only updates `pyproject.toml`, `CHANGELOG.md` and `uv.lock` right after a passing gate only needs `uv lock --check` and `uv build`. CI runs the full gate after a push.
 
 ## All agents
 
@@ -42,8 +42,8 @@ This file > the `paper-parser-conventions` skill (`.claude/skills/`) > the `pyth
 - Route work by what an agent costs, not only by the kind of change. An agent rereads the code it works on, so the default is to write the change directly:
   - **Write it directly, test-first**, when the files are already read in this session, or the change is under about 150 lines of non-test code in one or two modules. Most conversion-rule fixes are this.
   - **`python-builder`** when the scope is settled and either the change spans three or more modules or several hundred lines of code that the primary agent has no need to read first, or independent pieces can be built in parallel. One task gets one builder: never split a confirmed task into stages that each start their own agents.
-  - **`python-reviewer`**, once, after the change is written by either route, on the diff of the risky part only: code that handles untrusted input or the network, a change to the output format, or a breaking change to the public API. An added parameter or a small change in behaviour does not need one.
-  - Whoever wrote the change, the primary agent reviews the diff and runs the full gate once before each commit.
+  - **`python-reviewer`**, once, after the change is written by either route, on the diff of the risky part only: code that handles untrusted input or the network (`_arxiv.py`, SVG sanitising), a breaking change to the public API or `Block` schema, or a cross-module refactor. Routine single-rule converter fixes (under ~150 lines in one or two modules) covered by unit tests and the snapshot suite do not need one.
+  - Whoever wrote the change, the primary agent reviews the diff and runs the required gate before each commit.
 - Brief a subagent with the exact scope, the acceptance criteria, the files, and the `paper-parser-conventions` skill.
 
 ## Commits
