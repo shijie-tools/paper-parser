@@ -42,7 +42,7 @@ _STRIP_CLASSES = frozenset(
 def _parse_html(raw: str) -> HtmlElement | None:
     """Parse an HTML document or fragment into an `HtmlElement`, or None when empty."""
     cleaned = raw.replace("\x00", "")
-    if not cleaned.strip():
+    if not cleaned or cleaned.isspace():
         return None
     # Pass UTF-8 bytes so an `<?xml ... encoding="..."?>` declaration in a decoded str does not
     # fail, and keep external network/entity loading off for untrusted HTML.
