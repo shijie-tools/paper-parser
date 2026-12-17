@@ -1,7 +1,7 @@
 """Render block elements as Markdown: paragraphs, lists, quotes, headings, figures, references."""
 
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Literal
 
@@ -21,12 +21,12 @@ from paper_parser._dom import (
 )
 from paper_parser._equations import EQUATION_TABLE_CLASSES, render_math
 from paper_parser._figures import (
-    _LISTING_CLASSES,
     _figure_block_type,
     _flex_rows,
     _FloatBlockType,
     _group_block_type,
     _group_id_node,
+    _is_block_listing,
     _is_compound_figure_wrapper,
     _is_compound_flex_wrapper,
     _is_direct_figcaption,
@@ -149,7 +149,7 @@ def _is_numbered_item(item: HtmlElement) -> bool:
 
 def _is_item_code_block(node: HtmlElement) -> bool:
     name = _tag_name(node)
-    return name == "pre" or (name != "span" and bool(_tag_classes(node) & _LISTING_CLASSES))
+    return name == "pre" or _is_block_listing(name, _tag_classes(node))
 
 
 def _is_item_block(node: HtmlElement) -> bool:
@@ -161,21 +161,20 @@ def _is_item_block(node: HtmlElement) -> bool:
     )
 
 
-def _has_item_code_block(node: HtmlElement) -> bool:
+def _iter_item_blocks(node: HtmlElement) -> Iterator[HtmlElement]:
+    """Yield top-level blocks in a list item, without descending into nested blocks."""
     for child in node:
-        if _is_item_code_block(child):
-            return True
-        if not _is_item_block(child) and _has_item_code_block(child):
-            return True
-    return False
+        if _is_item_block(child):
+            yield child
+        else:
+            yield from _iter_item_blocks(child)
 
 
-def _count_item_blocks(node: HtmlElement) -> int:
-    """Count the blocks in a list item, not those inside them (a nested list is one block)."""
-    count = 0
-    for child in node:
-        count += 1 if _is_item_block(child) else _count_item_blocks(child)
-    return count
+def _item_needs_block_render(item: HtmlElement) -> bool:
+    """True when a list item holds multiple blocks or any fenced code/listing block."""
+    return any(
+        idx > 0 or _is_item_code_block(block) for idx, block in enumerate(_iter_item_blocks(item))
+    )
 
 
 def _render_item_blocks(item: HtmlElement, *, ordered: bool, base_url: str | None) -> str:
@@ -198,7 +197,7 @@ def _render_item_blocks(item: HtmlElement, *, ordered: bool, base_url: str | Non
 
 
 def _render_item(item: HtmlElement, *, ordered: bool, base_url: str | None) -> str:
-    if _count_item_blocks(item) > 1 or _has_item_code_block(item):
+    if _item_needs_block_render(item):
         return _render_item_blocks(item, ordered=ordered, base_url=base_url)
     parts = [
         _render_inline(sub, base_url=base_url)
@@ -440,7 +439,7 @@ def _render_leaf_block(
         return _render_bibliography(node, base_url=base_url, rendered_bibitems=rendered_bibitems)
     if "ltx_note" in classes:
         return _render_note_paragraph(node, base_url=base_url, render_inline=_render_inline)
-    if name != "span" and (classes & _LISTING_CLASSES):
+    if _is_block_listing(name, classes):
         return _render_listing(node)
     if "ltx_flex_figure" in classes:
         return _render_flex_figure(node, base_url=base_url, figure_collector=figure_collector)
@@ -496,7 +495,7 @@ def _leaf_block_type(
         return "references"
     if "ltx_note" in classes:
         return "paragraph"
-    if classes & _LISTING_CLASSES:
+    if _is_block_listing(name, classes):
         return "code"
     if name == "figure" or "ltx_flex_figure" in classes:
         media_nodes = (node,) if node is not None else ()

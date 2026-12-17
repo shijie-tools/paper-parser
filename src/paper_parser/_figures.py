@@ -104,6 +104,11 @@ def _is_compound_flex_wrapper(node: HtmlElement, classes: set[str]) -> bool:
     )
 
 
+def _is_block_listing(name: str, classes: set[str]) -> bool:
+    """True for block listing/algorithm elements, excluding inline `ltx_lstlisting` spans."""
+    return name != "span" and bool(classes & _LISTING_CLASSES)
+
+
 def _is_stripped_element(name: str, classes: set[str]) -> bool:
     if name == "svg" and "ltx_picture" in classes:
         return False
@@ -130,7 +135,7 @@ def _is_caption_only_figure(fig: HtmlElement) -> bool:
             return False
         if _is_stripped_element(name, classes):
             continue
-        if name in _FLOAT_CONTENT_TAGS or (classes & _LISTING_CLASSES):
+        if name in _FLOAT_CONTENT_TAGS or _is_block_listing(name, classes):
             return False
         stack.extend(reversed(list(_iter_children(item))))
     return has_caption
@@ -253,7 +258,7 @@ def _group_block_type(
         if name == "table" and not (classes & EQUATION_TABLE_CLASSES):
             has_table = True
             continue
-        if name == "pre" or (classes & _LISTING_CLASSES):
+        if name == "pre" or _is_block_listing(name, classes):
             has_code = True
             continue
         if name not in _SKIP_MATH_AND_SVG and len(el):
@@ -277,7 +282,7 @@ def _group_id_node(content_elements: Sequence[HtmlElement]) -> HtmlElement | Non
         if (
             name in ("table", "img", "object", "pre", "figure")
             or (name == "svg" and "ltx_picture" in classes)
-            or bool(classes & _LISTING_CLASSES)
+            or _is_block_listing(name, classes)
         ):
             return el
         if name not in _SKIP_MATH_AND_SVG and len(el):
