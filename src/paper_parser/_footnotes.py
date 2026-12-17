@@ -18,6 +18,7 @@ from paper_parser._dom import (
 from paper_parser._text import (
     _escape_block_start,
     _escape_emphasis_chars,
+    join_inline,
     normalize_inline_ws,
 )
 
@@ -199,7 +200,7 @@ def _note_parts(
             parts.append(render_inline(child, base_url=base_url))
         else:
             parts.append(child)
-    return lead, normalize_inline_ws("".join(parts))
+    return lead, normalize_inline_ws(join_inline(parts))
 
 
 def _note_text(
@@ -231,7 +232,7 @@ def _render_note_paragraph(
             render_inline(child, base_url=base_url, font_spans=False, emphasis=False)
             for child in _iter_children(lead)
         )
-        label = normalize_inline_ws("".join(parts))
+        label = normalize_inline_ws(join_inline(parts))
     return _escape_block_start(" ".join(part for part in (label, text) if part))
 
 

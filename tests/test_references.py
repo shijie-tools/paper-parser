@@ -530,3 +530,80 @@ def test_convert_link_citations_on_real_snapshot_papers() -> None:
         result = convert(html, base_url=f"https://arxiv.org/html/{case_id}", link_citations=True)
         assert expected_snippet in result.markdown
         assert result.markdown == "\n\n".join(block.markdown for block in result.blocks)
+
+
+def test_convert_aliases_duplicate_bibliography_entries_to_first_ref() -> None:
+    # Merged main + supplementary LaTeX builds can emit two identical bibliographies where LaTeXML
+    # points every <cite> to the second one (arXiv 2608.02792 #bib and #as1_bib). Aliasing
+    # identical entries across bibliographies keeps links pointing at the primary #ref-1..#ref-N,
+    # while distinct entries in the second bibliography keep their own 1-based positions.
+    html = """
+    <html><body><article class="ltx_document">
+      <section id="S1" class="ltx_section"><h2 class="ltx_title">1 Introduction</h2>
+        <p class="ltx_p">Main cites <cite class="ltx_cite">(<a
+          href="#as1_bib.bib2">Beta 2025</a>; <a
+          href="#as1_bib.bib1">Alpha 2024</a>)</cite>.</p>
+      </section>
+      <section id="bib" class="ltx_bibliography">
+        <ul class="ltx_biblist">
+          <li id="bib.bib1" class="ltx_bibitem"><span
+            class="ltx_tag ltx_tag_bibitem">Alpha (2024)</span>
+            <span class="ltx_bibblock">Alice Alpha. Paper one, 2024.</span></li>
+          <li id="bib.bib2" class="ltx_bibitem"><span
+            class="ltx_tag ltx_tag_bibitem">Beta (2025)</span>
+            <span class="ltx_bibblock">Bob Beta. Paper two, 2025.</span></li>
+        </ul>
+      </section>
+      <section id="as1_S1" class="ltx_appendix"><h2 class="ltx_title">A Supplement</h2>
+        <p class="ltx_p">Supp cites <cite class="ltx_cite">(<a
+          href="#as1_bib.bib1">Alpha 2024</a>; <a
+          href="#as1_bib.bib3">Gamma 2026</a>)</cite>.</p>
+      </section>
+      <section id="as1_bib" class="ltx_bibliography">
+        <ul class="ltx_biblist">
+          <li id="as1_bib.bib1" class="ltx_bibitem"><span
+            class="ltx_tag ltx_tag_bibitem">Alpha (2024)</span>
+            <span class="ltx_bibblock">Alice Alpha. Paper one, 2024.</span></li>
+          <li id="as1_bib.bib2" class="ltx_bibitem"><span
+            class="ltx_tag ltx_tag_bibitem">Beta (2025)</span>
+            <span class="ltx_bibblock">Bob Beta. Paper two, 2025.</span></li>
+          <li id="as1_bib.bib3" class="ltx_bibitem"><span
+            class="ltx_tag ltx_tag_bibitem">Gamma (2026)</span>
+            <span class="ltx_bibblock">Cara Gamma. Supplement-only paper, 2026.</span></li>
+        </ul>
+      </section>
+    </article></body></html>
+    """
+    md = convert(html, link_citations=True).markdown
+
+    assert "Main cites ([Beta 2025](#ref-2); [Alpha 2024](#ref-1))." in md
+    assert "Supp cites ([Alpha 2024](#ref-1); [Gamma 2026](#ref-5))." in md
+
+
+def test_convert_maps_distinct_bibliographies_and_keeps_first_on_id_collision() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <p class="ltx_p">See <cite class="ltx_cite">[<a href="#bib.1">1</a>]</cite>,
+        <cite class="ltx_cite">[<a href="#as1_bib.1">2</a>]</cite>,
+        and <cite class="ltx_cite">[<a href="#shared.1">3</a>]</cite>.</p>
+      <section id="bib" class="ltx_bibliography">
+        <ul class="ltx_biblist">
+          <li id="bib.1" class="ltx_bibitem"><span class="ltx_tag">[1]</span>
+            <span class="ltx_bibblock">Main reference, 2024.</span></li>
+          <li id="shared.1" class="ltx_bibitem"><span class="ltx_tag">[3]</span>
+            <span class="ltx_bibblock">First colliding entry, 2024.</span></li>
+        </ul>
+      </section>
+      <section id="as1_bib" class="ltx_bibliography">
+        <ul class="ltx_biblist">
+          <li id="as1_bib.1" class="ltx_bibitem"><span class="ltx_tag">[2]</span>
+            <span class="ltx_bibblock">Different supplement reference, 2025.</span></li>
+          <li id="shared.1" class="ltx_bibitem"><span class="ltx_tag">[4]</span>
+            <span class="ltx_bibblock">Later colliding entry, 2025.</span></li>
+        </ul>
+      </section>
+    </article></body></html>
+    """
+    md = convert(html, link_citations=True).markdown
+
+    assert "See [[1](#ref-1)], [[2](#ref-3)], and [[3](#ref-2)]." in md

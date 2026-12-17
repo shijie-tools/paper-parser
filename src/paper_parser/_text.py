@@ -1,4 +1,5 @@
 import re
+from collections.abc import Iterable
 
 _EXCESS_BLANK_LINES_RE = re.compile(r"\n{3,}")
 _BACKTICK_RUN_RE = re.compile(r"`+")
@@ -65,3 +66,32 @@ def dynamic_fence(code: str) -> str:
 
 def inline_code_ticks(code: str) -> str:
     return "`" * (_longest_backtick_run(code) + 1)
+
+
+def _ends_with_unescaped_dollar(text: str) -> bool:
+    if not text.endswith("$"):
+        return False
+    backslashes = 0
+    pos = len(text) - 2
+    while pos >= 0 and text[pos] == "\\":
+        backslashes += 1
+        pos -= 1
+    return (backslashes % 2) == 0
+
+
+def join_inline(parts: Iterable[str]) -> str:
+    """Join rendered inline fragments, inserting a space where two `$` delimiters would touch.
+
+    LaTeXML emits adjacent inline `<math>` elements with no text between them (e.g.
+    `<math>\\delta_{1}</math><math>\\uparrow</math>` in arXiv 2608.02792 #as1_S3.T10); joining
+    them directly produces `$$` in the middle, which Markdown math parsers read as a display-math
+    delimiter.
+    """
+    out: list[str] = []
+    for part in parts:
+        if not part:
+            continue
+        if out and part.startswith("$") and _ends_with_unescaped_dollar(out[-1]):
+            out.append(" ")
+        out.append(part)
+    return "".join(out)

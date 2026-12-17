@@ -48,6 +48,7 @@ from paper_parser._svg import FigureCollector, render_inline_svg
 from paper_parser._tables import _render_table
 from paper_parser._text import (
     dynamic_fence,
+    join_inline,
     normalize_inline_ws,
     normalize_lines,
     normalize_markdown,
@@ -184,7 +185,7 @@ def _render_item(item: HtmlElement, *, ordered: bool, base_url: str | None) -> s
         for sub in _iter_children(item)
         if not (isinstance(sub, HtmlElement) and _is_redundant_list_marker(sub, ordered=ordered))
     ]
-    return normalize_lines("".join(parts))
+    return normalize_lines(join_inline(parts))
 
 
 def _list_items(tag: HtmlElement) -> list[HtmlElement]:

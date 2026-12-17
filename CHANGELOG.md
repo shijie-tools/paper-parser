@@ -7,6 +7,8 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Fixed
 
 - Unified author-year `ltx_tag_bibitem` deduplication so both surname-first and `"Firstname Surname"` bibliography blocks match the tag's full first-author surname against the start or end of the `ltx_bibblock`'s first-author segment and require the tag's 4-digit year to appear in the entry body, preserving tags whose year appears only in the tag or whose multi-word surname only partially matches: e.g. `- Mora et al. (2014) Mora, H. et al. Notes on sparse queues.` now stays intact instead of dropping `(2014)`.
+- Adjacent inline math spans with no intervening text are now separated by a single space so their `$` delimiters do not meet as `$$` and break Markdown math parsers: e.g. `***Trimap* $\delta_{1}$$\uparrow$**` → `***Trimap* $\delta_{1}$ $\uparrow$**`.
+- When a document has multiple `ltx_bibliography` sections whose entries render identically (such as a merged main paper and supplementary material where LaTeXML points every `<cite>` at the later copy), `link_citations=True` now aliases later duplicate entries to the first bibliography's `#ref-<N>` while keeping distinct entries in later bibliographies at their own 1-based positions: e.g. `[Chambon et al. 2026](#ref-40)` → `[Chambon et al. 2026](#ref-2)`.
 
 ## [0.6.5] - 2026-12-17
 

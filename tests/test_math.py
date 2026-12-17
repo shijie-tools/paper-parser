@@ -302,3 +302,46 @@ def test_convert_keeps_escaped_and_unpaired_inner_dollars_in_math() -> None:
         r"odd $\text{$a$ and $5}$, "
         r"and bare $u + \$\$ + v$."
     )
+
+
+def test_convert_separates_adjacent_inline_math_with_a_space() -> None:
+    # LaTeXML can emit two adjacent inline <math> elements with no text between them, including
+    # inside bold/italic font spans in table headers (arXiv 2608.02792 #as1_S3.T10). Joining them
+    # directly produces `$$` in the middle, which breaks Markdown math parsers.
+    html = """
+    <html><body><article class="ltx_document">
+      <p class="ltx_p">Direct <math alttext="a" display="inline">a</math><math
+        alttext="b" display="inline">b</math>, empty span <math alttext="x"
+        display="inline">x</math><span></span><math alttext="y" display="inline">y</math>,
+        typewriter <span class="ltx_font_typewriter"><math alttext="u"
+        display="inline">u</math><math alttext="v" display="inline">v</math></span>,
+        and literal code <code><span>$</span><span>$</span></code>.</p>
+      <figure class="ltx_table">
+        <table>
+          <thead><tr>
+            <th>Method</th>
+            <th><span class="ltx_text ltx_font_bold ltx_font_italic">Metric<span
+              class="ltx_text ltx_font_upright"> <math alttext="\\delta_{1}"
+              display="inline">δ1</math><math alttext="\\uparrow"
+              display="inline">↑</math></span></span></th>
+          </tr></thead>
+          <tbody><tr><td>Base</td><td>88.5</td></tr></tbody>
+        </table>
+        <figcaption><span class="ltx_tag">Table 1:</span> <math alttext="\\alpha"
+          display="inline">α</math><math alttext="\\beta" display="inline">β</math></figcaption>
+      </figure>
+      <ul><li><math alttext="p" display="inline">p</math><math alttext="q"
+        display="inline">q</math><span class="ltx_note ltx_role_footnote"><sup
+        class="ltx_note_mark">1</sup><span class="ltx_note_outer"><span
+        class="ltx_note_content"><span class="ltx_tag ltx_tag_note">1</span>Note <math
+        alttext="r" display="inline">r</math><math alttext="s"
+        display="inline">s</math>.</span></span></span></li></ul>
+    </article></body></html>
+    """
+    md = convert(html).markdown
+
+    assert "Direct $a$ $b$, empty span $x$ $y$, typewriter $u$ $v$, and literal code `$$`." in md
+    assert r"| Method | ***Metric* $\delta_{1}$ $\uparrow$** |" in md
+    assert r"**Table 1:** $\alpha$ $\beta$" in md
+    assert "- $p$ $q$[^1]\n\n[^1]: Note $r$ $s$." in md
+    assert "$$" not in md.replace("`$$`", "")

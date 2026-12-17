@@ -225,13 +225,22 @@ def _collect_bibitem_anchors(
     bibliographies: Sequence[HtmlElement], *, root: HtmlElement, base_url: str | None
 ) -> tuple[dict[str, str], dict[HtmlElement, str]]:
     """Map each non-empty `ltx_bibitem`'s HTML id to its 1-based `ref-<N>` anchor and cache its
-    rendered text so `_render_bibliography` does not render every entry twice."""
+    rendered text so `_render_bibliography` does not render every entry twice.
+
+    When a document includes multiple `ltx_bibliography` sections with identical rendered entries
+    (for instance a merged main paper and supplementary material where LaTeXML points every
+    `<cite>` at the later copy, as in arXiv 2608.02792 `#bib` and `#as1_bib`), later duplicates
+    alias to the first bibliography's `ref-<N>` while entries unique to the later bibliography keep
+    their own 1-based position.
+    """
     anchors: dict[str, str] = {}
     rendered_bibitems: dict[HtmlElement, str] = {}
+    first_ref_by_entry: dict[str, str] = {}
     idx = 0
     for bib in bibliographies:
         if not _is_rendered_bibliography(bib, root=root):
             continue
+        bib_entries: list[tuple[str, str]] = []
         for item in _find_all_by_class(bib, "ltx_bibitem", skip_tags=_SKIP_MATH_AND_SVG):
             if item in rendered_bibitems:
                 continue
@@ -240,9 +249,13 @@ def _collect_bibitem_anchors(
             if not rendered:
                 continue
             idx += 1
+            ref = first_ref_by_entry.get(rendered, f"ref-{idx}")
+            bib_entries.append((rendered, ref))
             raw_id = item.get("id")
             if raw_id and (item_id := raw_id.strip()) and item_id not in anchors:
-                anchors[item_id] = f"ref-{idx}"
+                anchors[item_id] = ref
+        for entry_text, ref in bib_entries:
+            first_ref_by_entry.setdefault(entry_text, ref)
     return anchors, rendered_bibitems
 
 

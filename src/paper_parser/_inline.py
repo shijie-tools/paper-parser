@@ -21,6 +21,7 @@ from paper_parser._text import (
     LINE_BREAK,
     _escape_emphasis_chars,
     inline_code_ticks,
+    join_inline,
     normalize_inline_ws,
 )
 
@@ -85,7 +86,7 @@ def _render_script(
     `_` in its text outside math are escaped.
     """
     name = _tag_name(node)
-    inner = "".join(
+    inner = join_inline(
         _render_inline(
             child,
             base_url=base_url,
@@ -152,14 +153,14 @@ def _render_code_span(
     in arXiv 2406.07843v3, #S4.T2.2.4.1.1); inside backticks those tags would read as literal text,
     so code closes before each script and reopens after it.
     """
-    runs: list[tuple[bool, str]] = []
+    runs: list[tuple[bool, list[str]]] = []
     code_buf: list[str] = []
     notes_out: list[str] = []
     has_script = False
 
     def _flush_code() -> None:
         if code_buf:
-            runs.append((False, "".join(code_buf)))
+            runs.append((False, code_buf.copy()))
             code_buf.clear()
 
     for child in _iter_children(node):
@@ -183,7 +184,7 @@ def _render_code_span(
             if script:
                 _flush_code()
                 has_script = True
-                runs.append((True, script))
+                runs.append((True, [script]))
         else:
             code_buf.append(
                 _render_inline(
@@ -200,12 +201,14 @@ def _render_code_span(
     after = "".join(notes_out)
 
     # LaTeXML's typewriter text; with math in it, code would show the TeX raw.
-    if is_typewriter and any(not is_script and "$" in text for is_script, text in runs):
-        return "".join(text for _, text in runs) + after
+    if is_typewriter and any(
+        not is_script and any("$" in part for part in parts) for is_script, parts in runs
+    ):
+        return join_inline(part for _, parts in runs for part in parts) + after
     if not has_script:
-        return _inline_code("".join(text for _, text in runs)) + after
+        return _inline_code("".join(part for _, parts in runs for part in parts)) + after
     rendered = "".join(
-        text if is_script else _render_code_piece(text) for is_script, text in runs
+        parts[0] if is_script else _render_code_piece("".join(parts)) for is_script, parts in runs
     ).strip()
     return rendered + after
 
@@ -389,7 +392,7 @@ def _nest_emphasis(runs: list[tuple[str, _Font]], outer: _Font) -> str:
             inner = _nest_emphasis(runs[idx:bold_end], outer._replace(bold=True))
             parts.append(_wrap_emphasis(inner, "**"))
             idx = bold_end
-    return "".join(parts)
+    return join_inline(parts)
 
 
 def _render_font_span(
@@ -411,7 +414,7 @@ def _render_font_span(
         node, font, base_url=base_url, figure_collector=figure_collector, cite_links=cite_links
     ):
         if merged and merged[-1][1] == run_font:
-            merged[-1] = (merged[-1][0] + text, run_font)
+            merged[-1] = (join_inline((merged[-1][0], text)), run_font)
         else:
             merged.append((text, run_font))
     return _nest_emphasis(merged, _Font())
@@ -476,7 +479,7 @@ def _render_inline(
         text = node.text
         inner = (_escape_emphasis_chars(text) if escape_emphasis else text) if text else ""
     else:
-        inner = "".join(
+        inner = join_inline(
             _render_inline(
                 child,
                 base_url=base_url,
@@ -511,7 +514,7 @@ def _render_caption(tag: HtmlElement, *, base_url: str | None = None) -> str:
         ]
         # Manual line breaks inside \caption (arXiv 2205.07459v1, 2103.00020) collapse to spaces
         # just like headings and table cells rather than becoming Markdown hard breaks.
-        rest = normalize_inline_ws("".join(rest_parts))
+        rest = normalize_inline_ws(join_inline(rest_parts))
         if label:
             return f"**{label}** {rest}" if rest else f"**{label}**"
 
