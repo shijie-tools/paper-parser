@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/). The output format is part of the public API, so every output change gets an entry.
 
+## [Unreleased]
+
+### Fixed
+
+- Unified author-year `ltx_tag_bibitem` deduplication so both surname-first and `"Firstname Surname"` bibliography blocks match the tag's full first-author surname against the start or end of the `ltx_bibblock`'s first-author segment and require the tag's 4-digit year to appear in the entry body, preserving tags whose year appears only in the tag or whose multi-word surname only partially matches: e.g. `- Mora et al. (2014) Mora, H. et al. Notes on sparse queues.` now stays intact instead of dropping `(2014)`.
+
 ## [0.6.5] - 2026-12-17
 
 ### Changed

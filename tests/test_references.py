@@ -92,7 +92,7 @@ def test_convert_renders_author_year_bibliography_without_duplicate_tags() -> No
         "tidepool: A small, testable library for queue simulation. "
         "In *SimCon 2016, Tools Track*, pp. 12–19, 2016. "
         "URL https://example.org/tidepool/2016.\n"
-        "- Mora, H. et al. Notes on sparse queues."
+        "- Mora et al. (2014) Mora, H. et al. Notes on sparse queues."
     )
     assert "Queues (Mora et al., 2014) grow." in md
     linked = convert(html, link_citations=True).markdown
@@ -233,6 +233,12 @@ def test_convert_keeps_numeric_key_and_mismatched_bibitem_tags() -> None:
             class="ltx_tag ltx_role_refnum ltx_tag_bibitem">Custom (2020)</span>
             <span class="ltx_bibblock">J. Bao and L. Gu, 2020.</span></li>
           <li id="bib.bib10" class="ltx_bibitem"><span
+            class="ltx_tag ltx_role_refnum ltx_tag_bibitem">Mora et al. (2014)</span>
+            <span class="ltx_bibblock">Mora, H. et al., 2015.</span></li>
+          <li id="bib.bib11" class="ltx_bibitem"><span
+            class="ltx_tag ltx_role_refnum ltx_tag_bibitem">Ben Allal et al. (2023)</span>
+            <span class="ltx_bibblock">Ben, X. and Li, R., 2023.</span></li>
+          <li id="bib.bib12" class="ltx_bibitem"><span
             class="ltx_tag ltx_role_refnum ltx_tag_bibitem">Solo (2023)</span></li>
         </ul>
       </section>
@@ -250,6 +256,8 @@ def test_convert_keeps_numeric_key_and_mismatched_bibitem_tags() -> None:
         "- Collino and Monk (1998) F. Collino and P. Monk The perfectly matched layer.\n"
         "- Ahmad et al. (2021) Wasi Uddin Ahmad, et al., 2022.\n"
         "- Custom (2020) J. Bao and L. Gu, 2020.\n"
+        "- Mora et al. (2014) Mora, H. et al., 2015.\n"
+        "- Ben Allal et al. (2023) Ben, X. and Li, R., 2023.\n"
         "- Solo (2023)"
     )
 

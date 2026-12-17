@@ -28,20 +28,16 @@ _NON_BIB_CONTAINER_CLASSES = _CITE_LISTING_CLASSES | {"ltx_caption", "ltx_note"}
 # A 4-digit publication year inside an author-year `ltx_tag_bibitem`: "(2021)", "(2024a)",
 # "[1998]", "[2024a]" (arXiv 2205.07459v1, 2505.23833v1, 2503.23058v1).
 _BIBITEM_YEAR_RE = re.compile(r"(?<!\d)\d{4}(?!\d)")
-# Leading token of a bibliography tag or block before whitespace or separator punctuation:
-# "Akhbardeh" in "Akhbardeh, F.", "Barrera-Ballesteros" in "Barrera-Ballesteros J. K.",
-# "d’Avila" in "d’Avila Garcez, A." (arXiv 2505.23833v1, 2506.13124v1).
-_BIBITEM_LEAD_TOKEN_RE = re.compile(r"^\W*([^\s,;:()\[\]]+)")
 # Separator ending the first-author surname inside an author-year `ltx_tag_bibitem`:
-# "Al-Rfou et al. (2019)", "Costa-jussà and Fonollosa (2016)", "Ben Allal (2023)"
-# (arXiv 2012.15671v5 #bib, 2402.19173v1).
+# "Al-Rfou et al. (2019)", "Costa-jussà and Fonollosa (2016)", "Ben Allal (2023)",
+# "d’Avila Garcez & Lamb (2020)" (arXiv 2012.15671v5 #bib, 2402.19173v1, 2505.23833v1).
 _BIBITEM_TAG_AUTHOR_END_RE = re.compile(
     r"\s+(?:et\s+al(?:\.|(?=\W|$))|and(?=\s|$))|\s*&\s*|[,(\[]", re.IGNORECASE
 )
-# Separator ending the first author in a "Firstname Surname" `ltx_bibblock` ("Rami Al-Rfou, ...",
-# "Philip Gage. 1994.", "Marta R. Costa-jussà and ...", "J. Shen et al., 2024."); keeps
-# single-letter initials like "R." and "O." inside the author name (arXiv 2012.15671v5 #bib,
-# 2312.10275v2).
+# Separator ending the first author in `ltx_bibblock`, covering both surname-first ("Akhbardeh, F.",
+# "Barrera-Ballesteros J. K.") and "Firstname Surname" ("Rami Al-Rfou, ...", "Philip Gage. 1994.",
+# "Marta R. Costa-jussà and ...", "J. Shen et al., 2024."); keeps single-letter initials like "R."
+# and "O." inside the author name (arXiv 2012.15671v5 #bib, 2312.10275v2, 2506.13124v1).
 _BIBITEM_FIRST_AUTHOR_END_RE = re.compile(
     r",|;|\s+(?:and(?=\s|$)|et\s+al(?:\.|(?=\W|$)))|\s*&\s*|(?<=[^\W\d_]{2})\.(?=\s|$)",
     re.IGNORECASE,
@@ -51,13 +47,6 @@ _NON_WORD_RE = re.compile(r"[\W_]+")
 
 def _normalized_words(text: str) -> list[str]:
     return [word for token in text.split() if (word := _NON_WORD_RE.sub("", token).casefold())]
-
-
-def _bibitem_lead_word(text: str) -> str:
-    match = _BIBITEM_LEAD_TOKEN_RE.match(text)
-    if match is None:
-        return ""
-    return _NON_WORD_RE.sub("", match.group(1)).casefold()
 
 
 def _tag_surname_words(tag_text: str) -> list[str]:
@@ -84,17 +73,13 @@ def _is_redundant_bibitem_tag(tag_text: str, block_text: str, entry_text: str) -
     year_match = _BIBITEM_YEAR_RE.search(tag_text)
     if year_match is None:
         return False
-    tag_lead = _bibitem_lead_word(tag_text)
-    if not tag_lead or not any(ch.isalpha() for ch in tag_lead):
-        return False
-    if tag_lead == _bibitem_lead_word(block_text):
-        return True
     surname = _tag_surname_words(tag_text)
+    if not surname or not any(ch.isalpha() for ch in surname[0]):
+        return False
     first_author = _first_author_words(block_text)
     return (
-        bool(surname)
-        and len(first_author) >= len(surname)
-        and first_author[-len(surname) :] == surname
+        len(first_author) >= len(surname)
+        and (first_author[: len(surname)] == surname or first_author[-len(surname) :] == surname)
         and _entry_contains_year(entry_text, year_match.group(0))
     )
 
