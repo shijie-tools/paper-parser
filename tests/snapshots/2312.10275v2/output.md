@@ -110,5 +110,5 @@ Data sheets designed to be read by machines are a formidable contender in the re
 
 ## References
 
-- Yuschuk [2007] O. Yuschuk. Paperback. https://ollydbg.de/Paperbak/, 2007.
-- Lauther and Lukovszki [2009] U. Lauther and T. Lukovszki. Space efficient algorithms for the burrows-wheeler backtransformation. *Algorithmica*, 58(2):339–351, 2009. doi:10.1007/s00453-008-9269-9.
+- O. Yuschuk. Paperback. https://ollydbg.de/Paperbak/, 2007.
+- U. Lauther and T. Lukovszki. Space efficient algorithms for the burrows-wheeler backtransformation. *Algorithmica*, 58(2):339–351, 2009. doi:10.1007/s00453-008-9269-9.

@@ -143,6 +143,61 @@ def test_convert_drops_redundant_author_year_bibitem_tags_and_preserves_ref_orde
     ) in linked
 
 
+def test_convert_drops_redundant_firstname_surname_author_year_bibitem_tags() -> None:
+    # ACL/EMNLP/NAACL natbib entries (e.g. arXiv 2012.15671v5 #bib, 2402.19173v1) put authors in
+    # "Firstname Surname" order in `ltx_bibblock`, while `ltx_tag_bibitem` leads with the surname
+    # (including hyphenated, accented, and multi-word surnames). Omit the tag when the surname
+    # ends the first-author segment and the tag's year also appears in the entry body.
+    html = """
+    <html><body><article class="ltx_document">
+      <p class="ltx_p">See <cite class="ltx_cite"><a href="#bib.bib3"
+        class="ltx_ref">Costa-jussà and Fonollosa (2016)</a>; <a href="#bib.bib1"
+        class="ltx_ref">Al-Rfou et al. (2019)</a>; <a href="#bib.bib4"
+        class="ltx_ref">Ben Allal et al. (2023)</a></cite>.</p>
+      <section id="bib" class="ltx_bibliography">
+        <h2 class="ltx_title ltx_title_bibliography">References</h2>
+        <ul class="ltx_biblist">
+          <li id="bib.bib1" class="ltx_bibitem"><span
+            class="ltx_tag ltx_role_refnum ltx_tag_bibitem">Al-Rfou et al. (2019)</span>
+            <span class="ltx_bibblock">Rami Al-Rfou, Dokook Choe, Noah Constant, Mandy Guo, and
+            Llion Jones. 2019. Character-level language modeling.</span></li>
+          <li id="bib.bib2" class="ltx_bibitem"><span
+            class="ltx_tag ltx_role_refnum ltx_tag_bibitem">Gage (1994)</span>
+            <span class="ltx_bibblock">Philip Gage. 1994. A new algorithm for data compression.
+            </span></li>
+          <li id="bib.bib3" class="ltx_bibitem"><span
+            class="ltx_tag ltx_role_refnum ltx_tag_bibitem">Costa-jussà and Fonollosa (2016)</span>
+            <span class="ltx_bibblock">Marta R. Costa-jussà and José A. R. Fonollosa.</span>
+            <span class="ltx_bibblock">2016. Character-based neural machine translation.</span></li>
+          <li id="bib.bib4" class="ltx_bibitem"><span
+            class="ltx_tag ltx_role_refnum ltx_tag_bibitem">Ben Allal et al. (2023)</span>
+            <span class="ltx_bibblock">Loubna Ben Allal, Raymond Li, and Harm de Vries.</span>
+            <span class="ltx_bibblock">SantaCoder, 2023.</span></li>
+          <li id="bib.bib5" class="ltx_bibitem"><span
+            class="ltx_tag ltx_role_refnum ltx_tag_bibitem">Shen et al., 2024</span>
+            <span class="ltx_bibblock">J. Shen et al., 2024. Scaling laws.</span></li>
+        </ul>
+      </section>
+    </article></body></html>
+    """
+    md = convert(html).markdown
+    assert md.endswith(
+        "## References\n\n"
+        "- Rami Al-Rfou, Dokook Choe, Noah Constant, Mandy Guo, and Llion Jones. 2019. "
+        "Character-level language modeling.\n"
+        "- Philip Gage. 1994. A new algorithm for data compression.\n"
+        "- Marta R. Costa-jussà and José A. R. Fonollosa. 2016. "
+        "Character-based neural machine translation.\n"
+        "- Loubna Ben Allal, Raymond Li, and Harm de Vries. SantaCoder, 2023.\n"
+        "- J. Shen et al., 2024. Scaling laws."
+    )
+    linked = convert(html, link_citations=True).markdown
+    assert (
+        "See [Costa-jussà and Fonollosa (2016)](#ref-3); "
+        "[Al-Rfou et al. (2019)](#ref-1); [Ben Allal et al. (2023)](#ref-4)."
+    ) in linked
+
+
 def test_convert_keeps_numeric_key_and_mismatched_bibitem_tags() -> None:
     html = """
     <html><body><article class="ltx_document">
@@ -156,8 +211,8 @@ def test_convert_keeps_numeric_key_and_mismatched_bibitem_tags() -> None:
             class="ltx_tag ltx_role_refnum ltx_tag_bibitem">1.</span>
             <span class="ltx_bibblock">Beta, B., 2021.</span></li>
           <li id="bib.bib3" class="ltx_bibitem"><span
-            class="ltx_tag ltx_role_refnum ltx_tag_bibitem">[Vas17]</span>
-            <span class="ltx_bibblock">Vaswani, A., 2017.</span></li>
+            class="ltx_tag ltx_role_refnum ltx_tag_bibitem">[Vaswani+17]</span>
+            <span class="ltx_bibblock">Ashish Vaswani, 2017.</span></li>
           <li id="bib.bib4" class="ltx_bibitem"><span
             class="ltx_tag ltx_role_refnum ltx_tag_bibitem">[Smith, 2020]</span>
             <span class="ltx_bibblock">Smith, A., 2020.</span></li>
@@ -168,12 +223,16 @@ def test_convert_keeps_numeric_key_and_mismatched_bibitem_tags() -> None:
             class="ltx_tag ltx_role_refnum ltx_tag_bibitem">Alpha (n.d.)</span>
             <span class="ltx_bibblock">Alpha, A., 2020.</span></li>
           <li id="bib.bib7" class="ltx_bibitem"><span
-            class="ltx_tag ltx_role_refnum ltx_tag_bibitem">Ahmad et al. (2021)</span>
-            <span class="ltx_bibblock">Wasi Uddin Ahmad, et al., 2021.</span></li>
+            class="ltx_tag ltx_role_refnum ltx_tag_bibitem">Collino and Monk (1998)</span>
+            <span class="ltx_bibblock">F. Collino and P. Monk</span>
+            <span class="ltx_bibblock">The perfectly matched layer.</span></li>
           <li id="bib.bib8" class="ltx_bibitem"><span
-            class="ltx_tag ltx_role_refnum ltx_tag_bibitem">Bao &amp; Gu (2020)</span>
-            <span class="ltx_bibblock">J. Bao and L. Gu, 2020.</span></li>
+            class="ltx_tag ltx_role_refnum ltx_tag_bibitem">Ahmad et al. (2021)</span>
+            <span class="ltx_bibblock">Wasi Uddin Ahmad, et al., 2022.</span></li>
           <li id="bib.bib9" class="ltx_bibitem"><span
+            class="ltx_tag ltx_role_refnum ltx_tag_bibitem">Custom (2020)</span>
+            <span class="ltx_bibblock">J. Bao and L. Gu, 2020.</span></li>
+          <li id="bib.bib10" class="ltx_bibitem"><span
             class="ltx_tag ltx_role_refnum ltx_tag_bibitem">Solo (2023)</span></li>
         </ul>
       </section>
@@ -184,12 +243,13 @@ def test_convert_keeps_numeric_key_and_mismatched_bibitem_tags() -> None:
         "## References\n\n"
         "- [1] Alpha, A., 2020.\n"
         "- 1. Beta, B., 2021.\n"
-        "- [Vas17] Vaswani, A., 2017.\n"
+        "- [Vaswani+17] Ashish Vaswani, 2017.\n"
         "- [Smith, 2020] Smith, A., 2020.\n"
         "- 2024. 2024 Report.\n"
         "- Alpha (n.d.) Alpha, A., 2020.\n"
-        "- Ahmad et al. (2021) Wasi Uddin Ahmad, et al., 2021.\n"
-        "- Bao & Gu (2020) J. Bao and L. Gu, 2020.\n"
+        "- Collino and Monk (1998) F. Collino and P. Monk The perfectly matched layer.\n"
+        "- Ahmad et al. (2021) Wasi Uddin Ahmad, et al., 2022.\n"
+        "- Custom (2020) J. Bao and L. Gu, 2020.\n"
         "- Solo (2023)"
     )
 

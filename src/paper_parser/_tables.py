@@ -2,6 +2,7 @@
 
 import re
 from functools import partial
+from itertools import pairwise
 from typing import NamedTuple
 
 from lxml.html import HtmlElement
@@ -35,14 +36,16 @@ def _parse_span_attr(tag: HtmlElement, attr: str) -> int:
 
 class _TableSlot(NamedTuple):
     """One grid position: the text of the cell covering it, the row that cell starts in, whether
-    the position is a later column of that cell's colspan, whether a rule runs above the cell,
-    and whether the cell has no padding on its left or right (a column joined to its neighbour
-    with no space between them, `@{}` in the LaTeX column spec)."""
+    the position is a later column of that cell's colspan, whether a horizontal rule (`ltx_border_t`
+    or `ltx_border_tt`) or specifically a double rule (`ltx_border_tt`) runs above the cell, and
+    whether the cell has no padding on its left or right (a column joined to its neighbour with no
+    space between them, `@{}` in the LaTeX column spec)."""
 
     text: str
     origin_row: int
     spanned_column: bool
     rule_above: bool
+    double_rule_above: bool = False
     nopad_left: bool = False
     nopad_right: bool = False
 
@@ -67,6 +70,7 @@ def _table_grid(rows: list[HtmlElement], *, base_url: str | None) -> list[list[_
                 row_idx,
                 False,
                 bool(classes & _RULE_ABOVE_CLASSES),
+                "ltx_border_tt" in classes,
                 "ltx_nopad_l" in classes,
                 "ltx_nopad_r" in classes,
             )
@@ -174,6 +178,76 @@ def _is_below_full_rule(row: list[_TableSlot | None], row_idx: int, max_cols: in
     return len(row) == max_cols and all(
         slot is not None and slot.origin_row == row_idx and slot.rule_above for slot in row
     )
+
+
+def _is_below_full_double_rule(row: list[_TableSlot | None], row_idx: int, max_cols: int) -> bool:
+    """True when `ltx_border_tt` runs above every column without cutting an earlier `rowspan`."""
+    return len(row) == max_cols and all(
+        slot is not None and slot.origin_row == row_idx and slot.double_rule_above for slot in row
+    )
+
+
+def _rebase_grid_slice(
+    grid: list[list[_TableSlot | None]], start: int, end: int
+) -> list[list[_TableSlot | None]]:
+    """Return `grid[start:end]` with `origin_row` shifted so indices stay 0-based."""
+    if start == 0:
+        return grid[:end]
+    return [
+        [
+            slot._replace(origin_row=slot.origin_row - start) if slot is not None else None
+            for slot in row
+        ]
+        for row in grid[start:end]
+    ]
+
+
+def _is_subtable_header_boundary(
+    grid: list[list[_TableSlot | None]], row_idx: int, max_cols: int
+) -> bool:
+    row = grid[row_idx]
+    return (
+        _is_below_full_double_rule(row, row_idx, max_cols)
+        and any(slot is not None and slot.text for slot in row)
+        and not _holds_numbers(row, row_idx)
+    )
+
+
+def _split_stacked_subtables(
+    grid: list[list[_TableSlot | None]], rows: list[HtmlElement], max_cols: int
+) -> list[tuple[list[list[_TableSlot | None]], list[HtmlElement]]]:
+    """Split vertically stacked subtables separated by full-width `ltx_border_tt` label rows.
+
+    LaTeX tables sometimes stack multiple subtables inside one `<table>` separated by `\\toprule`
+    or `\\hline\\hline` (`ltx_border_tt` on every column: arXiv 2012.15671v5 #S5.T1–T3,
+    2402.19173v1 #S7.T10.5). Only split where neither side loses its body rows and no `rowspan`
+    is cut.
+    """
+    total = len(grid)
+    if total < 4:
+        return [(grid, rows)]
+
+    splits = [0]
+    start = 0
+    cur_header = _header_row_count(grid, max_cols, rows)
+    row_idx = start + cur_header + 1
+    while row_idx <= total - 2:
+        if _is_subtable_header_boundary(grid, row_idx, max_cols):
+            tail_grid = _rebase_grid_slice(grid, row_idx, total)
+            tail_rows = rows[row_idx:]
+            next_header = _header_row_count(tail_grid, max_cols, tail_rows)
+            if len(tail_grid) >= next_header + 1:
+                splits.append(row_idx)
+                start = row_idx
+                cur_header = next_header
+                row_idx = start + cur_header + 1
+                continue
+        row_idx += 1
+
+    if len(splits) == 1:
+        return [(grid, rows)]
+    splits.append(total)
+    return [(_rebase_grid_slice(grid, s, e), rows[s:e]) for s, e in pairwise(splits)]
 
 
 def _holds_numbers(row: list[_TableSlot | None], row_idx: int) -> bool:
@@ -315,17 +389,7 @@ def _merged_header(grid: list[list[_TableSlot | None]], count: int, max_cols: in
     return header
 
 
-def _render_table(table: HtmlElement, *, base_url: str | None = None) -> str:
-    if _tag_classes(table) & EQUATION_TABLE_CLASSES:
-        return render_equation_table(
-            table, render_inline=partial(_render_inline, base_url=base_url)
-        )
-
-    rows = _collect_table_rows(table)
-    if not rows:
-        return ""
-
-    grid = _table_grid(rows, base_url=base_url)
+def _render_subtable(grid: list[list[_TableSlot | None]], rows: list[HtmlElement]) -> str:
     max_cols = max((len(row) for row in grid), default=0)
     if max_cols == 0:
         return ""
@@ -362,3 +426,25 @@ def _render_table(table: HtmlElement, *, base_url: str | None = None) -> str:
     separator = "| " + " | ".join("---" for _ in non_empty_cols) + " |"
     body_lines = ["| " + " | ".join(row) + " |" for row in body_rows]
     return "\n".join([header, separator, *body_lines])
+
+
+def _render_table(table: HtmlElement, *, base_url: str | None = None) -> str:
+    if _tag_classes(table) & EQUATION_TABLE_CLASSES:
+        return render_equation_table(
+            table, render_inline=partial(_render_inline, base_url=base_url)
+        )
+
+    rows = _collect_table_rows(table)
+    if not rows:
+        return ""
+
+    grid = _table_grid(rows, base_url=base_url)
+    max_cols = max((len(row) for row in grid), default=0)
+    if max_cols == 0:
+        return ""
+
+    subtables = _split_stacked_subtables(grid, rows, max_cols)
+    rendered = [
+        part for sub_grid, sub_rows in subtables if (part := _render_subtable(sub_grid, sub_rows))
+    ]
+    return "\n\n".join(rendered)

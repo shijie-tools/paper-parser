@@ -501,3 +501,231 @@ def test_convert_drops_completely_empty_columns_and_all_empty_tables() -> None:
         "| Family-A | Small | 81.1 |  |\n"
         "| Family-A | Large | 89.2 |  |"
     )
+
+
+def test_convert_splits_vertically_stacked_subtables_on_full_double_rules() -> None:
+    # The structure of arXiv 2012.15671v5 (#S5.T1, #S5.T2, #S5.T3) and 2402.19173v1 (#S7.T10.5):
+    # one <table> stacks multiple subtables separated by full-width ltx_border_tt non-numeric
+    # header rows. Each subtable merges its own header and drops its own empty columns while
+    # staying inside the single table block separated by blank lines.
+    html = """
+    <html><body><article class="ltx_document">
+      <figure id="S5.T1" class="ltx_table">
+        <table class="ltx_tabular"><tbody>
+          <tr>
+            <td class="ltx_td ltx_border_tt">Bilingual</td>
+            <td class="ltx_td ltx_border_tt">WMT-14</td>
+            <td class="ltx_td ltx_border_tt" colspan="2">TED</td>
+            <td class="ltx_td ltx_border_tt"></td>
+          </tr>
+          <tr>
+            <td class="ltx_td ltx_border_t">En-X</td>
+            <td class="ltx_td ltx_border_t">De</td>
+            <td class="ltx_td ltx_border_t">Es</td>
+            <td class="ltx_td ltx_border_t">Fr</td>
+            <td class="ltx_td ltx_border_t"></td>
+          </tr>
+          <tr>
+            <td class="ltx_td ltx_border_t">BPE-30K</td>
+            <td class="ltx_td ltx_border_t">27.3</td>
+            <td class="ltx_td ltx_border_t">39.1</td>
+            <td class="ltx_td ltx_border_t">38.4</td>
+            <td class="ltx_td ltx_border_t"></td>
+          </tr>
+          <tr>
+            <td class="ltx_td">VOLT</td>
+            <td class="ltx_td">27.8</td>
+            <td class="ltx_td">39.6</td>
+            <td class="ltx_td">39.0</td>
+            <td class="ltx_td"></td>
+          </tr>
+          <tr>
+            <td class="ltx_td ltx_border_tt">X-En</td>
+            <td class="ltx_td ltx_border_tt">De</td>
+            <td class="ltx_td ltx_border_tt">Es</td>
+            <td class="ltx_td ltx_border_tt">Fr</td>
+            <td class="ltx_td ltx_border_tt">Avg</td>
+          </tr>
+          <tr>
+            <td class="ltx_td ltx_border_t">BPE-30K</td>
+            <td class="ltx_td ltx_border_t">31.0</td>
+            <td class="ltx_td ltx_border_t">40.2</td>
+            <td class="ltx_td ltx_border_t">39.5</td>
+            <td class="ltx_td ltx_border_t">36.9</td>
+          </tr>
+          <tr>
+            <td class="ltx_td">VOLT</td>
+            <td class="ltx_td">31.5</td>
+            <td class="ltx_td">40.8</td>
+            <td class="ltx_td">40.1</td>
+            <td class="ltx_td">37.5</td>
+          </tr>
+          <tr>
+            <td class="ltx_td ltx_border_tt">Vocab</td>
+            <td class="ltx_td ltx_border_tt">WMT-14</td>
+            <td class="ltx_td ltx_border_tt" colspan="2">TED</td>
+            <td class="ltx_td ltx_border_tt"></td>
+          </tr>
+          <tr>
+            <td class="ltx_td ltx_border_t">Size (K)</td>
+            <td class="ltx_td ltx_border_t">De</td>
+            <td class="ltx_td ltx_border_t">Es</td>
+            <td class="ltx_td ltx_border_t">Fr</td>
+            <td class="ltx_td ltx_border_t"></td>
+          </tr>
+          <tr>
+            <td class="ltx_td ltx_border_t">BPE-30K</td>
+            <td class="ltx_td ltx_border_t">30</td>
+            <td class="ltx_td ltx_border_t">30</td>
+            <td class="ltx_td ltx_border_t">30</td>
+            <td class="ltx_td ltx_border_t"></td>
+          </tr>
+          <tr>
+            <td class="ltx_td">VOLT</td>
+            <td class="ltx_td">11</td>
+            <td class="ltx_td">12</td>
+            <td class="ltx_td">10</td>
+            <td class="ltx_td"></td>
+          </tr>
+        </tbody></table>
+      </figure>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert len(result.blocks) == 1
+    assert result.blocks[0].id == "S5.T1"
+    assert result.blocks[0].type == "table"
+    assert result.markdown == (
+        "| Bilingual En-X | WMT-14 De | TED Es | TED Fr |\n"
+        "| --- | --- | --- | --- |\n"
+        "| BPE-30K | 27.3 | 39.1 | 38.4 |\n"
+        "| VOLT | 27.8 | 39.6 | 39.0 |\n\n"
+        "| X-En | De | Es | Fr | Avg |\n"
+        "| --- | --- | --- | --- | --- |\n"
+        "| BPE-30K | 31.0 | 40.2 | 39.5 | 36.9 |\n"
+        "| VOLT | 31.5 | 40.8 | 40.1 | 37.5 |\n\n"
+        "| Vocab Size (K) | WMT-14 De | TED Es | TED Fr |\n"
+        "| --- | --- | --- | --- |\n"
+        "| BPE-30K | 30 | 30 | 30 |\n"
+        "| VOLT | 11 | 12 | 10 |"
+    )
+
+
+def test_convert_does_not_split_tables_on_single_rules_numeric_totals_or_rowspans() -> None:
+    # Negative cases: single ltx_border_t midrule, numeric ltx_border_tt rows (including Total /
+    # Average rows), trailing single-row ltx_border_tt footer, and ltx_border_tt crossing a
+    # rowspan must all stay a single Markdown table.
+    html = """
+    <html><body><article class="ltx_document">
+      <table class="ltx_tabular"><tbody>
+        <tr>
+          <td class="ltx_td ltx_border_tt">Model</td>
+          <td class="ltx_td ltx_border_tt">De</td>
+          <td class="ltx_td ltx_border_tt">Fr</td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_t">Base</td>
+          <td class="ltx_td ltx_border_t">28.0</td>
+          <td class="ltx_td ltx_border_t">35.0</td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_t">Group B</td>
+          <td class="ltx_td ltx_border_t">De</td>
+          <td class="ltx_td ltx_border_t">Fr</td>
+        </tr>
+        <tr>
+          <td class="ltx_td">Ours</td>
+          <td class="ltx_td">29.1</td>
+          <td class="ltx_td">36.2</td>
+        </tr>
+      </tbody></table>
+      <table class="ltx_tabular"><tbody>
+        <tr>
+          <td class="ltx_td ltx_border_tt">Model</td>
+          <td class="ltx_td ltx_border_tt">Acc</td>
+          <td class="ltx_td ltx_border_tt">F1</td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_t">A</td>
+          <td class="ltx_td ltx_border_t">80.0</td>
+          <td class="ltx_td ltx_border_t">79.0</td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_tt">Average</td>
+          <td class="ltx_td ltx_border_tt">82.0</td>
+          <td class="ltx_td ltx_border_tt">81.0</td>
+        </tr>
+        <tr>
+          <td class="ltx_td">Total</td>
+          <td class="ltx_td">100.0</td>
+          <td class="ltx_td">100.0</td>
+        </tr>
+      </tbody></table>
+      <table class="ltx_tabular"><tbody>
+        <tr>
+          <td class="ltx_td ltx_border_tt">Group</td>
+          <td class="ltx_td ltx_border_tt">Metric</td>
+          <td class="ltx_td ltx_border_tt">Val</td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_t" rowspan="3">Span</td>
+          <td class="ltx_td ltx_border_t">M1</td>
+          <td class="ltx_td ltx_border_t">1.0</td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_tt">Sub</td>
+          <td class="ltx_td ltx_border_tt">Label</td>
+        </tr>
+        <tr>
+          <td class="ltx_td">M2</td>
+          <td class="ltx_td">2.0</td>
+        </tr>
+      </tbody></table>
+      <table class="ltx_tabular"><tbody>
+        <tr>
+          <td class="ltx_td ltx_border_tt">Key</td>
+          <td class="ltx_td ltx_border_tt">Value</td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_t">Alpha</td>
+          <td class="ltx_td ltx_border_t">10</td>
+        </tr>
+        <tr>
+          <td class="ltx_td">Beta</td>
+          <td class="ltx_td">20</td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_tt">Total</td>
+          <td class="ltx_td ltx_border_tt">N/A</td>
+        </tr>
+      </tbody></table>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert len(result.blocks) == 4
+    assert result.blocks[0].markdown == (
+        "| Model | De | Fr |\n"
+        "| --- | --- | --- |\n"
+        "| Base | 28.0 | 35.0 |\n"
+        "| Group B | De | Fr |\n"
+        "| Ours | 29.1 | 36.2 |"
+    )
+    assert result.blocks[1].markdown == (
+        "| Model | Acc | F1 |\n"
+        "| --- | --- | --- |\n"
+        "| A | 80.0 | 79.0 |\n"
+        "| Average | 82.0 | 81.0 |\n"
+        "| Total | 100.0 | 100.0 |"
+    )
+    assert result.blocks[2].markdown == (
+        "| Group | Metric | Val |\n"
+        "| --- | --- | --- |\n"
+        "| Span | M1 | 1.0 |\n"
+        "| Span | Sub | Label |\n"
+        "| Span | M2 | 2.0 |"
+    )
+    assert result.blocks[3].markdown == (
+        "| Key | Value |\n| --- | --- |\n| Alpha | 10 |\n| Beta | 20 |\n| Total | N/A |"
+    )

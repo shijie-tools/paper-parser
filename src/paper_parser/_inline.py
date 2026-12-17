@@ -85,6 +85,20 @@ _BIBITEM_YEAR_RE = re.compile(r"(?<!\d)\d{4}(?!\d)")
 # "Akhbardeh" in "Akhbardeh, F.", "Barrera-Ballesteros" in "Barrera-Ballesteros J. K.",
 # "d’Avila" in "d’Avila Garcez, A." (arXiv 2505.23833v1, 2506.13124v1).
 _BIBITEM_LEAD_TOKEN_RE = re.compile(r"^\W*([^\s,;:()\[\]]+)")
+# Separator ending the first-author surname inside an author-year `ltx_tag_bibitem`:
+# "Al-Rfou et al. (2019)", "Costa-jussà and Fonollosa (2016)", "Ben Allal (2023)"
+# (arXiv 2012.15671v5 #bib, 2402.19173v1).
+_BIBITEM_TAG_AUTHOR_END_RE = re.compile(
+    r"\s+(?:et\s+al(?:\.|(?=\W|$))|and(?=\s|$))|\s*&\s*|[,(\[]", re.IGNORECASE
+)
+# Separator ending the first author in a "Firstname Surname" `ltx_bibblock` ("Rami Al-Rfou, ...",
+# "Philip Gage. 1994.", "Marta R. Costa-jussà and ...", "J. Shen et al., 2024."); keeps
+# single-letter initials like "R." and "O." inside the author name (arXiv 2012.15671v5 #bib,
+# 2312.10275v2).
+_BIBITEM_FIRST_AUTHOR_END_RE = re.compile(
+    r",|;|\s+(?:and(?=\s|$)|et\s+al(?:\.|(?=\W|$)))|\s*&\s*|(?<=[^\W\d_]{2})\.(?=\s|$)",
+    re.IGNORECASE,
+)
 _NON_WORD_RE = re.compile(r"[\W_]+")
 
 
@@ -215,18 +229,47 @@ def _bibitem_lead_word(text: str) -> str:
     return _NON_WORD_RE.sub("", match.group(1)).casefold()
 
 
-def _is_redundant_bibitem_tag(tag_text: str, block_text: str) -> bool:
-    """True when `tag_text` is an author-year label repeating the start of `block_text`."""
+def _normalized_words(text: str) -> list[str]:
+    return [word for token in text.split() if (word := _NON_WORD_RE.sub("", token).casefold())]
+
+
+def _tag_surname_words(tag_text: str) -> list[str]:
+    before_year = _BIBITEM_YEAR_RE.split(tag_text, maxsplit=1)[0]
+    lead = _BIBITEM_TAG_AUTHOR_END_RE.split(before_year, maxsplit=1)[0]
+    return _normalized_words(lead)
+
+
+def _first_author_words(block_text: str) -> list[str]:
+    segment = _BIBITEM_FIRST_AUTHOR_END_RE.split(block_text, maxsplit=1)[0]
+    return _normalized_words(segment)
+
+
+def _entry_contains_year(entry_text: str, year: str) -> bool:
+    return any(match.group(0) == year for match in _BIBITEM_YEAR_RE.finditer(entry_text))
+
+
+def _is_redundant_bibitem_tag(tag_text: str, block_text: str, entry_text: str) -> bool:
+    """True when `tag_text` is an author-year label repeating the start of the bibliography item."""
     if not tag_text or not block_text:
         return False
     if tag_text.startswith("[") and tag_text.endswith("]"):
         return False
-    if _BIBITEM_YEAR_RE.search(tag_text) is None:
+    year_match = _BIBITEM_YEAR_RE.search(tag_text)
+    if year_match is None:
         return False
     tag_lead = _bibitem_lead_word(tag_text)
     if not tag_lead or not any(ch.isalpha() for ch in tag_lead):
         return False
-    return tag_lead == _bibitem_lead_word(block_text)
+    if tag_lead == _bibitem_lead_word(block_text):
+        return True
+    surname = _tag_surname_words(tag_text)
+    first_author = _first_author_words(block_text)
+    return (
+        bool(surname)
+        and len(first_author) >= len(surname)
+        and first_author[-len(surname) :] == surname
+        and _entry_contains_year(entry_text, year_match.group(0))
+    )
 
 
 def _render_bibitem(item: HtmlElement, *, base_url: str | None = None) -> str:
@@ -234,7 +277,9 @@ def _render_bibitem(item: HtmlElement, *, base_url: str | None = None) -> str:
     # Children are the tag span ("[13]" or "Akhbardeh et al. (2021)") followed by the bibblocks;
     # joining with spaces keeps adjacent blocks from running together. Natbib author-year items
     # repeat the leading author surname in `ltx_tag_bibitem` and the immediately following
-    # `ltx_bibblock` (arXiv 2205.07459v1, 2505.23833v1); omit the tag when it duplicates it.
+    # `ltx_bibblock` — either surname-first (arXiv 2205.07459v1, 2505.23833v1) or Firstname
+    # Surname with the year in the entry body (arXiv 2012.15671v5, 2402.19173v1); omit the tag
+    # when it duplicates the entry.
     rendered: list[tuple[HtmlElement | None, str]] = [
         (
             child if isinstance(child, HtmlElement) else None,
@@ -247,16 +292,14 @@ def _render_bibitem(item: HtmlElement, *, base_url: str | None = None) -> str:
         if child is None or not _has_class(child, "ltx_tag_bibitem"):
             continue
         tag_text = normalize_inline_ws(text)
-        for next_child, next_text in rendered[idx + 1 :]:
+        for next_idx, (next_child, next_text) in enumerate(rendered[idx + 1 :], start=idx + 1):
             block_text = normalize_inline_ws(next_text)
             if not block_text:
                 continue
-            if (
-                next_child is not None
-                and _has_class(next_child, "ltx_bibblock")
-                and _is_redundant_bibitem_tag(tag_text, block_text)
-            ):
-                skip_idx = idx
+            if next_child is not None and _has_class(next_child, "ltx_bibblock"):
+                entry_text = normalize_inline_ws(" ".join(t for _, t in rendered[next_idx:]))
+                if _is_redundant_bibitem_tag(tag_text, block_text, entry_text):
+                    skip_idx = idx
             break
         break
     parts = [text for idx, (_, text) in enumerate(rendered) if idx != skip_idx]

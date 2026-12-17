@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/). The output format is part of the public API, so every output change gets an entry.
 
+## [Unreleased]
+
+### Fixed
+
+- Author-year `ltx_tag_bibitem` deduplication now also covers ACL/EMNLP-style `"Firstname Surname"` bibliography blocks when the tag's surname (including hyphenated, accented, and multi-word surnames) ends the `ltx_bibblock`'s first-author segment and the tag's 4-digit year also appears in the entry body, while still preserving bracketed tags, non-matching tags, entries whose year appears only in the tag, and `#ref-<N>` citation numbering: e.g. `- Al-Rfou et al. (2019) Rami Al-Rfou, ... 2019.` → `- Rami Al-Rfou, ... 2019.`.
+- Vertically stacked subtables inside a single `<table>` separated by full-width double top rules (`ltx_border_tt` on every column, not cutting a `rowspan`, on a non-empty non-numeric header row with valid header + body rows on both sides) now split into separate Markdown tables separated by a blank line inside the same `"table"` block, each with its own header merging and empty-column trimming: e.g. a stacked `X-En` / `Vocab Size (K)` or `Model | **Perl** | ...` row now opens a new pipe table with its own `| --- |` separator instead of degrading into a body row.
+
 ## [0.6.3] - 2026-12-17
 
 ### Fixed
