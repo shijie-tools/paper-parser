@@ -32,7 +32,7 @@ tests/
 │   └── <case>/          # input.html, output.md, blocks.jsonl
 ```
 
-The converter is planned as private modules that import one way: `_dom.py` (class lookup, page chrome to strip, the base URL) → `_images.py` → `_inline.py` (emphasis, code, links, math, notes, captions) → `_tables.py` and `_listings.py` → `_blocks.py` (the document walk) → `_convert.py` (`convert` itself). Any of them may import `_equations.py` (math), `_svg.py` (inline SVG sanitising and rasterising) and `_text.py` (whitespace and Markdown normalising, code fences). The arXiv layer comes after the converter, as `_arxiv.py`. Converter modules never import `_arxiv.py`.
+The converter is planned as private modules that import one way: `_dom.py` (class lookup, page chrome to strip, the base URL) → `_images.py`, `_footnotes.py` and `_figures.py` → `_inline.py` (emphasis, code, links, math, scripts, captions) → `_tables.py`, `_listings.py` and `_references.py` → `_blocks.py` (the document walk) → `_convert.py` (`convert` itself). Any of them may import `_equations.py` (math), `_svg.py` (inline SVG sanitising and rasterising) and `_text.py` (whitespace and Markdown normalising, code fences). The arXiv layer comes after the converter, as `_arxiv.py`. Converter modules never import `_arxiv.py`.
 
 ## Adding or changing a conversion rule
 

@@ -234,14 +234,12 @@ def _split_stacked_subtables(
     while row_idx <= total - 2:
         if _is_subtable_header_boundary(grid, row_idx, max_cols):
             tail_grid = _rebase_grid_slice(grid, row_idx, total)
-            tail_rows = rows[row_idx:]
-            next_header = _header_row_count(tail_grid, max_cols, tail_rows)
-            if len(tail_grid) >= next_header + 1:
-                splits.append(row_idx)
-                start = row_idx
-                cur_header = next_header
-                row_idx = start + cur_header + 1
-                continue
+            next_header = _header_row_count(tail_grid, max_cols, rows[row_idx:])
+            splits.append(row_idx)
+            start = row_idx
+            cur_header = next_header
+            row_idx = start + cur_header + 1
+            continue
         row_idx += 1
 
     if len(splits) == 1:

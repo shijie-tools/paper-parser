@@ -1,6 +1,7 @@
 """DOM helpers shared by the renderers: parsing, traversal, classes, noise and URLs."""
 
 from collections.abc import Iterator
+from typing import TypeIs
 from urllib.parse import urljoin, urlsplit
 
 from lxml import etree
@@ -15,6 +16,9 @@ _STRIP_TAGS = frozenset({"script", "style", "noscript", "nav", "footer", "button
 # Subtrees whose descendants never hold page chrome, footnotes or bibliography items; skipping
 # them avoids walking MathML elements inside `<math>` and vector primitives inside `<svg>`.
 _SKIP_MATH_AND_SVG = frozenset({"math", "svg"})
+# LaTeXML's \textsuperscript and \textsubscript in running text: <sup class="ltx_sup">,
+# <sub class="ltx_sub">. Footnote marks are <sup class="ltx_note_mark"> and render as notes.
+_SCRIPT_CLASSES = frozenset({"ltx_sup", "ltx_sub"})
 _STRIP_CLASSES = frozenset(
     {
         "ltx_page_navbar",
@@ -70,7 +74,15 @@ def _tag_classes(el: HtmlElement) -> set[str]:
 
 def _has_class(el: HtmlElement, class_name: str) -> bool:
     raw = el.get("class")
-    return raw is not None and class_name in raw.split()
+    return raw is not None and class_name in raw and class_name in raw.split()
+
+
+def _is_script(node: Node) -> TypeIs[HtmlElement]:
+    return (
+        isinstance(node, HtmlElement)
+        and _tag_name(node) in ("sup", "sub")
+        and bool(_tag_classes(node) & _SCRIPT_CLASSES)
+    )
 
 
 def _iter_children(el: HtmlElement) -> Iterator[Node]:

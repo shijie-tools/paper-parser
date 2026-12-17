@@ -18,7 +18,9 @@ from paper_parser._dom import (
     _tag_classes,
     _tag_name,
 )
-from paper_parser._inline import CITE_REF_ATTR, _prepare_citations, _prepare_footnotes
+from paper_parser._footnotes import _prepare_footnotes
+from paper_parser._inline import CITE_REF_ATTR
+from paper_parser._references import _prepare_citations
 from paper_parser._svg import FigureCollector, require_svg_extra
 
 
@@ -90,8 +92,9 @@ def _html_to_blocks(
     root = _find_document_root(doc)
     notes, bibliographies, cites = _preprocess_tree(root, collect_citations=link_citations)
     has_labeled_notes, has_unmarked_notes = _prepare_footnotes(notes)
+    rendered_bibitems: dict[HtmlElement, str] | None = None
     if link_citations:
-        _prepare_citations(
+        rendered_bibitems = _prepare_citations(
             bibliographies,
             cites,
             notes,
@@ -105,6 +108,7 @@ def _html_to_blocks(
         figure_collector=figure_collector,
         has_labeled_notes=has_labeled_notes,
         has_unmarked_notes=has_unmarked_notes,
+        rendered_bibitems=rendered_bibitems,
     )
 
 

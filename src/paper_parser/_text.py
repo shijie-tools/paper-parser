@@ -16,11 +16,18 @@ _ORDERED_START_RE = re.compile(r"^(\d{1,9})([.)])(?=\s|$)")
 # Markup opening a line, which can start an HTML block: "<div", "</p>", "<!--", "<?php". The
 # <sup> and <sub> the converter writes for scripts cannot interrupt a paragraph and stay HTML.
 _HTML_START_RE = re.compile(r"^<(?!su[bp]>)[A-Za-z/!?]")
+# The characters that open and close emphasis. Between the tags of a script nothing keeps them
+# from doing so: "A<sup>*</sup> and B<sup>*</sup>" reads as emphasis from one star to the next.
+_EMPHASIS_CHAR_RE = re.compile(r"[*_]")
 
 
 def normalize_inline_ws(value: str) -> str:
     """Collapse all whitespace to single spaces; a line break becomes a space too."""
     return " ".join(value.replace(LINE_BREAK, " ").split())
+
+
+def _escape_emphasis_chars(text: str) -> str:
+    return _EMPHASIS_CHAR_RE.sub(r"\\\g<0>", text)
 
 
 def _escape_block_start(line: str) -> str:
