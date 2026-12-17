@@ -22,7 +22,7 @@ from paper_parser._text import (
     LINE_BREAK,
     _escape_emphasis_chars,
     _find_closing_backticks,
-    _find_closing_dollar,
+    _skip_protected_span,
     inline_code_ticks,
     join_inline,
     normalize_inline_ws,
@@ -233,32 +233,16 @@ def _escape_link_text(text: str) -> str:
     end = len(text)
     while pos < end:
         ch = text[pos]
-        if ch == "\\":
-            if pos + 1 < end:
-                out.append(text[pos : pos + 2])
-                pos += 2
-            else:
-                out.append("\\\\")
-                pos += 1
-        elif ch == "`":
-            run_end = pos
-            while run_end < end and text[run_end] == "`":
-                run_end += 1
-            close = _find_closing_backticks(text, run_end, run_end - pos)
-            stop = close if close > 0 else run_end
-            out.append(text[pos:stop])
-            pos = stop
-        elif ch == "$":
-            close = _find_closing_dollar(text, pos + 1)
-            stop = close if close > 0 else pos + 1
-            out.append(text[pos:stop])
-            pos = stop
-        elif ch in "[]":
-            out.append(f"\\{ch}")
+        if ch == "\\" and pos + 1 >= end:
+            out.append("\\\\")
             pos += 1
-        else:
-            out.append(ch)
-            pos += 1
+            continue
+        if (skipped := _skip_protected_span(text, pos, skip_links=False)) is not None:
+            out.append(text[pos:skipped])
+            pos = skipped
+            continue
+        out.append(f"\\{ch}" if ch in "[]" else ch)
+        pos += 1
     return "".join(out)
 
 
@@ -325,12 +309,12 @@ def _render_link_text(node: HtmlElement, inner: str) -> str:
     code_body = _strip_single_code_span(stripped)
     target = code_body if code_body is not None else stripped
     collapsed = _URL_BREAK_WS_RE.sub("", target)
-    if _urls_match(collapsed, href):
+    matches = _urls_match(collapsed, href) or (
+        bool(_URL_BREAK_WS_RE.search(target))
+        and _urls_match(f"{urlsplit(href).scheme}://{collapsed}", href)
+    )
+    if matches:
         return _inline_code(href) if code_body is not None else href
-    if _URL_BREAK_WS_RE.search(target):
-        scheme = urlsplit(href).scheme
-        if _urls_match(f"{scheme}://{collapsed}", href):
-            return _inline_code(href) if code_body is not None else href
     return stripped
 
 

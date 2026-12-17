@@ -16,7 +16,7 @@ from paper_parser._dom import (
     _tag_name,
     _text_content,
 )
-from paper_parser._text import normalize_inline_ws, normalize_prose
+from paper_parser._text import is_escaped, normalize_inline_ws, normalize_prose
 
 EQUATION_TABLE_CLASSES = frozenset({"ltx_equation", "ltx_equationgroup", "ltx_eqn_table"})
 _EQUATION_PAD_CLASSES = frozenset(
@@ -70,24 +70,19 @@ _MATH_SCRIPT_COMMANDS: dict[str, str] = {
     r"\textsuperscript": "^",
     r"\textsubscript": "_",
 }
-# Fast-path guard: skip the TeX lexer when none of the normalized commands appear.
+# Fast-path guard derived from the normalized command tables so they cannot drift apart.
 _MATH_NORMALIZE_TRIGGER_RE = re.compile(
-    r"\\(?:mbox|textquoteright|textmu|textsuperscript|textsubscript"
-    r"|mathbbm|mathds|xlongrightarrow|textsc|sslash)(?![A-Za-z])"
+    r"\\(?:"
+    + "|".join(
+        re.escape(cmd.removeprefix("\\"))
+        for cmd in (*_MATH_COMMAND_ALIASES, *_TEXT_SYMBOL_COMMANDS, *_MATH_SCRIPT_COMMANDS)
+    )
+    + r")(?![A-Za-z])"
 )
 
 # Renders an element as inline Markdown: _inline's renderer, with the document's base URL bound.
 # _inline imports this module, so the renderer comes in as an argument.
 type RenderInline = Callable[[HtmlElement], str]
-
-
-def _is_escaped(text: str, idx: int) -> bool:
-    backslashes = 0
-    pos = idx - 1
-    while pos >= 0 and text[pos] == "\\":
-        backslashes += 1
-        pos -= 1
-    return (backslashes % 2) == 1
 
 
 def _replace_inner_dollar_math(latex: str) -> str:
@@ -107,7 +102,7 @@ def _replace_inner_dollar_math(latex: str) -> str:
     length = len(latex)
     while idx < length:
         ch = latex[idx]
-        if ch == "$" and not _is_escaped(latex, idx):
+        if ch == "$" and not is_escaped(latex, idx):
             if not in_math and idx + 1 < length and latex[idx + 1] == "$":
                 out.append("$$")
                 idx += 2
@@ -129,7 +124,7 @@ def _strip_wrapping_math_delimiters(latex: str) -> str:
             len(cleaned) >= 4
             and cleaned.startswith("$$")
             and cleaned.endswith("$$")
-            and not _is_escaped(cleaned, len(cleaned) - 2)
+            and not is_escaped(cleaned, len(cleaned) - 2)
         ):
             inner = cleaned[2:-2].strip()
             if "$$" not in inner:
@@ -140,14 +135,14 @@ def _strip_wrapping_math_delimiters(latex: str) -> str:
             and cleaned.startswith("$")
             and cleaned.endswith("$")
             and not cleaned.startswith("$$")
-            and not _is_escaped(cleaned, len(cleaned) - 1)
+            and not is_escaped(cleaned, len(cleaned) - 1)
         ):
             cleaned = cleaned[1:-1].strip()
             continue
         break
     cleaned = _replace_inner_dollar_math(cleaned)
     return _DOUBLE_DOLLAR_RE.sub(
-        lambda match: r"$ \$" if _is_escaped(cleaned, match.start()) else r"\$\$",
+        lambda match: r"$ \$" if is_escaped(cleaned, match.start()) else r"\$\$",
         cleaned,
     )
 
@@ -339,7 +334,7 @@ def _escape_latex_text(raw: str) -> str:
 
 def _last_line_has_unescaped_percent(latex: str) -> bool:
     last_line = latex.rsplit("\n", 1)[-1]
-    return any(ch == "%" and not _is_escaped(last_line, idx) for idx, ch in enumerate(last_line))
+    return any(ch == "%" and not is_escaped(last_line, idx) for idx, ch in enumerate(last_line))
 
 
 def _append_equation_tag(latex: str, eqno_label: str) -> str:

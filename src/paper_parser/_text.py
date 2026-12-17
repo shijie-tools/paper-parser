@@ -16,115 +16,16 @@ _URL_HOST_CONT_RE = re.compile(
     r"([a-z][a-z0-9-]*(?:\.[a-z0-9-]+)*)(?:((?::\d+|/[^\s<>\"'`]*|[?#][^\s<>\"'`]*)))?"
 )
 # Common top-level domains accepted when closing a repaired plain-text hostname.
-_KNOWN_TLDS = frozenset(
-    [
-        "ac",
-        "ai",
-        "app",
-        "au",
-        "be",
-        "biz",
-        "br",
-        "ca",
-        "cat",
-        "cc",
-        "ch",
-        "cl",
-        "cloud",
-        "cn",
-        "co",
-        "code",
-        "com",
-        "cz",
-        "data",
-        "de",
-        "dev",
-        "dk",
-        "edu",
-        "ee",
-        "es",
-        "eu",
-        "fi",
-        "fm",
-        "fr",
-        "gg",
-        "gl",
-        "gov",
-        "gr",
-        "hk",
-        "hr",
-        "hu",
-        "id",
-        "ie",
-        "il",
-        "in",
-        "info",
-        "int",
-        "io",
-        "ir",
-        "it",
-        "jp",
-        "ke",
-        "kr",
-        "link",
-        "lt",
-        "lu",
-        "lv",
-        "ly",
-        "me",
-        "mil",
-        "ml",
-        "mx",
-        "my",
-        "name",
-        "net",
-        "network",
-        "news",
-        "nl",
-        "no",
-        "nz",
-        "online",
-        "org",
-        "page",
-        "ph",
-        "pk",
-        "pl",
-        "press",
-        "pro",
-        "pt",
-        "pub",
-        "research",
-        "ro",
-        "ru",
-        "sa",
-        "science",
-        "se",
-        "sg",
-        "sh",
-        "si",
-        "site",
-        "sk",
-        "so",
-        "space",
-        "systems",
-        "tech",
-        "th",
-        "to",
-        "tools",
-        "tr",
-        "tv",
-        "tw",
-        "ua",
-        "uk",
-        "us",
-        "vc",
-        "vn",
-        "wiki",
-        "ws",
-        "xyz",
-        "za",
-    ]
-)
+_KNOWN_TLDS = frozenset({
+    "ac", "ai", "app", "au", "be", "biz", "br", "ca", "cat", "cc", "ch", "cl", "cloud", "cn",
+    "co", "code", "com", "cz", "data", "de", "dev", "dk", "edu", "ee", "es", "eu", "fi", "fm",
+    "fr", "gg", "gl", "gov", "gr", "hk", "hr", "hu", "id", "ie", "il", "in", "info", "int", "io",
+    "ir", "it", "jp", "ke", "kr", "link", "lt", "lu", "lv", "ly", "me", "mil", "ml", "mx", "my",
+    "name", "net", "network", "news", "nl", "no", "nz", "online", "org", "page", "ph", "pk", "pl",
+    "press", "pro", "pt", "pub", "research", "ro", "ru", "sa", "science", "se", "sg", "sh", "si",
+    "site", "sk", "so", "space", "systems", "tech", "th", "to", "tools", "tr", "tv", "tw", "ua",
+    "uk", "us", "vc", "vn", "wiki", "ws", "xyz", "za",
+})  # fmt: skip
 # Multi-part second-level domains where another 2-letter ccTLD may follow a known TLD
 # (e.g. "example.co. uk", "uni.ac. uk", "site.com. cn").
 _SECOND_LEVEL_CCTLDS: dict[str, frozenset[str]] = {
@@ -247,7 +148,7 @@ def _skip_link_destination(text: str, start: int) -> int:
     return start + 1
 
 
-def _skip_protected_span(text: str, pos: int) -> int | None:
+def _skip_protected_span(text: str, pos: int, *, skip_links: bool = True) -> int | None:
     """Return the index after an escaped pair, code span, math span, or link destination."""
     end = len(text)
     ch = text[pos]
@@ -262,7 +163,7 @@ def _skip_protected_span(text: str, pos: int) -> int | None:
     if ch == "$":
         close = _find_closing_dollar(text, pos + 1)
         return close if close > 0 else pos + 1
-    if ch == "]" and pos + 1 < end and text[pos + 1] == "(":
+    if skip_links and ch == "]" and pos + 1 < end and text[pos + 1] == "(":
         return _skip_link_destination(text, pos + 1)
     return None
 
@@ -399,15 +300,14 @@ def inline_code_ticks(code: str) -> str:
     return "`" * (_longest_backtick_run(code) + 1)
 
 
-def _ends_with_unescaped_dollar(text: str) -> bool:
-    if not text.endswith("$"):
-        return False
+def is_escaped(text: str, idx: int) -> bool:
+    """True when `text[idx]` is preceded by an odd number of backslashes."""
     backslashes = 0
-    pos = len(text) - 2
+    pos = idx - 1
     while pos >= 0 and text[pos] == "\\":
         backslashes += 1
         pos -= 1
-    return (backslashes % 2) == 0
+    return (backslashes % 2) == 1
 
 
 def join_inline(parts: Iterable[str]) -> str:
@@ -422,7 +322,12 @@ def join_inline(parts: Iterable[str]) -> str:
     for part in parts:
         if not part:
             continue
-        if out and part.startswith("$") and _ends_with_unescaped_dollar(out[-1]):
+        if (
+            out
+            and part.startswith("$")
+            and out[-1].endswith("$")
+            and not is_escaped(out[-1], len(out[-1]) - 1)
+        ):
             out.append(" ")
         out.append(part)
     return "".join(out)

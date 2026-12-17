@@ -104,6 +104,12 @@ def _is_compound_flex_wrapper(node: HtmlElement, classes: set[str]) -> bool:
     )
 
 
+def _is_stripped_element(name: str, classes: set[str]) -> bool:
+    if name == "svg" and "ltx_picture" in classes:
+        return False
+    return name in _STRIP_TAGS or bool(classes & _STRIP_CLASSES)
+
+
 def _is_caption_only_figure(fig: HtmlElement) -> bool:
     """True for a `<figure>` holding only caption(s), as LaTeXML emits for `\\captionof{table}`
     beside a resized tabular (arXiv 2512.14480 #S4.F3.fig2)."""
@@ -122,7 +128,7 @@ def _is_caption_only_figure(fig: HtmlElement) -> bool:
         classes = _tag_classes(item)
         if name == "svg" and "ltx_picture" in classes:
             return False
-        if name in _STRIP_TAGS or (classes & _STRIP_CLASSES):
+        if _is_stripped_element(name, classes):
             continue
         if name in _FLOAT_CONTENT_TAGS or (classes & _LISTING_CLASSES):
             return False
@@ -174,11 +180,7 @@ def _is_direct_figcaption(node: Node) -> bool:
 def _is_ignored_figure_child(node: Node) -> bool:
     if isinstance(node, str):
         return not node.strip()
-    name = _tag_name(node)
-    classes = _tag_classes(node)
-    if name == "svg" and "ltx_picture" in classes:
-        return False
-    return name in _STRIP_TAGS or bool(classes & _STRIP_CLASSES)
+    return _is_stripped_element(_tag_name(node), _tag_classes(node))
 
 
 def _split_multi_caption_figure(
