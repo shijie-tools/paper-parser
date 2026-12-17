@@ -52,6 +52,7 @@ from paper_parser._text import (
     normalize_inline_ws,
     normalize_lines,
     normalize_markdown,
+    normalize_prose,
 )
 
 type _BlockType = Literal[
@@ -146,11 +147,27 @@ def _is_numbered_item(item: HtmlElement) -> bool:
     return True
 
 
+def _is_item_code_block(node: HtmlElement) -> bool:
+    name = _tag_name(node)
+    return name == "pre" or (name != "span" and bool(_tag_classes(node) & _LISTING_CLASSES))
+
+
 def _is_item_block(node: HtmlElement) -> bool:
     name = _tag_name(node)
-    return name in _ITEM_BLOCK_TAGS or (
-        name == "table" and bool(_tag_classes(node) & _EQUATION_TABLE_CLASSES)
+    return (
+        name in _ITEM_BLOCK_TAGS
+        or _is_item_code_block(node)
+        or (name == "table" and bool(_tag_classes(node) & _EQUATION_TABLE_CLASSES))
     )
+
+
+def _has_item_code_block(node: HtmlElement) -> bool:
+    for child in node:
+        if _is_item_code_block(child):
+            return True
+        if not _is_item_block(child) and _has_item_code_block(child):
+            return True
+    return False
 
 
 def _count_item_blocks(node: HtmlElement) -> int:
@@ -173,12 +190,15 @@ def _render_item_blocks(item: HtmlElement, *, ordered: bool, base_url: str | Non
         elif rendered := _render_block(child, base_url=base_url):
             blocks.append(rendered)
     if marker:
-        blocks[:1] = [" ".join([marker, *blocks[:1]])]
+        if blocks and blocks[0].startswith(("```", "$$")):
+            blocks.insert(0, marker)
+        else:
+            blocks[:1] = [" ".join([marker, *blocks[:1]])]
     return "\n\n".join(blocks)
 
 
 def _render_item(item: HtmlElement, *, ordered: bool, base_url: str | None) -> str:
-    if _count_item_blocks(item) > 1:
+    if _count_item_blocks(item) > 1 or _has_item_code_block(item):
         return _render_item_blocks(item, ordered=ordered, base_url=base_url)
     parts = [
         _render_inline(sub, base_url=base_url)
@@ -252,7 +272,7 @@ def _render_paragraph(
 def _render_heading(
     node: HtmlElement, name: str, classes: set[str], *, base_url: str | None = None
 ) -> str:
-    heading_text = normalize_inline_ws(_render_inline(node, base_url=base_url, font_spans=False))
+    heading_text = normalize_prose(_render_inline(node, base_url=base_url, font_spans=False))
     if not heading_text:
         return ""
     if "ltx_title_abstract" in classes or heading_text.lower() == "abstract":
@@ -420,7 +440,7 @@ def _render_leaf_block(
         return _render_bibliography(node, base_url=base_url, rendered_bibitems=rendered_bibitems)
     if "ltx_note" in classes:
         return _render_note_paragraph(node, base_url=base_url, render_inline=_render_inline)
-    if classes & _LISTING_CLASSES:
+    if name != "span" and (classes & _LISTING_CLASSES):
         return _render_listing(node)
     if "ltx_flex_figure" in classes:
         return _render_flex_figure(node, base_url=base_url, figure_collector=figure_collector)
@@ -437,7 +457,7 @@ def _render_block(
 ) -> str:
     """Render an inner block (inside a list item, quote or figure) as Markdown."""
     if isinstance(node, str):
-        return normalize_inline_ws(node)
+        return normalize_prose(node)
     if _is_unmarked_footnotetext(node):
         # The top-level block around it prints it after itself, in _with_footnotes.
         return ""
@@ -631,7 +651,7 @@ class _BlockCollector:
         if isinstance(node, str):
             if not node or node.isspace():
                 return
-            if text := normalize_inline_ws(node):
+            if text := normalize_prose(node):
                 markdown = normalize_markdown(text)
                 if markdown:
                     self.blocks.append(

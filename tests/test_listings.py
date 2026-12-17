@@ -347,3 +347,73 @@ def test_convert_listing_line_shortens_a_midline_em_space_run_to_one_space() -> 
     </article></body></html>
     """
     assert convert(html).markdown == "```\nwidth = 3, height = 4\n```"
+
+
+def test_convert_does_not_infer_algorithm_language_from_decoded_listing_data() -> None:
+    # A real shell script embedded via ltx_listing_data (without ltx_lst_language_*) often matches
+    # `for ... do` or `Input:`; marking it `algorithm` causes downstream math renderers to parse
+    # `$VAR` as LaTeX. Only algorithm environments and ltx_listingline DOM pseudocode get it.
+    shell_source = 'for f in $FILES; do\n  echo "$f"\ndone'
+    encoded_shell = base64.b64encode(shell_source.encode("utf-8")).decode("ascii")
+    prompt_source = "Input: $PRICE\nOutput: $TOTAL"
+    encoded_prompt = base64.b64encode(prompt_source.encode("utf-8")).decode("ascii")
+    html = f"""
+    <html><body><article class="ltx_document">
+      <div class="ltx_listing ltx_lstlisting">
+        <div class="ltx_listing_data"><a href="data:text/plain;base64,{encoded_shell}">⬇</a></div>
+        <div class="ltx_listingline">for f in $FILES; do</div>
+      </div>
+      <div class="ltx_listing ltx_lstlisting">
+        <div class="ltx_listing_data"><a href="data:text/plain;base64,{encoded_prompt}">⬇</a></div>
+      </div>
+      <div class="ltx_listing">
+        <div class="ltx_listingline">Input: Graph G</div>
+        <div class="ltx_listingline">for v in G do visit(v)</div>
+      </div>
+      <div class="ltx_listing">Input: plain fallback text</div>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        f"```\n{shell_source}\n```\n\n"
+        f"```\n{prompt_source}\n```\n\n"
+        "```algorithm\nInput: Graph G\nfor v in G do visit(v)\n```\n\n"
+        "```\nInput: plain fallback text\n```"
+    )
+
+
+def test_convert_renders_listings_and_pre_inside_list_items_as_indented_code_blocks() -> None:
+    # Trimmed from arXiv 2409.00921v1 (#S2.I4.i1, #S2.I4.i2, CC BY 4.0): a list item holding a
+    # label paragraph and an ltx_listing with embedded base64 source must render as an indented
+    # fenced code block rather than leaking the download icon and shattering inline backticks.
+    sketch = "let List.length: [(String, Bool)] -> Int =\n  fun xs -> ?? end in"
+    encoded = base64.b64encode(sketch.encode("utf-8")).decode("ascii")
+    html = f"""
+    <html><body><article class="ltx_document">
+      <ul class="ltx_itemize">
+        <li class="ltx_item"><span class="ltx_tag ltx_tag_item">•</span>
+          <div class="ltx_para">
+            <p class="ltx_p"><span class="ltx_text ltx_font_bold">Sketch</span></p>
+            <div class="ltx_listing ltx_lst_language_caml ltx_lstlisting">
+              <div class="ltx_listing_data"><a href="data:text/plain;base64,{encoded}">⬇</a></div>
+              <div class="ltx_listingline"><span
+                class="ltx_text ltx_lst_keyword ltx_font_typewriter ltx_font_bold">let</span></div>
+            </div>
+          </div>
+        </li>
+        <li class="ltx_item"><span class="ltx_tag ltx_tag_item">(a)</span>
+          <pre>echo hi</pre>
+        </li>
+      </ul>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "- **Sketch**\n\n"
+        "  ```caml\n"
+        "  let List.length: [(String, Bool)] -> Int =\n"
+        "    fun xs -> ?? end in\n"
+        "  ```\n"
+        "- (a)\n\n"
+        "  ```\n"
+        "  echo hi\n"
+        "  ```"
+    )

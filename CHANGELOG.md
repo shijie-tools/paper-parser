@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/). The output format is part of the public API, so every output change gets an entry.
 
+## [Unreleased]
+
+### Fixed
+
+- Repaired LaTeXML whitespace-broken URLs in both `<a href="http(s)://...">` elements whose visible text is the split URL (returning the clean `href`, while keeping descriptive links and non-`http(s)` links plain text) and plain-text `http(s)://` hostnames outside code and math (without merging sentence-ending periods): e.g. `https://arxiv. org/abs/2303.09540` → `https://arxiv.org/abs/2303.09540`, `https://vicuna. lmsys. org` → `https://vicuna.lmsys.org`.
+- Normalized LaTeXML math artifacts and unambiguous package aliases in extracted LaTeX with control-word boundary and brace-aware parsing for KaTeX/MathJax compatibility: `\mbox` / `\textsc` → `\text`, `\textquoteright` → `’`, `\textmu` → `µ`, `\textsuperscript{...}` / `\textsubscript{...}` → `^{\text{...}}` / `_{\text{...}}` (or `\(^{\text{...}}\)` / `\(_{\text{...}}\)` inside text boxes), `\mathbbm` / `\mathds` → `\mathbb`, `\xlongrightarrow` → `\xrightarrow`, and `\sslash` → `\mathbin{/\!/}`: e.g. `$\text{Euler\textquoteright s}$` → `$\text{Euler’s}$`, `$\sum_{j}\mbox{\(x\)}$` → `$\sum_{j}\text{\(x\)}$`.
+- Escaped literal `~` as `\~` in rendered prose when a paragraph, list item, heading, caption, footnote, or table cell contains `~~` or two or more unescaped `~` characters outside math, inline code, fenced code, and URLs, preventing GFM strikethrough while keeping single isolated tildes clean: e.g. `from ~5 to ~10 layers` → `from \~5 to \~10 layers`, while `~5 layers` and `https://host/~user` stay unchanged.
+- Stopped applying the `algorithm` pseudo-code language heuristic to source code decoded from `ltx_listing_data` (or raw text fallbacks), restricting `algorithm` detection to LaTeXML algorithm environments (`ltx_algorithm`, `ltx_float_algorithm`) and `ltx_listingline` DOM pseudo-code so real source listings (such as shell scripts containing `for ... do` and `$VAR`) are not mislabeled ```` ```algorithm ````.
+- Fixed shattered code in list items and inline `\lstinline` spans: block listings (`ltx_listing`, `ltx_lstlisting`, `ltx_algorithm`) and `<pre>` inside `<li>` now render as indented fenced code blocks instead of falling back to inline rendering (which leaked `⬇` download icons and shattered tokens), and inline `<span class="... ltx_lstlisting">` spans now render as a single inline code span without nested backticks or bolded keywords: e.g. `` `declare`**function**`_``<T>(): T` `` → `` `declare function _<T>(): T` ``.
+
 ## [0.6.6] - 2026-12-18
 
 ### Fixed

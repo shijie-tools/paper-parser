@@ -268,9 +268,9 @@ def test_convert_rewrites_paired_inner_dollar_math_delimiters() -> None:
     </article></body></html>
     """
     assert convert(html).markdown == (
-        r"Total cost $\sum_{j}\mbox{\({\mathbb{E}}[\,C_{j}\,]\)}$, "
-        r"outer-wrapped $\sum_{j}\mbox{\({\mathbb{E}}[\,C_{j}\,]\)}$, "
-        r"and adjacent $\mbox{\(a\)\(b\)}$."
+        r"Total cost $\sum_{j}\text{\({\mathbb{E}}[\,C_{j}\,]\)}$, "
+        r"outer-wrapped $\sum_{j}\text{\({\mathbb{E}}[\,C_{j}\,]\)}$, "
+        r"and adjacent $\text{\(a\)\(b\)}$."
         "\n\n"
         "$$\n"
         r"\longmapsto(\ell,[\text{the \(m\)-th order germ of \(F\) at \(\ell\)}])"
@@ -279,7 +279,7 @@ def test_convert_rewrites_paired_inner_dollar_math_delimiters() -> None:
         r"=L_{0}+\text{terms with \(L_{n\neq 0}\)},"
         "\n$$\n\n"
         "```algorithm\n"
-        r"1: return $\mbox{\(x\)}$"
+        r"1: return $\text{\(x\)}$"
         "\n```"
     )
 
@@ -345,3 +345,71 @@ def test_convert_separates_adjacent_inline_math_with_a_space() -> None:
     assert r"**Table 1:** $\alpha$ $\beta$" in md
     assert "- $p$ $q$[^1]\n\n[^1]: Note $r$ $s$." in md
     assert "$$" not in md.replace("`$$`", "")
+
+
+def test_convert_normalizes_latexml_and_katex_commands_in_math() -> None:
+    # Real LaTeXML math from arXiv 2412.18716v2 (\textquoteright), 2605.01940v1 (\textmu),
+    # 2409.18172v2 (\mathds), 2405.11943v2 (\xlongrightarrow, \sslash), and 2505.23833v1 (\textsc),
+    # plus \mbox, \mathbbm, and nested-brace \textsuperscript/\textsubscript cases.
+    html = """
+    <html><body><article class="ltx_document">
+      <p class="ltx_p">Quote <math alttext="\\text{Euler\\textquoteright s}"
+        display="inline"></math>,
+        empty group <math alttext="\\text{it\\textquoteright{} s}" display="inline"></math>,
+        prime <math alttext="u\\textquoteright\\in\\mathcal{U}" display="inline"></math>,
+        micro <math alttext="\\text{5 \\textmu m}" display="inline"></math>,
+        bare micro <math alttext="\\textmu" display="inline"></math>,
+        box <math alttext="\\mbox{hello $x$}" display="inline"></math>,
+        scripts <math alttext="10\\textsuperscript{th} + A\\textsubscript{a {b} \\{c\\}}"
+        display="inline"></math>,
+        text-box script <math alttext="\\text{10\\textsuperscript{th}}" display="inline"></math>,
+        inner-math script <math alttext="\\text{the $10\\textsuperscript{th}$ term}"
+        display="inline"></math>,
+        and aliases <math alttext="\\mathbbm{1} + \\mathds{1}_{\\ell} + \\Delta_{\\textsc{num}}"
+        display="inline"></math>.</p>
+      <math alttext="X\\xlongrightarrow[g]{\\widetilde{q}_{2}}Y\\sslash G" display="block"></math>
+      <math alttext="a % \\mbox{ignored}&#10;+ \\mbox{kept}" display="block"></math>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        r"Quote $\text{Euler’s}$, "
+        r"empty group $\text{it’ s}$, "
+        r"prime $u’\in\mathcal{U}$, "
+        r"micro $\text{5 µm}$, "
+        "bare micro $µ$, "
+        r"box $\text{hello \(x\)}$, "
+        r"scripts $10^{\text{th}} + A_{\text{a {b} \{c\}}}$, "
+        r"text-box script $\text{10\(^{\text{th}}\)}$, "
+        r"inner-math script $\text{the \(10^{\text{th}}\) term}$, "
+        r"and aliases $\mathbb{1} + \mathbb{1}_{\ell} + \Delta_{\text{num}}$."
+        "\n\n"
+        "$$\n"
+        r"X\xrightarrow[g]{\widetilde{q}_{2}}Y\mathbin{/\!/} G"
+        "\n$$\n\n"
+        "$$\n"
+        "a % \\mbox{ignored}\n"
+        r"+ \text{kept}"
+        "\n$$"
+    )
+
+
+def test_convert_math_normalization_respects_command_boundaries_escapes_and_physics_macros() -> (
+    None
+):
+    html = """
+    <html><body><article class="ltx_document">
+      <p class="ltx_p">Boundary <math alttext="\\mboxfoo{a} + \\textmubar + \\textscbar{b}"
+        display="inline"></math>,
+        linebreak <math alttext="a \\\\mbox{b} \\\\\\mbox{c}" display="inline"></math>,
+        unclosed <math alttext="x\\textsuperscript{unclosed" display="inline"></math>,
+        and physics <math
+        alttext="\\expectationvalue*{A} + \\innerproduct{x}{y} + \\absolutevalue{z}"
+        display="inline"></math>.</p>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        r"Boundary $\mboxfoo{a} + \textmubar + \textscbar{b}$, "
+        r"linebreak $a \\mbox{b} \\\text{c}$, "
+        r"unclosed $x\textsuperscript{unclosed$, "
+        r"and physics $\expectationvalue*{A} + \innerproduct{x}{y} + \absolutevalue{z}$."
+    )

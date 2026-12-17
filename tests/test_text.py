@@ -842,3 +842,156 @@ def test_convert_preserves_tail_text_after_stripped_elements_and_trims_note_spac
         "[^1]: First note.\n"
         "[^2]: Second note."
     )
+
+
+def test_convert_repairs_broken_http_anchor_urls_and_keeps_descriptive_and_unsafe_links_plain() -> (
+    None
+):
+    html = """
+    <html><body><article class="ltx_document">
+      <p class="ltx_p">Paper at <a class="ltx_ref ltx_url ltx_font_typewriter"
+        href="https://arxiv.org/abs/2303.09540">https://arxiv. org/abs/2303.09540</a>,
+        demo at <a class="ltx_ref ltx_url"
+        href="https://vicuna.lmsys.org/">https://vicuna. lmsys. org</a>,
+        slash break <a class="ltx_ref ltx_url"
+        href="https://github.com/org/repo">https://github.com/org/<br class="ltx_break"/>repo</a>,
+        scheme-less <a class="ltx_ref ltx_url"
+        href="https://vicuna.lmsys.org">vicuna. lmsys. org</a>,
+        code link <a href="https://example.org/tool"><code>https://example. org/tool</code></a>,
+        descriptive <a class="ltx_ref ltx_href" href="https://github.com/org/repo">GitHub</a>,
+        mismatched <a href="https://other.org/path">https://example.org/path</a>,
+        and unsafe <a href="javascript:alert(1)">javascript:alert(1)</a>,
+        <a href="data:text/plain,hi">data:text/plain,hi</a>,
+        <a href="#sec1">Section 1</a>,
+        <a href="/relative/path">/relative/path</a>.</p>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "Paper at https://arxiv.org/abs/2303.09540, "
+        "demo at https://vicuna.lmsys.org/, "
+        "slash break https://github.com/org/repo, "
+        "scheme-less https://vicuna.lmsys.org, "
+        "code link `https://example.org/tool`, "
+        "descriptive GitHub, "
+        "mismatched https://example.org/path, "
+        "and unsafe javascript:alert(1), "
+        "data:text/plain,hi, "
+        "Section 1, "
+        "/relative/path."
+    )
+
+
+def test_convert_repairs_broken_plain_text_urls_without_merging_sentence_periods() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <p class="ltx_p">See https://arxiv. org/abs/2303.09540 and https://vicuna. lmsys. org.
+        Next sentence uses https://www. cs. cmu. edu/~user/paper.pdf and
+        https://example.co. uk/docs.</p>
+      <p class="ltx_p">Keep https://example.com. Next sentence,
+        https://example.com. in this paper,
+        https://example.com. e.g., details,
+        https://example.com. https://other.org,
+        https://example.com. 2024.,
+        https://huggingface.co/datasets/foo. Accessed: 2024.,
+        code <code>https://arxiv. org/abs/2303.09540</code>,
+        and math <math alttext="\\text{https://arxiv. org/abs/2303.09540}"
+        class="ltx_Math" display="inline"></math>.</p>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "See https://arxiv.org/abs/2303.09540 and https://vicuna.lmsys.org. "
+        "Next sentence uses https://www.cs.cmu.edu/~user/paper.pdf and "
+        "https://example.co.uk/docs.\n\n"
+        "Keep https://example.com. Next sentence, "
+        "https://example.com. in this paper, "
+        "https://example.com. e.g., details, "
+        "https://example.com. https://other.org, "
+        "https://example.com. 2024., "
+        "https://huggingface.co/datasets/foo. Accessed: 2024., "
+        "code `https://arxiv. org/abs/2303.09540`, "
+        r"and math $\text{https://arxiv. org/abs/2303.09540}$."
+    )
+
+
+def test_convert_escapes_gfm_strikethrough_tildes_with_low_noise_and_exclusions() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <p class="ltx_p">Single ~5 layers stays clean.</p>
+      <p class="ltx_p">Another single ~10 paragraph stays clean too.</p>
+      <p class="ltx_p">Range from ~5 to ~10 layers avoids strikethrough.</p>
+      <p class="ltx_p">Double ~~approx~~ and bare ~~5 stay literal.</p>
+      <p class="ltx_p">Across break ~5<br class="ltx_break"/>to ~10 layers.</p>
+      <p class="ltx_p">Exclude math <math alttext="a~b~c" display="inline"></math>,
+        code <code>~a ~b</code>, and URL https://host/~alice plus https://host/~bob
+        with ~5 layers.</p>
+      <p class="ltx_p">Broken URL https://www. cs. cmu. edu/~user stays intact with ~5 layers.</p>
+      <p class="ltx_p">Keep URL https://host/~user intact from ~5 to ~10 layers.</p>
+      <math alttext="\\mathbb{P}(C=c~|~U=u)" display="block"></math>
+      <h2>From ~5 to ~10</h2>
+      <pre>from ~5 to ~10 layers</pre>
+      <table class="ltx_tabular"><tbody>
+        <tr><td>Single</td><td>Pair</td></tr>
+        <tr><td>~5</td><td>~5 to ~10</td></tr>
+      </tbody></table>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "Single ~5 layers stays clean.\n\n"
+        "Another single ~10 paragraph stays clean too.\n\n"
+        "Range from \\~5 to \\~10 layers avoids strikethrough.\n\n"
+        "Double \\~\\~approx\\~\\~ and bare \\~\\~5 stay literal.\n\n"
+        "Across break \\~5\\\nto \\~10 layers.\n\n"
+        "Exclude math $a~b~c$, code `~a ~b`, and URL https://host/~alice plus "
+        "https://host/~bob with ~5 layers.\n\n"
+        "Broken URL https://www.cs.cmu.edu/~user stays intact with ~5 layers.\n\n"
+        "Keep URL https://host/~user intact from \\~5 to \\~10 layers.\n\n"
+        "$$\n\\mathbb{P}(C=c~|~U=u)\n$$\n\n"
+        "## From \\~5 to \\~10\n\n"
+        "```\nfrom ~5 to ~10 layers\n```\n\n"
+        "| Single | Pair |\n"
+        "| --- | --- |\n"
+        "| ~5 | \\~5 to \\~10 |"
+    )
+
+
+def test_convert_renders_inline_lstlisting_spans_as_single_code_spans() -> None:
+    # Trimmed from arXiv 2409.00921v1 (#S2.I7.i2, #S2.I9.i2, CC BY 4.0): LaTeXML emits inline
+    # `\lstinline` as `<span class="... ltx_lstlisting">` with syntax-highlighted child token
+    # spans (including bold keywords and typewriter tokens). Keep each span one clean code span
+    # without shattered touching backticks or bolded keywords.
+    html = """
+    <html><body><article class="ltx_document">
+      <ul class="ltx_itemize">
+        <li class="ltx_item"><span class="ltx_tag ltx_tag_item">•</span>
+          <p class="ltx_p"><span class="ltx_text ltx_lst_keyword ltx_lst_language_caml
+            ltx_lstlisting ltx_font_typewriter ltx_font_bold">type</span>
+            <span class="ltx_text ltx_lst_identifier ltx_lst_language_caml ltx_lstlisting
+            ltx_font_typewriter">Action</span>
+            <span class="ltx_text ltx_lst_language_caml ltx_lstlisting"><span
+              class="ltx_text ltx_lst_space ltx_font_typewriter"> </span><span
+              class="ltx_text ltx_font_typewriter">=</span></span>
+            <span class="ltx_text ltx_lst_language_caml ltx_lstlisting"><span
+              class="ltx_text ltx_lst_identifier ltx_font_typewriter">SelectEmoji</span><span
+              class="ltx_text ltx_font_typewriter">(<span
+                class="ltx_text ltx_lst_identifier">Emoji</span>)</span></span></p>
+        </li>
+        <li class="ltx_item"><span class="ltx_tag ltx_tag_item">•</span>
+          <p class="ltx_p"><span class="ltx_text ltx_lst_language_caml ltx_lstlisting"><span
+              class="ltx_text ltx_lst_identifier ltx_font_typewriter">extractAliases</span><span
+              class="ltx_text ltx_font_typewriter">:</span></span>
+            <span class="ltx_text ltx_lst_language_caml ltx_lstlisting"><span
+              class="ltx_text ltx_lst_identifier ltx_font_typewriter">Type</span><span
+              class="ltx_text ltx_lst_space ltx_font_typewriter"> </span><span
+              class="ltx_text ltx_font_typewriter">-&gt;<span
+                class="ltx_text ltx_lst_space"> </span>[<span
+                class="ltx_text ltx_lst_identifier">Type</span>]</span></span></p>
+        </li>
+      </ul>
+      <p class="ltx_p">Nested <code><code>inner</code></code> stays one span.</p>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "- `type` `Action` `=` `SelectEmoji(Emoji)`\n"
+        "- `extractAliases:` `Type -> [Type]`\n\n"
+        "Nested `inner` stays one span."
+    )

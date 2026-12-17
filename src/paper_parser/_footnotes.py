@@ -20,6 +20,7 @@ from paper_parser._text import (
     _escape_emphasis_chars,
     join_inline,
     normalize_inline_ws,
+    normalize_prose,
 )
 
 # The parts of a LaTeXML note that are not its text: the mark, the "footnote:" type label, and the
@@ -200,7 +201,7 @@ def _note_parts(
             parts.append(render_inline(child, base_url=base_url))
         else:
             parts.append(child)
-    return lead, normalize_inline_ws(join_inline(parts))
+    return lead, normalize_prose(join_inline(parts))
 
 
 def _note_text(

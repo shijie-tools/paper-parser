@@ -10,7 +10,7 @@ from lxml.html import HtmlElement
 from paper_parser._dom import _collect_table_rows, _row_cells, _tag_classes, _tag_name
 from paper_parser._equations import EQUATION_TABLE_CLASSES, render_equation_table
 from paper_parser._inline import _render_inline
-from paper_parser._text import normalize_inline_ws
+from paper_parser._text import _escape_gfm_tildes, normalize_prose
 
 _MAX_TABLE_SPAN = 100
 
@@ -61,9 +61,7 @@ def _table_grid(rows: list[HtmlElement], *, base_url: str | None) -> list[list[_
                 col_idx += 1
             colspan = _parse_span_attr(cell, "colspan")
             rowspan = _parse_span_attr(cell, "rowspan")
-            raw_text = normalize_inline_ws(_render_inline(cell, base_url=base_url)).replace(
-                "|", r"\|"
-            )
+            raw_text = normalize_prose(_render_inline(cell, base_url=base_url)).replace("|", r"\|")
             classes = _tag_classes(cell)
             slot = _TableSlot(
                 raw_text,
@@ -383,7 +381,7 @@ def _merged_header(grid: list[list[_TableSlot | None]], count: int, max_cols: in
                 continue
             if not parts or parts[-1] != slot.text:
                 parts.append(slot.text)
-        header.append(" ".join(parts))
+        header.append(_escape_gfm_tildes(" ".join(parts)))
     return header
 
 

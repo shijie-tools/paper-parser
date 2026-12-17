@@ -16,7 +16,7 @@ from paper_parser._dom import (
 )
 from paper_parser._footnotes import _note_role
 from paper_parser._inline import CITE_REF_ATTR, _render_inline
-from paper_parser._text import normalize_inline_ws
+from paper_parser._text import normalize_inline_ws, normalize_prose
 
 # Contexts inside which `<cite>` links stay plain text (nested links, code, bibliographies).
 _CITE_LISTING_CLASSES = frozenset({"ltx_listing", "ltx_lstlisting", "ltx_algorithm"})
@@ -115,7 +115,7 @@ def _render_bibitem(item: HtmlElement, *, base_url: str | None = None) -> str:
             break
         break
     parts = [text for idx, (_, text) in enumerate(rendered) if idx != skip_idx]
-    return normalize_inline_ws(" ".join(parts))
+    return normalize_prose(" ".join(parts))
 
 
 def _render_bibliography(

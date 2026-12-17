@@ -2,6 +2,7 @@
 
 import re
 from typing import NamedTuple
+from urllib.parse import urlsplit
 
 from lxml.html import HtmlElement
 
@@ -20,9 +21,12 @@ from paper_parser._svg import FigureCollector, render_inline_svg
 from paper_parser._text import (
     LINE_BREAK,
     _escape_emphasis_chars,
+    _find_closing_backticks,
+    _find_closing_dollar,
     inline_code_ticks,
     join_inline,
     normalize_inline_ws,
+    normalize_prose,
 )
 
 # The 1-based `#ref-<N>` anchor assigned to each `<cite>` bibliography link before rendering.
@@ -39,6 +43,8 @@ _CAPTION_LABEL_RE = re.compile(
     r"^(?P<label>(?:Figure|Fig\.|Table|Algorithm|Listing)\s+[A-Za-z0-9.]+)\s*(?P<sep>[:.])?\s*(?P<rest>.*)$",
     re.IGNORECASE | re.DOTALL,
 )
+# Whitespace and line breaks LaTeXML inserts inside rendered `\url{}` / `hyperref` anchor text.
+_URL_BREAK_WS_RE = re.compile(rf"[\s{LINE_BREAK}]+")
 
 
 def _render_special_inline(
@@ -133,8 +139,14 @@ def _render_code_piece(text: str) -> str:
     return f"{lead}{_inline_code(core)}{trail}"
 
 
-def _is_code_span(name: str, classes: set[str], *, font_spans: bool) -> bool:
-    return name == "code" or (font_spans and name == "span" and "ltx_font_typewriter" in classes)
+def _is_code_span(name: str, classes: set[str], *, font_spans: bool, in_code: bool) -> bool:
+    if in_code:
+        return False
+    return name == "code" or (
+        font_spans
+        and name == "span"
+        and ("ltx_font_typewriter" in classes or "ltx_lstlisting" in classes)
+    )
 
 
 def _render_code_span(
@@ -191,10 +203,11 @@ def _render_code_span(
                     child,
                     base_url=base_url,
                     figure_collector=figure_collector,
-                    font_spans=font_spans,
-                    emphasis=emphasis,
+                    font_spans=False,
+                    emphasis=False,
                     escape_emphasis=escape_emphasis,
                     cite_links=False,
+                    in_code=True,
                 )
             )
     _flush_code()
@@ -211,38 +224,6 @@ def _render_code_span(
         parts[0] if is_script else _render_code_piece("".join(parts)) for is_script, parts in runs
     ).strip()
     return rendered + after
-
-
-def _find_closing_backticks(text: str, start: int, fence_len: int) -> int:
-    """Index right after the matching run of exactly `fence_len` backticks, or -1."""
-    pos = start
-    end = len(text)
-    while pos < end:
-        tick = text.find("`", pos)
-        if tick < 0:
-            return -1
-        run_end = tick
-        while run_end < end and text[run_end] == "`":
-            run_end += 1
-        if run_end - tick == fence_len:
-            return run_end
-        pos = run_end
-    return -1
-
-
-def _find_closing_dollar(text: str, start: int) -> int:
-    """Index right after the closing unescaped `$` of an inline math span, or -1."""
-    pos = start
-    end = len(text)
-    while pos < end:
-        ch = text[pos]
-        if ch == "\\":
-            pos += 2
-            continue
-        if ch == "$":
-            return pos + 1
-        pos += 1
-    return -1
 
 
 def _escape_link_text(text: str) -> str:
@@ -288,6 +269,71 @@ def _format_citation_link(inner: str, ref: str) -> str:
     return f"[{_escape_link_text(label)}](#{ref})"
 
 
+def _valid_http_href(raw_href: str | None) -> str | None:
+    if not raw_href:
+        return None
+    href = raw_href.strip()
+    if not href or any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in href):
+        return None
+    try:
+        parsed = urlsplit(href)
+    except ValueError:
+        return None
+    if parsed.scheme.lower() not in ("http", "https") or not parsed.netloc:
+        return None
+    return href
+
+
+def _urls_match(candidate: str, href: str) -> bool:
+    try:
+        pa = urlsplit(candidate)
+        pb = urlsplit(href)
+    except ValueError:
+        return False
+    return (
+        pa.scheme.lower() == pb.scheme.lower()
+        and pa.netloc.lower() == pb.netloc.lower()
+        and pa.path.rstrip("/") == pb.path.rstrip("/")
+        and pa.query == pb.query
+        and pa.fragment == pb.fragment
+    )
+
+
+def _strip_single_code_span(text: str) -> str | None:
+    if not text.startswith("`"):
+        return None
+    fence_len = len(text) - len(text.lstrip("`"))
+    if _find_closing_backticks(text, fence_len, fence_len) != len(text):
+        return None
+    body = text[fence_len:-fence_len]
+    if len(body) >= 2 and body.startswith(" ") and body.endswith(" ") and body.strip():
+        body = body[1:-1]
+    return body
+
+
+def _render_link_text(node: HtmlElement, inner: str) -> str:
+    """Keep link text plain, repairing LaTeXML whitespace splits when text is the `http(s)` href."""
+    stripped = inner.strip()
+    if not stripped:
+        return ""
+    raw_href = node.get("href")
+    if not raw_href or stripped == raw_href.strip():
+        return stripped
+    href = _valid_http_href(raw_href)
+    if href is None:
+        return stripped
+    code_body = _strip_single_code_span(stripped)
+    target = code_body if code_body is not None else stripped
+    collapsed = _URL_BREAK_WS_RE.sub("", target)
+    if _urls_match(collapsed, href):
+        return _inline_code(href) if code_body is not None else href
+    if _URL_BREAK_WS_RE.search(target):
+        scheme = urlsplit(href).scheme
+        if _urls_match(f"{scheme}://{collapsed}", href):
+            return _inline_code(href) if code_body is not None else href
+    return stripped
+
+
 def _wrap_inline_text(
     node: HtmlElement, name: str, inner: str, *, emphasis: bool, cite_links: bool
 ) -> str:
@@ -299,7 +345,7 @@ def _wrap_inline_text(
     if name == "a":
         if cite_links and (ref := node.get(CITE_REF_ATTR)) is not None:
             return _format_citation_link(inner, ref)
-        return inner.strip()
+        return _render_link_text(node, inner)
     return inner
 
 
@@ -429,6 +475,7 @@ def _render_inline(
     emphasis: bool = True,
     escape_emphasis: bool = False,
     cite_links: bool = True,
+    in_code: bool = False,
 ) -> str:
     """Render node as inline Markdown; font_spans False leaves LaTeXML bold/italic/typewriter text
     plain, for headings, caption labels and references, and emphasis False also leaves `<em>` and
@@ -456,15 +503,7 @@ def _render_inline(
     )
     if special is not None:
         return special
-    if font_spans and name == "span" and (classes & _FONT_CLASSES):
-        return _render_font_span(
-            node,
-            classes,
-            base_url=base_url,
-            figure_collector=figure_collector,
-            cite_links=cite_links,
-        )
-    if _is_code_span(name, classes, font_spans=font_spans):
+    if _is_code_span(name, classes, font_spans=font_spans, in_code=in_code):
         return _render_code_span(
             node,
             is_typewriter=name == "span",
@@ -473,6 +512,14 @@ def _render_inline(
             font_spans=font_spans,
             emphasis=emphasis,
             escape_emphasis=escape_emphasis,
+        )
+    if font_spans and name == "span" and (classes & _FONT_CLASSES):
+        return _render_font_span(
+            node,
+            classes,
+            base_url=base_url,
+            figure_collector=figure_collector,
+            cite_links=cite_links,
         )
 
     if len(node) == 0:
@@ -488,6 +535,7 @@ def _render_inline(
                 emphasis=emphasis,
                 escape_emphasis=escape_emphasis,
                 cite_links=cite_links,
+                in_code=in_code,
             )
             for child in _iter_children(node)
         )
@@ -514,11 +562,11 @@ def _render_caption(tag: HtmlElement, *, base_url: str | None = None) -> str:
         ]
         # Manual line breaks inside \caption (arXiv 2205.07459v1, 2103.00020) collapse to spaces
         # just like headings and table cells rather than becoming Markdown hard breaks.
-        rest = normalize_inline_ws(join_inline(rest_parts))
+        rest = normalize_prose(join_inline(rest_parts))
         if label:
             return f"**{label}** {rest}" if rest else f"**{label}**"
 
-    text = normalize_inline_ws(_render_inline(tag, base_url=base_url, font_spans=False))
+    text = normalize_prose(_render_inline(tag, base_url=base_url, font_spans=False))
     if not text:
         return ""
     match = _CAPTION_LABEL_RE.match(text)

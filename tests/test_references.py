@@ -607,3 +607,27 @@ def test_convert_maps_distinct_bibliographies_and_keeps_first_on_id_collision() 
     md = convert(html, link_citations=True).markdown
 
     assert "See [[1](#ref-1)], [[2](#ref-3)], and [[3](#ref-2)]." in md
+
+
+def test_convert_repairs_broken_urls_in_bibliography_entries_preserving_ref_links() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <p class="ltx_p">See <cite class="ltx_cite">[<a href="#bib.1">1</a>]</cite>.</p>
+      <section id="bib" class="ltx_bibliography">
+        <ul class="ltx_biblist">
+          <li id="bib.1" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[1]</span>
+            <span class="ltx_bibblock">W.-L. Chiang et al. Vicuna.
+              <a class="ltx_ref ltx_url"
+                href="https://vicuna.lmsys.org">https://vicuna. lmsys. org</a>.
+              Preprint at https://arxiv. org/abs/2303.09540. 2023.</span></li>
+        </ul>
+      </section>
+    </article></body></html>
+    """
+    md = convert(html, link_citations=True).markdown
+    assert md == (
+        "See [[1](#ref-1)].\n\n"
+        "## References\n\n"
+        "- [1] W.-L. Chiang et al. Vicuna. https://vicuna.lmsys.org. "
+        "Preprint at https://arxiv.org/abs/2303.09540. 2023."
+    )

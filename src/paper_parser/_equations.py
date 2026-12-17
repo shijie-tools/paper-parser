@@ -16,7 +16,7 @@ from paper_parser._dom import (
     _tag_name,
     _text_content,
 )
-from paper_parser._text import normalize_inline_ws
+from paper_parser._text import normalize_inline_ws, normalize_prose
 
 EQUATION_TABLE_CLASSES = frozenset({"ltx_equation", "ltx_equationgroup", "ltx_eqn_table"})
 _EQUATION_PAD_CLASSES = frozenset(
@@ -31,6 +31,50 @@ _UNSAFE_TAG_CHARS_RE = re.compile(r"[{}\\$]+")
 _DOUBLE_DOLLAR_RE = re.compile(r"\$\$")
 _EQN_PUNCT_RE = re.compile(r"^[.,;:()\[\]]+$")
 _MAX_EQN_INLINE_PROSE_CHARS = 48
+
+# LaTeXML / package math commands with exact, unambiguous KaTeX + MathJax + LaTeX equivalents:
+# `\mbox` (arXiv 1701.06639v1), `\mathds` (2409.18172v2), `\xlongrightarrow` (2405.11943v2),
+# `\textsc` (2505.23833v1), `\sslash` (2405.11943v2), plus `\mathbbm`.
+_MATH_COMMAND_ALIASES: dict[str, str] = {
+    r"\mbox": r"\text",
+    r"\mathbbm": r"\mathbb",
+    r"\mathds": r"\mathbb",
+    r"\xlongrightarrow": r"\xrightarrow",
+    r"\textsc": r"\text",
+    r"\sslash": r"\mathbin{/\!/}",
+}
+# TeX text-symbol control words emitted by LaTeXML that default KaTeX rejects:
+# `\textquoteright` (arXiv 2412.18716v2) and `\textmu` (arXiv 2605.01940v1).
+_TEXT_SYMBOL_COMMANDS: dict[str, str] = {
+    r"\textquoteright": "’",
+    r"\textmu": "µ",
+}
+# Commands whose braced argument switches from math mode into text mode.
+_TEXT_BOX_COMMANDS = frozenset(
+    {
+        r"\mbox",
+        r"\hbox",
+        r"\text",
+        r"\textrm",
+        r"\textbf",
+        r"\textit",
+        r"\textsf",
+        r"\texttt",
+        r"\textsc",
+        r"\textup",
+        r"\textmd",
+        r"\textnormal",
+    }
+)
+_MATH_SCRIPT_COMMANDS: dict[str, str] = {
+    r"\textsuperscript": "^",
+    r"\textsubscript": "_",
+}
+# Fast-path guard: skip the TeX lexer when none of the normalized commands appear.
+_MATH_NORMALIZE_TRIGGER_RE = re.compile(
+    r"\\(?:mbox|textquoteright|textmu|textsuperscript|textsubscript"
+    r"|mathbbm|mathds|xlongrightarrow|textsc|sslash)(?![A-Za-z])"
+)
 
 # Renders an element as inline Markdown: _inline's renderer, with the document's base URL bound.
 # _inline imports this module, so the renderer comes in as an argument.
@@ -133,6 +177,107 @@ def _math_text_chunks(node: Node, out: list[str]) -> None:
         _math_text_chunks(child, out)
 
 
+def _read_braced_group(text: str, pos: int) -> tuple[str, int] | None:
+    """Read a balanced `{...}` TeX group starting at `pos` (skipping leading horizontal spaces)."""
+    end = len(text)
+    while pos < end and text[pos] in (" ", "\t"):
+        pos += 1
+    if pos >= end or text[pos] != "{":
+        return None
+    depth = 1
+    idx = pos + 1
+    while idx < end:
+        ch = text[idx]
+        if ch == "\\" and idx + 1 < end:
+            idx += 2
+            continue
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return text[pos + 1 : idx], idx + 1
+        idx += 1
+    return None
+
+
+def _consume_control_word_tail(text: str, pos: int) -> int:
+    """Consume `{}` or horizontal word-separating spaces after a TeX control word."""
+    if text[pos : pos + 2] == "{}":
+        return pos + 2
+    end = len(text)
+    while pos < end and text[pos] in (" ", "\t"):
+        pos += 1
+    return pos
+
+
+def _normalize_control_word(
+    latex: str, cmd: str, cmd_end: int, *, in_text_mode: bool
+) -> tuple[str, int]:
+    """Rewrite one TeX control word at `cmd_end`, returning `(replacement, next_pos)`."""
+    if (symbol := _TEXT_SYMBOL_COMMANDS.get(cmd)) is not None:
+        return symbol, _consume_control_word_tail(latex, cmd_end)
+    if (script_op := _MATH_SCRIPT_COMMANDS.get(cmd)) is not None:
+        group = _read_braced_group(latex, cmd_end)
+        if group is None:
+            return cmd, cmd_end
+        inner, next_pos = group
+        rendered = f"{script_op}{{\\text{{{_normalize_math_latex(inner, text_mode=True)}}}}}"
+        return (f"\\({rendered}\\)" if in_text_mode else rendered), next_pos
+    if cmd in _TEXT_BOX_COMMANDS:
+        mapped = _MATH_COMMAND_ALIASES.get(cmd, cmd)
+        group = _read_braced_group(latex, cmd_end)
+        if group is None:
+            return mapped, cmd_end
+        inner, next_pos = group
+        return f"{mapped}{{{_normalize_math_latex(inner, text_mode=True)}}}", next_pos
+    return _MATH_COMMAND_ALIASES.get(cmd, cmd), cmd_end
+
+
+def _normalize_math_latex(latex: str, *, text_mode: bool = False) -> str:
+    """Normalize LaTeXML math artifacts and unambiguous package aliases for KaTeX/MathJax."""
+    if _MATH_NORMALIZE_TRIGGER_RE.search(latex) is None:
+        return latex
+    out: list[str] = []
+    pos = 0
+    end = len(latex)
+    in_inner_math = False
+    while pos < end:
+        ch = latex[pos]
+        if ch == "%":
+            nl = latex.find("\n", pos)
+            stop = end if nl < 0 else nl
+            out.append(latex[pos:stop])
+            pos = stop
+            continue
+        if ch != "\\":
+            out.append(ch)
+            pos += 1
+            continue
+        if pos + 1 >= end:
+            out.append(ch)
+            break
+        nxt = latex[pos + 1]
+        if not (nxt.isascii() and nxt.isalpha()):
+            ctrl_sym = latex[pos : pos + 2]
+            if text_mode:
+                if ctrl_sym == r"\(":
+                    in_inner_math = True
+                elif ctrl_sym == r"\)":
+                    in_inner_math = False
+            out.append(ctrl_sym)
+            pos += 2
+            continue
+        cmd_end = pos + 2
+        while cmd_end < end and latex[cmd_end].isascii() and latex[cmd_end].isalpha():
+            cmd_end += 1
+        replacement, pos = _normalize_control_word(
+            latex, latex[pos:cmd_end], cmd_end, in_text_mode=text_mode and not in_inner_math
+        )
+        out.append(replacement)
+    return "".join(out)
+
+
 def extract_math_latex(tag: HtmlElement) -> str:
     alttext = tag.get("alttext")
     latex = alttext.strip() if alttext else ""
@@ -146,7 +291,7 @@ def extract_math_latex(tag: HtmlElement) -> str:
         chunks = []
         _math_text_chunks(tag, chunks)
         latex = normalize_inline_ws(" ".join(chunks))
-    return _strip_wrapping_math_delimiters(latex) if latex else ""
+    return _normalize_math_latex(_strip_wrapping_math_delimiters(latex)) if latex else ""
 
 
 def strip_leading_displaystyle(latex: str) -> str:
@@ -334,7 +479,7 @@ def _append_equation_cell(
     )
 
     if cell_has_math and non_punct_text_len > _MAX_EQN_INLINE_PROSE_CHARS:
-        rendered_prose = normalize_inline_ws(render_inline(cell))
+        rendered_prose = normalize_prose(render_inline(cell))
         if rendered_prose:
             prose_fallbacks.append(rendered_prose)
         return False
@@ -359,7 +504,7 @@ def _render_equation_row_inline(
         if not _is_empty_equation_pad_cell(cell, require_no_math=False)
         and (part := normalize_inline_ws(render_inline(cell)))
     ]
-    line = normalize_inline_ws(" ".join(inline_parts))
+    line = normalize_prose(" ".join(inline_parts))
     return [line] if line else []
 
 

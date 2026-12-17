@@ -699,25 +699,25 @@ We first prove that under our assumptions, incorrect withdrawals (e.g., stemming
 
 ###### Proposition 1 (Security of Privacy-Preserving Withdrawal).
 
-*Consider a withdrawal event under Protocol 1(b), in which user $u$ initiates a withdrawal from a MoMo account $a$ for amount $x$, and $u$ conducts the withdrawal authentication exactly once. After authenticating as the owner of account $a$, user $u$ obtains a code $c$ at time $t$. Next, a user $u\textquoteright\in\mathcal{U}$ (it is possible but not necessary that $u=u^{\prime}$) requests to collect the withdrawn money $x$ from agent $g$ at time $t\textquoteright>t$, using code $c$. The agent will not give $x$ to $u^{\prime}$ if any of the following is true, except with negligible probability[^3] in $\ell$, the length of the code $c$:*
+*Consider a withdrawal event under Protocol 1(b), in which user $u$ initiates a withdrawal from a MoMo account $a$ for amount $x$, and $u$ conducts the withdrawal authentication exactly once. After authenticating as the owner of account $a$, user $u$ obtains a code $c$ at time $t$. Next, a user $u’\in\mathcal{U}$ (it is possible but not necessary that $u=u^{\prime}$) requests to collect the withdrawn money $x$ from agent $g$ at time $t’>t$, using code $c$. The agent will not give $x$ to $u^{\prime}$ if any of the following is true, except with negligible probability[^3] in $\ell$, the length of the code $c$:*
 
 [^3]: We say that a function $f:\mathbb{N}\to\mathbb{R}$ is negligible if for any constant $\gamma>0$, there exists an integer $L_{\gamma}$ such that for all $\ell\geq L_{\gamma}$, $f(\ell)<\frac{1}{\ell^{\gamma}}$.
 
 1. $u\neq u^{\prime}$ *and* $u$ *has ownership of their phone at time* $t^{\prime}$*.*
-2. $u\neq u\textquoteright$ *and* $u$ *maintains control of their phone for at least* $\Delta$ *time after authentication, i.e. in the interval* $[t,t+\Delta]$*.*
+2. $u\neq u’$ *and* $u$ *maintains control of their phone for at least* $\Delta$ *time after authentication, i.e. in the interval* $[t,t+\Delta]$*.*
 3. $u=u^{\prime}$ *and* $u\neq\Omega(a)$*—that is, the user who initiates and executes the withdrawal is not the owner of the account.*
-4. $t\textquoteright>t+\Delta$*—that is, the validity period of the random code expires.*
-5. $x\neq x\textquoteright$*—that is, the amount of money disseminated is different from the amount requested during the withdrawal request on the mobile phone.*
+4. $t’>t+\Delta$*—that is, the validity period of the random code expires.*
+5. $x\neq x’$*—that is, the amount of money disseminated is different from the amount requested during the withdrawal request on the mobile phone.*
 
 ###### Proof.
 
 We consider each of the above cases in succession:
 
 1. If $u\neq u^{\prime}$ and $u$ has ownership of their phone at time $t^{\prime}$, then at some time in the interval $[t^{\prime}-\Delta,t^{\prime}]$, user $u^{\prime}$ must have guessed the code $c$ and amount $x$ exactly. This can happen with probability at most $2^{-\ell}$ (Assumption 4).
-2. If $u\neq u\textquoteright$ and $u$ maintains control of their phone for at least $\Delta$ time after authentication, then there are two options. Either $u^{\prime}$ acquired (e.g., stole) user $u$’s phone after time $t+\Delta$, or $u^{\prime}$ inferred the code $c$. If $u^{\prime}$ acquired user $u$’s phone after time $t+\Delta$, the random code would have expired (at time $t+\Delta$). Hence, the agent will not disseminate funds to $u\textquoteright$, by Assumption 1. If $u^{\prime}$ inferred the code $c$, this happens with probability at most $2^{-\ell}\}$ (see proof of Case 1).
+2. If $u\neq u’$ and $u$ maintains control of their phone for at least $\Delta$ time after authentication, then there are two options. Either $u^{\prime}$ acquired (e.g., stole) user $u$’s phone after time $t+\Delta$, or $u^{\prime}$ inferred the code $c$. If $u^{\prime}$ acquired user $u$’s phone after time $t+\Delta$, the random code would have expired (at time $t+\Delta$). Hence, the agent will not disseminate funds to $u’$, by Assumption 1. If $u^{\prime}$ inferred the code $c$, this happens with probability at most $2^{-\ell}\}$ (see proof of Case 1).
 3. If $u=u^{\prime}\neq\Omega(a)$ then $u$ incorrectly authenticated themselves as $\Omega(a)$ (i.e., this is a failure of the biometrics system). This cannot happen by Assumption 2.
-4. Again, we have two cases. If $u^{\prime}$ uses $u$’s phone to withdraw (e.g., either because $u=u^{\prime}$ or because $u^{\prime}$ obtained $u$’s phone at time $t^{\prime}$), then if $t\textquoteright>t+\Delta$, the random code has expired on $u$’s device. The agent follows protocol (Assumption 1), and the protocol only allows the agent to disseminate funds within a time window $\Delta$ of $t$, the time when the authentication is completed. The second case is that $u\neq u^{\prime}$, and at some time in the interval $[t^{\prime}-\Delta,t^{\prime}]$, the user $u^{\prime}$ obtained the code $c$ on their own device. This can happen with probability at most $2^{-\ell}$.
-5. If $x\neq x\textquoteright$ and $u^{\prime}$ withdraws from $u$’s phone, the agent will again not disseminate the amount because the protocol tells the agent to disseminate amount $x$ to the person whose phone displays the random code, and the agent follows protocol (Assumption 1). If $u^{\prime}$ withdraws from a different phone but displays code $c$, this can happen with probability at most $2^{-\ell}$.
+4. Again, we have two cases. If $u^{\prime}$ uses $u$’s phone to withdraw (e.g., either because $u=u^{\prime}$ or because $u^{\prime}$ obtained $u$’s phone at time $t^{\prime}$), then if $t’>t+\Delta$, the random code has expired on $u$’s device. The agent follows protocol (Assumption 1), and the protocol only allows the agent to disseminate funds within a time window $\Delta$ of $t$, the time when the authentication is completed. The second case is that $u\neq u^{\prime}$, and at some time in the interval $[t^{\prime}-\Delta,t^{\prime}]$, the user $u^{\prime}$ obtained the code $c$ on their own device. This can happen with probability at most $2^{-\ell}$.
+5. If $x\neq x’$ and $u^{\prime}$ withdraws from $u$’s phone, the agent will again not disseminate the amount because the protocol tells the agent to disseminate amount $x$ to the person whose phone displays the random code, and the agent follows protocol (Assumption 1). If $u^{\prime}$ withdraws from a different phone but displays code $c$, this can happen with probability at most $2^{-\ell}$.
 
 ∎
 
@@ -725,13 +725,13 @@ We consider each of the above cases in succession:
 
 *Consider a delegated withdrawal event under Protocol 6, in which a sender $u$ initiates a delegated withdrawal from account $a$ for amount $x$. User $u$ conducts the withdrawal authentication (i.e., authenticating as the owner of account $a$) exactly once. Further, $u$ designates a collector $w\in\mathcal{U}$ (identified by their phone number/account number $b$) to collect the withdrawal. At the time of withdrawal, collector $w$ first authenticates themselves as the owner of the account, i.e., $\Omega(b)$, and then obtains a code $c$ at time $t$.*
 
-*Finally, a user $u^{\prime}\in\mathcal{U}$ (it is possible but not necessary that $u^{\prime}=w$) requests to collect the withdrawn money $x$ from agent $g$ at time $t\textquoteright>t$, using code $c$. The agent will not give $x$ to $u^{\prime}$ if any of the following is true, except with negligible probability in $\ell$, the length of the code $c$:*
+*Finally, a user $u^{\prime}\in\mathcal{U}$ (it is possible but not necessary that $u^{\prime}=w$) requests to collect the withdrawn money $x$ from agent $g$ at time $t’>t$, using code $c$. The agent will not give $x$ to $u^{\prime}$ if any of the following is true, except with negligible probability in $\ell$, the length of the code $c$:*
 
 1. $w\neq u^{\prime}$ *and* $w$ *has ownership of their phone at time* $t^{\prime}$*.*
-2. $w\neq u\textquoteright$ *and* $w$ *maintains control of their phone for at least* $\Delta$ *time after authentication, i.e. in the interval* $[t,t+\Delta]$*.*
+2. $w\neq u’$ *and* $w$ *maintains control of their phone for at least* $\Delta$ *time after authentication, i.e. in the interval* $[t,t+\Delta]$*.*
 3. $w=u^{\prime}$ *and* $w\neq\Omega(b)$*—that is, the collector who initiates and executes the collection is not the owner of the delegated collector’s account,* $b$*.*
-4. $t\textquoteright>t+\Delta$*—that is, the validity period of the random code expires.*
-5. $x\neq x\textquoteright$*—that is, the amount of money disseminated is different from the amount requested during the withdrawal request on the mobile phone.*
+4. $t’>t+\Delta$*—that is, the validity period of the random code expires.*
+5. $x\neq x’$*—that is, the amount of money disseminated is different from the amount requested during the withdrawal request on the mobile phone.*
 6. $w=u^{\prime}$*, but* $u$ *did not complete the delegation process to* $w$ *(account* $b$*).*
 
 ###### Proof.

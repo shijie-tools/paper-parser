@@ -65,7 +65,7 @@ We investigate two language-aware approaches independently and in combination:
 
 The first approach we consider (section 2) is static retrieval, where the language server is tasked to (1) determine the type and typing context of the “hole” (implicit in the `update` sketch above) at the cursor, and (2) transitively retrieve semantically relevant type definitions and function headers, from wherever they might appear, for inclusion in the prompt.
 
-In the `update` example, the hole that the language server inserts (either implicitly or explicitly) at the cursor is of type `Model` (because it is in the body of the `update` function, which has return type `Model`), and the local typing context includes the argument `action``: Action`, so the language server can look up the definitions of the `Model` and `Action` types. These types might themselves refer to other types, so we can transitively continue type retrieval. We can also retrieve information about relevant helper functions in the typing context, e.g. those that operate on the types that have been looked up, continuing transitively up to a token limit.
+In the `update` example, the hole that the language server inserts (either implicitly or explicitly) at the cursor is of type `Model` (because it is in the body of the `update` function, which has return type `Model`), and the local typing context includes the argument `action : Action`, so the language server can look up the definitions of the `Model` and `Action` types. These types might themselves refer to other types, so we can transitively continue type retrieval. We can also retrieve information about relevant helper functions in the typing context, e.g. those that operate on the types that have been looked up, continuing transitively up to a token limit.
 
 ##### Static Error Correction
 
@@ -127,7 +127,7 @@ The `update` function is intended to respond to EmojiPaint user actions in the G
 
 ### 2.2. Hazel Assistant
 
-The Hazel Assistant is a programming assistant that generates code completions by two mechanisms. To provide fast, local completions, the Hazel Assistant generates type-directed completions (Blinn et al., 2022), using localized syntactic and static information to inform small completions with type-directed lookahead as shown in Figure 4(a-b). This feature can be invoked even when there are syntax errors because Hazel tracks syntactic obligations in a backpack, e.g. as shown in Figure 4(b) where both `=>` and **end** are necessary to complete the case expression (Moon et al., 2023).
+The Hazel Assistant is a programming assistant that generates code completions by two mechanisms. To provide fast, local completions, the Hazel Assistant generates type-directed completions (Blinn et al., 2022), using localized syntactic and static information to inform small completions with type-directed lookahead as shown in Figure 4(a-b). This feature can be invoked even when there are syntax errors because Hazel tracks syntactic obligations in a backpack, e.g. as shown in Figure 4(b) where both `=>` and `end` are necessary to complete the case expression (Moon et al., 2023).
 
 ![Figure](https://arxiv.org/html/2409.00921v1/hazel-assistant-1-and-2-round.png)
 
@@ -168,8 +168,20 @@ Second, an informal specification of Hazel syntax with emphasis on ‘negative c
 
 Finally, we positively characterise hazel syntax via a fixed list of input/output pairs of sketches and program completions (few-shot prompting). We show one example below:
 
-- **Sketch** ⬇ **let**`List``.``length``:``[(``String``,``Bool``)]``->``Int``=` **fun**`xs``->``??`**end****in**
-- **Completion** ⬇ **case**`xs` `|``[]``=>``0` `|``_``::``xs``=>``1``+``List``.``length``(``xs``)` **end**
+- **Sketch**
+
+  ```caml
+  let List.length: [(String, Bool)] -> Int =
+    fun xs -> ?? end in
+  ```
+- **Completion**
+
+  ```caml
+  case xs
+  | [] => 0
+  | _::xs => 1 + List.length(xs)
+  end
+  ```
 
 For the smaller completion model (StarCoder2-15B) discussed below, which has a longer context window (16k versus 8k for GPT-4-0613) but is not instruction-tuned, we omit the first two sections, in lieu of providing a longer list of syntax examples, which are provided simply as a list of definitions rather than input-output pairs.
 
@@ -210,23 +222,23 @@ Hence we do automatically what a programmer in an unfamiliar codebase might do m
 
 Then, we retrieve their definitions:
 
-- **type** `Model` `=` `(Grid, Emoji, [Emoji])`
-- **type** `Action` `=` `SelectEmoji``(Emoji) + StampEmoji(Row, Col) + ...`
+- `type` `Model` `=` `(Grid, Emoji, [Emoji])`
+- `type` `Action` `=` `SelectEmoji(Emoji) + StampEmoji(Row, Col) + ...`
 
 And finally, we transitively complete this process, retrieving any additional aliases which occur in those definitions: the aliases `Grid` and `Emoji` from the `Model` definition and the aliases `Row`, and `Col` from the `Action` definition:
 
-- **type** `Emoji` `=` `String`
-- **type** `Row` `=` `Int`
-- **type** `Col` `=` `Int`
-- **type** `Grid` `=` `[[Emoji]]`
+- `type` `Emoji` `=` `String`
+- `type` `Row` `=` `Int`
+- `type` `Col` `=` `Int`
+- `type` `Grid` `=` `[[Emoji]]`
 
 Note that even though these type definitions are, from the point of view of the Language Server, abstract entries in the typing context, we are specifically electing to reproduce them in format resembling their original lexical concrete syntax. We have noticed that attempting this kind of naturalistic reproduction increases that chance that language model generations stay on-task, generating code in the relevant concrete syntax without reverting to prose or ill-formed syntax.
 
 To support the above method, a language server could implement the following methods, which may be implementable as thin glosses on top of existing methods such as ’Go to type definition’:
 
-- `getExpectedType``:` `(Program, LexicalLocation) -> Type`
-- `extractAliases``:` `Type``-> [Type]`
-- `getTypeDefinition``:` `TypeAlias``-> Type`
+- `getExpectedType:` `(Program, LexicalLocation) -> Type`
+- `extractAliases:` `Type -> [Type]`
+- `getTypeDefinition:` `TypeAlias -> Type`
 
 To briefly contrast this process to embedding-vector-based retrieval augmented generation:
 
@@ -244,7 +256,7 @@ Our extraction method divides into three stages:
 2. Filter the typing context for values with types related in a certain way to these target types
 3. Assign scores to each element of the resulting list, and return the prefix of that list truncated at some scoring and length thresholds (here, score > 0.0 and 10 items respectively)
 
-The resulting context entries are formatted as code sketches, again to facilitate language model ingestion. For example the pair (`string_of_int`, `Int``-> String`) is formatted as:
+The resulting context entries are formatted as code sketches, again to facilitate language model ingestion. For example the pair (`string_of_int`, `Int -> String`) is formatted as:
 
 ```caml
     let string_of_int : Int -> String =  in
@@ -280,9 +292,9 @@ This is essentially similar to target type extraction. In particular, we return 
 
 **Target type** `Grid` **yields**
 
-- `updateGrid``:` `(Grid, Row, Col, Emoji) -> Grid`
-- `clearGrid``:` `Grid``-> Grid`
-- `fillRowInGrid``:` `(Grid, Row, Emoji) -> Grid`
+- `updateGrid:` `(Grid, Row, Col, Emoji) -> Grid`
+- `clearGrid:` `Grid -> Grid`
+- `fillRowInGrid:` `(Grid, Row, Emoji) -> Grid`
 
 #### 2.6.3. Sorting and scoring the filtered context
 
@@ -304,9 +316,9 @@ let updateGrid: ((Grid, Row, Col, Emoji) -> Grid) =  in
 
 In order to implement relevant header extraction in an arbitrarily language server, one could provide the following methods:
 
-- `getTargetTypes``:` `Type``-> [Type]`
-- `filterContext``:` `Context``, Type -> [(Name, Type)]`
-- `scoreEntry``:` `(Name, Type) -> Float`
+- `getTargetTypes:` `Type -> [Type]`
+- `filterContext:` `Context, Type -> [(Name, Type)]`
+- `scoreEntry:` `(Name, Type) -> Float`
 
 ### 2.7. Syntactic and Semantic Error Correction
 
@@ -318,7 +330,7 @@ In order to maintain model context, we append the errors to a growing log of mes
 
 To support this in another language, its language server must be able to localize static errors, reporting locations and error messages. Ideally, it would produce a list of errors, rather than just the first error encountered, as is supported by Hazel’s total type error localization and recovery system (Zhao et al., 2024). This could be achieved by implementing the following method:
 
-- `getStaticErrors``:` `Program``-> [StaticError]`
+- `getStaticErrors:` `Program -> [StaticError]`
 
 ### 2.8. Experimental Evaluation
 
@@ -454,7 +466,7 @@ Our methodology roughly follows the Hazel experiments. As TypeScript is a high r
 
 **Figure 17.** Hovering over a simulated program hole in TypeScript
 
-Specifically, we prefix the sketch file with the declaration: `declare`**function**`_``<T>(): T`. Then, we represent a program hole as an application of that generic function: `_``()`. Calling the TypeScript language server’s hover method on the hole gives us a corresponding type signature. It should be noted that this method of emulating typed holes is not fully general. While it works consistently for holes replacing the bodies of function definitions, it fails in some syntactic positions, including as an operand of infix operators.
+Specifically, we prefix the sketch file with the declaration: `declare function _<T>(): T`. Then, we represent a program hole as an application of that generic function: `_()`. Calling the TypeScript language server’s hover method on the hole gives us a corresponding type signature. It should be noted that this method of emulating typed holes is not fully general. While it works consistently for holes replacing the bodies of function definitions, it fails in some syntactic positions, including as an operand of infix operators.
 
 Static retrieval of type definitions is performed via the TypeScript language server. In particular we use coordinated calls to the *Go to Type Definition* and *Hover* methods to recursively retrieve relevant types from the source lexically.
 
@@ -516,19 +528,19 @@ This API gives leeway to the language server to decide how to implement these co
 
 To sketch the language server side of this interface, we collect the section 2 static contextualization API below. First, we define the following types aliases:
 
-- **type** `Header` `=` `(Name, Type)`
-- **type** `Context` `=` `[Header]`
+- `type` `Header` `=` `(Name, Type)`
+- `type` `Context` `=` `[Header]`
 
 ### 5.2. Static Contextualization Language Server API
 
-- `getExpectedType``:` `(Program, LexicalLocation) -> Type`
-- `getTypingContext``:` `(Program, LexicalLocation) -> Context`
-- `extractAliases``:` `Type``-> [TypeAlias]`
-- `getTypeDefinition``:` `TypeAlias``-> Type`
-- `getTargetTypes``:` `Type``-> [Type]`
-- `filterContext``:` `Context``, Type -> Context`
-- `scoreEntry``:` `Header``-> Float`
-- `getStaticErrors``:` `Program``-> [StaticError]`
+- `getExpectedType:` `(Program, LexicalLocation) -> Type`
+- `getTypingContext:` `(Program, LexicalLocation) -> Context`
+- `extractAliases:` `Type -> [TypeAlias]`
+- `getTypeDefinition:` `TypeAlias -> Type`
+- `getTargetTypes:` `Type -> [Type]`
+- `filterContext:` `Context, Type -> Context`
+- `scoreEntry:` `Header -> Float`
+- `getStaticErrors:` `Program -> [StaticError]`
 
 ChatLSP API methods (2) and (5) correspond directly to `getExpectedType` and `getStaticErrors`. The following pseudocode outlines how methods (3) and (4) could be implemented using the Static Contextualization Language Server API:
 
