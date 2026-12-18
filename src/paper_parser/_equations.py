@@ -32,11 +32,12 @@ _DOUBLE_DOLLAR_RE = re.compile(r"\$\$")
 _EQN_PUNCT_RE = re.compile(r"^[.,;:()\[\]]+$")
 _MAX_EQN_INLINE_PROSE_CHARS = 48
 
-# TeX text-symbol control words emitted by LaTeXML in math mode:
-# `\textquoteright` (arXiv 2412.18716v2) and `\textmu` (arXiv 2605.01940v1).
+# TeX text-symbol control words emitted by LaTeXML in math mode: `\textquoteright`
+# (arXiv 2412.18716v2), `\textmu` (arXiv 2605.01940v1), and `\lx@sectionsign` (arXiv 2204.02030).
 _TEXT_SYMBOL_COMMANDS: dict[str, str] = {
     r"\textquoteright": "’",
     r"\textmu": "µ",
+    r"\lx@sectionsign": "§",
 }
 # Commands whose braced argument switches from math mode into text mode (tracked so
 # `\textsuperscript` / `\textsubscript` inside text boxes wrap their script in `\(...\)`).
@@ -67,7 +68,7 @@ _MATH_NORMALIZE_TRIGGER_RE = re.compile(
         re.escape(cmd.removeprefix("\\"))
         for cmd in (*_TEXT_SYMBOL_COMMANDS, *_MATH_SCRIPT_COMMANDS)
     )
-    + r")(?![A-Za-z])"
+    + r")(?![A-Za-z@])"
 )
 
 # Renders an element as inline Markdown: _inline's renderer, with the document's base URL bound.
@@ -224,7 +225,9 @@ def _normalize_control_word(
 
 def _normalize_math_latex(latex: str, *, text_mode: bool = False) -> str:
     """Normalize LaTeXML text-expansion artifacts in extracted math LaTeX."""
-    if r"\text" not in latex or _MATH_NORMALIZE_TRIGGER_RE.search(latex) is None:
+    if (r"\text" not in latex and r"\lx@" not in latex) or _MATH_NORMALIZE_TRIGGER_RE.search(
+        latex
+    ) is None:
         return latex
     out: list[str] = []
     pos = 0
@@ -257,7 +260,11 @@ def _normalize_math_latex(latex: str, *, text_mode: bool = False) -> str:
             pos += 2
             continue
         cmd_end = pos + 2
-        while cmd_end < end and latex[cmd_end].isascii() and latex[cmd_end].isalpha():
+        while (
+            cmd_end < end
+            and latex[cmd_end].isascii()
+            and (latex[cmd_end].isalpha() or latex[cmd_end] == "@")
+        ):
             cmd_end += 1
         replacement, pos = _normalize_control_word(
             latex, latex[pos:cmd_end], cmd_end, in_text_mode=text_mode and not in_inner_math

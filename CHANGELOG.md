@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/). The output format is part of the public API, so every output change gets an entry.
 
+## [Unreleased]
+
+### Fixed
+
+- Normalized LaTeXML's private `\lx@sectionsign` macro to `§` in extracted math LaTeX (scanning `@` inside control words while keeping `\@` spacing and longer command names untouched): e.g. `Section ($\lx@sectionsign$ 4.3)` → `Section ($§$ 4.3)`.
+
 ## [0.7.0] - 2026-12-18
 
 ### Changed

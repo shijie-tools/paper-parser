@@ -348,9 +348,10 @@ def test_convert_separates_adjacent_inline_math_with_a_space() -> None:
 
 
 def test_convert_normalizes_latexml_text_artifacts_and_preserves_package_macros() -> None:
-    # Real LaTeXML text-expansion artifacts from arXiv 2412.18716v2 (\textquoteright) and
-    # 2605.01940v1 (\textmu), plus nested-brace \textsuperscript/\textsubscript; package macros
-    # (\mbox, \mathbbm, \mathds, \textsc, \xlongrightarrow, \sslash) stay verbatim.
+    # Real LaTeXML text-expansion artifacts from arXiv 2412.18716v2 (\textquoteright),
+    # 2605.01940v1 (\textmu), and 2204.02030 (\lx@sectionsign), plus nested-brace
+    # \textsuperscript/\textsubscript; package macros (\mbox, \mathbbm, \mathds, \textsc,
+    # \xlongrightarrow, \sslash) stay verbatim.
     html = """
     <html><body><article class="ltx_document">
       <p class="ltx_p">Quote <math alttext="\\text{Euler\\textquoteright s}"
@@ -359,6 +360,9 @@ def test_convert_normalizes_latexml_text_artifacts_and_preserves_package_macros(
         prime <math alttext="u\\textquoteright\\in\\mathcal{U}" display="inline"></math>,
         micro <math alttext="\\text{5 \\textmu m}" display="inline"></math>,
         bare micro <math alttext="\\textmu" display="inline"></math>,
+        section <math alttext="\\lx@sectionsign" display="inline"></math> 4.3,
+        section group <math alttext="\\lx@sectionsign{} 4.3" display="inline"></math>,
+        section spaced <math alttext="\\lx@sectionsign 4.3" display="inline"></math>,
         box <math alttext="\\mbox{hello $x$}" display="inline"></math>,
         mbox script <math alttext="\\mbox{10\\textsuperscript{th}}" display="inline"></math>,
         scripts <math alttext="10\\textsuperscript{th} + A\\textsubscript{a {b} \\{c\\}}"
@@ -378,6 +382,9 @@ def test_convert_normalizes_latexml_text_artifacts_and_preserves_package_macros(
         r"prime $u’\in\mathcal{U}$, "
         r"micro $\text{5 µm}$, "
         "bare micro $µ$, "
+        "section $§$ 4.3, "
+        "section group $§ 4.3$, "
+        "section spaced $§4.3$, "
         r"box $\mbox{hello \(x\)}$, "
         r"mbox script $\mbox{10\(^{\text{th}}\)}$, "
         r"scripts $10^{\text{th}} + A_{\text{a {b} \{c\}}}$, "
@@ -400,9 +407,12 @@ def test_convert_math_normalization_respects_command_boundaries_escapes_and_phys
 ):
     html = """
     <html><body><article class="ltx_document">
-      <p class="ltx_p">Boundary <math alttext="\\textmubar + \\textquoterightx"
+      <p class="ltx_p">Boundary <math
+        alttext="\\textmubar + \\textquoterightx + \\lx@sectionsignfoo + \\lx@sectionsign@x"
         display="inline"></math>,
-        linebreak <math alttext="a \\\\textmu b \\\\\\textmu c" display="inline"></math>,
+        spacing <math alttext="e.g.\\@ \\lx@sectionsign" display="inline"></math>,
+        linebreak <math alttext="a \\\\textmu b \\\\\\textmu c \\\\\\lx@sectionsign d"
+        display="inline"></math>,
         unclosed <math alttext="x\\textsuperscript{unclosed" display="inline"></math>,
         and physics <math
         alttext="\\expectationvalue*{A} + \\innerproduct{x}{y} + \\absolutevalue{z}"
@@ -410,8 +420,9 @@ def test_convert_math_normalization_respects_command_boundaries_escapes_and_phys
     </article></body></html>
     """
     assert convert(html).markdown == (
-        r"Boundary $\textmubar + \textquoterightx$, "
-        r"linebreak $a \\textmu b \\µc$, "
+        r"Boundary $\textmubar + \textquoterightx + \lx@sectionsignfoo + \lx@sectionsign@x$, "
+        r"spacing $e.g.\@ §$, "
+        r"linebreak $a \\textmu b \\µc \\§d$, "
         r"unclosed $x\textsuperscript{unclosed$, "
         r"and physics $\expectationvalue*{A} + \innerproduct{x}{y} + \absolutevalue{z}$."
     )
