@@ -34,7 +34,7 @@ Pick **one** primary mode per pass. When asked for both quality and perf, run th
 
 ### 1. Discover & Cluster
 
-- Scan `tests/snapshots/*/output.md` and `tests/snapshots/*/blocks.jsonl` across real papers. When auditing citation linking, also inspect `convert(..., link_citations=True)` on real snapshot `input.html` files (snapshots run with `link_citations=False`).
+- Scan `tests/snapshots/*/output.md` and `tests/snapshots/*/blocks.jsonl` across real papers. Also inspect `convert(..., render_svg=True)` on real snapshot `input.html` files that contain inline `<svg class="ltx_picture">` diagrams (snapshots always run with `render_svg=False`).
 - Read `tests/snapshots/SOURCES.md` ("Not shown by any case") first so documented coverage gaps are not misreported as converter bugs.
 - Cluster defects by generic LaTeXML structure / root cause (classes, nesting, DOM pattern). Drop single-paper special cases.
 - Flag whether each candidate changes `README.md` ("Output contract") or is a breaking change.
@@ -63,11 +63,11 @@ Run `bash scripts/check.sh` once and confirm fresh exit-0 output. Commit as `fix
 
 Capture baseline measurements before proposing or editing anything:
 
-- Standard baseline: `uv run python scripts/bench.py --mode both --profile`
+- Standard baseline: `uv run python scripts/bench.py --profile`
 - Python heap focus: add `--memory` (`tracemalloc` tracks Python heap only, excluding `lxml` C allocations)
 - Focused iteration: `--case <id>` (repeatable); machine-readable diffs: `--json` (run `--help` for `--runs`, `--warmup`, `--profile-sort`, `--profile-lines`)
 
-Record: median total ms (`default` and `citations`), slowest cases, `default` vs `citations` delta, top profile hotspots (and peak Python MiB if `--memory` was used).
+Record: median/min total ms, throughput, slowest cases, top profile hotspots (and peak Python MiB if `--memory` was used).
 
 ### 2. Propose
 
