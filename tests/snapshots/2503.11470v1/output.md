@@ -4,9 +4,7 @@
 
 The aim of this paper is to introduce a novel dictionary learning algorithm for sparse representation of signals defined over combinatorial topological spaces, specifically, regular cell complexes. Leveraging Hodge theory, we embed topology into the dictionary structure via concatenated sub-dictionaries, each as a polynomial of Hodge Laplacians, yielding localized spectral topological filter frames. The learning problem is cast to jointly infer the underlying cell complex and optimize the dictionary coefficients and the sparse signal representation. We efficiently solve the problem via iterative alternating algorithms. Numerical results on both synthetic and real data show the effectiveness of the proposed procedure in jointly learning the sparse representations and the underlying relational structure of topological signals.
 
-###### Index Terms:
-
-Topological signal processing, dictionary learning, Hodge theory, sparse coding.
+**Index Terms:** Topological signal processing, dictionary learning, Hodge theory, sparse coding.
 
 ## I Introduction
 

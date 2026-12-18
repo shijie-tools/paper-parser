@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** Rendered LaTeXML `ltx_keywords` containers as a single `"paragraph"` block (`**Keywords:** ...` / `**Index Terms:** ...`) instead of an H6 `"heading"` block followed by one or more `"paragraph"` blocks, fixing shattered inline spans inside keywords without a `<p>` wrapper: e.g. `###### Keywords:\n\ngalaxies: ... (ISM:)\n\nH\n\nii\n\nregions` → `**Keywords:** galaxies: ... (ISM:) H ii regions`.
+
 ### Fixed
 
 - Improved multi-row/multi-column table header merging: column groups (`colspan > 1`, or 1-column sub-labels separated by a partial `\cmidrule` in a non-full-rule row) now join with ` / `, same-column wrapped labels keep a space or join directly across trailing word hyphens (`**Fine-**` + `**tune**` → `**Fine-tune**`), and adjacent header fragments with matching emphasis merge into one span instead of leaving fragmented `** **` boundaries: e.g. `| **Python** **EM** |` → `| **Python / EM** |`, `| **Tiny /** **Small** |` → `| **Tiny / Small** |`, `| ***Cityscapes*** (mIoU$\uparrow$) **DINO** **v3-S** |` → `| ***Cityscapes*** (mIoU$\uparrow$) / **DINO / v3-S** |`.

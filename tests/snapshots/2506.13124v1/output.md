@@ -18,15 +18,7 @@ References
 
 We present a series of parameter recovery test results of the Bayesian analysis tool IZI, which analyses emission lines from H ii regions and star-forming galaxies and returns the estimates of the gas metallicity $12+\text{log\,(O/H)}$, ionisation parameter $\text{log}\,q$, and nebular emission-line colour excess $E(B-V)$. We created several mock datasets using IZI to represent a few different ideal or realistic datasets and performed parameter estimation on the mock data with IZI. We found that IZI underestimated or overestimated the parameters by approximately 1-$\sigma$ or greater when the model error was included, even when using all emission lines available in the model grids. We strongly recommend that IZI users run parameter recovery tests adjusted for their data before interpreting the IZI estimates. To encourage the appropriate use of IZI, we also share a script for parameter recovery tests. The cause of IZI’s biased estimation is the substantial model error in the likelihood term, which varies with the model parameters. We thus note that any parameter estimation with a substantial, varying model error in the likelihood term could return biased estimates for the model parameters, such as in the case of NebulaBayes, another Bayesian analysis tool for photoionisation emission lines. We also note two issues relevant to setting the $\text{log}\,q$ prior using the observed line ratio [S III]$\lambda\lambda 9068,9532$ / [S II]$\lambda 6717,6731$ (the mismatch of line flux terms and violation of Bayes’ theorem) and propose a way to avoid the issues.
 
-###### Keywords:
-
-galaxies: star formation — galaxies: abundances — (ISM:)
-
-H
-
-ii
-
-regions — ISM: abundances — methods: statistical — software: data analysis
+**Keywords:** galaxies: star formation — galaxies: abundances — (ISM:) H ii regions — ISM: abundances — methods: statistical — software: data analysis
 
 ## 1 Introduction
 

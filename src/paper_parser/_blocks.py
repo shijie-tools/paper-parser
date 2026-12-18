@@ -118,6 +118,7 @@ _NUMBERED_ITEM_LABEL_RE = re.compile(r"\d+[.)]?|\(\d+\)")
 _IMAGE_LINK_RE = re.compile(r"!\[(?:\\.|[^\\\]])*\]\([^\s()]+\)")
 # A display formula as render_math writes it into inline text: "\n$$\nx=1\n$$\n".
 _DISPLAY_MATH_RE = re.compile(r"\n\$\$\n(.*?)\n\$\$\n", re.DOTALL)
+_HEADING_TAGS = frozenset({"h1", "h2", "h3", "h4", "h5", "h6"})
 # The blocks a list item can hold: paragraphs, nested lists and numbered display equations.
 # arXiv 2308.12950v3 #S2.I1.i3 holds <p> then <ol>; 2404.19245v2 #A1.I4.i1 holds <p>, then
 # <table class="ltx_equation ltx_eqn_table">, then more <p>.
@@ -410,6 +411,60 @@ def _render_paragraph(node: HtmlElement, ctx: _RenderContext) -> str:
     return "\n\n".join(_split_display_math(rendered))
 
 
+def _render_keywords(node: HtmlElement, ctx: _RenderContext) -> str:
+    """Render a LaTeXML `ltx_keywords` container as one labeled paragraph (`**Keywords:** ...`).
+
+    LaTeXML styles `h6.ltx_title_keywords` as an inline run-in label and places keywords directly
+    inside `<div class="ltx_keywords">` without a `<p>` wrapper (arXiv 2205.07459, 2506.13124v1).
+    Rendering the container as one inline paragraph avoids a spurious H6 heading and prevents
+    inline `<span>` children from splitting into detached paragraphs.
+    """
+    title_node: HtmlElement | None = None
+    body_parts: list[str] = []
+    for child in _iter_children(node):
+        if (
+            title_node is None
+            and isinstance(child, HtmlElement)
+            and (_has_class(child, "ltx_title_keywords") or _tag_name(child) in _HEADING_TAGS)
+        ):
+            title_node = child
+            continue
+        rendered = _render_inline(
+            child, base_url=ctx.base_url, figure_collector=ctx.figure_collector
+        )
+        if not rendered:
+            continue
+        if (
+            isinstance(child, HtmlElement)
+            and _tag_name(child) in ("p", "div")
+            and body_parts
+            and not body_parts[-1][-1].isspace()
+            and not rendered[0].isspace()
+        ):
+            body_parts.append(" ")
+        body_parts.append(rendered)
+
+    title = (
+        normalize_inline_ws(
+            _render_inline(
+                title_node,
+                base_url=ctx.base_url,
+                figure_collector=ctx.figure_collector,
+                font_spans=False,
+                emphasis=False,
+            )
+        )
+        if title_node is not None
+        else ""
+    )
+    body = normalize_inline_ws(join_inline(body_parts))
+    if title and body:
+        return normalize_prose(f"**{title}** {body}")
+    if title:
+        return normalize_prose(f"**{title}**")
+    return normalize_prose(body)
+
+
 def _render_heading(
     node: HtmlElement, name: str, classes: frozenset[str], ctx: _RenderContext
 ) -> str:
@@ -523,7 +578,7 @@ def _render_element_by_name(
         return _render_image(node, base_url=ctx.base_url)
     if name == "object":
         return _render_image_object(node, base_url=ctx.base_url)
-    if name in ("h1", "h2", "h3", "h4", "h5", "h6"):
+    if name in _HEADING_TAGS:
         return _render_heading(node, name, classes, ctx)
     if name == "p":
         return _render_paragraph(node, ctx)
@@ -556,6 +611,8 @@ def _render_leaf_block(
         return ""
     if "ltx_bibliography" in classes:
         return _render_bibliography(node, base_url=ctx.base_url)
+    if "ltx_keywords" in classes:
+        return _render_keywords(node, ctx)
     if "ltx_note" in classes:
         return _render_note_paragraph(
             node,
@@ -604,6 +661,8 @@ def _leaf_block_type(
         return "figure"
     if "ltx_bibliography" in classes:
         return "references"
+    if "ltx_keywords" in classes:
+        return "paragraph"
     if "ltx_note" in classes:
         return "paragraph"
     if _is_block_listing(name, classes):

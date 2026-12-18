@@ -131,7 +131,7 @@ Each top-level rendered unit of the document becomes one `Block` in `blocks` (em
 
 - **`type`** is taken from HTML tag names and LaTeXML classes alone, never from heading or caption text:
   - `"heading"`: `<h1>`–`<h6>`. `level` equals the number of `#` in `markdown` (so `## Abstract`, rendered from `<h6 class="ltx_title_abstract">`, has `level == 2`).
-  - `"paragraph"`: `<p>`, standalone `ltx_note` elements (`\footnotetext` outside a block), standalone captions, and stray top-level text.
+  - `"paragraph"`: `<p>`, `ltx_keywords` containers (rendered as one inline paragraph with a bold run-in label such as `**Keywords:** ...` or `**Index Terms:** ...`), standalone `ltx_note` elements (`\footnotetext` outside a block), standalone captions, and stray top-level text.
   - `"equation"`: equation tables (`ltx_equation`, `ltx_equationgroup`, `ltx_eqn_table`) and top-level `<math>`.
   - `"table"`: `<figure>` (or `ltx_flex_figure`) carrying `ltx_table`, a `ltx_figure_panel` without figure media unwrapped from an `ltx_table` wrapper, and any non-equation `<table>` or `ltx_tabular`.
   - `"code"`: `<pre>`, listings and algorithms (`ltx_listing`, `ltx_lstlisting`, `ltx_algorithm`), and `<figure>` floats carrying `ltx_float_algorithm` or `ltx_float_listing`.

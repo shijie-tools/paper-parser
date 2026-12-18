@@ -6,9 +6,7 @@ J. Makowsky and B. Zilber (2004) showed that many variations of graph colorings,
 
 This dichotomy includes evaluation at real or complex values, and has the further property that the set of points for which evaluation is in **P** is finite. We investigate how the complexity of evaluating univariate graph polynomials that arise from $\mathbf{CP}$-colorings varies for different evaluation points. We show that for some $\mathbf{CP}$-colorings (harmonious, convex) the complexity of evaluation follows a similar pattern to the chromatic polynomial. However, in other cases (proper edge colorings, $mcc_{t}$-colorings, $H$-free colorings) we could only obtain a dichotomy for evaluations at non-negative integer points. We also discuss some $\mathbf{CP}$-colorings where we only have very partial results.
 
-###### Keywords:
-
-Graph polynomials, Counting Complexity, Chromatic Polynomial,
+**Keywords:** Graph polynomials, Counting Complexity, Chromatic Polynomial,
 
 ## 1 Introduction
 

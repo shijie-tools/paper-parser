@@ -268,7 +268,7 @@ def test_convert_assigns_part_from_latexml_classes_not_heading_text_or_position(
         <h6 class="ltx_title ltx_title_abstract">Abstract</h6>
         <p id="abs.p1" class="ltx_p">Summary.</p>
       </div>
-      <div class="ltx_keywords"><h6 class="ltx_title ltx_title_keywords">Keywords:</h6>
+      <div id="kw" class="ltx_keywords"><h6 class="ltx_title ltx_title_keywords">Keywords:</h6>
         <p id="kw.p1" class="ltx_p">graphs</p>
       </div>
       <section id="S1" class="ltx_section">
@@ -299,8 +299,7 @@ def test_convert_assigns_part_from_latexml_classes_not_heading_text_or_position(
         (None, "heading", "body"),
         (None, "heading", "abstract"),
         ("abs.p1", "paragraph", "abstract"),
-        (None, "heading", "body"),
-        ("kw.p1", "paragraph", "body"),
+        ("kw", "paragraph", "body"),
         ("S1", "heading", "body"),
         ("S1.p1", "paragraph", "body"),
         ("ack", "heading", "body"),
@@ -951,3 +950,50 @@ def test_convert_multi_caption_figure_splits_code_slice_and_rejects_adjacent_cap
         ("A1.F11", "figure"),
         ("A1.F12", "figure"),
     ]
+
+
+def test_convert_renders_ltx_keywords_as_single_labeled_paragraph_block() -> None:
+    # Real LaTeXML ltx_keywords structures from arXiv 2205.07459 (plain text), 2402.18614v1
+    # (Index Terms:), and 2506.13124v1 (inline <span> elements without a <p> wrapper that
+    # previously shattered into multiple paragraphs), plus adjacent <p> children and footnotes.
+    html = """
+    <html><body><article class="ltx_document">
+      <div class="ltx_keywords">
+        <h6 class="ltx_title ltx_title_keywords">Keywords:&nbsp;</h6>Non-autoregressive Text
+        Generation, Machine Translation
+      </div>
+      <div id="kw2" class="ltx_keywords">
+        <h6 class="ltx_title ltx_title_keywords">Index Terms:&nbsp;</h6>
+        galaxies: star formation — (ISM:) <span id="3" class="ltx_text">H&#8201;<span
+        id="3.1" class="ltx_text ltx_font_smallcaps">ii</span></span> regions<span
+        class="ltx_note ltx_role_footnote"><sup class="ltx_note_mark">1</sup><span
+        class="ltx_note_outer"><span class="ltx_note_content"><span
+        class="ltx_tag ltx_tag_note">1</span>Astro keyword note.</span></span></span>
+      </div>
+      <div class="ltx_keywords">
+        <h6 class="ltx_title ltx_title_keywords"><em>Keywords:</em></h6><p>first</p><p>second</p>
+      </div>
+      <div class="ltx_keywords">bare keyword without title</div>
+      <div class="ltx_keywords"><h6 class="ltx_title ltx_title_keywords">Keywords:</h6></div>
+      <div class="ltx_keywords">   </div>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert [(b.id, b.type, b.part, b.level) for b in result.blocks] == [
+        (None, "paragraph", "body", None),
+        ("kw2", "paragraph", "body", None),
+        (None, "paragraph", "body", None),
+        (None, "paragraph", "body", None),
+        (None, "paragraph", "body", None),
+    ]
+    assert result.blocks[0].markdown == (
+        "**Keywords:** Non-autoregressive Text Generation, Machine Translation"
+    )
+    assert result.blocks[1].markdown == (
+        "**Index Terms:** galaxies: star formation — (ISM:) H ii regions[^1]\n\n"
+        "[^1]: Astro keyword note."
+    )
+    assert result.blocks[2].markdown == "**Keywords:** first second"
+    assert result.blocks[3].markdown == "bare keyword without title"
+    assert result.blocks[4].markdown == "**Keywords:**"
