@@ -1323,3 +1323,23 @@ def test_open_passes_timeout_to_the_connection(monkeypatch: pytest.MonkeyPatch) 
         assert reply.read() == b"<p></p>"
 
     assert [request.timeout for request in requests] == [7.5]
+
+
+def test_convert_arxiv_forwards_link_internal_refs(monkeypatch: pytest.MonkeyPatch) -> None:
+    extra = (
+        '<p class="ltx_p">See <cite class="ltx_cite"><a href="#bib.1" '
+        'class="ltx_ref">Author (2024)</a></cite>.</p>\n'
+        '<section id="bib" class="ltx_bibliography"><ul class="ltx_biblist">'
+        '<li id="bib.1" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[1]</span>'
+        '<span class="ltx_bibblock">Author, 2024.</span></li></ul></section>\n'
+    )
+    html = _arxiv_page_html("arXiv:2305.18290v3", extra=extra)
+    _install_fetch(monkeypatch, {f"{_ARXIV}2305.18290v3": _Page(f"{_ARXIV}2305.18290v3", html)})
+
+    plain = convert_arxiv("2305.18290v3")
+    linked = convert_arxiv("2305.18290v3", link_internal_refs=True)
+
+    assert "See Author (2024)." in plain.markdown
+    assert "#bib.1" not in plain.markdown
+    assert "See [Author (2024)](#bib.1)." in linked.markdown
+    assert linked.blocks[-1].entry_ids == ("bib.1",)

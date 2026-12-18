@@ -29,7 +29,7 @@ result.blocks  # tuple[Block, ...]: top-level blocks; "\n\n".join(...) == result
 result.figures  # PNG bytes by filename; empty unless render_svg=True
 ```
 
-### `convert(html, *, base_url=None, render_svg=False, figure_prefix="") -> Conversion`
+### `convert(html, *, base_url=None, render_svg=False, figure_prefix="", link_internal_refs=False) -> Conversion`
 
 Converts one LaTeXML-generated HTML document, given as a string, into Markdown. It never touches the network or the file system.
 
@@ -39,6 +39,7 @@ Converts one LaTeXML-generated HTML document, given as a string, into Markdown. 
 | `base_url` | `None` | The http(s) URL the document came from. Relative image URLs resolve against it. A `<base href>` in the document is used instead only when it resolves to the same host without going from https to http; without `base_url` it is ignored. Without a usable `base_url`, images with relative URLs are left out. |
 | `render_svg` | `False` | Rasterise each inline SVG figure to PNG and return it in `Conversion.figures`. Off, each one becomes a marker. Needs the `svg` extra. |
 | `figure_prefix` | `""` | Text put before each rasterised figure's filename in its Markdown link, such as `"figures/"`. It is inserted as given, unescaped. |
+| `link_internal_refs` | `False` | Emit `[text](#LaTeXML-id)` links for internal `<a class="ltx_ref" href="#...">` references (citations, figures, tables, equations, sections) whose target `id` exists in the document. Off by default so citations and cross-references stay plain text. |
 
 With `render_svg=True` and PyMuPDF not installed, `convert` raises `ImportError` naming `paper-parser[svg]` before it converts anything. It never falls back silently.
 
@@ -52,15 +53,16 @@ A frozen dataclass:
 
 ### `Block`
 
-A frozen dataclass representing one top-level block of the converted paper. Its fields use only `str`, `int` and `None`, so `dataclasses.asdict(block)` serialises directly to JSON:
+A frozen dataclass representing one top-level block of the converted paper. Its fields use only `str`, `int`, `None` and tuples of `str`, so `dataclasses.asdict(block)` serialises directly to JSON:
 
 - `id: str | None`: the LaTeXML `id` attribute of the block element (such as `"S3.p2.1"`, `"S3.E1"`, `"S3.F1"`), or, for a heading without its own `id`, its parent element's `id` (such as `"S3"`). `None` when neither carries one; ids are never synthesised, and non-`None` ids are unique within a document.
 - `type: Literal["heading", "paragraph", "equation", "figure", "table", "list", "quote", "code", "references"]`: the kind of block (see "Blocks" under "Output contract").
 - `part: Literal["abstract", "body", "appendix", "references"]`: the document part the block belongs to (see "Blocks" under "Output contract").
 - `level: int | None`: for `"heading"` blocks, the heading level (`1` to `6`), equal to the number of leading `#` characters in `markdown`; `None` for every other `type`.
 - `markdown: str`: this block's Markdown, identical to its slice of `Conversion.markdown` (any footnote definitions attached to the block included).
+- `entry_ids: tuple[str, ...] = ()`: for `"references"` blocks, the LaTeXML `id` attribute of each rendered `ltx_bibitem` (such as `"bib.bib48"`), in exact 1-to-1 order with the `- ...` list lines in `markdown` (`""` if a malformed entry carries no `id`); `()` for every other `type`.
 
-### `convert_arxiv(paper, *, render_svg=False, figure_prefix="", timeout=30.0, total_timeout=60.0, max_bytes=25_000_000) -> ArxivConversion`
+### `convert_arxiv(paper, *, render_svg=False, figure_prefix="", link_internal_refs=False, timeout=30.0, total_timeout=60.0, max_bytes=25_000_000) -> ArxivConversion`
 
 Downloads one paper's HTML by arXiv id and converts it with `convert`. This is the only part of the package that uses the network.
 
@@ -78,6 +80,7 @@ result.markdown
 | `paper` | | A new-style arXiv id, `2305.18290` or `2305.18290v3`, matched exactly as given. Anything else raises `InvalidArxivId` before any request: the `arXiv:` prefix, old-style ids such as `hep-th/9711200`, links, surrounding whitespace, `v0`. |
 | `render_svg` | `False` | As for `convert`. With `True` and PyMuPDF not installed, `ImportError` is raised before any request. |
 | `figure_prefix` | `""` | As for `convert`. |
+| `link_internal_refs` | `False` | As for `convert`. |
 | `timeout` | `30.0` | Seconds to wait on each socket operation of a request (connecting, or one read). |
 | `total_timeout` | `60.0` | Upper bound in seconds on the whole download: at most two requests and their redirects. |
 | `max_bytes` | `25_000_000` | Upper bound on the size of one response body, in bytes as received. |
@@ -162,7 +165,7 @@ Each top-level rendered unit of the document becomes one `Block` in `blocks` (em
 - LaTeXML `ulem` strikethrough spans (`ltx_ulem_sout`, `\sout{...}`) become `~~strikethrough~~`, keeping outer whitespace outside the markers and preserving nested emphasis while dropping strikethrough inside inline code or superscripts/subscripts.
 - LaTeXML superscripts and subscripts in text (`\textsuperscript`, `\textsubscript`: `<sup class="ltx_sup">`, `<sub class="ltx_sub">`) become `<sup>...</sup>` and `<sub>...</sub>` around their plain content: math stays, emphasis is dropped, and `*` and `_` outside math are escaped: `SoA.<sup>†</sup>`, `Model<sub>(128)</sub>`, `Alpha<sup>\*</sup>`. A LaTeXML bold or italic span around one closes its markers before it and opens them again after it: `*Qv*<sup>2</sup> *runs*`; `<em>`, `<i>`, `<strong>` and `<b>` keep it inside: `*Qv<sup>2</sup>*`. Footnote marks and scripts inside math are not affected.
 - `<code>`, LaTeXML typewriter spans, and inline listing spans (`<span class="... ltx_lstlisting">`, such as `\lstinline`) become a single inline code span, fenced with enough backticks (suppressing nested code or emphasis spans inside). Around a LaTeXML superscript or subscript, the code closes before the script and opens again after it when more text follows: `` `rf+sa-CNN`<sup>∗</sup> ``, `` `rf+sa-CNN`<sup>∗</sup>`(Simul.)` ``; empty code spans are omitted. A typewriter span whose code text contains `$` (math) stays plain.
-- A link keeps only its text. When an `<a>` carries a valid `http://` or `https://` `href` whose visible text is the same URL split by LaTeXML whitespace or line breaks (matching `href` up to a trailing `/`), the clean `href` is emitted instead.
+- A link keeps only its text by default. When an `<a>` carries a valid `http://` or `https://` `href` whose visible text is the same URL split by LaTeXML whitespace or line breaks (matching `href` up to a trailing `/`), the clean `href` is emitted instead. With `link_internal_refs=True`, an `<a class="ltx_ref">` whose `href` is a fragment (`#<id>`) targeting an element `id` present in the converted document (outside `<math>`, inline code, and code blocks) becomes `[text](#<id>)` with the LaTeXML `id` kept verbatim (`\`, `(` and `)` percent-encoded if present) and unescaped `[` / `]` (or trailing `\`) in the label escaped; external links, non-`ltx_ref` anchors, and missing targets stay plain text.
 - In prose outside math, inline code, fenced code blocks, and URLs (`https://host/~user`), literal `~` characters are escaped as `\~` when a paragraph, list item, heading, caption, footnote, or table cell holds `~~`, a strikethrough span, or two or more unescaped `~` characters, avoiding GFM strikethrough (`from \~5 to \~10 layers`, `~~about \~5 layers~~`) while keeping isolated single tildes (`~5 layers`) unescaped.
 
 ### Math
@@ -277,7 +280,7 @@ LaTeXML draws TikZ and pgfplots figures as inline `<svg class="ltx_picture">`.
 - The bibliography (`ltx_bibliography`) becomes `## References`, whatever its heading says, then one line per entry: `- [16] Jacob Devlin, ... In NAACL, 2019.` or `- Collino and Monk (1998) F. Collino and P. Monk ...`. When an author-year `ltx_tag_bibitem` (not `[...]` or numeric numbering, containing a 4-digit year) duplicates the immediately following `ltx_bibblock`—its first-author surname matches the start or end of the `ltx_bibblock`'s first-author segment and its 4-digit year also appears in the entry body—the duplicated tag is omitted so the entry starts directly with the `ltx_bibblock`: `- Akhbardeh, F., Arkhangorodsky, A., ...` or `- Philip Gage. 1994. ...`; numeric/key tags (`[1]`, `1.`, `[Vaswani+17]`) and non-matching tags (including entries whose year appears only in the tag) stay. Font spans in entries stay plain; `<em>` becomes `*...*`. Bibliography back-reference spans (`ltx_bib_cited`, "Cited by: ...") are left out.
 - It stays at its place in the document, so appendices after it follow it.
 - A bibliography without LaTeXML entries (`ltx_bibitem`) is left out.
-- Citations in the text keep their printed form as plain text. A paragraph of nothing but citations (a `\nocite` list) is left out.
+- Citations in the text keep their printed form as plain text by default, or become `[text](#<id>)` links to their LaTeXML `ltx_bibitem` ids (matching `Block.entry_ids` on the `"references"` block) when `link_internal_refs=True`. A paragraph of nothing but citations (a `\nocite` list) is left out.
 
 ### Left out
 

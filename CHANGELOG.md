@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Added opt-in `link_internal_refs: bool = False` to `convert()` and `convert_arxiv()` to emit `[text](#<LaTeXML-id>)` Markdown links for internal `<a class="ltx_ref" href="#...">` references (citations and figure/table/equation/section cross-references) whose target `id` exists in the document, while keeping external links, missing targets, math, code, and the default (`False`) output plain text: e.g. `Li et al. (2021a)` → `[Li et al. (2021a)](#bib.bib48)`, `Figure 1` → `[Figure 1](#S1.F1)`.
+- Added `Block.entry_ids: tuple[str, ...] = ()` listing each rendered `ltx_bibitem`'s LaTeXML `id` in exact Markdown list order on `"references"` blocks (and `()` on all other block types), without changing Markdown output.
+
 ### Fixed
 
 - Rendered LaTeXML `ulem` strikethrough spans (`ltx_ulem_sout`, `\sout{...}`) as GFM `~~...~~` (keeping outer whitespace outside the markers, preserving nested/combined emphasis and color wrappers, and escaping any literal `~` in the same prose unit): e.g. `deleted tokens with red strikethrough` → `deleted tokens with ~~red strikethrough~~`.

@@ -45,7 +45,7 @@ from paper_parser._footnotes import (
 from paper_parser._images import _render_image, _render_image_object
 from paper_parser._inline import _render_caption, _render_inline
 from paper_parser._listings import _render_listing
-from paper_parser._references import _render_bibliography
+from paper_parser._references import _render_bibliography, _render_bibliography_entries
 from paper_parser._svg import FigureCollector, render_inline_svg
 from paper_parser._tables import _render_table
 from paper_parser._text import (
@@ -90,6 +90,7 @@ class Block:
     part: Literal["abstract", "body", "appendix", "references"]
     level: int | None
     markdown: str
+    entry_ids: tuple[str, ...] = ()
 
 
 _TAG_BLOCK_TYPES: dict[str, _BlockType] = {
@@ -188,6 +189,7 @@ class _RenderContext:
     base_url: str | None = None
     figure_collector: FigureCollector | None = None
     block_span_paragraphs: frozenset[HtmlElement] | None = None
+    internal_ref_ids: frozenset[str] | None = None
 
 
 def _render_item_blocks(item: HtmlElement, ctx: _RenderContext, *, ordered: bool) -> str:
@@ -200,7 +202,10 @@ def _render_item_blocks(item: HtmlElement, ctx: _RenderContext, *, ordered: bool
             if not _is_redundant_list_marker(child, ordered=ordered):
                 marker = normalize_inline_ws(
                     _render_inline(
-                        child, base_url=ctx.base_url, figure_collector=ctx.figure_collector
+                        child,
+                        base_url=ctx.base_url,
+                        figure_collector=ctx.figure_collector,
+                        internal_ref_ids=ctx.internal_ref_ids,
                     )
                 )
         elif rendered := _render_block(child, ctx):
@@ -217,7 +222,12 @@ def _render_item(item: HtmlElement, ctx: _RenderContext, *, ordered: bool) -> st
     if _item_needs_block_render(item):
         return _render_item_blocks(item, ctx, ordered=ordered)
     parts = [
-        _render_inline(sub, base_url=ctx.base_url, figure_collector=ctx.figure_collector)
+        _render_inline(
+            sub,
+            base_url=ctx.base_url,
+            figure_collector=ctx.figure_collector,
+            internal_ref_ids=ctx.internal_ref_ids,
+        )
         for sub in _iter_children(item)
         if not (isinstance(sub, HtmlElement) and _is_redundant_list_marker(sub, ordered=ordered))
     ]
@@ -290,7 +300,12 @@ def _render_description_list(tag: HtmlElement, ctx: _RenderContext) -> str:
             for dt in terms
             if (
                 part := normalize_inline_ws(
-                    _render_inline(dt, base_url=ctx.base_url, figure_collector=ctx.figure_collector)
+                    _render_inline(
+                        dt,
+                        base_url=ctx.base_url,
+                        figure_collector=ctx.figure_collector,
+                        internal_ref_ids=ctx.internal_ref_ids,
+                    )
                 )
             )
         )
@@ -366,7 +381,12 @@ def _render_mixed_paragraph(node: HtmlElement, ctx: _RenderContext) -> list[str]
         if not inline_buf:
             return
         rendered = join_inline(
-            _render_inline(item, base_url=ctx.base_url, figure_collector=ctx.figure_collector)
+            _render_inline(
+                item,
+                base_url=ctx.base_url,
+                figure_collector=ctx.figure_collector,
+                internal_ref_ids=ctx.internal_ref_ids,
+            )
             for item in inline_buf
         )
         inline_buf.clear()
@@ -379,14 +399,20 @@ def _render_mixed_paragraph(node: HtmlElement, ctx: _RenderContext) -> list[str]
             if "ltx_tabular" in child_classes or child_name == "table":
                 _flush_inline()
                 if rendered := _render_table(
-                    child, base_url=ctx.base_url, figure_collector=ctx.figure_collector
+                    child,
+                    base_url=ctx.base_url,
+                    figure_collector=ctx.figure_collector,
+                    internal_ref_ids=ctx.internal_ref_ids,
                 ):
                     blocks.append(rendered)
                 continue
             if child_name == "figcaption" or "ltx_caption" in child_classes:
                 _flush_inline()
                 if rendered := _render_caption(
-                    child, base_url=ctx.base_url, figure_collector=ctx.figure_collector
+                    child,
+                    base_url=ctx.base_url,
+                    figure_collector=ctx.figure_collector,
+                    internal_ref_ids=ctx.internal_ref_ids,
                 ):
                     blocks.append(rendered)
                 continue
@@ -409,7 +435,12 @@ def _render_paragraph(node: HtmlElement, ctx: _RenderContext) -> str:
     )
     if has_mixed:
         return "\n\n".join(_render_mixed_paragraph(node, ctx))
-    rendered = _render_inline(node, base_url=ctx.base_url, figure_collector=ctx.figure_collector)
+    rendered = _render_inline(
+        node,
+        base_url=ctx.base_url,
+        figure_collector=ctx.figure_collector,
+        internal_ref_ids=ctx.internal_ref_ids,
+    )
     return "\n\n".join(_split_display_math(rendered))
 
 
@@ -432,7 +463,10 @@ def _render_keywords(node: HtmlElement, ctx: _RenderContext) -> str:
             title_node = child
             continue
         rendered = _render_inline(
-            child, base_url=ctx.base_url, figure_collector=ctx.figure_collector
+            child,
+            base_url=ctx.base_url,
+            figure_collector=ctx.figure_collector,
+            internal_ref_ids=ctx.internal_ref_ids,
         )
         if not rendered:
             continue
@@ -472,7 +506,11 @@ def _render_heading(
 ) -> str:
     heading_text = normalize_prose(
         _render_inline(
-            node, base_url=ctx.base_url, figure_collector=ctx.figure_collector, font_spans=False
+            node,
+            base_url=ctx.base_url,
+            figure_collector=ctx.figure_collector,
+            font_spans=False,
+            internal_ref_ids=ctx.internal_ref_ids,
         )
     )
     if not heading_text:
@@ -519,6 +557,7 @@ def _with_footnotes(
     *,
     base_url: str | None,
     figure_collector: FigureCollector | None,
+    internal_ref_ids: frozenset[str] | None,
     has_labeled_notes: bool,
     has_unmarked_notes: bool,
     include_self: bool = False,
@@ -541,6 +580,7 @@ def _with_footnotes(
                 base_url=base_url,
                 figure_collector=figure_collector,
                 render_inline=_render_inline,
+                internal_ref_ids=internal_ref_ids,
             )
             definitions.append(f"[^{label}]: {note_body}")
         elif _is_unmarked_footnotetext(note):
@@ -550,6 +590,7 @@ def _with_footnotes(
                     base_url=base_url,
                     figure_collector=figure_collector,
                     render_inline=_render_inline,
+                    internal_ref_ids=internal_ref_ids,
                 )
             )
     if not definitions and not paragraphs:
@@ -602,9 +643,19 @@ def _render_element_by_name(
     if name == "p":
         return _render_paragraph(node, ctx)
     if name == "table" or "ltx_tabular" in classes:
-        return _render_table(node, base_url=ctx.base_url, figure_collector=ctx.figure_collector)
+        return _render_table(
+            node,
+            base_url=ctx.base_url,
+            figure_collector=ctx.figure_collector,
+            internal_ref_ids=ctx.internal_ref_ids,
+        )
     if name == "figcaption" or "ltx_caption" in classes:
-        return _render_caption(node, base_url=ctx.base_url, figure_collector=ctx.figure_collector)
+        return _render_caption(
+            node,
+            base_url=ctx.base_url,
+            figure_collector=ctx.figure_collector,
+            internal_ref_ids=ctx.internal_ref_ids,
+        )
     if name == "blockquote":
         return _render_blockquote(node, ctx)
     if name == "ul":
@@ -629,7 +680,9 @@ def _render_leaf_block(
     if name in _STRIP_TAGS or (classes & _STRIP_CLASSES):
         return ""
     if "ltx_bibliography" in classes:
-        return _render_bibliography(node, base_url=ctx.base_url)
+        return _render_bibliography(
+            node, base_url=ctx.base_url, internal_ref_ids=ctx.internal_ref_ids
+        )
     if "ltx_keywords" in classes:
         return _render_keywords(node, ctx)
     if "ltx_note" in classes:
@@ -638,9 +691,10 @@ def _render_leaf_block(
             base_url=ctx.base_url,
             figure_collector=ctx.figure_collector,
             render_inline=_render_inline,
+            internal_ref_ids=ctx.internal_ref_ids,
         )
     if _is_block_listing(name, classes):
-        return _render_listing(node)
+        return _render_listing(node, internal_ref_ids=ctx.internal_ref_ids)
     if "ltx_flex_figure" in classes:
         return _render_flex_figure(node, ctx)
     return _render_element_by_name(node, name, classes, ctx)
@@ -739,6 +793,7 @@ class _BlockCollector:
         block_type: _BlockType,
         part: _BlockPart,
         include_self_notes: bool = False,
+        entry_ids: tuple[str, ...] = (),
     ) -> None:
         own_body = normalize_markdown(rendered)
         with_notes = _with_footnotes(
@@ -746,6 +801,7 @@ class _BlockCollector:
             note_nodes,
             base_url=self.ctx.base_url,
             figure_collector=self.ctx.figure_collector,
+            internal_ref_ids=self.ctx.internal_ref_ids,
             has_labeled_notes=self.has_labeled_notes,
             has_unmarked_notes=self.has_unmarked_notes,
             include_self=include_self_notes,
@@ -761,8 +817,16 @@ class _BlockCollector:
             else None
         )
         level = _heading_level(markdown) if effective_type == "heading" else None
+        effective_entry_ids = entry_ids if effective_type == "references" else ()
         self.blocks.append(
-            Block(id=block_id, type=effective_type, part=part, level=level, markdown=markdown)
+            Block(
+                id=block_id,
+                type=effective_type,
+                part=part,
+                level=level,
+                markdown=markdown,
+                entry_ids=effective_entry_ids,
+            )
         )
 
     def collect_flex_figure(
@@ -876,6 +940,21 @@ class _BlockCollector:
                     include_self_notes=True,
                 )
             return
+        if "ltx_bibliography" in classes:
+            rendered_bib, entry_ids = _render_bibliography_entries(
+                node,
+                base_url=self.ctx.base_url,
+                internal_ref_ids=self.ctx.internal_ref_ids,
+            )
+            self.append(
+                rendered_bib,
+                note_nodes=(node,),
+                id_node=node,
+                block_type="references",
+                part=current_part,
+                entry_ids=entry_ids,
+            )
+            return
         rendered = _render_leaf_block(node, name, classes, self.ctx)
         if rendered is None:
             for child in _iter_children(node):
@@ -900,12 +979,14 @@ def _render_document_blocks(
     has_labeled_notes: bool = True,
     has_unmarked_notes: bool = True,
     block_span_paragraphs: frozenset[HtmlElement] | None = None,
+    internal_ref_ids: frozenset[str] | None = None,
 ) -> tuple[Block, ...]:
     collector = _BlockCollector(
         ctx=_RenderContext(
             base_url=base_url,
             figure_collector=figure_collector,
             block_span_paragraphs=block_span_paragraphs,
+            internal_ref_ids=internal_ref_ids,
         ),
         has_labeled_notes=has_labeled_notes,
         has_unmarked_notes=has_unmarked_notes,

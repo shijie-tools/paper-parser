@@ -72,7 +72,12 @@ def _is_redundant_bibitem_tag(tag_text: str, block_text: str, entry_text: str) -
     )
 
 
-def _render_bibitem(item: HtmlElement, *, base_url: str | None = None) -> str:
+def _render_bibitem(
+    item: HtmlElement,
+    *,
+    base_url: str | None = None,
+    internal_ref_ids: frozenset[str] | None = None,
+) -> str:
     """Render one `ltx_bibitem` entry on a single line."""
     # Children are the tag span ("[13]" or "Akhbardeh et al. (2021)") followed by the bibblocks;
     # joining with spaces keeps adjacent blocks from running together. Natbib author-year items
@@ -83,7 +88,12 @@ def _render_bibitem(item: HtmlElement, *, base_url: str | None = None) -> str:
     rendered: list[tuple[HtmlElement | None, str]] = [
         (
             child if isinstance(child, HtmlElement) else None,
-            _render_inline(child, base_url=base_url, font_spans=False),
+            _render_inline(
+                child,
+                base_url=base_url,
+                font_spans=False,
+                internal_ref_ids=internal_ref_ids,
+            ),
         )
         for child in _iter_children(item)
     ]
@@ -106,16 +116,39 @@ def _render_bibitem(item: HtmlElement, *, base_url: str | None = None) -> str:
     return normalize_prose(" ".join(parts))
 
 
-def _render_bibliography(node: HtmlElement, *, base_url: str | None = None) -> str:
-    """Render a LaTeXML bibliography as `## References` with one `- <entry>` line per item.
+def _render_bibliography_entries(
+    node: HtmlElement,
+    *,
+    base_url: str | None = None,
+    internal_ref_ids: frozenset[str] | None = None,
+) -> tuple[str, tuple[str, ...]]:
+    """Render a LaTeXML bibliography as `(markdown, entry_ids)` in rendered list order.
 
-    Keeping the reference list lets numeric citations such as "[34]" be resolved to a paper.
+    Keeping the reference list lets numeric citations such as "[34]" be resolved to a paper, and
+    returning each rendered `ltx_bibitem`'s LaTeXML `id` (or `""` if absent) aligns internal
+    `#bib.bibN` links with list positions.
     """
-    entries = [
-        f"- {entry}"
-        for item in _find_all_by_class(node, "ltx_bibitem", skip_tags=_SKIP_MATH_AND_SVG)
-        if (entry := _render_bibitem(item, base_url=base_url))
-    ]
+    entries: list[str] = []
+    entry_ids: list[str] = []
+    for item in _find_all_by_class(node, "ltx_bibitem", skip_tags=_SKIP_MATH_AND_SVG):
+        entry = _render_bibitem(item, base_url=base_url, internal_ref_ids=internal_ref_ids)
+        if not entry:
+            continue
+        entries.append(f"- {entry}")
+        entry_ids.append((item.get("id") or "").strip())
     if not entries:
-        return ""
-    return "## References\n\n" + "\n".join(entries)
+        return "", ()
+    return "## References\n\n" + "\n".join(entries), tuple(entry_ids)
+
+
+def _render_bibliography(
+    node: HtmlElement,
+    *,
+    base_url: str | None = None,
+    internal_ref_ids: frozenset[str] | None = None,
+) -> str:
+    """Render a LaTeXML bibliography as `## References` with one `- <entry>` line per item."""
+    markdown, _ = _render_bibliography_entries(
+        node, base_url=base_url, internal_ref_ids=internal_ref_ids
+    )
+    return markdown

@@ -320,6 +320,7 @@ def convert_arxiv(
     *,
     render_svg: bool = False,
     figure_prefix: str = "",
+    link_internal_refs: bool = False,
     timeout: float = 30.0,
     total_timeout: float = 60.0,
     max_bytes: int = 25_000_000,
@@ -330,6 +331,7 @@ def convert_arxiv(
         paper: A new-style arXiv id, `2305.18290` or `2305.18290v3`, exactly as given.
         render_svg: As for `convert`.
         figure_prefix: As for `convert`.
+        link_internal_refs: As for `convert`.
         timeout: Seconds to wait on each socket operation of a request.
         total_timeout: Upper bound in seconds on all requests of the call, redirects included.
         max_bytes: Upper bound on the size of one response body as received.
@@ -364,6 +366,7 @@ def convert_arxiv(
         base_url=page.url,
         render_svg=render_svg,
         figure_prefix=figure_prefix,
+        link_internal_refs=link_internal_refs,
     )
     return ArxivConversion(
         markdown=result.markdown,

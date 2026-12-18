@@ -254,6 +254,7 @@ def test_convert_emits_single_references_block_for_entire_bibliography() -> None
                 "## References\n\n- [1] Author One. Title One, 2023.\n"
                 "- [2] Author Two. Title Two, 2024."
             ),
+            entry_ids=("bib.bib1", "bib.bib2"),
         ),
     )
 
@@ -414,8 +415,22 @@ def test_block_is_frozen_and_asdict_serializes_to_json() -> None:
 
     payload = json.loads(json.dumps([asdict(block) for block in result.blocks]))
     assert payload == [
-        {"id": "S1", "type": "heading", "part": "body", "level": 2, "markdown": "## 1 Intro"},
-        {"id": "S1.p1.1", "type": "paragraph", "part": "body", "level": None, "markdown": "Body."},
+        {
+            "id": "S1",
+            "type": "heading",
+            "part": "body",
+            "level": 2,
+            "markdown": "## 1 Intro",
+            "entry_ids": [],
+        },
+        {
+            "id": "S1.p1.1",
+            "type": "paragraph",
+            "part": "body",
+            "level": None,
+            "markdown": "Body.",
+            "entry_ids": [],
+        },
     ]
     assert Conversion(markdown="x", figures={}).blocks == ()
 
@@ -997,3 +1012,43 @@ def test_convert_renders_ltx_keywords_as_single_labeled_paragraph_block() -> Non
     assert result.blocks[2].markdown == "**Keywords:** first second"
     assert result.blocks[3].markdown == "bare keyword without title"
     assert result.blocks[4].markdown == "**Keywords:**"
+
+
+def test_convert_populates_references_block_entry_ids_in_list_order() -> None:
+    # Modeled on arXiv 2512.14480v1 where bib.bib48 displays as [47] and bib.bib49 as [52], plus
+    # an entry without an id attribute and an empty entry that is omitted from Markdown.
+    html = """
+    <html><body><article class="ltx_document">
+      <p id="S1.p1" class="ltx_p">Intro.</p>
+      <section id="bib" class="ltx_bibliography">
+        <h2 class="ltx_title ltx_title_bibliography">References</h2>
+        <ul class="ltx_biblist">
+          <li id="bib.bib48" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[47]</span>
+            <span class="ltx_bibblock">J. Li, R. Selvaraju, et al.</span></li>
+          <li id="bib.empty" class="ltx_bibitem"></li>
+          <li id="bib.bib49" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[52]</span>
+            <span class="ltx_bibblock">L. H. Li* et al.</span></li>
+          <li class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[53]</span>
+            <span class="ltx_bibblock">No id entry.</span></li>
+        </ul>
+      </section>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert len(result.blocks) == 2
+    intro, refs = result.blocks
+    assert intro.entry_ids == ()
+    assert refs.type == "references"
+    assert refs.entry_ids == ("bib.bib48", "bib.bib49", "")
+    lines = [line for line in refs.markdown.splitlines() if line.startswith("- ")]
+    assert len(lines) == len(refs.entry_ids)
+    assert lines[refs.entry_ids.index("bib.bib48")].startswith("- [47] J. Li, R. Selvaraju")
+    assert lines[refs.entry_ids.index("bib.bib49")].startswith("- [52] L. H. Li*")
+
+    # Existing 5-argument construction keeps working; Block stays frozen and JSON-serializable.
+    plain = Block(id="p1", type="paragraph", part="body", level=None, markdown="Hi")
+    assert plain.entry_ids == ()
+    with pytest.raises(FrozenInstanceError):
+        refs.entry_ids = ()  # type: ignore[misc]
+    assert json.loads(json.dumps(asdict(refs)))["entry_ids"] == ["bib.bib48", "bib.bib49", ""]

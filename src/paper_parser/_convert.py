@@ -69,11 +69,19 @@ def _preprocess_tree(root: HtmlElement) -> tuple[list[HtmlElement], frozenset[Ht
     return notes, frozenset(block_span_paragraphs)
 
 
+def _collect_document_ids(root: HtmlElement) -> frozenset[str]:
+    """Collect all surviving element `id` attributes inside the preprocessed document root."""
+    return frozenset(
+        cleaned for el in root.iter() if (raw := el.get("id")) and (cleaned := raw.strip())
+    )
+
+
 def _html_to_blocks(
     html: str,
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
+    link_internal_refs: bool = False,
 ) -> tuple[Block, ...]:
     """Convert arXiv LaTeXML / ar5iv HTML into ordered top-level Markdown blocks."""
     doc = _parse_html(html)
@@ -84,6 +92,7 @@ def _html_to_blocks(
     root = _find_document_root(doc)
     notes, block_span_paragraphs = _preprocess_tree(root)
     has_labeled_notes, has_unmarked_notes = _prepare_footnotes(notes)
+    internal_ref_ids = _collect_document_ids(root) if link_internal_refs else None
     return _render_document_blocks(
         root,
         base_url=effective_base_url,
@@ -91,6 +100,7 @@ def _html_to_blocks(
         has_labeled_notes=has_labeled_notes,
         has_unmarked_notes=has_unmarked_notes,
         block_span_paragraphs=block_span_paragraphs,
+        internal_ref_ids=internal_ref_ids,
     )
 
 
@@ -111,6 +121,7 @@ def convert(
     base_url: str | None = None,
     render_svg: bool = False,
     figure_prefix: str = "",
+    link_internal_refs: bool = False,
 ) -> Conversion:
     """Convert one LaTeXML-generated HTML document (arXiv HTML, ar5iv) into Markdown.
 
@@ -123,6 +134,9 @@ def convert(
             `Conversion.figures`. Off, each one becomes `*[Inline SVG figure not rendered]*`.
         figure_prefix: Put before each rasterised figure's filename in its Markdown link,
             `![Figure](<figure_prefix>svg_<16 hex digits>.png)`.
+        link_internal_refs: Emit `[text](#LaTeXML-id)` links for internal `<a class="ltx_ref">`
+            references (citations, figures, tables, equations, sections) whose target id exists in
+            the document. Off by default so citations and cross-references stay plain text.
 
     Raises:
         ImportError: `render_svg=True` without PyMuPDF (the `paper-parser[svg]` extra).
@@ -131,7 +145,12 @@ def convert(
     if render_svg:
         require_svg_extra()
         collector = FigureCollector(prefix=figure_prefix)
-    blocks = _html_to_blocks(html, base_url=base_url, figure_collector=collector)
+    blocks = _html_to_blocks(
+        html,
+        base_url=base_url,
+        figure_collector=collector,
+        link_internal_refs=link_internal_refs,
+    )
     markdown = "\n\n".join(block.markdown for block in blocks)
     return Conversion(
         markdown=markdown,

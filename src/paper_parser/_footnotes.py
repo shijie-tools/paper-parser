@@ -59,6 +59,7 @@ class _InlineRenderer(Protocol):
         figure_collector: FigureCollector | None = None,
         font_spans: bool = True,
         emphasis: bool = True,
+        internal_ref_ids: frozenset[str] | None = None,
     ) -> str: ...
 
 
@@ -188,6 +189,7 @@ def _note_parts(
     base_url: str | None,
     figure_collector: FigureCollector | None,
     render_inline: _InlineRenderer,
+    internal_ref_ids: frozenset[str] | None = None,
 ) -> tuple[HtmlElement | None, str]:
     """The superscript a note's text opens with, if any, and the rest of its text, on one line."""
     lead: HtmlElement | None = None
@@ -204,7 +206,14 @@ def _note_parts(
             ):
                 lead = child
                 continue
-            parts.append(render_inline(child, base_url=base_url, figure_collector=figure_collector))
+            parts.append(
+                render_inline(
+                    child,
+                    base_url=base_url,
+                    figure_collector=figure_collector,
+                    internal_ref_ids=internal_ref_ids,
+                )
+            )
         else:
             parts.append(child)
     return lead, normalize_prose(join_inline(parts))
@@ -216,14 +225,27 @@ def _note_text(
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
     render_inline: _InlineRenderer,
+    internal_ref_ids: frozenset[str] | None = None,
 ) -> str:
     """The text of a note, without its mark, type label and number, on one line."""
     lead, text = _note_parts(
-        note, base_url=base_url, figure_collector=figure_collector, render_inline=render_inline
+        note,
+        base_url=base_url,
+        figure_collector=figure_collector,
+        render_inline=render_inline,
+        internal_ref_ids=internal_ref_ids,
     )
     if lead is None:
         return text
-    return render_inline(lead, base_url=base_url, figure_collector=figure_collector) + text
+    return (
+        render_inline(
+            lead,
+            base_url=base_url,
+            figure_collector=figure_collector,
+            internal_ref_ids=internal_ref_ids,
+        )
+        + text
+    )
 
 
 def _render_note_paragraph(
@@ -232,6 +254,7 @@ def _render_note_paragraph(
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
     render_inline: _InlineRenderer,
+    internal_ref_ids: frozenset[str] | None = None,
 ) -> str:
     """A note outside running text: its printed label, a space, then its text.
 
@@ -240,7 +263,11 @@ def _render_note_paragraph(
     A label that would open a list item or heading ("*", "-", "#") is escaped.
     """
     lead, text = _note_parts(
-        note, base_url=base_url, figure_collector=figure_collector, render_inline=render_inline
+        note,
+        base_url=base_url,
+        figure_collector=figure_collector,
+        render_inline=render_inline,
+        internal_ref_ids=internal_ref_ids,
     )
     if not text:
         return ""
@@ -254,6 +281,7 @@ def _render_note_paragraph(
                 figure_collector=figure_collector,
                 font_spans=False,
                 emphasis=False,
+                internal_ref_ids=internal_ref_ids,
             )
             for child in _iter_children(lead)
         )

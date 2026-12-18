@@ -120,6 +120,57 @@ def _last_visible_char(nodes: list[str | _EmphSpan]) -> str:
     return ""
 
 
+def _find_markdown_link_end(text: str, start: int) -> int:
+    """Index right after a `[label](dest)` Markdown link starting at `start`, or -1."""
+    pos = start + 1
+    end = len(text)
+    while pos < end:
+        ch = text[pos]
+        if ch == "\\":
+            pos += 2
+            continue
+        if ch in ("`", "$"):
+            skipped = _skip_protected_span(text, pos)
+            if skipped is not None:
+                pos = skipped
+                continue
+        if ch == "[":
+            return -1
+        if ch == "]":
+            if pos + 1 < end and text[pos + 1] == "(":
+                dest_end = _skip_link_destination(text, pos + 1)
+                if dest_end > pos + 2 and text[dest_end - 1] == ")":
+                    return dest_end
+            return -1
+        pos += 1
+    return -1
+
+
+def _find_markdown_link_start(text: str) -> int:
+    """Start index of a `[label](dest)` Markdown link ending at `len(text)`, or -1."""
+    pos = len(text) - 2
+    depth = 1
+    while pos >= 0:
+        ch = text[pos]
+        if ch.isspace():
+            return -1
+        if ch == ")" and not is_escaped(text, pos):
+            depth += 1
+        elif ch == "(" and not is_escaped(text, pos):
+            depth -= 1
+            if depth == 0:
+                break
+        pos -= 1
+    if depth != 0 or pos < 2 or text[pos - 1] != "]" or is_escaped(text, pos - 1):
+        return -1
+    cand = text.rfind("[", 0, pos - 1)
+    while cand >= 0:
+        if not is_escaped(text, cand) and _find_markdown_link_end(text, cand) == len(text):
+            return cand
+        cand = text.rfind("[", 0, cand)
+    return -1
+
+
 def _peel_leading_unit(text: str) -> tuple[str, str]:
     """Peel one leading punctuation char or atomic inline span (`\\X`, `$...$`, code, tag, note)."""
     if text[0] == "\\" and len(text) >= 2:
@@ -140,6 +191,8 @@ def _peel_leading_unit(text: str) -> tuple[str, str]:
             return text[:stop], text[stop:]
     if text.startswith("[^") and (idx := text.find("]", 2)) >= 0:
         return text[: idx + 1], text[idx + 1 :]
+    if text[0] == "[" and (stop := _find_markdown_link_end(text, 0)) > 0:
+        return text[:stop], text[stop:]
     if text[0] == STRIKE_DELIM and (idx := text.find(STRIKE_DELIM, 1)) >= 0:
         return text[: idx + 1], text[idx + 1 :]
     return text[0], text[1:]
@@ -172,6 +225,8 @@ def _peel_trailing_unit(text: str) -> tuple[str, str]:
         and (idx := text.rfind("[^", 0, len(text) - 1)) >= 0
         and "]" not in text[idx + 2 : -1]
     ):
+        return text[:idx], text[idx:]
+    if text[-1] == ")" and (idx := _find_markdown_link_start(text)) >= 0:
         return text[:idx], text[idx:]
     if text[-1] == STRIKE_DELIM and (idx := text.rfind(STRIKE_DELIM, 0, len(text) - 1)) >= 0:
         return text[:idx], text[idx:]
@@ -324,6 +379,38 @@ def normalize_inline_ws(value: str) -> str:
 
 def _escape_emphasis_chars(text: str) -> str:
     return _EMPHASIS_CHAR_RE.sub(r"\\\g<0>", text)
+
+
+def _escape_link_label(text: str) -> str:
+    """Escape unescaped `[` / `]` (and trailing `\\`) outside code and math in a link label."""
+    if "[" not in text and "]" not in text and not text.endswith("\\"):
+        return text
+    out: list[str] = []
+    pos = 0
+    end = len(text)
+    while pos < end:
+        ch = text[pos]
+        if ch == "\\":
+            if pos + 1 < end:
+                out.append(text[pos : pos + 2])
+                pos += 2
+            else:
+                out.append(r"\\")
+                pos += 1
+            continue
+        if ch in ("`", "$"):
+            skipped = _skip_protected_span(text, pos)
+            if skipped is not None:
+                out.append(text[pos:skipped])
+                pos = skipped
+                continue
+        if ch in ("[", "]"):
+            out.append(f"\\{ch}")
+            pos += 1
+            continue
+        out.append(ch)
+        pos += 1
+    return "".join(out)
 
 
 def _escape_block_start(line: str) -> str:

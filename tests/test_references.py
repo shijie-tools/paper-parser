@@ -317,3 +317,143 @@ def test_convert_repairs_broken_anchor_urls_in_bibliography_entries() -> None:
         "- [1] W.-L. Chiang et al. Vicuna. https://vicuna.lmsys.org. "
         "Preprint at https://arxiv.org/abs/2303.09540. 2023."
     )
+
+
+def test_convert_links_internal_refs_when_enabled_and_keeps_default_plain() -> None:
+    # Modeled on arXiv 2512.14480v1: author-year citations with a/b suffixes, curved apostrophes,
+    # and semicolon-separated parenthetical groups, plus cross-references and missing/external
+    # targets.
+    html = """
+    <html><body><article class="ltx_document">
+      <div class="ltx_authors"><span id="author1">A. Author</span></div>
+      <section id="S1" class="ltx_section">
+        <h2 class="ltx_title ltx_title_section"><span class="ltx_tag">1 </span>Introduction</h2>
+        <p class="ltx_p">Prior work (<cite class="ltx_cite ltx_citemacro_cite"><a
+          href="#bib.bib100" class="ltx_ref">Zhou et al. (2022)</a>; <a href="#bib.bib48"
+          class="ltx_ref">Li et al. (2021a)</a>; <a href="#bib.bib49"
+          class="ltx_ref">D’Amour et al. (2020)</a></cite>) motivates <a href="#S1.F1"
+          class="ltx_ref">Figure 1</a>, <a href="#S1.E1" class="ltx_ref">Eq. (1)</a>, and
+          <a href="#S1" class="ltx_ref">Section 1</a>. Broken <a href="#missing.id"
+          class="ltx_ref">nowhere</a>, stripped <a href="#author1" class="ltx_ref">author</a>,
+          plain <a href="#S1">non-ref</a>, and external <a href="https://example.org/paper"
+          class="ltx_ref">website</a> stay plain.</p>
+        <figure id="S1.F1" class="ltx_figure">
+          <img src="https://example.org/fig1.png" alt="Overview"/>
+          <figcaption class="ltx_caption"><span class="ltx_tag">Figure 1: </span>See
+            <a href="#S1.E1" class="ltx_ref">Eq. (1)</a>.</figcaption>
+        </figure>
+        <table id="S1.E1" class="ltx_equation ltx_eqn_table">
+          <tr class="ltx_equation ltx_eqn_row">
+            <td class="ltx_eqn_cell"><math alttext="x=1" display="block">x=1</math></td>
+            <td class="ltx_eqn_cell ltx_eqn_eqno"><span class="ltx_tag">(1)</span></td>
+          </tr>
+        </table>
+      </section>
+      <section id="bib" class="ltx_bibliography">
+        <h2 class="ltx_title ltx_title_bibliography">References</h2>
+        <ul class="ltx_biblist">
+          <li id="bib.bib48" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[47]</span>
+            <span class="ltx_bibblock">J. Li et al. ALBEF, 2021.</span></li>
+          <li id="bib.bib49" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[52]</span>
+            <span class="ltx_bibblock">A. D’Amour et al. Underspecification, 2020.</span></li>
+          <li id="bib.bib100" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[99]</span>
+            <span class="ltx_bibblock">K. Zhou et al. CoOp, 2022.</span></li>
+        </ul>
+      </section>
+    </article></body></html>
+    """
+    plain = convert(html)
+    linked = convert(html, link_internal_refs=True)
+
+    assert "(Zhou et al. (2022); Li et al. (2021a); D’Amour et al. (2020))" in plain.markdown
+    assert "#bib.bib" not in plain.markdown
+    assert "#S1" not in plain.markdown
+
+    assert (
+        "Prior work ([Zhou et al. (2022)](#bib.bib100); [Li et al. (2021a)](#bib.bib48); "
+        "[D’Amour et al. (2020)](#bib.bib49)) motivates [Figure 1](#S1.F1), "
+        "[Eq. (1)](#S1.E1), and [Section 1](#S1). Broken nowhere, stripped author, "
+        "plain non-ref, and external website stay plain."
+    ) in linked.markdown
+    assert "**Figure 1:** See [Eq. (1)](#S1.E1)." in linked.markdown
+
+
+def test_convert_internal_refs_edge_cases_across_contexts_and_escaping() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <section id="S1" class="ltx_section">
+        <h2 class="ltx_title ltx_title_section"><span class="ltx_tag">1 </span>About
+          <a href="#S1.T1" class="ltx_ref">Table 1</a></h2>
+        <p class="ltx_p">Escaped <a href="#bib.1" class="ltx_ref">Ref [1] \\</a>, math
+          <math alttext="a_1" display="inline"><a href="#S1" class="ltx_ref">a</a></math>,
+          inline code <code><a href="#S1" class="ltx_ref">sec1</a></code>, typewriter
+          <span class="ltx_text ltx_font_typewriter"><a href="#S1" class="ltx_ref">tw1</a></span>,
+          emphasis foo<em><a href="#S1" class="ltx_ref">Sec 1</a></em> and
+          <em>see <a href="#S1" class="ltx_ref">Sec 1</a></em>bar,
+          and note<span class="ltx_note ltx_role_footnote"><sup class="ltx_note_mark">1</sup><span
+          class="ltx_note_outer"><span class="ltx_note_content"><span
+          class="ltx_tag ltx_tag_note">1</span>See <a href="#bib.1"
+          class="ltx_ref">Ref [1]</a>.</span></span></span>.</p>
+        <figure id="S1.T1" class="ltx_table">
+          <table class="ltx_tabular"><tbody>
+            <tr><th>Item</th><th>Source</th></tr>
+            <tr><td>Alpha</td><td><a href="#bib.1" class="ltx_ref">A | B</a></td></tr>
+          </tbody></table>
+        </figure>
+        <div class="ltx_listing">
+          <div class="ltx_caption"><span class="ltx_tag">Listing 1: </span>Uses
+            <a href="#S1.T1" class="ltx_ref">Table 1</a>.</div>
+          <div class="ltx_listingline">call <a href="#S1" class="ltx_ref">fn()</a></div>
+        </div>
+      </section>
+      <section id="bib" class="ltx_bibliography">
+        <ul class="ltx_biblist">
+          <li id="bib.1" class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[1]</span>
+            <span class="ltx_bibblock">First paper.</span></li>
+        </ul>
+      </section>
+    </article></body></html>
+    """
+    md = convert(html, link_internal_refs=True).markdown
+
+    assert "## 1 About [Table 1](#S1.T1)" in md
+    assert r"Escaped [Ref \[1\] \\](#bib.1)" in md
+    assert "math $a_1$" in md
+    assert "inline code `sec1`, typewriter `tw1`" in md
+    assert "emphasis foo[Sec 1](#S1) and *see* [Sec 1](#S1)bar" in md
+    assert r"[^1]: See [Ref \[1\]](#bib.1)." in md
+    assert r"| Alpha | [A \| B](#bib.1) |" in md
+    assert "**Listing 1:** Uses [Table 1](#S1.T1).\n\n```\ncall fn()\n```" in md
+
+
+def test_convert_internal_refs_handles_nested_emphasis_footnotes_breaks_and_special_ids() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <section id="S1" class="ltx_section">
+        <h2 id="S(1)\\a" class="ltx_title">Title <a href="#S1" class="ltx_ref"><br/></a> end</h2>
+        <p id="bad id" class="ltx_p">Outer emphasis: foo<em><a href="#S1"
+          class="ltx_ref"><strong>Sec</strong> 1</a></em> and <em>see <a href="#S1"
+          class="ltx_ref"><strong>Sec</strong> 1</a></em>bar.</p>
+        <p class="ltx_p">Footnote inside ref: <a href="#S1" class="ltx_ref">Sec 1<span
+          class="ltx_note ltx_role_footnote"><sup class="ltx_note_mark">1</sup><span
+          class="ltx_note_outer"><span class="ltx_note_content"><span
+          class="ltx_tag ltx_tag_note">1</span>Kept note.</span></span></span></a>.</p>
+        <p class="ltx_p">Nested link in script: <a href="#S1" class="ltx_ref">Outer<sup
+          class="ltx_sup"><a href="#S(1)\\a" class="ltx_ref">2</a></sup></a>, encoded id:
+          <a href="#S(1)\\a" class="ltx_ref">Special</a>, space id:
+          <a href="#bad id" class="ltx_ref">SpaceId</a>.</p>
+        <p class="ltx_p">Breaks: <a href="#S1" class="ltx_ref"><br/></a>and
+          <a href="#S1" class="ltx_ref">Sec 1<br/></a>after.</p>
+      </section>
+    </article></body></html>
+    """
+    md = convert(html, link_internal_refs=True).markdown
+
+    assert "## Title end" in md
+    assert "Outer emphasis: foo[**Sec** 1](#S1) and *see* [**Sec** 1](#S1)bar." in md
+    assert "Footnote inside ref: Sec 1[^1].\n\n[^1]: Kept note." in md
+    assert (
+        "Nested link in script: [Outer<sup>2</sup>](#S1), "
+        "encoded id: [Special](#S%281%29%5Ca), space id: SpaceId."
+    ) in md
+    assert "Breaks:\\\nand [Sec 1](#S1)\\\nafter." in md

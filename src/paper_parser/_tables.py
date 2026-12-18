@@ -67,6 +67,7 @@ def _table_grid(
     *,
     base_url: str | None,
     figure_collector: FigureCollector | None = None,
+    internal_ref_ids: frozenset[str] | None = None,
 ) -> list[list[_TableSlot | None]]:
     grid: list[list[_TableSlot | None]] = []
     for row_idx, tr in enumerate(rows):
@@ -79,7 +80,12 @@ def _table_grid(
             colspan = _parse_span_attr(cell, "colspan")
             rowspan = _parse_span_attr(cell, "rowspan")
             raw_text = normalize_prose(
-                _render_inline(cell, base_url=base_url, figure_collector=figure_collector)
+                _render_inline(
+                    cell,
+                    base_url=base_url,
+                    figure_collector=figure_collector,
+                    internal_ref_ids=internal_ref_ids,
+                )
             ).replace("|", r"\|")
             classes = _tag_classes(cell)
             slot = _TableSlot(
@@ -556,12 +562,16 @@ def _render_table(
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
+    internal_ref_ids: frozenset[str] | None = None,
 ) -> str:
     if _tag_classes(table) & EQUATION_TABLE_CLASSES:
         return render_equation_table(
             table,
             render_inline=partial(
-                _render_inline, base_url=base_url, figure_collector=figure_collector
+                _render_inline,
+                base_url=base_url,
+                figure_collector=figure_collector,
+                internal_ref_ids=internal_ref_ids,
             ),
         )
 
@@ -569,7 +579,12 @@ def _render_table(
     if not rows:
         return ""
 
-    grid = _table_grid(rows, base_url=base_url, figure_collector=figure_collector)
+    grid = _table_grid(
+        rows,
+        base_url=base_url,
+        figure_collector=figure_collector,
+        internal_ref_ids=internal_ref_ids,
+    )
     max_cols = max((len(row) for row in grid), default=0)
     if max_cols == 0:
         return ""

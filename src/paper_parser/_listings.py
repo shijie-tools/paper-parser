@@ -189,7 +189,7 @@ def _extract_listing_code(tag: HtmlElement, caption: HtmlElement | None) -> str:
     return "".join(fallback_texts).strip("\n")
 
 
-def _render_listing(tag: HtmlElement) -> str:
+def _render_listing(tag: HtmlElement, *, internal_ref_ids: frozenset[str] | None = None) -> str:
     is_algorithm = _is_algorithm_listing(tag)
     parts: list[str] = []
 
@@ -197,7 +197,7 @@ def _render_listing(tag: HtmlElement) -> str:
     if caption is None:
         caption = _find_first_by_class(tag, "ltx_caption")
     if caption is not None:
-        rendered_caption = _render_caption(caption)
+        rendered_caption = _render_caption(caption, internal_ref_ids=internal_ref_ids)
         if rendered_caption:
             parts.append(rendered_caption)
 

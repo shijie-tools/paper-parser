@@ -9,13 +9,14 @@ from lxml.html import HtmlElement
 from paper_parser._dom import (
     _SCRIPT_CLASSES,
     Node,
+    _has_whitespace_or_control_chars,
     _is_script,
     _iter_children,
     _tag_classes,
     _tag_name,
 )
 from paper_parser._equations import render_math
-from paper_parser._footnotes import _is_note, _render_ltx_note
+from paper_parser._footnotes import NOTE_LABEL_ATTR, _is_note, _render_ltx_note
 from paper_parser._images import _render_image, _render_image_object
 from paper_parser._svg import FigureCollector, render_inline_svg
 from paper_parser._text import (
@@ -24,12 +25,14 @@ from paper_parser._text import (
     LINE_BREAK,
     STRIKE_DELIM,
     _escape_emphasis_chars,
+    _escape_link_label,
     _find_closing_backticks,
     inline_code_ticks,
     is_escaped,
     join_inline,
     normalize_inline_ws,
     normalize_prose,
+    resolve_emphasis,
 )
 
 _LTX_TAG_CLASS_RE = re.compile(r"^ltx_tag")
@@ -56,6 +59,7 @@ def _render_special_inline(
     *,
     base_url: str | None,
     figure_collector: FigureCollector | None,
+    internal_ref_ids: frozenset[str] | None,
 ) -> str | None:
     """Render inline elements with dedicated handling; None means render children as text."""
     if name == "svg":
@@ -65,7 +69,12 @@ def _render_special_inline(
     if "ltx_note_type" in classes:
         return ""
     if name in ("sup", "sub") and (classes & _SCRIPT_CLASSES):
-        return _render_script(node, base_url=base_url, figure_collector=figure_collector)
+        return _render_script(
+            node,
+            base_url=base_url,
+            figure_collector=figure_collector,
+            internal_ref_ids=internal_ref_ids,
+        )
     if name == "img":
         return _render_image(node, base_url=base_url)
     if name == "object":
@@ -78,6 +87,7 @@ def _render_script(
     *,
     base_url: str | None,
     figure_collector: FigureCollector | None,
+    internal_ref_ids: frozenset[str] | None = None,
 ) -> str:
     """Render a superscript or subscript in text as `<sup>` / `<sub>` around its plain content.
 
@@ -94,6 +104,7 @@ def _render_script(
             font_spans=False,
             emphasis=False,
             escape_emphasis=True,
+            internal_ref_ids=internal_ref_ids,
         )
         for child in _iter_children(node)
     )
@@ -165,6 +176,7 @@ def _render_code_span(
     font_spans: bool,
     emphasis: bool,
     escape_emphasis: bool,
+    internal_ref_ids: frozenset[str] | None = None,
 ) -> str:
     """Render `<code>` or a LaTeXML typewriter span, keeping notes after and scripts outside.
 
@@ -194,10 +206,16 @@ def _render_code_span(
                     font_spans=font_spans,
                     emphasis=emphasis,
                     escape_emphasis=escape_emphasis,
+                    internal_ref_ids=internal_ref_ids,
                 )
             )
         elif _is_script(child):
-            script = _render_script(child, base_url=base_url, figure_collector=figure_collector)
+            script = _render_script(
+                child,
+                base_url=base_url,
+                figure_collector=figure_collector,
+                internal_ref_ids=internal_ref_ids,
+            )
             if script:
                 _flush_code()
                 has_script = True
@@ -272,8 +290,15 @@ def _strip_single_code_span(text: str) -> str | None:
     return body
 
 
-def _render_link_text(node: HtmlElement, inner: str) -> str:
-    """Keep link text plain, repairing LaTeXML whitespace splits when text is the `http(s)` href."""
+def _render_link_text(
+    node: HtmlElement,
+    classes: frozenset[str],
+    inner: str,
+    *,
+    internal_ref_ids: frozenset[str] | None,
+    in_code: bool,
+) -> str:
+    """Render `<a>` as plain text (repairing split `http(s)` URLs) or an internal `#id` link."""
     stripped = inner.strip()
     if not stripped:
         return ""
@@ -281,7 +306,30 @@ def _render_link_text(node: HtmlElement, inner: str) -> str:
     if not raw_href:
         return stripped
     cleaned_href = raw_href.strip()
-    if not cleaned_href or stripped == cleaned_href or cleaned_href[0] not in ("h", "H"):
+    if not cleaned_href:
+        return stripped
+    if (
+        internal_ref_ids is not None
+        and not in_code
+        and "ltx_ref" in classes
+        and cleaned_href.startswith("#")
+    ):
+        target_id = cleaned_href[1:]
+        if (
+            target_id
+            and not _has_whitespace_or_control_chars(target_id)
+            and target_id in internal_ref_ids
+            and not any(NOTE_LABEL_ATTR in el.attrib for el in node.iter() if el is not node)
+        ):
+            edges = _EMPHASIS_EDGES_RE.match(stripped)
+            if edges is None or not edges.group(2):
+                return stripped
+            lead, core, trail = edges.groups()
+            label = _escape_link_label(resolve_emphasis(core))
+            safe_target = target_id.replace("\\", "%5C").replace("(", "%28").replace(")", "%29")
+            return f"{lead.strip()}[{label}](#{safe_target}){trail.strip()}"
+        return stripped
+    if stripped == cleaned_href or cleaned_href[0] not in ("h", "H"):
         return stripped
     href = _valid_http_href(cleaned_href)
     if href is None:
@@ -300,14 +348,29 @@ def _render_link_text(node: HtmlElement, inner: str) -> str:
     return stripped
 
 
-def _wrap_inline_text(node: HtmlElement, name: str, inner: str, *, emphasis: bool) -> str:
+def _wrap_inline_text(
+    node: HtmlElement,
+    name: str,
+    classes: frozenset[str],
+    inner: str,
+    *,
+    emphasis: bool,
+    internal_ref_ids: frozenset[str] | None,
+    in_code: bool,
+) -> str:
     """Apply Markdown emphasis / link-text formatting to rendered children."""
     if name in ("strong", "b"):
         return _wrap_emphasis(inner, "**") if emphasis else inner
     if name in ("em", "i"):
         return _wrap_emphasis(inner, "*") if emphasis else inner
     if name == "a":
-        return _render_link_text(node, inner)
+        return _render_link_text(
+            node,
+            classes,
+            inner,
+            internal_ref_ids=internal_ref_ids,
+            in_code=in_code,
+        )
     return inner
 
 
@@ -345,6 +408,7 @@ def _font_runs(
     base_url: str | None,
     figure_collector: FigureCollector | None,
     in_strikethrough: bool = False,
+    internal_ref_ids: frozenset[str] | None = None,
 ) -> list[tuple[str, _Font]]:
     runs: list[tuple[str, _Font]] = []
     for child in _iter_children(node):
@@ -364,6 +428,7 @@ def _font_runs(
                             base_url=base_url,
                             figure_collector=figure_collector,
                             in_strikethrough=True,
+                            internal_ref_ids=internal_ref_ids,
                         )
                     )
                     runs.append(
@@ -377,6 +442,7 @@ def _font_runs(
                         base_url=base_url,
                         figure_collector=figure_collector,
                         in_strikethrough=in_strikethrough,
+                        internal_ref_ids=internal_ref_ids,
                     )
                 )
                 continue
@@ -388,6 +454,7 @@ def _font_runs(
             base_url=base_url,
             figure_collector=figure_collector,
             in_strikethrough=in_strikethrough,
+            internal_ref_ids=internal_ref_ids,
         )
         runs.append((rendered, run_font))
     return runs
@@ -438,6 +505,7 @@ def _render_font_span(
     base_url: str | None,
     figure_collector: FigureCollector | None,
     in_strikethrough: bool = False,
+    internal_ref_ids: frozenset[str] | None = None,
 ) -> str:
     """Render a LaTeXML bold/italic span (\\textbf, \\textit) as Markdown emphasis.
 
@@ -452,6 +520,7 @@ def _render_font_span(
             base_url=base_url,
             figure_collector=figure_collector,
             in_strikethrough=in_strikethrough,
+            internal_ref_ids=internal_ref_ids,
         )
     )
     return _nest_emphasis(merged, _Font())
@@ -473,6 +542,7 @@ def _render_inline_children(
     escape_emphasis: bool,
     in_code: bool,
     in_strikethrough: bool,
+    internal_ref_ids: frozenset[str] | None,
 ) -> str:
     """Render direct text and child elements without generator or `str`-recursion frames."""
     parts: list[str] = []
@@ -489,6 +559,7 @@ def _render_inline_children(
             escape_emphasis=escape_emphasis,
             in_code=in_code,
             in_strikethrough=in_strikethrough,
+            internal_ref_ids=internal_ref_ids,
         )
         if rendered:
             _append_inline_part(parts, rendered)
@@ -510,6 +581,7 @@ def _render_inline(
     escape_emphasis: bool = False,
     in_code: bool = False,
     in_strikethrough: bool = False,
+    internal_ref_ids: frozenset[str] | None = None,
 ) -> str:
     """Render node as inline Markdown; font_spans False leaves LaTeXML bold/italic/typewriter text
     plain, for headings, caption labels and references, and emphasis False also leaves `<em>`,
@@ -537,6 +609,7 @@ def _render_inline(
         classes,
         base_url=base_url,
         figure_collector=figure_collector,
+        internal_ref_ids=internal_ref_ids,
     )
     if special is not None:
         return special
@@ -549,6 +622,7 @@ def _render_inline(
             font_spans=font_spans,
             emphasis=emphasis,
             escape_emphasis=escape_emphasis,
+            internal_ref_ids=internal_ref_ids,
         )
     is_strike = (
         emphasis and not in_code and not in_strikethrough and _STRIKETHROUGH_CLASS in classes
@@ -560,6 +634,7 @@ def _render_inline(
             base_url=base_url,
             figure_collector=figure_collector,
             in_strikethrough=in_strikethrough or is_strike,
+            internal_ref_ids=internal_ref_ids,
         )
         return _wrap_strikethrough(rendered) if is_strike else rendered
 
@@ -576,8 +651,17 @@ def _render_inline(
             escape_emphasis=escape_emphasis,
             in_code=in_code,
             in_strikethrough=in_strikethrough or is_strike,
+            internal_ref_ids=None if name == "a" else internal_ref_ids,
         )
-    wrapped = _wrap_inline_text(node, name, inner, emphasis=emphasis)
+    wrapped = _wrap_inline_text(
+        node,
+        name,
+        classes,
+        inner,
+        emphasis=emphasis,
+        internal_ref_ids=internal_ref_ids,
+        in_code=in_code,
+    )
     return _wrap_strikethrough(wrapped) if is_strike else wrapped
 
 
@@ -595,16 +679,26 @@ def _render_caption(
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
+    internal_ref_ids: frozenset[str] | None = None,
 ) -> str:
     tag_span = _find_caption_tag_span(tag)
     if tag_span is not None:
         label = normalize_inline_ws(
             _render_inline(
-                tag_span, base_url=base_url, figure_collector=figure_collector, font_spans=False
+                tag_span,
+                base_url=base_url,
+                figure_collector=figure_collector,
+                font_spans=False,
+                internal_ref_ids=internal_ref_ids,
             )
         )
         rest_parts = [
-            _render_inline(child, base_url=base_url, figure_collector=figure_collector)
+            _render_inline(
+                child,
+                base_url=base_url,
+                figure_collector=figure_collector,
+                internal_ref_ids=internal_ref_ids,
+            )
             for child in _iter_children(tag)
             if child is not tag_span
         ]
@@ -615,7 +709,13 @@ def _render_caption(
             return f"**{label}** {rest}" if rest else f"**{label}**"
 
     text = normalize_prose(
-        _render_inline(tag, base_url=base_url, figure_collector=figure_collector, font_spans=False)
+        _render_inline(
+            tag,
+            base_url=base_url,
+            figure_collector=figure_collector,
+            font_spans=False,
+            internal_ref_ids=internal_ref_ids,
+        )
     )
     if not text:
         return ""

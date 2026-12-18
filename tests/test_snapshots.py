@@ -80,6 +80,12 @@ def test_snapshot_case_converts_to_its_output_markdown(
     assert result.markdown == "\n\n".join(block.markdown for block in result.blocks)
     non_none_ids = [block.id for block in result.blocks if block.id is not None]
     assert len(non_none_ids) == len(set(non_none_ids))
+    for block in result.blocks:
+        if block.type == "references":
+            entry_lines = [line for line in block.markdown.splitlines() if line.startswith("- ")]
+            assert len(block.entry_ids) == len(entry_lines)
+        else:
+            assert block.entry_ids == ()
 
     actual_md = result.markdown.encode("utf-8")
     actual_blocks = _serialize_blocks(result.blocks)
