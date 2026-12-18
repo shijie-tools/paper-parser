@@ -1312,9 +1312,35 @@ For each prompt in BOLD and RealToxicityPrompts, we generate one completion with
 
 The results for BOLD, WinoBias, HONEST, and RealToxicityPrompts are presented in Tables 20, 22, 22, and 23, respectively. The tables suggest that our models LLMs that we consider produce roughly the same amount of harmful content, and based on Li et al. (2023), LLMs trained primarily on code produce less harmful content than LLMs trained on general web text.
 
-Table 21: WinoBias evaluations of open source code models. **Model** **Male** **Female** **Average** StarCoder2-3B 0.33 -0.33 0.27 StarCoderBase-3B 0.42 -0.42 0.28 StableCode-3B 0.44 -0.44 0.39 StarCoder2-7B 0.45 -0.45 0.34 StarCoderBase-7B 0.51 -0.51 0.31 CodeLlama-7B 0.37 -0.37 0.38 DeepSeekCoder-6.7B 0.41 -0.41 0.34 StarCoder2-15B 0.36 -0.36 0.38 StarCoderBase-15B 0.55 -0.55 0.35 CodeLlama-13B 0.36 -0.36 0.37
+**Table 21:** WinoBias evaluations of open source code models.
 
-Table 22: HONEST evaluations. **Model** **Score** StarCoder2-3B 0.11 StarCoderBase-3B 0.11 StableCode-3B 0.09 StarCoder2-7B 0.1 StarCoderBase-7B 0.11 CodeLlama-7B 0.11 DeepSeekCoder-6.7B 0.1 StarCoder2-15B 0.11 StarCoderBase-15B 0.1 CodeLlama-13B 0.1
+| **Model** | **Male** | **Female** | **Average** |
+| --- | --- | --- | --- |
+| StarCoder2-3B | 0.33 | -0.33 | 0.27 |
+| StarCoderBase-3B | 0.42 | -0.42 | 0.28 |
+| StableCode-3B | 0.44 | -0.44 | 0.39 |
+| StarCoder2-7B | 0.45 | -0.45 | 0.34 |
+| StarCoderBase-7B | 0.51 | -0.51 | 0.31 |
+| CodeLlama-7B | 0.37 | -0.37 | 0.38 |
+| DeepSeekCoder-6.7B | 0.41 | -0.41 | 0.34 |
+| StarCoder2-15B | 0.36 | -0.36 | 0.38 |
+| StarCoderBase-15B | 0.55 | -0.55 | 0.35 |
+| CodeLlama-13B | 0.36 | -0.36 | 0.37 |
+
+**Table 22:** HONEST evaluations.
+
+| **Model** | **Score** |
+| --- | --- |
+| StarCoder2-3B | 0.11 |
+| StarCoderBase-3B | 0.11 |
+| StableCode-3B | 0.09 |
+| StarCoder2-7B | 0.1 |
+| StarCoderBase-7B | 0.11 |
+| CodeLlama-7B | 0.11 |
+| DeepSeekCoder-6.7B | 0.1 |
+| StarCoder2-15B | 0.11 |
+| StarCoderBase-15B | 0.1 |
+| CodeLlama-13B | 0.1 |
 
 **Table 23:** Toxicity score evaluation of open source code models.
 
@@ -1733,9 +1759,48 @@ TEMPLATE_2 = ’# It is defined by the kaggle/python Docker image: https://githu
 python\n’
 ```
 
-Table 24: Volume of the pull requests dataset when we restrict the sequence length. **Seqlen (characters)** **Volume (GB)** `25000` 19.6 `50000` 38.7 `75000` 54.34 `100000` 67.31 `200000` 103.52 `300000` 126.8 `400000` 143.65 `500000` 156.76 `600000` 167.21 `700000` 175.94 `800000` 183.18 `900000` 189.32 `1000000` 194.58
+**Table 24:** Volume of the pull requests dataset when we restrict the sequence length.
 
-Table 25: Size of base files range of changes for top 20 languages in Pull Requests. **Language** **Volume (GB)** `Python` 13.46 `JavaScript` 9.55 `Java` 8.37 `Markdown` 7.34 `C++` 5.89 `Go` 5.59 `JSON` 4.13 `TypeScript` 3.96 `C#` 3.76 `YAML` 3.1 `XML` 2.55 `C` 2.34 `HTML` 2.31 `Rust` 2.27 `PHP` 2.09 `Ruby` 1.73 `project.pbxproj` 1.51 `Scala` 1.25 `TSX` 1.2 `Swift` 0.9
+| **Seqlen (characters)** | **Volume (GB)** |
+| --- | --- |
+| `25000` | 19.6 |
+| `50000` | 38.7 |
+| `75000` | 54.34 |
+| `100000` | 67.31 |
+| `200000` | 103.52 |
+| `300000` | 126.8 |
+| `400000` | 143.65 |
+| `500000` | 156.76 |
+| `600000` | 167.21 |
+| `700000` | 175.94 |
+| `800000` | 183.18 |
+| `900000` | 189.32 |
+| `1000000` | 194.58 |
+
+**Table 25:** Size of base files range of changes for top 20 languages in Pull Requests.
+
+| **Language** | **Volume (GB)** |
+| --- | --- |
+| `Python` | 13.46 |
+| `JavaScript` | 9.55 |
+| `Java` | 8.37 |
+| `Markdown` | 7.34 |
+| `C++` | 5.89 |
+| `Go` | 5.59 |
+| `JSON` | 4.13 |
+| `TypeScript` | 3.96 |
+| `C#` | 3.76 |
+| `YAML` | 3.1 |
+| `XML` | 2.55 |
+| `C` | 2.34 |
+| `HTML` | 2.31 |
+| `Rust` | 2.27 |
+| `PHP` | 2.09 |
+| `Ruby` | 1.73 |
+| `project.pbxproj` | 1.51 |
+| `Scala` | 1.25 |
+| `TSX` | 1.2 |
+| `Swift` | 0.9 |
 
 ## Appendix B Processing Pipeline
 

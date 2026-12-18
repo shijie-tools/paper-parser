@@ -230,3 +230,56 @@ def test_sanitize_inline_svg_ignores_tail_size_and_strips_script_style_in_foreig
     assert b"<tspan>Label</tspan>" in sanitized
     assert b"evil()" not in sanitized
     assert b"color:red" not in sanitized
+
+
+def test_convert_renders_inline_svg_inside_equations_tables_lists_captions_and_footnotes() -> None:
+    # LaTeXML places TikZ-CD diagrams as <svg class="ltx_picture"> inside equation tables
+    # (arXiv 2405.11943v2 #S1.Ex1.m1.pic1), as well as inside data tables, lists, and captions.
+    svg = (
+        '<svg class="ltx_picture" viewBox="0 0 20 10" width="20" height="10">'
+        '<path d="M 0 5 L 20 5" stroke="#000" fill="none"/></svg>'
+    )
+    html = f"""
+    <html><body><article class="ltx_document">
+      <table id="S1.Ex1" class="ltx_equation ltx_eqn_table"><tbody>
+        <tr class="ltx_equation ltx_eqn_row">
+          <td class="ltx_eqn_cell"><span class="ltx_inline-block">{svg}</span></td>
+          <td class="ltx_eqn_cell ltx_eqn_eqno"><span class="ltx_tag">(1)</span></td>
+        </tr>
+      </tbody></table>
+      <table class="ltx_tabular"><tbody>
+        <tr><th>Name</th><th>Diagram</th></tr>
+        <tr><td>Arrow</td><td>{svg}</td></tr>
+      </tbody></table>
+      <ul><li>Item {svg}</li></ul>
+      <figure class="ltx_figure">
+        <figcaption class="ltx_caption"><span class="ltx_tag">Figure 1:</span>
+          In caption {svg}</figcaption>
+      </figure>
+      <p>Note<span class="ltx_note ltx_role_footnote"><sup class="ltx_note_mark">1</sup><span
+        class="ltx_note_outer"><span class="ltx_note_content"><span
+        class="ltx_tag ltx_tag_note">1</span> See {svg}.</span></span></span></p>
+    </article></body></html>
+    """
+    result = convert(html, render_svg=True)
+
+    assert "*[Inline SVG figure not rendered]*" not in result.markdown
+    assert len(result.figures) == 1
+    [name] = result.figures
+    assert f"![Figure]({name}) (1)" in result.markdown
+    assert f"| Arrow | ![Figure]({name}) |" in result.markdown
+    assert f"- Item ![Figure]({name})" in result.markdown
+    assert f"**Figure 1:** In caption ![Figure]({name})" in result.markdown
+    assert f"[^1]: See ![Figure]({name})." in result.markdown
+
+
+def test_convert_renders_all_equation_table_svgs_in_real_snapshot_2405_11943v2() -> None:
+    from pathlib import Path
+
+    html = (
+        Path(__file__).resolve().parent / "snapshots" / "2405.11943v2" / "input.html"
+    ).read_text(encoding="utf-8")
+    result = convert(html, base_url="https://arxiv.org/html/2405.11943v2", render_svg=True)
+
+    assert len(result.figures) == 9
+    assert "*[Inline SVG figure not rendered]*" not in result.markdown

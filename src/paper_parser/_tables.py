@@ -7,9 +7,16 @@ from typing import NamedTuple
 
 from lxml.html import HtmlElement
 
-from paper_parser._dom import _collect_table_rows, _row_cells, _tag_classes, _tag_name
+from paper_parser._dom import (
+    _collect_table_rows,
+    _has_class,
+    _row_cells,
+    _tag_classes,
+    _tag_name,
+)
 from paper_parser._equations import EQUATION_TABLE_CLASSES, render_equation_table
 from paper_parser._inline import _render_inline
+from paper_parser._svg import FigureCollector
 from paper_parser._text import _escape_gfm_tildes, normalize_prose
 
 _MAX_TABLE_SPAN = 100
@@ -50,7 +57,12 @@ class _TableSlot(NamedTuple):
     nopad_right: bool = False
 
 
-def _table_grid(rows: list[HtmlElement], *, base_url: str | None) -> list[list[_TableSlot | None]]:
+def _table_grid(
+    rows: list[HtmlElement],
+    *,
+    base_url: str | None,
+    figure_collector: FigureCollector | None = None,
+) -> list[list[_TableSlot | None]]:
     grid: list[list[_TableSlot | None]] = []
     for row_idx, tr in enumerate(rows):
         while len(grid) <= row_idx:
@@ -61,7 +73,9 @@ def _table_grid(rows: list[HtmlElement], *, base_url: str | None) -> list[list[_
                 col_idx += 1
             colspan = _parse_span_attr(cell, "colspan")
             rowspan = _parse_span_attr(cell, "rowspan")
-            raw_text = normalize_prose(_render_inline(cell, base_url=base_url)).replace("|", r"\|")
+            raw_text = normalize_prose(
+                _render_inline(cell, base_url=base_url, figure_collector=figure_collector)
+            ).replace("|", r"\|")
             classes = _tag_classes(cell)
             slot = _TableSlot(
                 raw_text,
@@ -270,11 +284,11 @@ def _label_row_count(grid: list[list[_TableSlot | None]], max_cols: int) -> int:
 
 
 def _leading_thead_rows(rows: list[HtmlElement]) -> int:
-    """Count leading `<tr>` elements placed directly inside `<thead>`."""
+    """Count leading row elements placed directly inside `<thead>` or `span.ltx_thead`."""
     count = 0
     for tr in rows:
         parent = tr.getparent()
-        if parent is not None and _tag_name(parent) == "thead":
+        if parent is not None and (_tag_name(parent) == "thead" or _has_class(parent, "ltx_thead")):
             count += 1
         else:
             break
@@ -404,7 +418,9 @@ def _render_subtable(grid: list[list[_TableSlot | None]], rows: list[HtmlElement
             # its first column only.
             keep = slot is not None and not slot.spanned_column and slot.origin_row >= header_count
             cells.append(slot.text if keep and slot is not None else "")
-        body_rows.append(cells)
+        # Drop all-empty body rows (e.g. trailing ltx_border_tt rule rows in arXiv 2412.18716v2).
+        if any(cells):
+            body_rows.append(cells)
 
     header_cells = _merged_header(grid, header_count, max_cols)
     # Drop spacer columns that are empty in both the header and every body row (arXiv
@@ -424,17 +440,25 @@ def _render_subtable(grid: list[list[_TableSlot | None]], rows: list[HtmlElement
     return "\n".join([header, separator, *body_lines])
 
 
-def _render_table(table: HtmlElement, *, base_url: str | None = None) -> str:
+def _render_table(
+    table: HtmlElement,
+    *,
+    base_url: str | None = None,
+    figure_collector: FigureCollector | None = None,
+) -> str:
     if _tag_classes(table) & EQUATION_TABLE_CLASSES:
         return render_equation_table(
-            table, render_inline=partial(_render_inline, base_url=base_url)
+            table,
+            render_inline=partial(
+                _render_inline, base_url=base_url, figure_collector=figure_collector
+            ),
         )
 
     rows = _collect_table_rows(table)
     if not rows:
         return ""
 
-    grid = _table_grid(rows, base_url=base_url)
+    grid = _table_grid(rows, base_url=base_url, figure_collector=figure_collector)
     max_cols = max((len(row) for row in grid), default=0)
     if max_cols == 0:
         return ""

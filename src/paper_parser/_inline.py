@@ -484,12 +484,21 @@ def _find_caption_tag_span(tag: HtmlElement) -> HtmlElement | None:
     return None
 
 
-def _render_caption(tag: HtmlElement, *, base_url: str | None = None) -> str:
+def _render_caption(
+    tag: HtmlElement,
+    *,
+    base_url: str | None = None,
+    figure_collector: FigureCollector | None = None,
+) -> str:
     tag_span = _find_caption_tag_span(tag)
     if tag_span is not None:
-        label = normalize_inline_ws(_render_inline(tag_span, base_url=base_url, font_spans=False))
+        label = normalize_inline_ws(
+            _render_inline(
+                tag_span, base_url=base_url, figure_collector=figure_collector, font_spans=False
+            )
+        )
         rest_parts = [
-            _render_inline(child, base_url=base_url)
+            _render_inline(child, base_url=base_url, figure_collector=figure_collector)
             for child in _iter_children(tag)
             if child is not tag_span
         ]
@@ -499,7 +508,9 @@ def _render_caption(tag: HtmlElement, *, base_url: str | None = None) -> str:
         if label:
             return f"**{label}** {rest}" if rest else f"**{label}**"
 
-    text = normalize_prose(_render_inline(tag, base_url=base_url, font_spans=False))
+    text = normalize_prose(
+        _render_inline(tag, base_url=base_url, figure_collector=figure_collector, font_spans=False)
+    )
     if not text:
         return ""
     match = _CAPTION_LABEL_RE.match(text)

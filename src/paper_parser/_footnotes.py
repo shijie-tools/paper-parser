@@ -15,6 +15,7 @@ from paper_parser._dom import (
     _tag_classes,
     _text_content,
 )
+from paper_parser._svg import FigureCollector
 from paper_parser._text import (
     _escape_block_start,
     _escape_emphasis_chars,
@@ -55,6 +56,7 @@ class _InlineRenderer(Protocol):
         node: Node,
         *,
         base_url: str | None = None,
+        figure_collector: FigureCollector | None = None,
         font_spans: bool = True,
         emphasis: bool = True,
     ) -> str: ...
@@ -181,7 +183,11 @@ def _prepare_footnotes(notes: list[HtmlElement]) -> tuple[bool, bool]:
 
 
 def _note_parts(
-    note: HtmlElement, *, base_url: str | None, render_inline: _InlineRenderer
+    note: HtmlElement,
+    *,
+    base_url: str | None,
+    figure_collector: FigureCollector | None,
+    render_inline: _InlineRenderer,
 ) -> tuple[HtmlElement | None, str]:
     """The superscript a note's text opens with, if any, and the rest of its text, on one line."""
     lead: HtmlElement | None = None
@@ -198,24 +204,34 @@ def _note_parts(
             ):
                 lead = child
                 continue
-            parts.append(render_inline(child, base_url=base_url))
+            parts.append(render_inline(child, base_url=base_url, figure_collector=figure_collector))
         else:
             parts.append(child)
     return lead, normalize_prose(join_inline(parts))
 
 
 def _note_text(
-    note: HtmlElement, *, base_url: str | None = None, render_inline: _InlineRenderer
+    note: HtmlElement,
+    *,
+    base_url: str | None = None,
+    figure_collector: FigureCollector | None = None,
+    render_inline: _InlineRenderer,
 ) -> str:
     """The text of a note, without its mark, type label and number, on one line."""
-    lead, text = _note_parts(note, base_url=base_url, render_inline=render_inline)
+    lead, text = _note_parts(
+        note, base_url=base_url, figure_collector=figure_collector, render_inline=render_inline
+    )
     if lead is None:
         return text
-    return render_inline(lead, base_url=base_url) + text
+    return render_inline(lead, base_url=base_url, figure_collector=figure_collector) + text
 
 
 def _render_note_paragraph(
-    note: HtmlElement, *, base_url: str | None = None, render_inline: _InlineRenderer
+    note: HtmlElement,
+    *,
+    base_url: str | None = None,
+    figure_collector: FigureCollector | None = None,
+    render_inline: _InlineRenderer,
 ) -> str:
     """A note outside running text: its printed label, a space, then its text.
 
@@ -223,14 +239,22 @@ def _render_note_paragraph(
     2401.11627v2, #footnotex1: LaTeXML's mark is a dagger, the text opens with a superscript star).
     A label that would open a list item or heading ("*", "-", "#") is escaped.
     """
-    lead, text = _note_parts(note, base_url=base_url, render_inline=render_inline)
+    lead, text = _note_parts(
+        note, base_url=base_url, figure_collector=figure_collector, render_inline=render_inline
+    )
     if not text:
         return ""
     if lead is None:
         label = _printed_label(note)
     else:
         parts = (
-            render_inline(child, base_url=base_url, font_spans=False, emphasis=False)
+            render_inline(
+                child,
+                base_url=base_url,
+                figure_collector=figure_collector,
+                font_spans=False,
+                emphasis=False,
+            )
             for child in _iter_children(lead)
         )
         label = normalize_inline_ws(join_inline(parts))
@@ -243,7 +267,10 @@ def _is_unmarked_footnotetext(note: HtmlElement) -> bool:
 
 
 def _render_ltx_note(
-    tag: HtmlElement, *, base_url: str | None = None, render_inline: _InlineRenderer
+    tag: HtmlElement,
+    *,
+    base_url: str | None = None,
+    render_inline: _InlineRenderer,
 ) -> str:
     """Render a note in running text as its footnote reference, `[^label]`.
 
@@ -252,9 +279,10 @@ def _render_ltx_note(
     """
     label = tag.get(NOTE_LABEL_ATTR)
     if label is not None:
-        return (
-            f"[^{label}]" if _note_text(tag, base_url=base_url, render_inline=render_inline) else ""
-        )
+        # Check whether the note has non-empty content without rasterising inline SVGs twice:
+        # `_with_footnotes` renders the actual definition with `figure_collector`.
+        has_text = bool(_note_text(tag, base_url=base_url, render_inline=render_inline))
+        return f"[^{label}]" if has_text else ""
     if _note_role(tag) == "mark":
         printed = _printed_label(tag)
         return f"<sup>{_escape_emphasis_chars(printed)}</sup>" if printed else ""

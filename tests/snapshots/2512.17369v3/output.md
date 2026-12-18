@@ -1,4 +1,4 @@
-hep-ph/***FTUAM-21-xx IFT-UAM/CSIC-21-96
+FTUAM-21-xx IFT-UAM/CSIC-21-96
 
 **Generalized Kerr-Schild gauge.**
 

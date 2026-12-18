@@ -35,8 +35,13 @@ _STRIP_CLASSES = frozenset(
         # Bibliography back-reference spans ("Cited by: §1, ...") inside ltx_bibitem
         # (arXiv 2602.00735v1, 2605.01940v1, 2512.14480).
         "ltx_bib_cited",
+        # Invisible LaTeX spacing placeholders (\phantom, \hphantom, \vphantom; arXiv 2512.17369v3).
+        "ltx_phantom",
     }
 )
+_TABLE_SECTION_TAGS = frozenset({"thead", "tbody", "tfoot"})
+_TABLE_SECTION_CLASSES = frozenset({"ltx_thead", "ltx_tbody", "ltx_tfoot"})
+_TABLE_CELL_CLASSES = frozenset({"ltx_td", "ltx_th"})
 
 
 def _parse_html(raw: str) -> HtmlElement | None:
@@ -139,19 +144,30 @@ def _find_all_by_class(
     return matches
 
 
+def _is_table_row(el: HtmlElement) -> bool:
+    return _tag_name(el) == "tr" or _has_class(el, "ltx_tr")
+
+
 def _collect_table_rows(table: HtmlElement) -> list[HtmlElement]:
+    """Collect row elements from either HTML `<table>` or LaTeXML `span.ltx_tabular`."""
     rows: list[HtmlElement] = []
     for child in table:
         child_name = _tag_name(child)
-        if child_name == "tr":
+        if child_name == "tr" or _has_class(child, "ltx_tr"):
             rows.append(child)
-        elif child_name in ("thead", "tbody", "tfoot"):
-            rows.extend(sub for sub in child if _tag_name(sub) == "tr")
+        elif child_name in _TABLE_SECTION_TAGS or bool(
+            _tag_classes(child) & _TABLE_SECTION_CLASSES
+        ):
+            rows.extend(sub for sub in child if _is_table_row(sub))
     return rows
 
 
 def _row_cells(tr: HtmlElement) -> list[HtmlElement]:
-    return [cell for cell in tr if _tag_name(cell) in ("th", "td")]
+    return [
+        cell
+        for cell in tr
+        if _tag_name(cell) in ("th", "td") or bool(_tag_classes(cell) & _TABLE_CELL_CLASSES)
+    ]
 
 
 def _has_whitespace_or_control_chars(value: str) -> bool:

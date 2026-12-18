@@ -423,3 +423,39 @@ def test_convert_keeps_nested_image_rows_inside_captioned_subfigures() -> None:
         "**Figure 9:** Panel grid."
     )
     assert md == f"## Appendix B Panels\n\n{body}"
+
+
+def test_convert_renders_span_based_subfigures_and_captions_inside_paragraph() -> None:
+    # Trimmed from arXiv 2412.18716v2 (CC BY 4.0, #A3.F5): LaTeXML emits minipage subfigures
+    # inside <p> as <span class="ltx_figure"> holding <img> and <span class="ltx_caption">.
+    html = """
+    <html><body><article class="ltx_document">
+      <figure id="A3.F5" class="ltx_figure">
+        <p id="A3.F5.3" class="ltx_p ltx_align_center">
+          <span class="ltx_inline-logical-block ltx_minipage">
+            <span id="A3.F5.sf1" class="ltx_figure">
+              <img src="Figures/Current_Depo.png" alt="Refer to caption">
+              <span class="ltx_caption"><span class="ltx_tag ltx_tag_figure">(a) </span>
+                Current deposit</span>
+            </span>
+            <span id="A3.F5.sf2" class="ltx_figure">
+              <img src="Figures/PP-Deposit.png" alt="Refer to caption">
+              <span class="ltx_caption"><span class="ltx_tag ltx_tag_figure">(b) </span>
+                Privacy-preserving deposit</span>
+            </span>
+          </span>
+        </p>
+        <figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_figure">Figure 5: </span>
+          Techniques.</figcaption>
+      </figure>
+    </article></body></html>
+    """
+    md = convert(html, base_url="https://arxiv.org/html/2412.18716v2/").markdown
+
+    assert md == (
+        "![Figure](https://arxiv.org/html/2412.18716v2/Figures/Current_Depo.png)\n\n"
+        "**(a)** Current deposit\n\n"
+        "![Figure](https://arxiv.org/html/2412.18716v2/Figures/PP-Deposit.png)\n\n"
+        "**(b)** Privacy-preserving deposit\n\n"
+        "**Figure 5:** Techniques."
+    )

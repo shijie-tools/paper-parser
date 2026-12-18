@@ -218,17 +218,12 @@ be the number of colorings $f\in\Phi$ of $G$ which use exactly the colors in $I$
 
 We say that $\Phi$ is a $\mathbf{CP}$*-Property* if the following two conditions are satisfied:
 
-(A)
+- **(A)** For all $k\in{\mathbb{N}}^{+}$ and $I,J\subseteq[k]$ with $|I|=|J|=i$ we have
 
-For all $k\in{\mathbb{N}}^{+}$ and $I,J\subseteq[k]$ with $|I|=|J|=i$ we have
-
-$$
-c^{\Phi}_{G}(I,k)=c^{\Phi}_{G}(J,k).
-$$
-
-(B)
-
-For all $k,k^{\prime}\in{\mathbb{N}}^{+}$ with $I\subseteq[k]\cap[k^{\prime}]$ we have $c^{\Phi}_{G}(I,k)=c^{\Phi}_{G}(I,k^{\prime})$.
+  $$
+  c^{\Phi}_{G}(I,k)=c^{\Phi}_{G}(J,k).
+  $$
+- **(B)** For all $k,k^{\prime}\in{\mathbb{N}}^{+}$ with $I\subseteq[k]\cap[k^{\prime}]$ we have $c^{\Phi}_{G}(I,k)=c^{\Phi}_{G}(I,k^{\prime})$.
 
 If (A) holds we let $c^{\Phi}_{G}(i,k)$ denote the common value of $c^{\Phi}_{G}(I,k)$, where $|I|=i$, and if both (A) and (B) hold, we let $c^{\Phi}_{G}(i)$ denote the common value of $c^{\Phi}_{G}(i,k)$, for $k\geq i$.
 

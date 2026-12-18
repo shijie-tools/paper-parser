@@ -81,11 +81,7 @@
 {"id": "S2.Ex7", "type": "equation", "part": "body", "level": null}
 {"id": "S2.SS1.p3.3", "type": "paragraph", "part": "body", "level": null}
 {"id": "S2.SS1.p4.1", "type": "paragraph", "part": "body", "level": null}
-{"id": null, "type": "paragraph", "part": "body", "level": null}
-{"id": "S2.I1.ix1.p1.1", "type": "paragraph", "part": "body", "level": null}
-{"id": "S2.Ex8", "type": "equation", "part": "body", "level": null}
-{"id": null, "type": "paragraph", "part": "body", "level": null}
-{"id": "S2.I1.ix2.p1.1", "type": "paragraph", "part": "body", "level": null}
+{"id": "S2.I1", "type": "list", "part": "body", "level": null}
 {"id": "S2.SS1.p4.2", "type": "paragraph", "part": "body", "level": null}
 {"id": "S2.SS1.p5.1", "type": "paragraph", "part": "body", "level": null}
 {"id": "S2.Ex9", "type": "equation", "part": "body", "level": null}

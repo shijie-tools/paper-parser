@@ -12,6 +12,14 @@ All notable changes to this project are documented here. The format follows [Kee
 - Removed the static-TLD plain-text URL joiner; broken URLs inside `<a href="http(s)://...">` elements whose visible text matches their `href` are still repaired from `href`.
 - Restricted `## Abstract` heading normalization strictly to `ltx_title_abstract` elements rather than matching arbitrary headings whose text happens to be `"Abstract"`: e.g. `<h3 class="ltx_title_subsection">Abstract</h3>` now stays `### Abstract` (`level == 3`) instead of becoming `## Abstract` (`level == 2`).
 
+### Fixed
+
+- Threaded `figure_collector` through equation tables, data tables, lists, headings, captions, and footnotes so inline `<svg class="ltx_picture">` diagrams inside those containers rasterise when `render_svg=True` instead of emitting `*[Inline SVG figure not rendered]*` (e.g. all 9 TikZ diagrams in arXiv 2405.11943v2 now render to PNGs).
+- Rendered LaTeXML span-based tables (`<span class="ltx_tabular">`) and minipage subfigures (`<span class="ltx_figure">` with `<span class="ltx_caption">`) inside `<p>` as structured Markdown tables, separated subfigures, and bold captions instead of flattening them into a single prose line: e.g. `Table 21: WinoBias. **Model** **Avg** StarCoder2-3B 0.27` → `**Table 21:** WinoBias.\n\n| **Model** | **Avg** |\n| --- | --- |\n| StarCoder2-3B | 0.27 |`, and `![Figure](a.png) (a) First ![Figure](b.png) (b) Second` → separated image and `**(a)** First` / `**(b)** Second` caption blocks.
+- Rendered `<dl>` description lists (`ltx_description`) as `"list"` blocks (`- <term> <definition>`, preserving `<dt>` formatting and multi-block `<dd>` indentation) instead of splitting `<dt>` and `<dd>` into detached plain paragraphs: e.g. `(A)\n\nFor all $k$...` → `- **(A)** For all $k$...`.
+- Dropped all-empty table body rows (such as trailing `ltx_border_tt` horizontal-rule rows): e.g. trailing `|  |  |  |  |` removed.
+- Stripped invisible LaTeX spacing placeholders (`ltx_phantom`, `\phantom`/`\hphantom`/`\vphantom`) while preserving trailing text: e.g. `hep-ph/***FTUAM-21-xx` → `FTUAM-21-xx`.
+
 ## [0.6.7] - 2026-12-18
 
 ### Fixed

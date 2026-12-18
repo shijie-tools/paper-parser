@@ -243,15 +243,16 @@ def test_convert_clamps_pathological_colspan_and_rowspan() -> None:
     html = """
     <html><body><article class="ltx_document">
       <table>
-        <tr><th colspan="999999" rowspan="999999">Giant</th></tr>
+        <tr><th>Col A</th><th>Col B</th></tr>
+        <tr><td colspan="999999" rowspan="999999">Giant</td></tr>
         <tr><td>After</td></tr>
       </table>
     </article></body></html>
     """
     md = convert(html).markdown
     table_lines = [line for line in md.splitlines() if line.startswith("|")]
-    # Clamped at _MAX_TABLE_SPAN (100): 1 header + 1 separator + up to 100 spanned rows
-    assert 3 <= len(table_lines) <= 103
+    # Clamped at _MAX_TABLE_SPAN (100): 1 header + 1 separator + 100 spanned body rows.
+    assert len(table_lines) == 102
     col_count = table_lines[0].count("|") - 1
     assert col_count <= 101
     for line in table_lines:
@@ -729,3 +730,78 @@ def test_convert_does_not_split_tables_on_single_rules_numeric_totals_or_rowspan
     assert result.blocks[3].markdown == (
         "| Key | Value |\n| --- | --- |\n| Alpha | 10 |\n| Beta | 20 |\n| Total | N/A |"
     )
+
+
+def test_convert_renders_span_based_ltx_tabular_inside_paragraph_and_standalone() -> None:
+    # Trimmed from arXiv 2402.19173v1 (CC BY-SA 4.0, #S7.T22): HTML5 forbids <table> inside <p>,
+    # so LaTeXML emits <span class="ltx_tabular"> with ltx_tbody/ltx_tr/ltx_td and sibling
+    # <span class="ltx_caption"> inside a minipage.
+    html = """
+    <html><body><article class="ltx_document">
+      <figure id="S7.T22" class="ltx_table">
+        <div class="ltx_flex_figure ltx_flex_table">
+          <div class="ltx_flex_cell ltx_flex_size_1">
+            <p id="S7.T22.3" class="ltx_p ltx_figure_panel">
+              <span class="ltx_block ltx_minipage">
+                <span class="ltx_caption"><span class="ltx_tag">Table 21: </span>WinoBias.</span>
+                <span id="S7.T22.3.tab" class="ltx_tabular">
+                  <span class="ltx_tbody">
+                    <span class="ltx_tr">
+                      <span class="ltx_td ltx_border_tt"><span
+                        class="ltx_font_bold">Model</span></span>
+                      <span class="ltx_td ltx_border_tt"><span
+                        class="ltx_font_bold">Avg</span></span>
+                    </span>
+                    <span class="ltx_tr">
+                      <span class="ltx_td ltx_border_t">StarCoder2-3B</span>
+                      <span class="ltx_td ltx_border_t">0.27</span>
+                    </span>
+                  </span>
+                </span>
+              </span>
+            </p>
+          </div>
+        </div>
+      </figure>
+      <p>Intro <em>note</em>
+        <span class="ltx_tabular">
+          <span class="ltx_tr"><span class="ltx_th">A</span><span class="ltx_th">B</span></span>
+          <span class="ltx_tr"><span class="ltx_td">1</span><span class="ltx_td">2</span></span>
+        </span>
+        trailing text.
+      </p>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert result.blocks[0].type == "table"
+    assert result.blocks[0].markdown == (
+        "**Table 21:** WinoBias.\n\n"
+        "| **Model** | **Avg** |\n"
+        "| --- | --- |\n"
+        "| StarCoder2-3B | 0.27 |"
+    )
+    assert result.blocks[1].markdown == (
+        "Intro *note*\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n\ntrailing text."
+    )
+
+
+def test_convert_drops_all_empty_table_body_rows() -> None:
+    # Trimmed from arXiv 2412.18716v2 (CC BY 4.0, #A3.T1.7.1): LaTeXML emits an all-empty trailing
+    # <tr> carrying ltx_border_tt solely for the bottom double horizontal rule.
+    html = """
+    <html><body><article class="ltx_document">
+      <table class="ltx_tabular"><tbody>
+        <tr class="ltx_tr"><th class="ltx_th">Group</th><th class="ltx_th">Count</th></tr>
+        <tr class="ltx_tr">
+          <td class="ltx_td ltx_border_t">High-school</td>
+          <td class="ltx_td ltx_border_t">6</td>
+        </tr>
+        <tr class="ltx_tr">
+          <th class="ltx_td ltx_border_tt"></th>
+          <td class="ltx_td ltx_border_tt"></td>
+        </tr>
+      </tbody></table>
+    </article></body></html>
+    """
+    assert convert(html).markdown == "| Group | Count |\n| --- | --- |\n| High-school | 6 |"

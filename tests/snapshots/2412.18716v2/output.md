@@ -22,7 +22,13 @@ After designing these alternative KYC protocols, we investigate the following re
 - **RQ2:** What security, privacy, and usability factors influence user and agent preferences and concerns for our alternative, privacy-preserving protocols?
 - **RQ3:** What other design considerations arise with the use of privacy-preserving protocols?
 
-![Figure](https://arxiv.org/html/2412.18716v2/Figures/CurrentProcess.png) (a) Current withdrawal process ![Figure](https://arxiv.org/html/2412.18716v2/Figures/PPBSelf.png) (b) Privacy-preserving withdrawal process for feature phone users
+![Figure](https://arxiv.org/html/2412.18716v2/Figures/CurrentProcess.png)
+
+**(a)** Current withdrawal process
+
+![Figure](https://arxiv.org/html/2412.18716v2/Figures/PPBSelf.png)
+
+**(b)** Privacy-preserving withdrawal process for feature phone users
 
 **Figure 1:** Withdrawal under the current protocol (left) and the proposed privacy-preserving protocol (right)
 
@@ -621,13 +627,24 @@ Thank you. I will now ask you some questions about your experience with these tw
 | Below high-school | 0 | 2 | 0 |
 | High-school | 6 | 6 | 8 |
 | Post high-school | 3 | 5 | 7 |
-|  |  |  |  |
 
-![Figure](https://arxiv.org/html/2412.18716v2/Figures/Current_Depo.png) (a) Current deposit ![Figure](https://arxiv.org/html/2412.18716v2/Figures/PP-Deposit.png) (b) Privacy-preserving deposit
+![Figure](https://arxiv.org/html/2412.18716v2/Figures/Current_Depo.png)
+
+**(a)** Current deposit
+
+![Figure](https://arxiv.org/html/2412.18716v2/Figures/PP-Deposit.png)
+
+**(b)** Privacy-preserving deposit
 
 **Figure 5:** Current and privacy-preserving techniques for depositing money
 
-![Figure](https://arxiv.org/html/2412.18716v2/Figures/PPSenderSide.png) (a) Sender’s side ![Figure](https://arxiv.org/html/2412.18716v2/Figures/PPCollectorSide.png) (b) Collector’s side
+![Figure](https://arxiv.org/html/2412.18716v2/Figures/PPSenderSide.png)
+
+**(a)** Sender’s side
+
+![Figure](https://arxiv.org/html/2412.18716v2/Figures/PPCollectorSide.png)
+
+**(b)** Collector’s side
 
 **Figure 6:** Collector’s and sender’s side of the privacy-preserving delegated withdrawal
 

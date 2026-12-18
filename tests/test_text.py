@@ -961,3 +961,56 @@ def test_convert_renders_inline_lstlisting_spans_as_single_code_spans() -> None:
         "- `extractAliases:` `Type -> [Type]`\n\n"
         "Nested `inner` stays one span."
     )
+
+
+def test_convert_renders_description_lists_as_list_blocks() -> None:
+    # Trimmed from arXiv 1701.06639v1 (CC0 1.0, #S2.I1): LaTeXML renders \begin{description} as
+    # <dl class="ltx_description"> with <dt> terms and <dd> definitions (including equations).
+    html = """
+    <html><body><article class="ltx_document">
+      <dl id="S2.I1" class="ltx_description">
+        <dt id="S2.I1.ix1" class="ltx_item"><span class="ltx_tag ltx_tag_item"><span
+          class="ltx_text ltx_font_bold">(A)</span></span></dt>
+        <dd class="ltx_item">
+          <div class="ltx_para">
+            <p class="ltx_p">For all <math alttext="k" display="inline">k</math> we have</p>
+            <table class="ltx_equation ltx_eqn_table"><tbody>
+              <tr class="ltx_equation ltx_eqn_row">
+                <td class="ltx_eqn_cell"><math alttext="x=y." display="inline">x=y.</math></td>
+              </tr>
+            </tbody></table>
+          </div>
+        </dd>
+        <dt id="S2.I1.ix2" class="ltx_item"><span class="ltx_tag ltx_tag_item"><span
+          class="ltx_text ltx_font_bold">(B)</span></span></dt>
+        <dd class="ltx_item">
+          <div class="ltx_para"><p class="ltx_p">Single paragraph definition.</p></div>
+        </dd>
+      </dl>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert len(result.blocks) == 1
+    assert result.blocks[0].id == "S2.I1"
+    assert result.blocks[0].type == "list"
+    assert result.markdown == (
+        "- **(A)** For all $k$ we have\n"
+        "\n"
+        "  $$\n"
+        "  x=y.\n"
+        "  $$\n"
+        "- **(B)** Single paragraph definition."
+    )
+
+
+def test_convert_strips_invisible_ltx_phantom_placeholders() -> None:
+    # Trimmed from arXiv 2512.17369v3 (CC BY 4.0, #p1.1): \phantom{...} emits ltx_phantom with
+    # visibility:hidden; drop it while keeping trailing text intact.
+    html = """
+    <html><body><article class="ltx_document">
+      <p id="p1.1" class="ltx_p"><span id="p1.1.1" class="ltx_text ltx_phantom"><span
+        style="visibility:hidden">hep-ph/***</span></span>FTUAM-21-xx</p>
+    </article></body></html>
+    """
+    assert convert(html).markdown == "FTUAM-21-xx"

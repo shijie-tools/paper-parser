@@ -133,11 +133,11 @@ Each top-level rendered unit of the document becomes one `Block` in `blocks` (em
   - `"heading"`: `<h1>`–`<h6>`. `level` equals the number of `#` in `markdown` (so `## Abstract`, rendered from `<h6 class="ltx_title_abstract">`, has `level == 2`).
   - `"paragraph"`: `<p>`, standalone `ltx_note` elements (`\footnotetext` outside a block), standalone captions, and stray top-level text.
   - `"equation"`: equation tables (`ltx_equation`, `ltx_equationgroup`, `ltx_eqn_table`) and top-level `<math>`.
-  - `"table"`: `<figure>` (or `ltx_flex_figure`) carrying `ltx_table`, a `ltx_figure_panel` without figure media unwrapped from an `ltx_table` wrapper, and any non-equation `<table>`.
+  - `"table"`: `<figure>` (or `ltx_flex_figure`) carrying `ltx_table`, a `ltx_figure_panel` without figure media unwrapped from an `ltx_table` wrapper, and any non-equation `<table>` or `ltx_tabular`.
   - `"code"`: `<pre>`, listings and algorithms (`ltx_listing`, `ltx_lstlisting`, `ltx_algorithm`), and `<figure>` floats carrying `ltx_float_algorithm` or `ltx_float_listing`.
   - `"figure"`: any other `<figure>` or `ltx_flex_figure`, and top-level `<img>`, `<object>` or inline `<svg class="ltx_picture">`.
   - A captionless `<figure>` (or `ltx_flex_figure`) that wraps independent captioned `<figure>` panels (such as side-by-side minipage floats) is unwrapped so each inner float becomes its own top-level block with its own `id` and `type`; inside an unwrapped `ltx_flex_figure`, a row pairing sibling content with one caption-only `<figure>` (such as LaTeXML's `\captionof{table}`) becomes a single block taking that `<figure>`'s `id` and `type`. Likewise, a `<figure>` whose direct children cleanly partition into two or more `[content, <figcaption>]` (or `[<figcaption>, content]`) pairs splits into one top-level block per pair, taking each slice's `type` from its HTML content and its `id` from its primary content element. A `<figure>` with its own single caption and subpanels (such as `(a)`, `(b)`) stays one block.
-  - `"list"`: `<ul>` and `<ol>`.
+  - `"list"`: `<ul>`, `<ol>`, and `<dl>`.
   - `"quote"`: `<blockquote>`.
   - `"references"`: `ltx_bibliography` as a single block for the entire bibliography (entries are not split into individual blocks).
 - **`part`** is taken from LaTeXML classes alone, never from heading text:
@@ -187,10 +187,10 @@ Each top-level rendered unit of the document becomes one `Block` in `blocks` (em
 
 ### Tables
 
-- Every other `<table>` becomes a pipe table: a header row, a `| --- |` separator row, then the body rows. When a `<table>` stacks multiple subtables vertically—separated inside the body by a non-empty, non-numeric row whose every column carries a double top rule (`ltx_border_tt`) without cutting across a `rowspan`, and where both sides still hold a header and at least one body row—it splits into separate pipe tables separated by a blank line inside the same `"table"` block, each with its own header merging and empty-column trimming.
+- Every other `<table>` (and span-based `ltx_tabular`, including inside `<p>` minipages) becomes a pipe table: a header row, a `| --- |` separator row, then the body rows. When a `<table>` stacks multiple subtables vertically—separated inside the body by a non-empty, non-numeric row whose every column carries a double top rule (`ltx_border_tt`) without cutting across a `rowspan`, and where both sides still hold a header and at least one body row—it splits into separate pipe tables separated by a blank line inside the same `"table"` block, each with its own header merging and empty-column trimming.
 - Markdown has one header row. The first row is the header; a following row joins it when the row above groups some of the columns under one label (a colspan narrower than the table) and no rule across the whole table (`ltx_border_t` or `ltx_border_tt` on every column, the rule under the header) separates the two rows. A table can draw such a rule above every row at its top, so that the rules do not mark the header's end. So when the first row and each following row that holds no numbers and sits under a narrower colspan all have such a rule above them, those label rows are the header. When no colspan groups the first row, leading non-numeric unruled rows in an explicit multi-row `<thead>`, or non-numeric rows bounded by a full rule above the first row (other than a full-width title) and the first full rule below it, also merge into the header. Joined labels read top-down: `HumanEval pass@1`, `Context Length / Key Position 8,000 0.2`, `Middle Eastern`. A label spanning every column titles the rows below it and stays alone in the header.
 - Merged cells are expanded. A colspan's text fills its first column and leaves the others empty. A rowspan's text repeats in every body row it spans. Spans are capped at 100.
-- Short rows are padded with empty cells, and columns that are empty in both the header and every body row are dropped (a table with no non-empty cells is omitted). A `|` in a cell is escaped as `\|`.
+- Short rows are padded with empty cells, all-empty body rows and columns that are empty in both the header and every body row are dropped (a table with no non-empty cells is omitted). A `|` in a cell is escaped as `\|`.
 - A number that LaTeX splits over two columns at its decimal point (`12` and `.5`, columns joined by `@{}`) is joined back into one cell, emphasis included: `**64.08**`.
 - Cells keep inline formatting and math.
 
@@ -245,6 +245,7 @@ LaTeXML draws TikZ and pgfplots figures as inline `<svg class="ltx_picture">`.
   ```
 
 - A list set in columns, whose items LaTeXML puts in one `ltx_minipage` block per column, is one list: its items follow in document order, column after column.
+- `<dl>` description lists (`ltx_description`) become `- <term> <definition>` items, preserving `<dt>` inline formatting and indenting multi-block `<dd>` definitions like `<ul>` items.
 - Empty items are skipped.
 - `<blockquote>` lines start with `> `; blank lines inside it become `>`.
 
@@ -282,6 +283,7 @@ LaTeXML draws TikZ and pgfplots figures as inline `<svg class="ltx_picture">`.
 - Page chrome: `<script>`, `<style>`, `<noscript>`, `<nav>`, `<footer>`, `<button>`, and LaTeXML's page header, navigation bar and footer.
 - Front matter other than the title and abstract: authors, affiliations and author notes (`ltx_authors`), dates, subject classification, `\thanks` notes, affiliation notes and address notes (`ltx_role_address`).
 - Bibliography back-reference blocks (`ltx_bib_cited`, "Cited by: ...").
+- Invisible LaTeX spacing placeholders (`ltx_phantom`).
 - Empty headings, paragraphs, quotes and code blocks.
 
 ## Development
