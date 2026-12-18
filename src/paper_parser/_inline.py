@@ -59,16 +59,12 @@ def _render_special_inline(
         return _render_ltx_note(node, base_url=base_url, render_inline=_render_inline)
     if "ltx_note_type" in classes:
         return ""
-    if name == "math":
-        return render_math(node)
     if name in ("sup", "sub") and (classes & _SCRIPT_CLASSES):
         return _render_script(node, base_url=base_url, figure_collector=figure_collector)
     if name == "img":
         return _render_image(node, base_url=base_url)
     if name == "object":
         return _render_image_object(node, base_url=base_url)
-    if name == "br":
-        return LINE_BREAK
     return None
 
 
