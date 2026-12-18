@@ -71,13 +71,13 @@ def test_convert_listings_base64_fallback_algorithms_and_dynamic_fences() -> Non
 
     html = f"""
     <html><body><article class="ltx_document">
-      <div class="ltx_listing">
+      <div class="ltx_listing ltx_lst_language_python">
         <a class="ltx_listing_data" href="data:text/plain;charset=utf-8;base64,{encoded_py}">
           raw
         </a>
         <div class="ltx_listingline">stale fallback text</div>
       </div>
-      <div class="ltx_lstlisting">
+      <div class="ltx_lstlisting ltx_lst_language_c++">
         <div class="ltx_listingline">#include &lt;vector&gt;</div>
         <div class="ltx_listingline">std::vector&lt;int&gt; v;</div>
       </div>
@@ -330,7 +330,7 @@ def test_convert_listing_data_label_falls_back_to_listing_lines() -> None:
     </article></body></html>
     """
     parsed = convert(html).markdown
-    assert "```python\ndef clean_fallback(x):\n    return x + 1\n```" in parsed
+    assert "```\ndef clean_fallback(x):\n    return x + 1\n```" in parsed
     assert "int y = 42;" in parsed
     assert "\ufffd" not in parsed
 
@@ -349,14 +349,13 @@ def test_convert_listing_line_shortens_a_midline_em_space_run_to_one_space() -> 
     assert convert(html).markdown == "```\nwidth = 3, height = 4\n```"
 
 
-def test_convert_does_not_infer_algorithm_language_from_decoded_listing_data() -> None:
-    # A real shell script embedded via ltx_listing_data (without ltx_lst_language_*) often matches
-    # `for ... do` or `Input:`; marking it `algorithm` causes downstream math renderers to parse
-    # `$VAR` as LaTeX. Only algorithm environments and ltx_listingline DOM pseudocode get it.
+def test_convert_leaves_unannotated_listings_without_guessed_language() -> None:
+    # Listings without a LaTeXML language or algorithm class emit a bare code fence rather than
+    # guessing from code keywords (which mislabels Java/TS/BibTeX/shell snippets).
     shell_source = 'for f in $FILES; do\n  echo "$f"\ndone'
     encoded_shell = base64.b64encode(shell_source.encode("utf-8")).decode("ascii")
-    prompt_source = "Input: $PRICE\nOutput: $TOTAL"
-    encoded_prompt = base64.b64encode(prompt_source.encode("utf-8")).decode("ascii")
+    bibtex_source = "@article{key2024,\n  title={Paper}\n}"
+    encoded_bibtex = base64.b64encode(bibtex_source.encode("utf-8")).decode("ascii")
     html = f"""
     <html><body><article class="ltx_document">
       <div class="ltx_listing ltx_lstlisting">
@@ -364,20 +363,23 @@ def test_convert_does_not_infer_algorithm_language_from_decoded_listing_data() -
         <div class="ltx_listingline">for f in $FILES; do</div>
       </div>
       <div class="ltx_listing ltx_lstlisting">
-        <div class="ltx_listing_data"><a href="data:text/plain;base64,{encoded_prompt}">⬇</a></div>
+        <div class="ltx_listing_data"><a href="data:text/plain;base64,{encoded_bibtex}">⬇</a></div>
       </div>
       <div class="ltx_listing">
         <div class="ltx_listingline">Input: Graph G</div>
         <div class="ltx_listingline">for v in G do visit(v)</div>
       </div>
-      <div class="ltx_listing">Input: plain fallback text</div>
+      <div class="ltx_listing">
+        <div class="ltx_listingline">import java.util.List;</div>
+        <div class="ltx_listingline">#include &lt;vector&gt;</div>
+      </div>
     </article></body></html>
     """
     assert convert(html).markdown == (
         f"```\n{shell_source}\n```\n\n"
-        f"```\n{prompt_source}\n```\n\n"
-        "```algorithm\nInput: Graph G\nfor v in G do visit(v)\n```\n\n"
-        "```\nInput: plain fallback text\n```"
+        f"```\n{bibtex_source}\n```\n\n"
+        "```\nInput: Graph G\nfor v in G do visit(v)\n```\n\n"
+        "```\nimport java.util.List;\n#include <vector>\n```"
     )
 
 

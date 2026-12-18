@@ -372,7 +372,7 @@ Let $\widetilde{X}_{\mathrm{node}}$ be the incidence variety
 where for $F\in\operatorname{Sym}^{d}(V^{\vee})$, $V(F)^{\mathrm{>node}}\subset\mathbb{P}^{2}$ is the set of singular points of $V(F)$ where the singularity is worse than nodal. The maps $p_{2}$ and $q_{2}$ are respectively the restriction of $p_{1}$ and $q_{1}$ (see §4) to $\widetilde{X}_{\mathrm{node}}$, and are both proper. Same as before, $q_{2}$ admits a factorization into
 
 $$
-\widetilde{X}_{\mathrm{node}}\xrightarrow{\widetilde{q}_{2}}\widetilde{\Delta}_{\mathrm{node}}\xrightarrow{i}\operatorname{Sym}^{d}(V^{\vee})
+\widetilde{X}_{\mathrm{node}}\xlongrightarrow{\widetilde{q}_{2}}\widetilde{\Delta}_{\mathrm{node}}\xlongrightarrow{i}\operatorname{Sym}^{d}(V^{\vee})
 $$
 
 where $\widetilde{q}_{2}$ is surjective and $i$ is the closed immersion introduced above.
@@ -1174,10 +1174,10 @@ $$
 we obtain a fibration
 
 $$
-(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}})\mathbin{/\!/}\mathrm{SL}_{3}(\mathbb{C})\to(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}})\mathbin{/\!/}\mathrm{GL}_{3}(\mathbb{C})\to B\mathbb{C}^{\times},
+(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}})\sslash\mathrm{SL}_{3}(\mathbb{C})\to(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}})\sslash\mathrm{GL}_{3}(\mathbb{C})\to B\mathbb{C}^{\times},
 $$
 
-where $-\mathbin{/\!/}-$ denotes the Borel construction. The Serre spectral sequence associated to this fibration has signature
+where $-\sslash-$ denotes the Borel construction. The Serre spectral sequence associated to this fibration has signature
 
 $$
 E^{p,q}_{2}=H^{p}(B\mathbb{C}^{\times})\otimes H^{q}_{\mathrm{SL}_{3}}(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}})\implies H^{p+q}_{\mathrm{GL}_{3}}(\operatorname{Sym}^{d}(V^{\vee})\smallsetminus\widetilde{\Delta}_{\mathrm{node}}).

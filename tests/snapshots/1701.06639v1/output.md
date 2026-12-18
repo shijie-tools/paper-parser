@@ -52,13 +52,13 @@ We denote by $T_{P_{a}}(n)$ the time needed to compute $P(G;a)$ on graphs with $
 We define
 
 $$
-\mathrm{EASY}(P)=\{a\in{\mathbf{F}}:\text{ there exists }d\in{\mathbb{N}}\text{ with }T_{P_{a}}(n)\leq n^{d}\text{ for all }n\geq 2\}
+\mathrm{EASY}(P)=\{a\in{\mathbf{F}}:\mbox{ there exists }d\in{\mathbb{N}}\mbox{ with }T_{P_{a}}(n)\leq n^{d}\mbox{ for all }n\geq 2\}
 $$
 
 Analogously, we define
 
 $$
-\mathrm{\#PHARD}(P)=\{a\in{\mathbf{F}}:P_{a}(G)\text{ is }\#{\mathbf{P}}\text{-hard}\}.
+\mathrm{\#PHARD}(P)=\{a\in{\mathbf{F}}:P_{a}(G)\mbox{ is }\#{\mathbf{P}}\mbox{-hard}\}.
 $$
 
 ### 1.2 Easy computation of the polynomial versus its easy evaluation
@@ -211,7 +211,7 @@ $$
 and let
 
 $$
-c_{G}^{\Phi}(I,k)=|\{f\in\Phi:f:V(G)\rightarrow[k]\text{ with }f(V(G))=I\}|
+c_{G}^{\Phi}(I,k)=|\{f\in\Phi:f:V(G)\rightarrow[k]\mbox{ with }f(V(G))=I\}|
 $$
 
 be the number of colorings $f\in\Phi$ of $G$ which use exactly the colors in $I$.
@@ -259,13 +259,13 @@ This establishes the following result, first shown in [MZ06]:
 Two graph polynomials may be compared via their *distinctive power*. Two graphs $G_{1}$ and $G_{2}$ are *similar* if they have the same number of vertices, edges and connected components. A graph polynomial $Q(G;X)$ is *less distinctive than* $P(G;Y)$, written $Q\preceq P$, if for every two similar graphs $G_{1}$ and $G_{2}$
 
 $$
-P(G_{1};X)=P(G_{2};X)\text{ implies }Q(G_{1};Y)=Q(G_{2};Y).
+P(G_{1};X)=P(G_{2};X)\mbox{ implies }Q(G_{1};Y)=Q(G_{2};Y).
 $$
 
 We also say that $P(G;X)$ *determines $Q(G;X)$* if $Q\preceq P$. Two graph polynomials $P(G;X)$ and $Q(G;Y)$ are equivalent in distinctive power (d.p.-equivalent) if for every two similar graphs $G_{1}$ and $G_{2}$
 
 $$
-P(G_{1};X)=P(G_{2};X)\text{ iff }Q(G_{1};Y)=Q(G_{2};Y).
+P(G_{1};X)=P(G_{2};X)\mbox{ iff }Q(G_{1};Y)=Q(G_{2};Y).
 $$
 
 Here we show how to obtain infinitely many graph polynomials that are mutually incomparable in distinctive power.
@@ -411,8 +411,8 @@ The following is easily verified:
 - (i) *For* $X=1$ *we have*
 
   $$
-  \chi_{convex}(G;1)=\begin{cases}1&\text{if }G\text{ is connected}\\
-  0&\text{else}.\end{cases}
+  \chi_{convex}(G;1)=\begin{cases}1&\mbox{if }G\mbox{ is connected}\\
+  0&\mbox{else}.\end{cases}
   $$
 - (ii) *For* $k\in{\mathbb{N}}^{+}$ *we have*
 
@@ -502,13 +502,13 @@ The connection between $\#\mathrm{CliqueCover_{\alpha}}$ and $\chi_{DU(K_{\alpha
 
 If $n=n(G)$ is divisible by $\alpha$, the maximal value $k$ such that $\hat{\chi}_{DU(K_{\alpha})}(G;k)\neq 0$ is $k=\frac{n}{\alpha}$. In this case the subgraph induced by each color class is isomorphic to $K_{\alpha}$, and there are $\left(\frac{n}{\alpha}\right)!$ many such colorings. ∎
 
-We will prove that $\chi_{DU(K_{\alpha})}(G;2)$ is $\#{\mathbf{P}}$-hard for every $\alpha\geq 2$ in Theorem 3.14 below by describing a polynomial time reduction from the $\#{\mathbf{P}}$-hard problem $\#\alpha\text{-}\mathrm{of}\text{-}2\alpha\text{-}\mathrm{SAT}$. From [CH96] we know that $\#\alpha\text{-}\mathrm{of}\text{-}2\alpha\text{-}\mathrm{SAT}$ is $\#{\mathbf{P}}$-complete.
+We will prove that $\chi_{DU(K_{\alpha})}(G;2)$ is $\#{\mathbf{P}}$-hard for every $\alpha\geq 2$ in Theorem 3.14 below by describing a polynomial time reduction from the $\#{\mathbf{P}}$-hard problem $\#\alpha\mbox{-}\mathrm{of}\mbox{-}2\alpha\mbox{-}\mathrm{SAT}$. From [CH96] we know that $\#\alpha\mbox{-}\mathrm{of}\mbox{-}2\alpha\mbox{-}\mathrm{SAT}$ is $\#{\mathbf{P}}$-complete.
 
-- **Problem:** $\#\alpha\text{-}\mathrm{of}\text{-}2\alpha\text{-}\mathrm{SAT}$\
+- **Problem:** $\#\alpha\mbox{-}\mathrm{of}\mbox{-}2\alpha\mbox{-}\mathrm{SAT}$\
   **Input:** $2\alpha$CNF formula $\Theta$.\
   **Output:** The number of truth assignments such that, in each clause, $\alpha$ literals are true and the other $\alpha$ are false.
 
-Now we proceed to describe the construction of a graph $\overline{G}_{\Theta}$ for every input $\Theta$ to $\#\alpha\text{-}\mathrm{of}\text{-}2\alpha\text{-}\mathrm{SAT}$. We will prove that $\#\alpha\text{-}\mathrm{of}\text{-}2\alpha\text{-}\mathrm{SAT}(\Theta)=\chi_{DU(K_{\alpha})}(\overline{G}_{\Theta};2)$.
+Now we proceed to describe the construction of a graph $\overline{G}_{\Theta}$ for every input $\Theta$ to $\#\alpha\mbox{-}\mathrm{of}\mbox{-}2\alpha\mbox{-}\mathrm{SAT}$. We will prove that $\#\alpha\mbox{-}\mathrm{of}\mbox{-}2\alpha\mbox{-}\mathrm{SAT}(\Theta)=\chi_{DU(K_{\alpha})}(\overline{G}_{\Theta};2)$.
 
 Let $\Theta=\bigwedge_{i=1}^{s}C_{i}$ be a $2\alpha$CNF formula with clauses $C_{i}=l_{i,1}\lor\cdots\lor l_{i,2\alpha}$. Without loss of generality, let the variables which occur in $\Theta$ be $x_{t}:t\in[r]$. The literals $l_{i,j}$ of $\Theta$ are either variables $x_{t}$ or negation of variables $\neg x_{t}$. We define $\mathrm{var}(x_{t})=\mathrm{var}(\neg x_{t})=x_{t}$.
 
@@ -526,25 +526,25 @@ Any coloring $c:V(\overline{G}_{\Theta})\to[2]$ can be interpreted as assigning 
 - (ii) *If* $c$ *is consistent, then the following are equivalent:*
 
   - (ii.a) $c$ *is a* $DU(K_{\alpha})$*-coloring.*
-  - (ii.b) $as_{c}$ *satisfies the condition of* $\#\alpha\text{-}\mathrm{of}\text{-}2\alpha\text{-}\mathrm{SAT}$*.*
+  - (ii.b) $as_{c}$ *satisfies the condition of* $\#\alpha\mbox{-}\mathrm{of}\mbox{-}2\alpha\mbox{-}\mathrm{SAT}$*.*
 
 ###### Proof.
 
 For (i), we assume $c$ is a $DU(K_{\alpha})$-coloring. For all $i$ and $t$, $G_{i}$ and $D_{t}$ are cliques of size $2\alpha$. Hence, in each of the cliques $G_{i}$ and $D_{t}$ exactly $\alpha$ vertices are colored $1$ and the other $\alpha$ vertices are colored $2$. As a consequence, no vertex $u$ is adjacent to any vertex $v$ such that $c(u)=c(v)$ and $u$ and $v$ belong to different cliques in $G_{\Theta}\sqcup D_{\Theta}$.
 
-Let $u$ be a vertex of $G_{\Theta}$ such that $u$ is labeled by $l$ and $\mathrm{var}(l)=x_{t}$. Since there are edges between $u$ and the $\alpha$ vertices labeled by the negation of $l$ in $D_{t}$, these $\alpha$ vertices cannot have the color $c(u)$. As a consequence, the $\alpha$ vertices labeled by $l$ in $D_{t}$ must have the color $c(u)$. We get that all the vertices of $\overline{G}_{\Theta}$ labeled with $l$ receive the same color, which is different from the color of the vertices labeled by the negation of $l$, and we get (i). Moreover, $c$ assigns exactly $\alpha$ vertices in each $G_{i}$ to each of the colors, which implies that $as_{c}$ assigns exactly $\alpha$ of the literals of $C_{i}$ to *true* and the other $\alpha$ to *false*. Hence $as_{c}$ is counted by $\#\alpha\text{-}\mathrm{of}\text{-}2\alpha\text{-}\mathrm{SAT}$, and we get the direction (a)$\Rightarrow$(b) of (ii).
+Let $u$ be a vertex of $G_{\Theta}$ such that $u$ is labeled by $l$ and $\mathrm{var}(l)=x_{t}$. Since there are edges between $u$ and the $\alpha$ vertices labeled by the negation of $l$ in $D_{t}$, these $\alpha$ vertices cannot have the color $c(u)$. As a consequence, the $\alpha$ vertices labeled by $l$ in $D_{t}$ must have the color $c(u)$. We get that all the vertices of $\overline{G}_{\Theta}$ labeled with $l$ receive the same color, which is different from the color of the vertices labeled by the negation of $l$, and we get (i). Moreover, $c$ assigns exactly $\alpha$ vertices in each $G_{i}$ to each of the colors, which implies that $as_{c}$ assigns exactly $\alpha$ of the literals of $C_{i}$ to *true* and the other $\alpha$ to *false*. Hence $as_{c}$ is counted by $\#\alpha\mbox{-}\mathrm{of}\mbox{-}2\alpha\mbox{-}\mathrm{SAT}$, and we get the direction (a)$\Rightarrow$(b) of (ii).
 
-For the direction (b)$\Rightarrow$(a) of (ii), let $c$ be a consistent coloring such that $as_{c}$ is counted by $\#\alpha\text{-}\mathrm{of}\text{-}2\alpha\text{-}\mathrm{SAT}$. We will prove that $c$ is a $DU(K_{\alpha})$-coloring. Since $as_{c}$ is counted by $\#\alpha\text{-}\mathrm{of}\text{-}2\alpha\text{-}\mathrm{SAT}$, it assigns *true* to $\alpha$ literals and *false* to the other $\alpha$ literals of each clause. Hence, $c$ colors every clique $G_{i}$ so that $\alpha$ vertices receive color $1$ and the other $\alpha$ receive color $2$. Each of the two colors induces a clique of size $\alpha$ in $G_{i}$. Since $as_{c}$ is consistent and $D_{t}$ consists of $\alpha$ vertices labeled by some label $l$ and $\alpha$ vertices labeled by the negation of $l$, each color class of $c$ induces a clique of size $\alpha$ in $D_{t}$. It remains to notice that, since $c$ is consistent, any other edge of $\overline{G}_{\Theta}$ crosses between the color classes, hence does not belong to the induced subgraph of any of the two colors. Consequently, each of the colors induces a disjoint union of cliques of size $\alpha$ in $\overline{G}_{\Theta}$.
+For the direction (b)$\Rightarrow$(a) of (ii), let $c$ be a consistent coloring such that $as_{c}$ is counted by $\#\alpha\mbox{-}\mathrm{of}\mbox{-}2\alpha\mbox{-}\mathrm{SAT}$. We will prove that $c$ is a $DU(K_{\alpha})$-coloring. Since $as_{c}$ is counted by $\#\alpha\mbox{-}\mathrm{of}\mbox{-}2\alpha\mbox{-}\mathrm{SAT}$, it assigns *true* to $\alpha$ literals and *false* to the other $\alpha$ literals of each clause. Hence, $c$ colors every clique $G_{i}$ so that $\alpha$ vertices receive color $1$ and the other $\alpha$ receive color $2$. Each of the two colors induces a clique of size $\alpha$ in $G_{i}$. Since $as_{c}$ is consistent and $D_{t}$ consists of $\alpha$ vertices labeled by some label $l$ and $\alpha$ vertices labeled by the negation of $l$, each color class of $c$ induces a clique of size $\alpha$ in $D_{t}$. It remains to notice that, since $c$ is consistent, any other edge of $\overline{G}_{\Theta}$ crosses between the color classes, hence does not belong to the induced subgraph of any of the two colors. Consequently, each of the colors induces a disjoint union of cliques of size $\alpha$ in $\overline{G}_{\Theta}$.
 
 ∎
 
-As a consequence of Lemma 3.12 we have $\#\alpha\text{-}\mathrm{of}\text{-}2\alpha\text{-}\mathrm{SAT}(\Theta)=\chi_{DU(K_{\alpha})}(\overline{G}_{\Theta};2)$.
+As a consequence of Lemma 3.12 we have $\#\alpha\mbox{-}\mathrm{of}\mbox{-}2\alpha\mbox{-}\mathrm{SAT}(\Theta)=\chi_{DU(K_{\alpha})}(\overline{G}_{\Theta};2)$.
 
 From [CH96] we have:
 
 ###### Theorem 3.13.
 
-*For every $\alpha\geq 2$, $\#\alpha\text{-}\mathrm{of}\text{-}2\alpha\text{-}\mathrm{SAT}$ is $\#{\mathbf{P}}$-hard.*
+*For every $\alpha\geq 2$, $\#\alpha\mbox{-}\mathrm{of}\mbox{-}2\alpha\mbox{-}\mathrm{SAT}$ is $\#{\mathbf{P}}$-hard.*
 
 From Lemma 3.12 and Theorem 3.13, and using the fact that the construction of $\overline{G}_{\Theta}$ can be done in polynomial time, we get:
 
@@ -704,8 +704,8 @@ $$
 where $L(G)$ is the line graph of $G$ and $\chi(G;k)$ is the chromatic polynomial. We have $\chi_{edge}(G;0)=0$ and
 
 $$
-\chi_{edge}(G;1)=\begin{cases}1&\text{if }G\text{ consists of isolated edges and vertices}\\
-0&\text{otherwise}\end{cases}
+\chi_{edge}(G;1)=\begin{cases}1&\mbox{if }G\mbox{ consists of isolated edges and vertices}\\
+0&\mbox{otherwise}\end{cases}
 $$
 
 Although $\chi_{e}dge(G;k)=\chi(L(G);k)$, where $L(G)$ is the line graph of $G$, not every graph $G$ is the line graph of some graph $G^{\prime}$.
@@ -858,8 +858,8 @@ $$
 and
 
 $$
-\chi_{H-free}(G;1)=\begin{cases}1&\text{if }G\text{ is }H-\text{free}\\
-0&\text{ otherwise }.\end{cases}
+\chi_{H-free}(G;1)=\begin{cases}1&\mbox{if }G\mbox{ is }H-\mbox{free}\\
+0&\mbox{ otherwise }.\end{cases}
 $$
 
 ###### Problem 5.11.

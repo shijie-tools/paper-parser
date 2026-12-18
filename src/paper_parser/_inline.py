@@ -22,15 +22,11 @@ from paper_parser._text import (
     LINE_BREAK,
     _escape_emphasis_chars,
     _find_closing_backticks,
-    _skip_protected_span,
     inline_code_ticks,
     join_inline,
     normalize_inline_ws,
     normalize_prose,
 )
-
-# The 1-based `#ref-<N>` anchor assigned to each `<cite>` bibliography link before rendering.
-CITE_REF_ATTR = "data-citation-ref"
 
 _LTX_TAG_CLASS_RE = re.compile(r"^ltx_tag")
 # Whitespace and line breaks at either end of emphasised text, which stay outside the markers.
@@ -54,7 +50,6 @@ def _render_special_inline(
     *,
     base_url: str | None,
     figure_collector: FigureCollector | None,
-    cite_links: bool,
 ) -> str | None:
     """Render inline elements with dedicated handling; None means render children as text."""
     if name == "svg":
@@ -66,9 +61,7 @@ def _render_special_inline(
     if name == "math":
         return render_math(node)
     if name in ("sup", "sub") and (classes & _SCRIPT_CLASSES):
-        return _render_script(
-            node, base_url=base_url, figure_collector=figure_collector, cite_links=cite_links
-        )
+        return _render_script(node, base_url=base_url, figure_collector=figure_collector)
     if name == "img":
         return _render_image(node, base_url=base_url)
     if name == "object":
@@ -83,7 +76,6 @@ def _render_script(
     *,
     base_url: str | None,
     figure_collector: FigureCollector | None,
-    cite_links: bool = True,
 ) -> str:
     """Render a superscript or subscript in text as `<sup>` / `<sub>` around its plain content.
 
@@ -100,7 +92,6 @@ def _render_script(
             font_spans=False,
             emphasis=False,
             escape_emphasis=True,
-            cite_links=cite_links,
         )
         for child in _iter_children(node)
     )
@@ -190,9 +181,7 @@ def _render_code_span(
                 )
             )
         elif _is_script(child):
-            script = _render_script(
-                child, base_url=base_url, figure_collector=figure_collector, cite_links=False
-            )
+            script = _render_script(child, base_url=base_url, figure_collector=figure_collector)
             if script:
                 _flush_code()
                 has_script = True
@@ -206,7 +195,6 @@ def _render_code_span(
                     font_spans=False,
                     emphasis=False,
                     escape_emphasis=escape_emphasis,
-                    cite_links=False,
                     in_code=True,
                 )
             )
@@ -224,33 +212,6 @@ def _render_code_span(
         parts[0] if is_script else _render_code_piece("".join(parts)) for is_script, parts in runs
     ).strip()
     return rendered + after
-
-
-def _escape_link_text(text: str) -> str:
-    """Escape unescaped `[` / `]` and a trailing unpaired `\\` outside code spans and math."""
-    out: list[str] = []
-    pos = 0
-    end = len(text)
-    while pos < end:
-        ch = text[pos]
-        if ch == "\\" and pos + 1 >= end:
-            out.append("\\\\")
-            pos += 1
-            continue
-        if (skipped := _skip_protected_span(text, pos, skip_links=False)) is not None:
-            out.append(text[pos:skipped])
-            pos = skipped
-            continue
-        out.append(f"\\{ch}" if ch in "[]" else ch)
-        pos += 1
-    return "".join(out)
-
-
-def _format_citation_link(inner: str, ref: str) -> str:
-    label = inner.replace(LINE_BREAK, " ").strip()
-    if not label:
-        return ""
-    return f"[{_escape_link_text(label)}](#{ref})"
 
 
 def _valid_http_href(raw_href: str | None) -> str | None:
@@ -318,17 +279,13 @@ def _render_link_text(node: HtmlElement, inner: str) -> str:
     return stripped
 
 
-def _wrap_inline_text(
-    node: HtmlElement, name: str, inner: str, *, emphasis: bool, cite_links: bool
-) -> str:
+def _wrap_inline_text(node: HtmlElement, name: str, inner: str, *, emphasis: bool) -> str:
     """Apply Markdown emphasis / link-text formatting to rendered children."""
     if name in ("strong", "b"):
         return _wrap_emphasis(inner, "**") if emphasis else inner
     if name in ("em", "i"):
         return _wrap_emphasis(inner, "*") if emphasis else inner
     if name == "a":
-        if cite_links and (ref := node.get(CITE_REF_ATTR)) is not None:
-            return _format_citation_link(inner, ref)
         return _render_link_text(node, inner)
     return inner
 
@@ -356,7 +313,6 @@ def _font_runs(
     *,
     base_url: str | None,
     figure_collector: FigureCollector | None,
-    cite_links: bool,
 ) -> list[tuple[str, _Font]]:
     runs: list[tuple[str, _Font]] = []
     for child in _iter_children(node):
@@ -370,7 +326,6 @@ def _font_runs(
                         inner_font,
                         base_url=base_url,
                         figure_collector=figure_collector,
-                        cite_links=cite_links,
                     )
                 )
                 continue
@@ -381,7 +336,6 @@ def _font_runs(
             child,
             base_url=base_url,
             figure_collector=figure_collector,
-            cite_links=cite_links,
         )
         runs.append((rendered, run_font))
     return runs
@@ -431,7 +385,6 @@ def _render_font_span(
     *,
     base_url: str | None,
     figure_collector: FigureCollector | None,
-    cite_links: bool,
 ) -> str:
     """Render a LaTeXML bold/italic span (\\textbf, \\textit) as Markdown emphasis.
 
@@ -441,7 +394,7 @@ def _render_font_span(
     font = _font_within(classes, _Font())
     merged: list[tuple[str, _Font]] = []
     for text, run_font in _font_runs(
-        node, font, base_url=base_url, figure_collector=figure_collector, cite_links=cite_links
+        node, font, base_url=base_url, figure_collector=figure_collector
     ):
         if merged and merged[-1][1] == run_font:
             merged[-1] = (join_inline((merged[-1][0], text)), run_font)
@@ -458,7 +411,6 @@ def _render_inline(
     font_spans: bool = True,
     emphasis: bool = True,
     escape_emphasis: bool = False,
-    cite_links: bool = True,
     in_code: bool = False,
 ) -> str:
     """Render node as inline Markdown; font_spans False leaves LaTeXML bold/italic/typewriter text
@@ -483,7 +435,6 @@ def _render_inline(
         classes,
         base_url=base_url,
         figure_collector=figure_collector,
-        cite_links=cite_links,
     )
     if special is not None:
         return special
@@ -503,7 +454,6 @@ def _render_inline(
             classes,
             base_url=base_url,
             figure_collector=figure_collector,
-            cite_links=cite_links,
         )
 
     if len(node) == 0:
@@ -518,12 +468,11 @@ def _render_inline(
                 font_spans=font_spans,
                 emphasis=emphasis,
                 escape_emphasis=escape_emphasis,
-                cite_links=cite_links,
                 in_code=in_code,
             )
             for child in _iter_children(node)
         )
-    return _wrap_inline_text(node, name, inner, emphasis=emphasis, cite_links=cite_links)
+    return _wrap_inline_text(node, name, inner, emphasis=emphasis)
 
 
 def _find_caption_tag_span(tag: HtmlElement) -> HtmlElement | None:

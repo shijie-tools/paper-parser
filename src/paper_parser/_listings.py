@@ -23,17 +23,11 @@ from paper_parser._text import _WHITESPACE_RUN_RE, dynamic_fence, normalize_inli
 
 logger = logging.getLogger(__name__)
 
-_PYTHON_CODE_RE = re.compile(r"(?m)^\s*(?:def |class |import |from \S+ import |@)")
-_CPP_CODE_RE = re.compile(r"(?m)^\s*#include\b")
-# Pseudo-code lines, after the line number an algorithm line may start with: "1: Input: ...".
-_ALGO_CODE_RE = re.compile(
-    r"(?im)^\s*(?:\d+:\s*)?"
-    r"(?:input:|output:|require:|ensure:|algorithm\b|for .+ do\b|while .+ do\b)"
-)
 _DATA_BASE64_RE = re.compile(r"^data:[^,]*;base64,(.+)$", re.IGNORECASE | re.DOTALL)
 # The listings language LaTeXML names in a class, in the author's spelling: "ltx_lst_language_bash",
 # "ltx_lst_language_Python" (matched against the lowercased class list).
 _LST_LANGUAGE_CLASS_RE = re.compile(r"(?:^|\s)ltx_lst_language_([\w+#.-]+)(?=\s|$)")
+_ALGORITHM_CONTAINER_CLASSES = frozenset({"ltx_algorithm", "ltx_float_algorithm"})
 # A run of two or more em spaces between the words of a line, as LaTeX quad spacing leaves it.
 _MIDLINE_EM_SPACES_RE = re.compile(r"(?<=\S)(?:\s*[\u2001\u2003]){2,}\s*(?=\S)")
 # An algorithm line opens with one em space per nesting level, then an en space, sometimes followed
@@ -90,9 +84,7 @@ def _decode_listing_data(tag: HtmlElement) -> str | None:
     return None
 
 
-def _detect_code_language(
-    tag: HtmlElement, code: str, *, is_algorithm: bool, allow_algorithm_heuristic: bool
-) -> str:
+def _detect_code_language(tag: HtmlElement, *, is_algorithm: bool) -> str:
     classes = " ".join(sorted(_tag_classes(tag))).lower()
     if "python" in classes:
         return "python"
@@ -101,16 +93,7 @@ def _detect_code_language(
     if is_algorithm:
         return "algorithm"
     language = _LST_LANGUAGE_CLASS_RE.search(classes)
-    if language is not None:
-        return language.group(1)
-
-    if _PYTHON_CODE_RE.search(code) or "self." in code:
-        return "python"
-    if _CPP_CODE_RE.search(code) or "std::" in code or "template<" in code:
-        return "cpp"
-    if allow_algorithm_heuristic and _ALGO_CODE_RE.search(code):
-        return "algorithm"
-    return ""
+    return language.group(1) if language is not None else ""
 
 
 def _collect_line_text(
@@ -170,17 +153,18 @@ def _algorithm_line_text(line_elem: HtmlElement) -> str:
 
 
 def _is_algorithm_listing(tag: HtmlElement) -> bool:
-    """True for pseudo-code: an `ltx_algorithm`, or a listing directly inside an algorithm float."""
+    """True for pseudo-code: an `ltx_algorithm`, or a listing inside an algorithm float."""
+    if _has_class(tag, "ltx_algorithm"):
+        return True
     parent = tag.getparent()
-    in_algorithm_float = parent is not None and _has_class(parent, "ltx_float_algorithm")
-    return in_algorithm_float or _has_class(tag, "ltx_algorithm")
+    return parent is not None and bool(_tag_classes(parent) & _ALGORITHM_CONTAINER_CLASSES)
 
 
-def _extract_listing_code(tag: HtmlElement, caption: HtmlElement | None) -> tuple[str, bool]:
-    """Return `(code, from_listing_lines)` for a listing or algorithm element."""
+def _extract_listing_code(tag: HtmlElement, caption: HtmlElement | None) -> str:
+    """Return the extracted code text for a listing or algorithm element."""
     decoded = _decode_listing_data(tag)
     if decoded is not None:
-        return decoded, False
+        return decoded
 
     algorithm = _is_algorithm_listing(tag)
     line_text = _algorithm_line_text if algorithm else _listing_line_text
@@ -189,7 +173,7 @@ def _extract_listing_code(tag: HtmlElement, caption: HtmlElement | None) -> tupl
         # Pseudo-code has no blank lines: an empty line element holds no step.
         lines = [line for line in lines if line]
     if lines:
-        return "\n".join(lines).strip("\n"), True
+        return "\n".join(lines).strip("\n")
 
     # Exclude caption text if falling back to full tag text
     fallback_texts: list[str] = []
@@ -202,7 +186,7 @@ def _extract_listing_code(tag: HtmlElement, caption: HtmlElement | None) -> tupl
             fallback_texts.append(_text_content(child, sep="\n"))
         else:
             fallback_texts.append(child)
-    return "".join(fallback_texts).strip("\n"), False
+    return "".join(fallback_texts).strip("\n")
 
 
 def _render_listing(tag: HtmlElement) -> str:
@@ -217,11 +201,9 @@ def _render_listing(tag: HtmlElement) -> str:
         if rendered_caption:
             parts.append(rendered_caption)
 
-    code, from_listing_lines = _extract_listing_code(tag, caption)
+    code = _extract_listing_code(tag, caption)
     if code and code.strip():
-        lang = _detect_code_language(
-            tag, code, is_algorithm=is_algorithm, allow_algorithm_heuristic=from_listing_lines
-        )
+        lang = _detect_code_language(tag, is_algorithm=is_algorithm)
         fence = dynamic_fence(code)
         parts.append(f"{fence}{lang}\n{code}\n{fence}")
 

@@ -212,7 +212,7 @@ $$
 and re-express (21) in matrix notation as
 
 $$
-M_{\ell}(L_{0},\hat{c})=[M_{0}(L_{0},\hat{c})\mathbb{1}_{\ell}-A_{\ell}(L_{0},\hat{c})]S_{\ell}^{-1}(L_{0},\hat{c}), \tag{22}
+M_{\ell}(L_{0},\hat{c})=[M_{0}(L_{0},\hat{c})\mathds{1}_{\ell}-A_{\ell}(L_{0},\hat{c})]S_{\ell}^{-1}(L_{0},\hat{c}), \tag{22}
 $$
 
 with the explicit definition of the $A$-matrix being

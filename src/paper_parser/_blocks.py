@@ -1,7 +1,7 @@
 """Render block elements as Markdown: paragraphs, lists, quotes, headings, figures, references."""
 
 import re
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Literal
 
@@ -274,7 +274,7 @@ def _render_heading(
     heading_text = normalize_prose(_render_inline(node, base_url=base_url, font_spans=False))
     if not heading_text:
         return ""
-    if "ltx_title_abstract" in classes or heading_text.lower() == "abstract":
+    if "ltx_title_abstract" in classes:
         return "## Abstract"
     return f"{'#' * int(name[1])} {heading_text}"
 
@@ -428,7 +428,6 @@ def _render_leaf_block(
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
-    rendered_bibitems: Mapping[HtmlElement, str] | None = None,
 ) -> str | None:
     """Render a block that is not a plain container; None means its children are the blocks."""
     if name == "svg":
@@ -436,7 +435,7 @@ def _render_leaf_block(
     if name in _STRIP_TAGS or (classes & _STRIP_CLASSES):
         return ""
     if "ltx_bibliography" in classes:
-        return _render_bibliography(node, base_url=base_url, rendered_bibitems=rendered_bibitems)
+        return _render_bibliography(node, base_url=base_url)
     if "ltx_note" in classes:
         return _render_note_paragraph(node, base_url=base_url, render_inline=_render_inline)
     if _is_block_listing(name, classes):
@@ -539,7 +538,6 @@ class _BlockCollector:
     figure_collector: FigureCollector | None = None
     has_labeled_notes: bool = True
     has_unmarked_notes: bool = True
-    rendered_bibitems: Mapping[HtmlElement, str] | None = None
     seen_ids: set[str] = field(default_factory=set)
     blocks: list[Block] = field(default_factory=list)
 
@@ -701,7 +699,6 @@ class _BlockCollector:
             classes,
             base_url=self.base_url,
             figure_collector=self.figure_collector,
-            rendered_bibitems=self.rendered_bibitems,
         )
         if rendered is None:
             for child in _iter_children(node):
@@ -725,14 +722,12 @@ def _render_document_blocks(
     figure_collector: FigureCollector | None = None,
     has_labeled_notes: bool = True,
     has_unmarked_notes: bool = True,
-    rendered_bibitems: Mapping[HtmlElement, str] | None = None,
 ) -> tuple[Block, ...]:
     collector = _BlockCollector(
         base_url=base_url,
         figure_collector=figure_collector,
         has_labeled_notes=has_labeled_notes,
         has_unmarked_notes=has_unmarked_notes,
-        rendered_bibitems=rendered_bibitems,
     )
     collector.collect(root, part="body")
     return tuple(collector.blocks)

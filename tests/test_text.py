@@ -881,38 +881,6 @@ def test_convert_repairs_broken_http_anchor_urls_and_keeps_descriptive_and_unsaf
     )
 
 
-def test_convert_repairs_broken_plain_text_urls_without_merging_sentence_periods() -> None:
-    html = """
-    <html><body><article class="ltx_document">
-      <p class="ltx_p">See https://arxiv. org/abs/2303.09540 and https://vicuna. lmsys. org.
-        Next sentence uses https://www. cs. cmu. edu/~user/paper.pdf and
-        https://example.co. uk/docs.</p>
-      <p class="ltx_p">Keep https://example.com. Next sentence,
-        https://example.com. in this paper,
-        https://example.com. e.g., details,
-        https://example.com. https://other.org,
-        https://example.com. 2024.,
-        https://huggingface.co/datasets/foo. Accessed: 2024.,
-        code <code>https://arxiv. org/abs/2303.09540</code>,
-        and math <math alttext="\\text{https://arxiv. org/abs/2303.09540}"
-        class="ltx_Math" display="inline"></math>.</p>
-    </article></body></html>
-    """
-    assert convert(html).markdown == (
-        "See https://arxiv.org/abs/2303.09540 and https://vicuna.lmsys.org. "
-        "Next sentence uses https://www.cs.cmu.edu/~user/paper.pdf and "
-        "https://example.co.uk/docs.\n\n"
-        "Keep https://example.com. Next sentence, "
-        "https://example.com. in this paper, "
-        "https://example.com. e.g., details, "
-        "https://example.com. https://other.org, "
-        "https://example.com. 2024., "
-        "https://huggingface.co/datasets/foo. Accessed: 2024., "
-        "code `https://arxiv. org/abs/2303.09540`, "
-        r"and math $\text{https://arxiv. org/abs/2303.09540}$."
-    )
-
-
 def test_convert_escapes_gfm_strikethrough_tildes_with_low_noise_and_exclusions() -> None:
     html = """
     <html><body><article class="ltx_document">
@@ -924,7 +892,6 @@ def test_convert_escapes_gfm_strikethrough_tildes_with_low_noise_and_exclusions(
       <p class="ltx_p">Exclude math <math alttext="a~b~c" display="inline"></math>,
         code <code>~a ~b</code>, and URL https://host/~alice plus https://host/~bob
         with ~5 layers.</p>
-      <p class="ltx_p">Broken URL https://www. cs. cmu. edu/~user stays intact with ~5 layers.</p>
       <p class="ltx_p">Keep URL https://host/~user intact from ~5 to ~10 layers.</p>
       <math alttext="\\mathbb{P}(C=c~|~U=u)" display="block"></math>
       <h2>From ~5 to ~10</h2>
@@ -943,7 +910,6 @@ def test_convert_escapes_gfm_strikethrough_tildes_with_low_noise_and_exclusions(
         "Across break \\~5\\\nto \\~10 layers.\n\n"
         "Exclude math $a~b~c$, code `~a ~b`, and URL https://host/~alice plus "
         "https://host/~bob with ~5 layers.\n\n"
-        "Broken URL https://www.cs.cmu.edu/~user stays intact with ~5 layers.\n\n"
         "Keep URL https://host/~user intact from \\~5 to \\~10 layers.\n\n"
         "$$\n\\mathbb{P}(C=c~|~U=u)\n$$\n\n"
         "## From \\~5 to \\~10\n\n"

@@ -17,6 +17,7 @@ def test_convert_emits_heading_blocks_with_markdown_hash_level() -> None:
       </div>
       <section id="S1" class="ltx_section">
         <h2 class="ltx_title ltx_title_section"><span class="ltx_tag">1 </span>Introduction</h2>
+        <h3 class="ltx_title ltx_title_subsection">Abstract</h3>
         <div id="S1.Thm1" class="ltx_theorem">
           <h6 class="ltx_title ltx_runin"><span class="ltx_tag">Theorem 1.</span></h6>
         </div>
@@ -29,6 +30,7 @@ def test_convert_emits_heading_blocks_with_markdown_hash_level() -> None:
         Block(id=None, type="heading", part="body", level=1, markdown="# Paper Title"),
         Block(id=None, type="heading", part="abstract", level=2, markdown="## Abstract"),
         Block(id="S1", type="heading", part="body", level=2, markdown="## 1 Introduction"),
+        Block(id=None, type="heading", part="body", level=3, markdown="### Abstract"),
         Block(id="S1.Thm1", type="heading", part="body", level=6, markdown="###### Theorem 1."),
     )
     assert result.markdown == "\n\n".join(block.markdown for block in result.blocks)

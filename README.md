@@ -29,7 +29,7 @@ result.blocks  # tuple[Block, ...]: top-level blocks; "\n\n".join(...) == result
 result.figures  # PNG bytes by filename; empty unless render_svg=True
 ```
 
-### `convert(html, *, base_url=None, render_svg=False, figure_prefix="", link_citations=False) -> Conversion`
+### `convert(html, *, base_url=None, render_svg=False, figure_prefix="") -> Conversion`
 
 Converts one LaTeXML-generated HTML document, given as a string, into Markdown. It never touches the network or the file system.
 
@@ -39,7 +39,6 @@ Converts one LaTeXML-generated HTML document, given as a string, into Markdown. 
 | `base_url` | `None` | The http(s) URL the document came from. Relative image URLs resolve against it. A `<base href>` in the document is used instead only when it resolves to the same host without going from https to http; without `base_url` it is ignored. Without a usable `base_url`, images with relative URLs are left out. |
 | `render_svg` | `False` | Rasterise each inline SVG figure to PNG and return it in `Conversion.figures`. Off, each one becomes a marker. Needs the `svg` extra. |
 | `figure_prefix` | `""` | Text put before each rasterised figure's filename in its Markdown link, such as `"figures/"`. It is inserted as given, unescaped. |
-| `link_citations` | `False` | Turn `<cite>` links targeting a rendered bibliography entry in the same document into Markdown links `[label](#ref-<N>)`, where `N` is the target entry's 1-based position in `## References`. Off, citations stay plain text. |
 
 With `render_svg=True` and PyMuPDF not installed, `convert` raises `ImportError` naming `paper-parser[svg]` before it converts anything. It never falls back silently.
 
@@ -61,7 +60,7 @@ A frozen dataclass representing one top-level block of the converted paper. Its 
 - `level: int | None`: for `"heading"` blocks, the heading level (`1` to `6`), equal to the number of leading `#` characters in `markdown`; `None` for every other `type`.
 - `markdown: str`: this block's Markdown, identical to its slice of `Conversion.markdown` (any footnote definitions attached to the block included).
 
-### `convert_arxiv(paper, *, render_svg=False, figure_prefix="", link_citations=False, timeout=30.0, total_timeout=60.0, max_bytes=25_000_000) -> ArxivConversion`
+### `convert_arxiv(paper, *, render_svg=False, figure_prefix="", timeout=30.0, total_timeout=60.0, max_bytes=25_000_000) -> ArxivConversion`
 
 Downloads one paper's HTML by arXiv id and converts it with `convert`. This is the only part of the package that uses the network.
 
@@ -79,7 +78,6 @@ result.markdown
 | `paper` | | A new-style arXiv id, `2305.18290` or `2305.18290v3`, matched exactly as given. Anything else raises `InvalidArxivId` before any request: the `arXiv:` prefix, old-style ids such as `hep-th/9711200`, links, surrounding whitespace, `v0`. |
 | `render_svg` | `False` | As for `convert`. With `True` and PyMuPDF not installed, `ImportError` is raised before any request. |
 | `figure_prefix` | `""` | As for `convert`. |
-| `link_citations` | `False` | As for `convert`. |
 | `timeout` | `30.0` | Seconds to wait on each socket operation of a request (connecting, or one read). |
 | `total_timeout` | `60.0` | Upper bound in seconds on the whole download: at most two requests and their redirects. |
 | `max_bytes` | `25_000_000` | Upper bound on the size of one response body, in bytes as received. |
@@ -155,7 +153,7 @@ Each top-level rendered unit of the document becomes one `Block` in `blocks` (em
 ### Headings
 
 - An `<hN>` becomes N `#` and the heading text, section number included: `# Title`, `## 1 Introduction`, `### 3.1 Setup`. LaTeXML gives theorem-like titles headings too: `###### Theorem 1.`.
-- The abstract heading is always `## Abstract`.
+- The abstract heading (`ltx_title_abstract`) is always `## Abstract`.
 - LaTeXML font spans (bold, italic, typewriter) in headings stay plain text.
 
 ### Paragraphs and inline formatting
@@ -163,12 +161,12 @@ Each top-level rendered unit of the document becomes one `Block` in `blocks` (em
 - `<strong>`, `<b>` and LaTeXML bold spans become `**bold**`; `<em>`, `<i>` and italic spans become `*italic*`. Bold and italic together, from one LaTeXML span or from nested elements, give `***bold italic***`. Where one covers only part of the other, the markers nest so that CommonMark reads them back: `***Claim I**: text.*` is italic throughout with a bold start, `**Bold *tail***` bold with an italic end. Spaces around the text stay outside the markers.
 - LaTeXML superscripts and subscripts in text (`\textsuperscript`, `\textsubscript`: `<sup class="ltx_sup">`, `<sub class="ltx_sub">`) become `<sup>...</sup>` and `<sub>...</sub>` around their plain content: math stays, emphasis is dropped, and `*` and `_` outside math are escaped: `SoA.<sup>†</sup>`, `Model<sub>(128)</sub>`, `Alpha<sup>\*</sup>`. A LaTeXML bold or italic span around one closes its markers before it and opens them again after it: `*Qv*<sup>2</sup> *runs*`; `<em>`, `<i>`, `<strong>` and `<b>` keep it inside: `*Qv<sup>2</sup>*`. Footnote marks and scripts inside math are not affected.
 - `<code>`, LaTeXML typewriter spans, and inline listing spans (`<span class="... ltx_lstlisting">`, such as `\lstinline`) become a single inline code span, fenced with enough backticks (suppressing nested code or emphasis spans inside). Around a LaTeXML superscript or subscript, the code closes before the script and opens again after it when more text follows: `` `rf+sa-CNN`<sup>∗</sup> ``, `` `rf+sa-CNN`<sup>∗</sup>`(Simul.)` ``; empty code spans are omitted. A typewriter span whose code text contains `$` (math) stays plain.
-- A link keeps only its text, except bibliography citation links inside `<cite>` when `link_citations=True` (see References). When an `<a>` carries a valid `http://` or `https://` `href` whose visible text is the same URL split by LaTeXML whitespace or line breaks (matching `href` up to a trailing `/`), the clean `href` is emitted instead. Plain-text LaTeXML dot-space hostname splits inside `http(s)://` URLs (outside code and math, such as `https://arxiv. org/abs/2303.09540` or `https://vicuna. lmsys. org`) are joined conservatively without merging sentence-ending periods.
+- A link keeps only its text. When an `<a>` carries a valid `http://` or `https://` `href` whose visible text is the same URL split by LaTeXML whitespace or line breaks (matching `href` up to a trailing `/`), the clean `href` is emitted instead.
 - In prose outside math, inline code, fenced code blocks, and URLs (`https://host/~user`), literal `~` characters are escaped as `\~` only when a paragraph, list item, heading, caption, footnote, or table cell holds `~~` or two or more unescaped `~` characters, avoiding GFM strikethrough (`from \~5 to \~10 layers`) while keeping isolated single tildes (`~5 layers`) unescaped.
 
 ### Math
 
-- Inline math is `$<latex>$`. The LaTeX comes from the `alttext` attribute, else the TeX annotation, else the element text. `$` or `$$` wrapping it is removed; paired unescaped `$...$` inside it (such as in `\mbox{...}` or `\text{...}`) become `\(...\)` so inline math does not close early, while escaped `\$` and unpaired `$` stay as written and a bare `$$` inside becomes `\$\$`. LaTeXML math artifacts and unambiguous package aliases are normalized for standard KaTeX/MathJax compatibility: `\mbox` and `\textsc` become `\text`, `\textquoteright` becomes `’`, `\textmu` becomes `µ`, `\textsuperscript{...}` / `\textsubscript{...}` become `^{\text{...}}` / `_{\text{...}}` (wrapped in `\(...\)` inside text boxes), `\mathbbm` and `\mathds` become `\mathbb`, `\xlongrightarrow` becomes `\xrightarrow`, and `\sslash` becomes `\mathbin{/\!/}`. Adjacent inline math spans with no text between them are separated by a single space (`$\delta_{1}$ $\uparrow$`) so their `$` delimiters never meet as `$$`.
+- Inline math is `$<latex>$`. The LaTeX comes from the `alttext` attribute, else the TeX annotation, else the element text. `$` or `$$` wrapping it is removed; paired unescaped `$...$` inside it (such as in `\mbox{...}` or `\text{...}`) become `\(...\)` so inline math does not close early, while escaped `\$` and unpaired `$` stay as written and a bare `$$` inside becomes `\$\$`. LaTeXML text-expansion artifacts in math are normalized: `\textquoteright` becomes `’`, `\textmu` becomes `µ`, and `\textsuperscript{...}` / `\textsubscript{...}` become `^{\text{...}}` / `_{\text{...}}` (wrapped in `\(...\)` inside text boxes); other LaTeX package macros stay verbatim. Adjacent inline math spans with no text between them are separated by a single space (`$\delta_{1}$ $\uparrow$`) so their `$` delimiters never meet as `$$`.
 - `<math display="block">` is a display block: `$$`, the LaTeX, `$$`, each on its own line. Inside a paragraph, it splits the paragraph around it: the text before it, the display block and the text after it are separate blocks.
 - Equation tables (`ltx_equation`, `ltx_equationgroup`, `ltx_eqn_table`) give one display block per row:
   - the equation number becomes `\tag{<n>}`, without its parentheses and with LaTeX special characters escaped. LaTeX that already has a `\tag` gets none; after a `%` comment on the last line, the tag goes on a new line;
@@ -225,11 +223,10 @@ LaTeXML draws TikZ and pgfplots figures as inline `<svg class="ltx_picture">`.
   11:   end while
   ```
 - The fence is backticks: at least three, one more than the longest backtick run in the code.
-- The info string is, in order:
-  - `python` or `cpp` when the listing's classes name the language, and `algorithm` for algorithms;
+- The info string comes from LaTeXML's classes alone, in order:
+  - `python` or `cpp` when the listing's classes name the language, and `algorithm` for algorithms (`ltx_algorithm`, or a listing inside `ltx_algorithm` / `ltx_float_algorithm`);
   - the language LaTeXML names in an `ltx_lst_language_<name>` class, lowercased: `bash`, `lean`;
-  - `python` or `cpp` when the code points to it, or `algorithm` when code rendered from `ltx_listingline` DOM elements (not embedded `ltx_listing_data` source) looks like pseudo-code (`Input:`, `Require:`, `for ... do`, after an optional line number `1: `);
-  - empty otherwise.
+  - empty otherwise (unannotated code is not guessed from its content).
 - `<pre>` becomes a fenced code block with no info string.
 
 ### Lists and quotes
@@ -278,7 +275,7 @@ LaTeXML draws TikZ and pgfplots figures as inline `<svg class="ltx_picture">`.
 - The bibliography (`ltx_bibliography`) becomes `## References`, whatever its heading says, then one line per entry: `- [16] Jacob Devlin, ... In NAACL, 2019.` or `- Collino and Monk (1998) F. Collino and P. Monk ...`. When an author-year `ltx_tag_bibitem` (not `[...]` or numeric numbering, containing a 4-digit year) duplicates the immediately following `ltx_bibblock`—its first-author surname matches the start or end of the `ltx_bibblock`'s first-author segment and its 4-digit year also appears in the entry body—the duplicated tag is omitted so the entry starts directly with the `ltx_bibblock`: `- Akhbardeh, F., Arkhangorodsky, A., ...` or `- Philip Gage. 1994. ...`; numeric/key tags (`[1]`, `1.`, `[Vaswani+17]`) and non-matching tags (including entries whose year appears only in the tag) stay. Font spans in entries stay plain; `<em>` becomes `*...*`. Bibliography back-reference spans (`ltx_bib_cited`, "Cited by: ...") are left out.
 - It stays at its place in the document, so appendices after it follow it.
 - A bibliography without LaTeXML entries (`ltx_bibitem`) is left out.
-- Citations in the text keep their printed form as plain text by default (`link_citations=False`). With `link_citations=True`, each `<cite>` link pointing to a rendered bibliography entry in the same document becomes a Markdown link `[label](#ref-<N>)` (such as `[[34](#ref-34)]`, `([Vaswani et al., 2017](#ref-12))`, `[Radford et al. (2021)](#ref-68)`, or `<sup>[36](#ref-36)</sup>`), where `N` is the target entry's 1-based position across the document's rendered `## References` list items in document order. When a document contains multiple `ltx_bibliography` sections with identical rendered entries (such as a merged main paper and supplementary material), later duplicates alias to the first bibliography's `#ref-<N>` while entries unique to a later bibliography keep their own 1-based position. Unescaped `[` and `]` inside link labels (outside math) are escaped; citations inside code spans, listings or bibliographies, as well as broken or external links, stay plain text. A paragraph of nothing but citations (a `\nocite` list) is left out.
+- Citations in the text keep their printed form as plain text. A paragraph of nothing but citations (a `\nocite` list) is left out.
 
 ### Left out
 

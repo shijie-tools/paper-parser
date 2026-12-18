@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/). The output format is part of the public API, so every output change gets an entry.
 
+## [Unreleased]
+
+### Changed
+
+- **Breaking:** Removed the `link_citations` parameter and `[label](#ref-<N>)` citation-anchor rewriting from `convert()` and `convert_arxiv()` (standard Markdown renderers do not generate `#ref-<N>` targets on `## References` list items, so inline citations always stay plain text): e.g. `convert(html, link_citations=True)` is removed; citations render as `[34]` / `(Mora et al., 2014)`.
+- **Breaking:** Kept LaTeX package macros verbatim in extracted math instead of rewriting them for KaTeX (`\mbox`, `\textsc`, `\mathbbm`, `\mathds`, `\xlongrightarrow`, `\sslash`), while keeping normalization of LaTeXML text-expansion artifacts (`\textquoteright` → `’`, `\textmu` → `µ`, `\textsuperscript`/`\textsubscript`): e.g. `$\Delta_{\text{num}}$` → `$\Delta_{\textsc{num}}$`, `$\mathbb{1}_{\ell}$` → `$\mathds{1}_{\ell}$`, `$X\xrightarrow{\widetilde{q}_{2}}Y\mathbin{/\!/} G$` → `$X\xlongrightarrow{\widetilde{q}_{2}}Y\sslash G$`.
+- Removed heuristic code-language guessing (`python` / `cpp` / `algorithm` regexes) for fenced code blocks; fence info strings now come strictly from LaTeXML semantic classes (`ltx_lst_language_<name>`, `ltx_algorithm`, `ltx_float_algorithm`), leaving unannotated listings bare: e.g. ```` ```python ```` on an unannotated listing → ```` ``` ````.
+- Removed the static-TLD plain-text URL joiner; broken URLs inside `<a href="http(s)://...">` elements whose visible text matches their `href` are still repaired from `href`.
+- Restricted `## Abstract` heading normalization strictly to `ltx_title_abstract` elements rather than matching arbitrary headings whose text happens to be `"Abstract"`: e.g. `<h3 class="ltx_title_subsection">Abstract</h3>` now stays `### Abstract` (`level == 3`) instead of becoming `## Abstract` (`level == 2`).
+
 ## [0.6.7] - 2026-12-18
 
 ### Fixed

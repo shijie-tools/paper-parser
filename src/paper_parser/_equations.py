@@ -32,24 +32,14 @@ _DOUBLE_DOLLAR_RE = re.compile(r"\$\$")
 _EQN_PUNCT_RE = re.compile(r"^[.,;:()\[\]]+$")
 _MAX_EQN_INLINE_PROSE_CHARS = 48
 
-# LaTeXML / package math commands with exact, unambiguous KaTeX + MathJax + LaTeX equivalents:
-# `\mbox` (arXiv 1701.06639v1), `\mathds` (2409.18172v2), `\xlongrightarrow` (2405.11943v2),
-# `\textsc` (2505.23833v1), `\sslash` (2405.11943v2), plus `\mathbbm`.
-_MATH_COMMAND_ALIASES: dict[str, str] = {
-    r"\mbox": r"\text",
-    r"\mathbbm": r"\mathbb",
-    r"\mathds": r"\mathbb",
-    r"\xlongrightarrow": r"\xrightarrow",
-    r"\textsc": r"\text",
-    r"\sslash": r"\mathbin{/\!/}",
-}
-# TeX text-symbol control words emitted by LaTeXML that default KaTeX rejects:
+# TeX text-symbol control words emitted by LaTeXML in math mode:
 # `\textquoteright` (arXiv 2412.18716v2) and `\textmu` (arXiv 2605.01940v1).
 _TEXT_SYMBOL_COMMANDS: dict[str, str] = {
     r"\textquoteright": "’",
     r"\textmu": "µ",
 }
-# Commands whose braced argument switches from math mode into text mode.
+# Commands whose braced argument switches from math mode into text mode (tracked so
+# `\textsuperscript` / `\textsubscript` inside text boxes wrap their script in `\(...\)`).
 _TEXT_BOX_COMMANDS = frozenset(
     {
         r"\mbox",
@@ -75,7 +65,7 @@ _MATH_NORMALIZE_TRIGGER_RE = re.compile(
     r"\\(?:"
     + "|".join(
         re.escape(cmd.removeprefix("\\"))
-        for cmd in (*_MATH_COMMAND_ALIASES, *_TEXT_SYMBOL_COMMANDS, *_MATH_SCRIPT_COMMANDS)
+        for cmd in (*_TEXT_SYMBOL_COMMANDS, *_MATH_SCRIPT_COMMANDS)
     )
     + r")(?![A-Za-z])"
 )
@@ -209,7 +199,7 @@ def _consume_control_word_tail(text: str, pos: int) -> int:
 def _normalize_control_word(
     latex: str, cmd: str, cmd_end: int, *, in_text_mode: bool
 ) -> tuple[str, int]:
-    """Rewrite one TeX control word at `cmd_end`, returning `(replacement, next_pos)`."""
+    """Rewrite one LaTeXML text-artifact control word at `cmd_end`."""
     if (symbol := _TEXT_SYMBOL_COMMANDS.get(cmd)) is not None:
         return symbol, _consume_control_word_tail(latex, cmd_end)
     if (script_op := _MATH_SCRIPT_COMMANDS.get(cmd)) is not None:
@@ -220,17 +210,16 @@ def _normalize_control_word(
         rendered = f"{script_op}{{\\text{{{_normalize_math_latex(inner, text_mode=True)}}}}}"
         return (f"\\({rendered}\\)" if in_text_mode else rendered), next_pos
     if cmd in _TEXT_BOX_COMMANDS:
-        mapped = _MATH_COMMAND_ALIASES.get(cmd, cmd)
         group = _read_braced_group(latex, cmd_end)
         if group is None:
-            return mapped, cmd_end
+            return cmd, cmd_end
         inner, next_pos = group
-        return f"{mapped}{{{_normalize_math_latex(inner, text_mode=True)}}}", next_pos
-    return _MATH_COMMAND_ALIASES.get(cmd, cmd), cmd_end
+        return f"{cmd}{{{_normalize_math_latex(inner, text_mode=True)}}}", next_pos
+    return cmd, cmd_end
 
 
 def _normalize_math_latex(latex: str, *, text_mode: bool = False) -> str:
-    """Normalize LaTeXML math artifacts and unambiguous package aliases for KaTeX/MathJax."""
+    """Normalize LaTeXML text-expansion artifacts in extracted math LaTeX."""
     if _MATH_NORMALIZE_TRIGGER_RE.search(latex) is None:
         return latex
     out: list[str] = []

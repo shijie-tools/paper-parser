@@ -268,9 +268,9 @@ def test_convert_rewrites_paired_inner_dollar_math_delimiters() -> None:
     </article></body></html>
     """
     assert convert(html).markdown == (
-        r"Total cost $\sum_{j}\text{\({\mathbb{E}}[\,C_{j}\,]\)}$, "
-        r"outer-wrapped $\sum_{j}\text{\({\mathbb{E}}[\,C_{j}\,]\)}$, "
-        r"and adjacent $\text{\(a\)\(b\)}$."
+        r"Total cost $\sum_{j}\mbox{\({\mathbb{E}}[\,C_{j}\,]\)}$, "
+        r"outer-wrapped $\sum_{j}\mbox{\({\mathbb{E}}[\,C_{j}\,]\)}$, "
+        r"and adjacent $\mbox{\(a\)\(b\)}$."
         "\n\n"
         "$$\n"
         r"\longmapsto(\ell,[\text{the \(m\)-th order germ of \(F\) at \(\ell\)}])"
@@ -279,7 +279,7 @@ def test_convert_rewrites_paired_inner_dollar_math_delimiters() -> None:
         r"=L_{0}+\text{terms with \(L_{n\neq 0}\)},"
         "\n$$\n\n"
         "```algorithm\n"
-        r"1: return $\text{\(x\)}$"
+        r"1: return $\mbox{\(x\)}$"
         "\n```"
     )
 
@@ -347,10 +347,10 @@ def test_convert_separates_adjacent_inline_math_with_a_space() -> None:
     assert "$$" not in md.replace("`$$`", "")
 
 
-def test_convert_normalizes_latexml_and_katex_commands_in_math() -> None:
-    # Real LaTeXML math from arXiv 2412.18716v2 (\textquoteright), 2605.01940v1 (\textmu),
-    # 2409.18172v2 (\mathds), 2405.11943v2 (\xlongrightarrow, \sslash), and 2505.23833v1 (\textsc),
-    # plus \mbox, \mathbbm, and nested-brace \textsuperscript/\textsubscript cases.
+def test_convert_normalizes_latexml_text_artifacts_and_preserves_package_macros() -> None:
+    # Real LaTeXML text-expansion artifacts from arXiv 2412.18716v2 (\textquoteright) and
+    # 2605.01940v1 (\textmu), plus nested-brace \textsuperscript/\textsubscript; package macros
+    # (\mbox, \mathbbm, \mathds, \textsc, \xlongrightarrow, \sslash) stay verbatim.
     html = """
     <html><body><article class="ltx_document">
       <p class="ltx_p">Quote <math alttext="\\text{Euler\\textquoteright s}"
@@ -360,15 +360,16 @@ def test_convert_normalizes_latexml_and_katex_commands_in_math() -> None:
         micro <math alttext="\\text{5 \\textmu m}" display="inline"></math>,
         bare micro <math alttext="\\textmu" display="inline"></math>,
         box <math alttext="\\mbox{hello $x$}" display="inline"></math>,
+        mbox script <math alttext="\\mbox{10\\textsuperscript{th}}" display="inline"></math>,
         scripts <math alttext="10\\textsuperscript{th} + A\\textsubscript{a {b} \\{c\\}}"
         display="inline"></math>,
         text-box script <math alttext="\\text{10\\textsuperscript{th}}" display="inline"></math>,
         inner-math script <math alttext="\\text{the $10\\textsuperscript{th}$ term}"
         display="inline"></math>,
-        and aliases <math alttext="\\mathbbm{1} + \\mathds{1}_{\\ell} + \\Delta_{\\textsc{num}}"
+        and macros <math alttext="\\mathbbm{1} + \\mathds{1}_{\\ell} + \\Delta_{\\textsc{num}}"
         display="inline"></math>.</p>
       <math alttext="X\\xlongrightarrow[g]{\\widetilde{q}_{2}}Y\\sslash G" display="block"></math>
-      <math alttext="a % \\mbox{ignored}&#10;+ \\mbox{kept}" display="block"></math>
+      <math alttext="a % \\textmu ignored&#10;+ \\textmu m" display="block"></math>
     </article></body></html>
     """
     assert convert(html).markdown == (
@@ -377,19 +378,20 @@ def test_convert_normalizes_latexml_and_katex_commands_in_math() -> None:
         r"prime $u’\in\mathcal{U}$, "
         r"micro $\text{5 µm}$, "
         "bare micro $µ$, "
-        r"box $\text{hello \(x\)}$, "
+        r"box $\mbox{hello \(x\)}$, "
+        r"mbox script $\mbox{10\(^{\text{th}}\)}$, "
         r"scripts $10^{\text{th}} + A_{\text{a {b} \{c\}}}$, "
         r"text-box script $\text{10\(^{\text{th}}\)}$, "
         r"inner-math script $\text{the \(10^{\text{th}}\) term}$, "
-        r"and aliases $\mathbb{1} + \mathbb{1}_{\ell} + \Delta_{\text{num}}$."
+        r"and macros $\mathbbm{1} + \mathds{1}_{\ell} + \Delta_{\textsc{num}}$."
         "\n\n"
         "$$\n"
-        r"X\xrightarrow[g]{\widetilde{q}_{2}}Y\mathbin{/\!/} G"
+        r"X\xlongrightarrow[g]{\widetilde{q}_{2}}Y\sslash G"
         "\n$$\n\n"
         "$$\n"
-        "a % \\mbox{ignored}\n"
-        r"+ \text{kept}"
-        "\n$$"
+        "a % \\textmu ignored\n"
+        "+ µm\n"
+        "$$"
     )
 
 
@@ -398,9 +400,9 @@ def test_convert_math_normalization_respects_command_boundaries_escapes_and_phys
 ):
     html = """
     <html><body><article class="ltx_document">
-      <p class="ltx_p">Boundary <math alttext="\\mboxfoo{a} + \\textmubar + \\textscbar{b}"
+      <p class="ltx_p">Boundary <math alttext="\\textmubar + \\textquoterightx"
         display="inline"></math>,
-        linebreak <math alttext="a \\\\mbox{b} \\\\\\mbox{c}" display="inline"></math>,
+        linebreak <math alttext="a \\\\textmu b \\\\\\textmu c" display="inline"></math>,
         unclosed <math alttext="x\\textsuperscript{unclosed" display="inline"></math>,
         and physics <math
         alttext="\\expectationvalue*{A} + \\innerproduct{x}{y} + \\absolutevalue{z}"
@@ -408,8 +410,8 @@ def test_convert_math_normalization_respects_command_boundaries_escapes_and_phys
     </article></body></html>
     """
     assert convert(html).markdown == (
-        r"Boundary $\mboxfoo{a} + \textmubar + \textscbar{b}$, "
-        r"linebreak $a \\mbox{b} \\\text{c}$, "
+        r"Boundary $\textmubar + \textquoterightx$, "
+        r"linebreak $a \\textmu b \\µc$, "
         r"unclosed $x\textsuperscript{unclosed$, "
         r"and physics $\expectationvalue*{A} + \innerproduct{x}{y} + \absolutevalue{z}$."
     )
