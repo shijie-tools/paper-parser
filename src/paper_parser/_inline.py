@@ -19,6 +19,8 @@ from paper_parser._footnotes import _is_note, _render_ltx_note
 from paper_parser._images import _render_image, _render_image_object
 from paper_parser._svg import FigureCollector, render_inline_svg
 from paper_parser._text import (
+    EMPH_CLOSE,
+    EMPH_OPEN,
     LINE_BREAK,
     _escape_emphasis_chars,
     _find_closing_backticks,
@@ -97,12 +99,17 @@ def _render_script(
 
 
 def _wrap_emphasis(inner: str, marker: str) -> str:
-    """Wrap inner in a Markdown emphasis marker, leaving its outer whitespace and breaks outside."""
+    """Wrap inner in a Markdown emphasis marker, leaving its outer whitespace and breaks outside.
+
+    Markers carry internal noncharacter sentinels (`EMPH_OPEN`/`EMPH_CLOSE`) so `resolve_emphasis`
+    can repair CommonMark §6.2 flanking failures once sibling text is joined (e.g.
+    `<span class="ltx_font_italic">latent-</span>GLAT` in arXiv 2204.02030 -> `*latent*-GLAT`).
+    """
     edges = _EMPHASIS_EDGES_RE.match(inner)
     if edges is None or not edges.group(2):
         return inner
     lead, core, trail = edges.groups()
-    return f"{lead}{marker}{core}{marker}{trail}"
+    return f"{lead}{EMPH_OPEN}{marker}{EMPH_OPEN}{core}{EMPH_CLOSE}{marker}{EMPH_CLOSE}{trail}"
 
 
 def _inline_code(inner: str) -> str:

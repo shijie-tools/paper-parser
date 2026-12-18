@@ -955,7 +955,7 @@ In this setting we have the following:
 
 ###### Theorem 16.
 
-*[*Via13*, Theorem 3.2]*
+[Via13, *Theorem 3.2]*
 
 *Let $l\in\mathbb{Z}_{\geq 0}$ and $f:X\to B$ be as above and let $\alpha$ be an hyperplane class on $X$. Then the map*
 
@@ -986,7 +986,7 @@ Consider a $G$-representation $V$ with $\dim V=v$ such that there exists an open
 *We may choose $V$ and $U$ such that:*
 
 - (i) $B_{G}$ *is a quasi-projective variety (and it is smooth when* $B$ *is);*
-- (ii) $f_{G}$ *satisfies the hypothesis of Theorem* 16*.*
+- (ii) $f_{G}$ *satisfies the hypothesis of Theorem* 16.
 
 ###### Proof.
 

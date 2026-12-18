@@ -44,7 +44,7 @@ Condition 2 implies that the indexing set $\mathcal{P}_{\mathcal{X}}$ has a pose
 
 In other words, Definition 2 states that the boundary of a cell $\sigma_{j}^{k}$ of dimension $k$ is the set of all cells of dimension $k-1$ bounding $\sigma_{j}^{k}$.
 
-***Definition 3 ($k$-skeleton).***The *k-skeleton* of a regular cell complex $\mathcal{X}$ is the subcomplex of $\mathcal{X}$ consisting of cells of dimension at most $k$.
+***Definition 3 ($k$-skeleton)***.The *k-skeleton* of a regular cell complex $\mathcal{X}$ is the subcomplex of $\mathcal{X}$ consisting of cells of dimension at most $k$.
 
 ![Figure](https://arxiv.org/html/2503.11470v1/gluing.svg)
 

@@ -1,5 +1,7 @@
 import re
+import unicodedata
 from collections.abc import Iterable
+from dataclasses import dataclass
 
 _EXCESS_BLANK_LINES_RE = re.compile(r"\n{3,}")
 _BACKTICK_RUN_RE = re.compile(r"`+")
@@ -10,6 +12,12 @@ _HTTP_URL_RE = re.compile(r"https?://[^\s<>\"'`]+", re.IGNORECASE)
 # What a <br> renders to inside inline text: not whitespace, so it survives whitespace collapsing
 # until the enclosing block decides what a break is there (a hard line break, a space or nothing).
 LINE_BREAK = "\x0e"
+# Internal Unicode noncharacter sentinels wrapping emitted emphasis markers (`*` / `**`) until
+# `resolve_emphasis` checks CommonMark §6.2 flanking against final inline neighbours.
+EMPH_OPEN = "\ufdd0"
+EMPH_CLOSE = "\ufdd1"
+_ASCII_PUNCT = frozenset(r"""!"#$%&'()*+,-./:;<=>?@[\]^_`{|}~""")
+_EMPH_MARKERS = frozenset({"*", "**"})
 # The start of a line that CommonMark would read as a new block instead of the paragraph going on
 # after a hard break: a heading, bullet, block quote, code fence, rule or setext underline
 # (arXiv 2308.12950v3 breaks a chat transcript into lines such as "* ‘-type f‘ tells ...").
@@ -24,8 +32,284 @@ _HTML_START_RE = re.compile(r"^<(?!su[bp]>)[A-Za-z/!?]")
 _EMPHASIS_CHAR_RE = re.compile(r"[*_]")
 
 
+def _is_cmark_punct(ch: str) -> bool:
+    """CommonMark 0.31.2 §2.1 Unicode punctuation character (ASCII punct or category P*/S*)."""
+    if not ch:
+        return False
+    return ch in _ASCII_PUNCT or unicodedata.category(ch).startswith(("P", "S"))
+
+
+def _is_cmark_ws(ch: str) -> bool:
+    """CommonMark §2.1 Unicode whitespace (or line boundary / internal line break)."""
+    if not ch:
+        return True
+    return ch in (" ", "\t", "\n", "\r", "\f", LINE_BREAK) or unicodedata.category(ch) == "Zs"
+
+
+def _is_cmark_word(ch: str) -> bool:
+    return bool(ch) and not _is_cmark_ws(ch) and not _is_cmark_punct(ch)
+
+
+@dataclass(slots=True)
+class _EmphSpan:
+    marker: str
+    children: list["str | _EmphSpan"]
+
+
+def _parse_emphasis_tokens(text: str) -> list[str | _EmphSpan]:
+    """Parse sentinel-delimited emphasis markers into a nested tree; unmatched markers stay raw."""
+    stack: list[_EmphSpan] = [_EmphSpan("", [])]
+    pos = 0
+    end = len(text)
+    while pos < end:
+        ch = text[pos]
+        if ch == EMPH_OPEN:
+            close = text.find(EMPH_OPEN, pos + 1)
+            if close > pos + 1 and (marker := text[pos + 1 : close]) in _EMPH_MARKERS:
+                span = _EmphSpan(marker, [])
+                stack[-1].children.append(span)
+                stack.append(span)
+                pos = close + 1
+                continue
+        elif ch == EMPH_CLOSE:
+            close = text.find(EMPH_CLOSE, pos + 1)
+            if close > pos + 1 and (marker := text[pos + 1 : close]) in _EMPH_MARKERS:
+                if len(stack) > 1 and stack[-1].marker == marker:
+                    stack.pop()
+                else:
+                    stack[-1].children.append(marker)
+                pos = close + 1
+                continue
+        next_open = text.find(EMPH_OPEN, pos + 1)
+        next_close = text.find(EMPH_CLOSE, pos + 1)
+        stop = min((i for i in (next_open, next_close) if i >= 0), default=end)
+        stack[-1].children.append(text[pos:stop])
+        pos = stop
+    # Unclosed spans (e.g. split by display math) fall back to their literal opening marker.
+    while len(stack) > 1:
+        unclosed = stack.pop()
+        parent = stack[-1].children
+        parent.pop()
+        parent.append(unclosed.marker)
+        parent.extend(unclosed.children)
+    return stack[0].children
+
+
+def _first_visible_char(nodes: list[str | _EmphSpan]) -> str:
+    for item in nodes:
+        if isinstance(item, str):
+            if item:
+                return item[0]
+        elif ch := _first_visible_char(item.children):
+            return ch
+    return ""
+
+
+def _last_visible_char(nodes: list[str | _EmphSpan]) -> str:
+    for item in reversed(nodes):
+        if isinstance(item, str):
+            if item:
+                return item[-1]
+        elif ch := _last_visible_char(item.children):
+            return ch
+    return ""
+
+
+def _peel_leading_unit(text: str) -> tuple[str, str]:
+    """Peel one leading punctuation char or atomic inline span (`\\X`, `$...$`, code, tag, note)."""
+    if text[0] == "\\" and len(text) >= 2:
+        return text[:2], text[2:]
+    if text[0] == "$":
+        close = _find_closing_dollar(text, 1)
+        if close > 0:
+            return text[:close], text[close:]
+    if text[0] == "`":
+        run_end = len(text) - len(text.lstrip("`"))
+        close = _find_closing_backticks(text, run_end, run_end)
+        if close > 0:
+            return text[:close], text[close:]
+    for tag in ("sup", "sub"):
+        open_tag, close_tag = f"<{tag}>", f"</{tag}>"
+        if text.startswith(open_tag) and (idx := text.find(close_tag, len(open_tag))) >= 0:
+            stop = idx + len(close_tag)
+            return text[:stop], text[stop:]
+    if text.startswith("[^") and (idx := text.find("]", 2)) >= 0:
+        return text[: idx + 1], text[idx + 1 :]
+    return text[0], text[1:]
+
+
+def _peel_trailing_unit(text: str) -> tuple[str, str]:
+    """Peel one trailing punctuation char or atomic inline span (`\\X`, math, code, tag, note)."""
+    if len(text) >= 2 and is_escaped(text, len(text) - 1):
+        return text[:-2], text[-2:]
+    if text[-1] == "$":
+        pos = len(text) - 2
+        while pos >= 0:
+            if text[pos] == "$" and not is_escaped(text, pos):
+                return text[:pos], text[pos:]
+            pos -= 1
+    if text[-1] == "`":
+        fence_len = len(text) - len(text.rstrip("`"))
+        idx = text.rfind("`" * fence_len, 0, len(text) - fence_len)
+        if idx >= 0:
+            return text[:idx], text[idx:]
+    for tag in ("sup", "sub"):
+        open_tag, close_tag = f"<{tag}>", f"</{tag}>"
+        if (
+            text.endswith(close_tag)
+            and (idx := text.rfind(open_tag, 0, len(text) - len(close_tag))) >= 0
+        ):
+            return text[:idx], text[idx:]
+    if (
+        text.endswith("]")
+        and (idx := text.rfind("[^", 0, len(text) - 1)) >= 0
+        and "]" not in text[idx + 2 : -1]
+    ):
+        return text[:idx], text[idx:]
+    return text[:-1], text[-1]
+
+
+def _peel_edge_ws(nodes: list[str | _EmphSpan], *, right: bool) -> str:
+    """Strip leading (`right=False`) or trailing (`right=True`) whitespace out of `nodes`."""
+    peeled: list[str] = []
+    while nodes:
+        edge = nodes[-1] if right else nodes[0]
+        if isinstance(edge, str):
+            if right:
+                cut = len(edge)
+                while cut > 0 and _is_cmark_ws(edge[cut - 1]):
+                    cut -= 1
+                if cut == len(edge):
+                    break
+                peeled.append(edge[cut:])
+                if cut == 0:
+                    nodes.pop()
+                else:
+                    nodes[-1] = edge[:cut]
+                    break
+            else:
+                cut = 0
+                while cut < len(edge) and _is_cmark_ws(edge[cut]):
+                    cut += 1
+                if cut == 0:
+                    break
+                peeled.append(edge[:cut])
+                if cut == len(edge):
+                    nodes.pop(0)
+                else:
+                    nodes[0] = edge[cut:]
+                    break
+        else:
+            sub = _peel_edge_ws(edge.children, right=right)
+            if sub:
+                peeled.append(sub)
+            if not edge.children:
+                nodes.pop() if right else nodes.pop(0)
+            else:
+                break
+    return "".join(reversed(peeled) if right else peeled)
+
+
+def _peel_edge_punct(nodes: list[str | _EmphSpan], *, right: bool) -> str:
+    """Peel one leading or trailing punctuation unit from `nodes`, descending into edge spans."""
+    while nodes:
+        edge = nodes[-1] if right else nodes[0]
+        if isinstance(edge, str):
+            if not edge:
+                nodes.pop() if right else nodes.pop(0)
+                continue
+            if right:
+                rest, unit = _peel_trailing_unit(edge)
+                if rest:
+                    nodes[-1] = rest
+                else:
+                    nodes.pop()
+            else:
+                unit, rest = _peel_leading_unit(edge)
+                if rest:
+                    nodes[0] = rest
+                else:
+                    nodes.pop(0)
+            return unit
+        unit = _peel_edge_punct(edge.children, right=right)
+        if not edge.children:
+            nodes.pop() if right else nodes.pop(0)
+        if unit:
+            return unit
+    return ""
+
+
+def _fix_emphasis_nodes(
+    nodes: list[str | _EmphSpan], outer_before: str, outer_after: str
+) -> list[str | _EmphSpan]:
+    """Move non-flanking edge punctuation and newly exposed edge spaces outside emphasis spans."""
+    out: list[str | _EmphSpan] = []
+    for idx, item in enumerate(nodes):
+        if isinstance(item, str):
+            out.append(item)
+            continue
+        before = _last_visible_char(out) or outer_before
+        after = _first_visible_char(nodes[idx + 1 :]) or outer_after
+        lead_parts: list[str] = []
+        trail_parts: list[str] = []
+
+        if ws := _peel_edge_ws(item.children, right=False):
+            lead_parts.append(ws)
+            before = ws[-1]
+        if ws := _peel_edge_ws(item.children, right=True):
+            trail_parts.insert(0, ws)
+            after = ws[0]
+
+        first_in = _first_visible_char(item.children)
+        if first_in and _is_cmark_word(before) and _is_cmark_punct(first_in):
+            if unit := _peel_edge_punct(item.children, right=False):
+                lead_parts.append(unit)
+                before = unit[-1]
+            if ws := _peel_edge_ws(item.children, right=False):
+                lead_parts.append(ws)
+                before = ws[-1]
+
+        last_in = _last_visible_char(item.children)
+        if last_in and _is_cmark_punct(last_in) and _is_cmark_word(after):
+            if unit := _peel_edge_punct(item.children, right=True):
+                trail_parts.insert(0, unit)
+                after = unit[0]
+            if ws := _peel_edge_ws(item.children, right=True):
+                trail_parts.insert(0, ws)
+                after = ws[0]
+
+        if lead_parts:
+            out.append("".join(lead_parts))
+        if item.children:
+            item.children = _fix_emphasis_nodes(item.children, before, after)
+            if item.children:
+                out.append(item)
+        if trail_parts:
+            out.append("".join(trail_parts))
+    return out
+
+
+def _emit_emphasis_nodes(nodes: list[str | _EmphSpan]) -> str:
+    out: list[str] = []
+    for item in nodes:
+        if isinstance(item, str):
+            out.append(item)
+        elif inner := _emit_emphasis_nodes(item.children):
+            out.append(f"{item.marker}{inner}{item.marker}")
+    return "".join(out)
+
+
+def resolve_emphasis(value: str) -> str:
+    """Resolve internal emphasis sentinels, repairing CommonMark §6.2 flanking failures."""
+    if EMPH_OPEN not in value and EMPH_CLOSE not in value:
+        return value
+    return _emit_emphasis_nodes(_fix_emphasis_nodes(_parse_emphasis_tokens(value), "", ""))
+
+
 def normalize_inline_ws(value: str) -> str:
     """Collapse all whitespace to single spaces; a line break becomes a space too."""
+    if EMPH_OPEN in value or EMPH_CLOSE in value:
+        value = resolve_emphasis(value)
     return " ".join(value.replace(LINE_BREAK, " ").split())
 
 
@@ -50,6 +334,8 @@ def normalize_lines(value: str) -> str:
     """
     if LINE_BREAK not in value:
         return normalize_prose(value)
+    if EMPH_OPEN in value or EMPH_CLOSE in value:
+        value = resolve_emphasis(value)
     lines = [line for part in value.split(LINE_BREAK) if (line := normalize_inline_ws(part))]
     joined = "\\\n".join(lines[:1] + [_escape_block_start(line) for line in lines[1:]])
     return _escape_gfm_tildes(joined)

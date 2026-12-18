@@ -1069,3 +1069,74 @@ def test_convert_renders_description_list_edge_cases() -> None:
         "  ```\n"
         "- **(B)**"
     )
+
+
+def test_convert_moves_non_flanking_edge_punctuation_outside_emphasis_markers() -> None:
+    # Real LaTeXML patterns that violate CommonMark §6.2 flanking rules: arXiv 2204.02030
+    # (*latent-*GLAT in prose, footnotes, tables, and nested bold captions), 1701.06639v1
+    # (*[*MS07*]*), 2405.11943v2 (*[*Via13*, Theorem 3.2]* and 16*.*), 2412.18716v2
+    # (<em>...option</em><span class="ltx_font_italic">.</span>), and 2503.11470v1
+    # (***Definition 3 ($k$-skeleton).***The).
+    html = """
+    <html><body><article class="ltx_document">
+      <p class="ltx_p">We propose <span class="ltx_text ltx_font_italic">latent-</span>GLAT<span
+        class="ltx_note ltx_role_footnote"><sup class="ltx_note_mark">1</sup><span
+        class="ltx_note_outer"><span class="ltx_note_content"><span
+        class="ltx_tag ltx_tag_note">1</span>Code for <span
+        class="ltx_text ltx_font_italic">latent-</span>GLAT is public.</span></span></span>
+        and symmetric foo<em>-bar</em>, foo<strong>-bar</strong>, foo<em>- bar</em>,
+        <em>foo -</em>bar, and <strong>end-</strong>word.</p>
+      <figure class="ltx_figure">
+        <figcaption class="ltx_caption"><span class="ltx_tag">Figure 1: </span><span
+          class="ltx_text ltx_font_bold">Model architecture of <span
+          class="ltx_text ltx_font_italic">latent-</span>GLAT.</span></figcaption>
+      </figure>
+      <table class="ltx_tabular"><tbody>
+        <tr><th>Model</th><th>BLEU</th></tr>
+        <tr><td><span class="ltx_text ltx_font_italic">latent-</span>GLAT</td><td>27.5</td></tr>
+      </tbody></table>
+      <p class="ltx_p">See <cite><span class="ltx_text ltx_font_italic">[</span><a
+        href="#b">MS07</a><span class="ltx_text ltx_font_italic">]</span></cite> and <span
+        class="ltx_text ltx_font_italic">[</span><a href="#v">Via13</a><span
+        class="ltx_text ltx_font_italic">, Theorem 3.2]</span> and <em>preferred option</em><span
+        class="ltx_text ltx_font_italic">.</span></p>
+      <p class="ltx_p"><span class="ltx_text ltx_font_bold ltx_font_italic">Definition 3
+        (<math alttext="k" display="inline">k</math>-skeleton).</span>The complex.</p>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "We propose *latent*-GLAT[^1] and symmetric foo-*bar*, foo-**bar**, foo- *bar*, "
+        "*foo* -bar, and **end**-word.\n\n"
+        "[^1]: Code for *latent*-GLAT is public.\n\n"
+        "**Figure 1:** **Model architecture of *latent*-GLAT.**\n\n"
+        "| Model | BLEU |\n"
+        "| --- | --- |\n"
+        "| *latent*-GLAT | 27.5 |\n\n"
+        "See [MS07] and [Via13, *Theorem 3.2]* and *preferred option*.\n\n"
+        "***Definition 3 ($k$-skeleton)***.The complex."
+    )
+
+
+def test_convert_flanking_repair_protects_atomic_spans_and_keeps_valid_emphasis() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <p class="ltx_p">Math <span class="ltx_text ltx_font_italic"><math
+        alttext="\\propto\\#" display="inline"></math></span>Max,
+        trailing math <em>foo <math alttext="x" display="inline">x</math></em>bar,
+        leading math foo<em><math alttext="x" display="inline">x</math> bar</em>,
+        code <em>foo <code>bar</code></em>baz,
+        script <em>foo<sup class="ltx_sup">2</sup></em>bar,
+        and note <em>foo<span class="ltx_note ltx_role_footnote"><sup
+        class="ltx_note_mark">1</sup><span class="ltx_note_outer"><span
+        class="ltx_note_content"><span class="ltx_tag ltx_tag_note">1</span>Note.</span></span>
+        </span></em>bar.</p>
+      <p class="ltx_p">Valid: <em>latent-</em>, <em>(foo)</em>, <em>i.e</em>.,
+        <strong>bold</strong>., <strong>Claim I</strong>: text, and <em>latent-</em></p>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        r"Math $\propto\#$Max, trailing math *foo* $x$bar, leading math foo$x$ *bar*, "
+        "code *foo* `bar`baz, script *foo*<sup>2</sup>bar, and note *foo*[^1]bar.\n\n"
+        "[^1]: Note.\n\n"
+        "Valid: *latent-*, *(foo)*, *i.e*., **bold**., **Claim I**: text, and *latent-*"
+    )

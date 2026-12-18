@@ -500,7 +500,7 @@ Advertisement Material**\
 Thank you *fake name* for completing the first task. Before we move on to the other two tasks, I will show you a sample advertisement from MoMoCom explaining some of the features of their new product MoPESA, that will provide a different way to verify your identity and also allow a person to either withdraw cash themselves, or to withdraw and send someone else to collect. *[Researcher’s note: Show ad(s) and demo]*
 
 - *This is the advertisement showing the different ways you can use to be identified:* *Show the general ad with the three identity processes.*
-- *Now, I will show you how their registration of identification would work - In your case, it would be* *preferred biometric option**.*
+- *Now, I will show you how their registration of identification would work - In your case, it would be* *preferred biometric option*.
 
 **Comprehension Questions**
 

@@ -21,10 +21,10 @@ In this paper we study the *complexity of the evaluation* of generalized univari
 - (i) *Trivial (unrestricted) vertex colorings using at most* $k$ *colors are just functions* $V(G)\rightarrow[k]$*. We denote by* $\chi_{trivial}(G;k)$ *the number of trivial colorings of* $G$*, hence* $\chi_{trivial}(G;k)=k^{|V(G)|}\in{\mathbb{Z}}[k]$*.*
 - (ii) *Proper vertex colorings using at most* $k$ *colors, where two neighboring vertices receive different colors, are counted by* $\chi(G;k)$*, the classical chromatic polynomial .*
 - (iii) *Proper edge colorings using at most* $k$ *colors, where two edges with a common vertex receive different colors, are counted by* $\chi_{edge}(G;k)$*, the edge chromatic polynomial. We note that they are exactly the proper vertex colorings of the line graph* $L(G)$ *of* $G$*.*
-- (iv) *Convex colorings using at most* $k$ *colors are vertex colorings, which are not necessarily proper, but where each color class induces a connected subgraph. They are counted by* $\chi_{convex}(G;k)$*. Convex colorings are first introduced in* *[*MS07*]**.*
-- (v) *Harmonious colorings using at most* $k$ *colors are proper vertex colorings such that no two edges have end-vertices receiving the same pair of colors. They were introduced in* *[*HK83, EM95, Edw97*]**. We denote the number of harmonious colorings using at most* $k$ *colors by* $\chi_{harm}(G;k)$*. The graph parameter* $\chi_{harm}(G;X)$ *is a polynomial in* $k$ *by* *[*MZ06, KMZ11*]* *which was further studied more recently in* *[*DBG17*]**.*
+- (iv) *Convex colorings using at most* $k$ *colors are vertex colorings, which are not necessarily proper, but where each color class induces a connected subgraph. They are counted by* $\chi_{convex}(G;k)$*. Convex colorings are first introduced in* [MS07]*.*
+- (v) *Harmonious colorings using at most* $k$ *colors are proper vertex colorings such that no two edges have end-vertices receiving the same pair of colors. They were introduced in* [HK83, EM95, Edw97]*. We denote the number of harmonious colorings using at most* $k$ *colors by* $\chi_{harm}(G;k)$*. The graph parameter* $\chi_{harm}(G;X)$ *is a polynomial in* $k$ *by* [MZ06, KMZ11] *which was further studied more recently in* [DBG17]*.*
 - (vi) *For a fixed connected graph* $H$*,* $DU(H)$*-colorings are vertex colorings, where each color class induces a disjoint collection of copies of* $H$*. The graph parameter counting the number of* $DU(H)$*-colorings with at most* $k$ *colors is a polynomial in* $k$*, and the corresponding graph polynomial is denoted by* $\chi_{DU(H)}(G;k)$*.*
-- (vii) *For a fixed* $t\in{\mathbb{N}}^{+}$*, an* $mcc_{t}$*-coloring using at most* $k$ *colors is a vertex coloring, where the connected components of the subgraphs induced by each color class have at most* $t$ *vertices. They were previously studied in* *[*ADOV03*]* *and* *[*LMST07*]**. The graph parameter* $\chi_{mcc_{t}}(G;k)$ *counting the number of* $mcc_{t}$*-colorings with at most* $k$ *colors is also a polynomial in* $k$ *but not in* $t$*.*
+- (vii) *For a fixed* $t\in{\mathbb{N}}^{+}$*, an* $mcc_{t}$*-coloring using at most* $k$ *colors is a vertex coloring, where the connected components of the subgraphs induced by each color class have at most* $t$ *vertices. They were previously studied in* [ADOV03] *and* [LMST07]*. The graph parameter* $\chi_{mcc_{t}}(G;k)$ *counting the number of* $mcc_{t}$*-colorings with at most* $k$ *colors is also a polynomial in* $k$ *but not in* $t$*.*
 - (viii) *For a fixed graph* $H$*, an* $H$*-free coloring using at most* $k$ *colors is a vertex coloring in which every color class induces an* $H$*-free graph. For* $H=K_{2}$ *these are the proper vertex colorings. The graph parameter* $\chi_{H-free}(G;k)$ *counting the number of* $H$*free colorings with at most* $k$ *colors is also a polynomial in* $k$*.*
 
 More examples are presented in Section 2, where we also discuss a general theorem which allows us to find infinitely many generalized chromatic polynomials, and in Section 6.
@@ -295,8 +295,8 @@ Let $\mathcal{AH}$ be any additive induced hereditary property (closed under tak
 
 ###### Theorem 2.5.
 
-- (i) *(**[*Bro96*]**) There are uncountably many induced hereditary properties* $\mathcal{AH}$ *of graphs. Therefore,* $\chi_{\mathcal{AH}}(G;k)$ *may not be computable.*
-- (ii) *(**[*Far04*]**)* $\chi_{\mathcal{AH}}(G;k)$ *is* ${\mathbf{NP}}$*-hard, unless* $\mathcal{AH}$ *is the class of empty (=edgeless) graphs.*
+- (i) *(*[Bro96]*) There are uncountably many induced hereditary properties* $\mathcal{AH}$ *of graphs. Therefore,* $\chi_{\mathcal{AH}}(G;k)$ *may not be computable.*
+- (ii) *(*[Far04]*)* $\chi_{\mathcal{AH}}(G;k)$ *is* ${\mathbf{NP}}$*-hard, unless* $\mathcal{AH}$ *is the class of empty (=edgeless) graphs.*
 
 Table 3 unifies the $\mathbf{CP}$-colorings considered in Table 1 as $\mathcal{P}_{1}$-colorings such that the union of any two color classes induces a graph in $\mathcal{P}_{2}$. Table 3 also contains the definitions of *acyclic colorings, $t$-improper colorings* and *co-colorings*, which will be discussed in Section 6.
 
@@ -475,10 +475,10 @@ From the literature we know the following:
 
 ###### Theorem 3.9.
 
-- (i) $\mathrm{CliqueCover_{0}}$ *is* ${\mathbf{NP}}$*-complete and* $\#\mathrm{CliqueCover_{0}}$ *is* $\#{\mathbf{P}}$*-complete,* *[*GJ79, HIMRS98*]**.*
+- (i) $\mathrm{CliqueCover_{0}}$ *is* ${\mathbf{NP}}$*-complete and* $\#\mathrm{CliqueCover_{0}}$ *is* $\#{\mathbf{P}}$*-complete,* [GJ79, HIMRS98]*.*
 - (ii) $\mathrm{CliqueCover_{1}}$ *and* $\#\mathrm{CliqueCover_{1}}$ *are both trivial.*
-- (iii) $\mathrm{CliqueCover_{2}}$ *is the same as finding a perfect matching, and is in* ${\mathbf{P}}$*, and* $\#\mathrm{CliqueCover_{2}}$ *is* $\#{\mathbf{P}}$*-complete by* *[*Val79*]**.*
-- (iv) $\mathrm{CliqueCover_{3}}$ *is* ${\mathbf{NP}}$*-complete and* $\#\mathrm{CliqueCover_{3}}$ *is* $\#{\mathbf{P}}$*-complete,* *[*KH83, HIMRS98*]**.*
+- (iii) $\mathrm{CliqueCover_{2}}$ *is the same as finding a perfect matching, and is in* ${\mathbf{P}}$*, and* $\#\mathrm{CliqueCover_{2}}$ *is* $\#{\mathbf{P}}$*-complete by* [Val79]*.*
+- (iv) $\mathrm{CliqueCover_{3}}$ *is* ${\mathbf{NP}}$*-complete and* $\#\mathrm{CliqueCover_{3}}$ *is* $\#{\mathbf{P}}$*-complete,* [KH83, HIMRS98]*.*
 
 ###### Problem 3.10.
 
@@ -620,7 +620,7 @@ Combining Theorem 4.2 with these reductions shows that each of the five problems
 
 ###### Lemma 4.3.
 
-$\#$Monotone 2-SAT *$\propto\#$*Max Cut*.*
+$\#$Monotone 2-SAT $\propto\#$Max Cut.
 
 ###### Proof.
 
@@ -644,7 +644,7 @@ In any graph the intersection of a set of edges forming a circuit and a crossing
 
 ###### Lemma 4.4.
 
-$\#$Max Cut *$\propto\#$*Required Size Cocircuits*.*
+$\#$Max Cut $\propto\#$Required Size Cocircuits.
 
 ###### Proof.
 
@@ -839,8 +839,8 @@ A function $f:V(G)\to[k]$ is an $H$-free coloring if no color class induces a gr
 
 ###### Theorem 5.10.
 
-- (i) *(**[*ABCM98*]**)* $\chi_{H-free}(G;k)$ *is* $\#{\mathbf{P}}$*-hard for every* $k\geq 3$ *and* $H$ *with at least* $2$ *vertices.*
-- (ii) *(**[*Ach97*]**)* $\chi_{H-free}(G;2)$ *is* ${\mathbf{NP}}$*-hard for every* $H$ *with at most* $2$ *vertices.*
+- (i) *(*[ABCM98]*)* $\chi_{H-free}(G;k)$ *is* $\#{\mathbf{P}}$*-hard for every* $k\geq 3$ *and* $H$ *with at least* $2$ *vertices.*
+- (ii) *(*[Ach97]*)* $\chi_{H-free}(G;2)$ *is* ${\mathbf{NP}}$*-hard for every* $H$ *with at most* $2$ *vertices.*
 
 It is easy to see that for $X=0,1$ we have the following evaluations:
 
@@ -955,7 +955,7 @@ Throughout the paper we have listed[^5] open problems we encountered in our expl
 - (i) *the edge chromatic polynomial* $\chi_{edge}(G;X)$*;*
 - (ii) *the polynomial* $\chi_{mcc_{t}}(G;X)$ *for* $t\geq 2$*;*
 - (iii) *the polynomials* $\chi_{H-free}(G;X)$ *for* $t\geq 2$*;*
-- (iv) *the generalized chromatic polynomials derived from* $t$*-improper colorings, acyclic colorings, co-colorings, rainbow-path colorings and injective colorings of Section* 6*.*
+- (iv) *the generalized chromatic polynomials derived from* $t$*-improper colorings, acyclic colorings, co-colorings, rainbow-path colorings and injective colorings of Section* 6.
 
 We have not found a single graph polynomial which does not have a complexity spectrum satisfying the Difficult Point Dichotomy. Our results so far suggest that there might be *meta-theorem* to be formulated, and finally also to be proven, which says that for a large class of graph polynomials Difficult Point Dichotomy holds. The large class in question should be defined by some definability criterion. Examples of such criteria could come from descriptive complexity theory.
 
