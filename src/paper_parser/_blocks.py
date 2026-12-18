@@ -27,10 +27,12 @@ from paper_parser._figures import (
     _group_block_type,
     _group_id_node,
     _is_block_listing,
+    _is_caption,
     _is_compound_figure_wrapper,
     _is_compound_flex_wrapper,
     _is_direct_figcaption,
     _paired_caption_figure,
+    _punctuation_panel_text,
     _split_multi_caption_figure,
     _top_figures_in,
 )
@@ -485,6 +487,23 @@ def _render_child_blocks(node: HtmlElement, ctx: _RenderContext) -> str:
     return "\n\n".join(part for part in parts if part)
 
 
+def _render_figure(node: HtmlElement, ctx: _RenderContext) -> str:
+    """Render `<figure>` children, attaching a trailing punctuation-only panel to its caption."""
+    parts: list[str] = []
+    last_was_caption = False
+    for child in _iter_children(node):
+        if last_was_caption and (punct := _punctuation_panel_text(child)) is not None:
+            parts[-1] += punct
+            last_was_caption = False
+            continue
+        rendered = _render_block(child, ctx)
+        if not rendered:
+            continue
+        parts.append(rendered)
+        last_was_caption = isinstance(child, HtmlElement) and _is_caption(child)
+    return "\n\n".join(parts)
+
+
 def _block_notes(nodes: Sequence[HtmlElement], *, include_self: bool) -> list[HtmlElement]:
     notes: list[HtmlElement] = []
     for root in nodes:
@@ -597,7 +616,7 @@ def _render_element_by_name(
     if name == "pre":
         return _render_pre(node)
     if name == "figure":
-        return _render_child_blocks(node, ctx)
+        return _render_figure(node, ctx)
     return None
 
 

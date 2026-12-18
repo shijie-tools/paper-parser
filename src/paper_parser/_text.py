@@ -16,6 +16,9 @@ LINE_BREAK = "\x0e"
 # `resolve_emphasis` checks CommonMark §6.2 flanking against final inline neighbours.
 EMPH_OPEN = "\ufdd0"
 EMPH_CLOSE = "\ufdd1"
+# Internal noncharacter sentinel marking intentional `~~` strikethrough delimiters (`ltx_ulem_sout`)
+# so `_escape_gfm_tildes` escapes literal `~` in the same prose unit without escaping `~~`.
+STRIKE_DELIM = "\ufdd2"
 _ASCII_PUNCT = frozenset(r"""!"#$%&'()*+,-./:;<=>?@[\]^_`{|}~""")
 _EMPH_MARKERS = frozenset({"*", "**"})
 # The start of a line that CommonMark would read as a new block instead of the paragraph going on
@@ -36,7 +39,9 @@ def _is_cmark_punct(ch: str) -> bool:
     """CommonMark 0.31.2 §2.1 Unicode punctuation character (ASCII punct or category P*/S*)."""
     if not ch:
         return False
-    return ch in _ASCII_PUNCT or unicodedata.category(ch).startswith(("P", "S"))
+    return (
+        ch in _ASCII_PUNCT or ch == STRIKE_DELIM or unicodedata.category(ch).startswith(("P", "S"))
+    )
 
 
 def _is_cmark_ws(ch: str) -> bool:
@@ -135,6 +140,8 @@ def _peel_leading_unit(text: str) -> tuple[str, str]:
             return text[:stop], text[stop:]
     if text.startswith("[^") and (idx := text.find("]", 2)) >= 0:
         return text[: idx + 1], text[idx + 1 :]
+    if text[0] == STRIKE_DELIM and (idx := text.find(STRIKE_DELIM, 1)) >= 0:
+        return text[: idx + 1], text[idx + 1 :]
     return text[0], text[1:]
 
 
@@ -165,6 +172,8 @@ def _peel_trailing_unit(text: str) -> tuple[str, str]:
         and (idx := text.rfind("[^", 0, len(text) - 1)) >= 0
         and "]" not in text[idx + 2 : -1]
     ):
+        return text[:idx], text[idx:]
+    if text[-1] == STRIKE_DELIM and (idx := text.rfind(STRIKE_DELIM, 0, len(text) - 1)) >= 0:
         return text[:idx], text[idx:]
     return text[:-1], text[-1]
 
@@ -421,14 +430,17 @@ def _skip_protected_span(text: str, pos: int) -> int | None:
 
 
 def _escape_gfm_tildes(text: str) -> str:
-    """Escape literal `~` in prose when a paragraph holds `~~` or 2+ unescaped tildes.
+    """Escape literal `~` in prose when a paragraph holds `~~`, strikethrough, or 2+ literal `~`.
 
     Standard GFM (`cmark-gfm`, `remark-gfm`) treats paired single `~...~` as strikethrough, which
     corrupts prose like `from ~5 to ~10 layers`. Single isolated `~` stays unescaped for low noise;
-    math spans, inline code, URLs (`https://host/~user`), and link destinations are skipped.
+    when an intentional `ltx_ulem_sout` strikethrough (`STRIKE_DELIM`) is present, any literal `~`
+    is escaped before unwrapping `STRIKE_DELIM` to `~~`. Math spans, inline code, URLs
+    (`https://host/~user`), and link destinations are skipped.
     """
+    has_strike = STRIKE_DELIM in text
     if "~" not in text:
-        return text
+        return text.replace(STRIKE_DELIM, "~~") if has_strike else text
     tilde_positions: list[int] = []
     pos = 0
     end = len(text)
@@ -443,8 +455,8 @@ def _escape_gfm_tildes(text: str) -> str:
         if text[pos] == "~":
             tilde_positions.append(pos)
         pos += 1
-    if len(tilde_positions) < 2:
-        return text
+    if not tilde_positions or (len(tilde_positions) < 2 and not has_strike):
+        return text.replace(STRIKE_DELIM, "~~") if has_strike else text
     out: list[str] = []
     last = 0
     for idx in tilde_positions:
@@ -452,11 +464,14 @@ def _escape_gfm_tildes(text: str) -> str:
         out.append(r"\~")
         last = idx + 1
     out.append(text[last:])
-    return "".join(out)
+    escaped = "".join(out)
+    return escaped.replace(STRIKE_DELIM, "~~") if has_strike else escaped
 
 
 def normalize_markdown(value: str) -> str:
     text = value.replace("\r\n", "\n").replace("\r", "\n").replace("\x00", "")
+    if STRIKE_DELIM in text:
+        text = text.replace(STRIKE_DELIM, "~~")
     lines = [line.rstrip() for line in text.split("\n")]
     joined = "\n".join(lines)
     return _EXCESS_BLANK_LINES_RE.sub("\n\n", joined).strip()

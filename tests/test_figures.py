@@ -483,3 +483,62 @@ def test_convert_ignores_invalid_base_url_and_unsafe_html_base_href() -> None:
         base_url="https://arxiv.org/html/2408.04883v2/",
     ).markdown
     assert md == "![Fig1](https://arxiv.org/html/2408.04883v2/fig1.png)"
+
+
+def test_convert_attaches_punctuation_only_figure_panel_to_preceding_caption() -> None:
+    # Modeled on arXiv 1905.11006v2 (#S4.F3): a trailing period outside \caption{...} becomes a
+    # single-cell ltx_flex_figure holding a punctuation-only <p class="ltx_p ltx_figure_panel">.
+    html = """
+    <html><body><article class="ltx_document">
+      <figure id="S4.F3" class="ltx_figure">
+        <div class="ltx_flex_figure">
+          <div class="ltx_flex_cell ltx_flex_size_1">
+            <object type="image/svg+xml" data="1905.11006v2/example.svg"
+              class="ltx_graphics ltx_figure_panel"/>
+          </div>
+        </div>
+        <figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_figure">Figure 3: </span>
+          Deleted tokens with <span class="ltx_text" style="--ltx-fg-color:#FF0000;"> <span
+          class="ltx_text ltx_ulem_sout">red strikethrough</span></span></figcaption>
+        <div class="ltx_flex_figure">
+          <div class="ltx_flex_cell ltx_flex_size_1">
+            <p id="S4.F3.6" class="ltx_p ltx_figure_panel ltx_align_center">.</p>
+          </div>
+        </div>
+      </figure>
+      <figure id="S4.F4" class="ltx_figure">
+        <img src="1905.11006v2/direct.png" alt="Direct"/>
+        <figcaption class="ltx_caption"><span class="ltx_tag">Figure 4: </span>Caption</figcaption>
+        <p class="ltx_p ltx_figure_panel">;</p>
+      </figure>
+      <figure id="S4.F5" class="ltx_figure">
+        <img src="1905.11006v2/kept.png" alt="Kept"/>
+        <figcaption class="ltx_caption"><span class="ltx_tag">Figure 5: </span>Keep</figcaption>
+        <p class="ltx_p ltx_figure_panel">Note.</p>
+      </figure>
+      <figure id="S4.F6" class="ltx_figure">
+        <img src="1905.11006v2/comma.png" alt="Comma"/>
+        <figcaption class="ltx_caption"><span class="ltx_tag">Figure 6: </span>Comma</figcaption>
+        <p class="ltx_p ltx_figure_panel">,</p>
+      </figure>
+      <figure id="S4.F7" class="ltx_figure">
+        <img src="1905.11006v2/nocap.png" alt="NoCap"/>
+        <p class="ltx_p ltx_figure_panel">.</p>
+      </figure>
+    </article></body></html>
+    """
+    result = convert(html, base_url="https://arxiv.org/html/1905.11006v2")
+
+    assert result.markdown == (
+        "![Figure](https://arxiv.org/html/1905.11006v2/example.svg)\n\n"
+        "**Figure 3:** Deleted tokens with ~~red strikethrough~~.\n\n"
+        "![Direct](https://arxiv.org/html/1905.11006v2/direct.png)\n\n"
+        "**Figure 4:** Caption;\n\n"
+        "![Kept](https://arxiv.org/html/1905.11006v2/kept.png)\n\n"
+        "**Figure 5:** Keep\n\n"
+        "Note.\n\n"
+        "![Comma](https://arxiv.org/html/1905.11006v2/comma.png)\n\n"
+        "**Figure 6:** Comma,\n\n"
+        "![NoCap](https://arxiv.org/html/1905.11006v2/nocap.png)\n\n"
+        "."
+    )

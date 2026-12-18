@@ -22,6 +22,7 @@ from paper_parser._text import (
     EMPH_CLOSE,
     EMPH_OPEN,
     LINE_BREAK,
+    STRIKE_DELIM,
     _escape_emphasis_chars,
     _find_closing_backticks,
     inline_code_ticks,
@@ -44,6 +45,8 @@ _CAPTION_LABEL_RE = re.compile(
 )
 # Whitespace and line breaks LaTeXML inserts inside rendered `\url{}` / `hyperref` anchor text.
 _URL_BREAK_WS_RE = re.compile(rf"[\s{LINE_BREAK}]+")
+# LaTeXML's ulem `\sout{...}` strikethrough span (arXiv 1905.11006v2 #S4.F3).
+_STRIKETHROUGH_CLASS = "ltx_ulem_sout"
 
 
 def _render_special_inline(
@@ -110,6 +113,15 @@ def _wrap_emphasis(inner: str, marker: str) -> str:
         return inner
     lead, core, trail = edges.groups()
     return f"{lead}{EMPH_OPEN}{marker}{EMPH_OPEN}{core}{EMPH_CLOSE}{marker}{EMPH_CLOSE}{trail}"
+
+
+def _wrap_strikethrough(inner: str) -> str:
+    """Wrap inner in sentinel-marked strikethrough delimiters, keeping outer whitespace outside."""
+    edges = _EMPHASIS_EDGES_RE.match(inner)
+    if edges is None or not edges.group(2):
+        return inner
+    lead, core, trail = edges.groups()
+    return f"{lead}{STRIKE_DELIM}{core}{STRIKE_DELIM}{trail}"
 
 
 def _inline_code(inner: str) -> str:
@@ -316,12 +328,23 @@ def _font_within(classes: frozenset[str], outer: _Font) -> _Font:
     )
 
 
+def _merge_font_runs(runs: list[tuple[str, _Font]]) -> list[tuple[str, _Font]]:
+    merged: list[tuple[str, _Font]] = []
+    for text, run_font in runs:
+        if merged and merged[-1][1] == run_font:
+            merged[-1] = (join_inline((merged[-1][0], text)), run_font)
+        else:
+            merged.append((text, run_font))
+    return merged
+
+
 def _font_runs(
     node: HtmlElement,
     font: _Font,
     *,
     base_url: str | None,
     figure_collector: FigureCollector | None,
+    in_strikethrough: bool = False,
 ) -> list[tuple[str, _Font]]:
     runs: list[tuple[str, _Font]] = []
     for child in _iter_children(node):
@@ -329,12 +352,31 @@ def _font_runs(
             child_classes = _tag_classes(child)
             if child_classes & _FONT_CLASSES:
                 inner_font = _font_within(child_classes, font)
+                if not in_strikethrough and _STRIKETHROUGH_CLASS in child_classes:
+                    base_font = _Font(
+                        bold=font.bold and inner_font.bold,
+                        italic=font.italic and inner_font.italic,
+                    )
+                    inner_runs = _merge_font_runs(
+                        _font_runs(
+                            child,
+                            inner_font,
+                            base_url=base_url,
+                            figure_collector=figure_collector,
+                            in_strikethrough=True,
+                        )
+                    )
+                    runs.append(
+                        (_wrap_strikethrough(_nest_emphasis(inner_runs, base_font)), base_font)
+                    )
+                    continue
                 runs.extend(
                     _font_runs(
                         child,
                         inner_font,
                         base_url=base_url,
                         figure_collector=figure_collector,
+                        in_strikethrough=in_strikethrough,
                     )
                 )
                 continue
@@ -345,6 +387,7 @@ def _font_runs(
             child,
             base_url=base_url,
             figure_collector=figure_collector,
+            in_strikethrough=in_strikethrough,
         )
         runs.append((rendered, run_font))
     return runs
@@ -394,6 +437,7 @@ def _render_font_span(
     *,
     base_url: str | None,
     figure_collector: FigureCollector | None,
+    in_strikethrough: bool = False,
 ) -> str:
     """Render a LaTeXML bold/italic span (\\textbf, \\textit) as Markdown emphasis.
 
@@ -401,14 +445,15 @@ def _render_font_span(
     ("**38.3** (+5.6)", arXiv 2112.12750v1), so the markers follow each run's font.
     """
     font = _font_within(classes, _Font())
-    merged: list[tuple[str, _Font]] = []
-    for text, run_font in _font_runs(
-        node, font, base_url=base_url, figure_collector=figure_collector
-    ):
-        if merged and merged[-1][1] == run_font:
-            merged[-1] = (join_inline((merged[-1][0], text)), run_font)
-        else:
-            merged.append((text, run_font))
+    merged = _merge_font_runs(
+        _font_runs(
+            node,
+            font,
+            base_url=base_url,
+            figure_collector=figure_collector,
+            in_strikethrough=in_strikethrough,
+        )
+    )
     return _nest_emphasis(merged, _Font())
 
 
@@ -427,6 +472,7 @@ def _render_inline_children(
     emphasis: bool,
     escape_emphasis: bool,
     in_code: bool,
+    in_strikethrough: bool,
 ) -> str:
     """Render direct text and child elements without generator or `str`-recursion frames."""
     parts: list[str] = []
@@ -442,6 +488,7 @@ def _render_inline_children(
             emphasis=emphasis,
             escape_emphasis=escape_emphasis,
             in_code=in_code,
+            in_strikethrough=in_strikethrough,
         )
         if rendered:
             _append_inline_part(parts, rendered)
@@ -462,10 +509,11 @@ def _render_inline(
     emphasis: bool = True,
     escape_emphasis: bool = False,
     in_code: bool = False,
+    in_strikethrough: bool = False,
 ) -> str:
     """Render node as inline Markdown; font_spans False leaves LaTeXML bold/italic/typewriter text
-    plain, for headings, caption labels and references, and emphasis False also leaves `<em>` and
-    `<strong>` plain."""
+    plain, for headings, caption labels and references, and emphasis False also leaves `<em>`,
+    `<strong>` and `ltx_ulem_sout` plain."""
     if isinstance(node, str):
         return _escape_emphasis_chars(node) if escape_emphasis else node
 
@@ -502,13 +550,18 @@ def _render_inline(
             emphasis=emphasis,
             escape_emphasis=escape_emphasis,
         )
+    is_strike = (
+        emphasis and not in_code and not in_strikethrough and _STRIKETHROUGH_CLASS in classes
+    )
     if font_spans and name == "span" and (classes & _FONT_CLASSES):
-        return _render_font_span(
+        rendered = _render_font_span(
             node,
             classes,
             base_url=base_url,
             figure_collector=figure_collector,
+            in_strikethrough=in_strikethrough or is_strike,
         )
+        return _wrap_strikethrough(rendered) if is_strike else rendered
 
     if len(node) == 0:
         text = node.text
@@ -522,8 +575,10 @@ def _render_inline(
             emphasis=emphasis,
             escape_emphasis=escape_emphasis,
             in_code=in_code,
+            in_strikethrough=in_strikethrough or is_strike,
         )
-    return _wrap_inline_text(node, name, inner, emphasis=emphasis)
+    wrapped = _wrap_inline_text(node, name, inner, emphasis=emphasis)
+    return _wrap_strikethrough(wrapped) if is_strike else wrapped
 
 
 def _find_caption_tag_span(tag: HtmlElement) -> HtmlElement | None:

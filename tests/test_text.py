@@ -1140,3 +1140,40 @@ def test_convert_flanking_repair_protects_atomic_spans_and_keeps_valid_emphasis(
         "[^1]: Note.\n\n"
         "Valid: *latent-*, *(foo)*, *i.e*., **bold**., **Claim I**: text, and *latent-*"
     )
+
+
+def test_convert_renders_ltx_ulem_sout_strikethrough_with_nesting_and_tildes() -> None:
+    # Modeled on arXiv 1905.11006v2 (#S4.F3): color-wrapped \sout inside a caption, plus nested
+    # emphasis, combined font+sout spans, code/script suppression, and literal tildes.
+    html = """
+    <html><body><article class="ltx_document">
+      <p class="ltx_p">Deleted <span class="ltx_text" style="--ltx-fg-color:#FF0000;"> <span
+        class="ltx_text ltx_ulem_sout">red strikethrough</span></span>, with<span
+        class="ltx_text ltx_ulem_sout"> old text </span>here, blank<span
+        class="ltx_text ltx_ulem_sout">   </span>gap, and empty<span
+        class="ltx_text ltx_ulem_sout"></span>.</p>
+      <p class="ltx_p">Nested <span class="ltx_text ltx_ulem_sout">very <span
+        class="ltx_text ltx_font_italic">old</span> <strong>term</strong></span>, combined <span
+        class="ltx_text ltx_font_bold ltx_ulem_sout">bold <span
+        class="ltx_text ltx_font_medium">plain</span></span>, outer <span
+        class="ltx_text ltx_font_bold">keep <span class="ltx_text ltx_ulem_sout">drop</span></span>,
+        inner font <span class="ltx_text ltx_font_bold">keep <span
+        class="ltx_text ltx_font_italic ltx_ulem_sout">italic drop</span></span>, and medium <span
+        class="ltx_text ltx_font_bold">keep <span
+        class="ltx_text ltx_font_medium ltx_ulem_sout">plain drop</span></span>.</p>
+      <p class="ltx_p">Tildes: <span class="ltx_text ltx_ulem_sout">about ~5 layers</span> and
+        ~10 more, double <span class="ltx_text ltx_ulem_sout">x~~y</span>, nested <span
+        class="ltx_text ltx_ulem_sout">a <span class="ltx_text ltx_ulem_sout">b</span></span>, and
+        <a href="https://example.org/~user">https://example.org/~user</a>.</p>
+      <p class="ltx_p">Code <code><span class="ltx_text ltx_ulem_sout">raw</span></code> and
+        script x<sup class="ltx_sup"><span class="ltx_text ltx_ulem_sout">old</span></sup>.</p>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "Deleted ~~red strikethrough~~, with ~~old text~~ here, blank gap, and empty.\n\n"
+        "Nested ~~very *old* **term**~~, combined ~~**bold** plain~~, outer **keep ~~drop~~**, "
+        "inner font **keep ~~*italic drop*~~**, and medium **keep** ~~plain drop~~.\n\n"
+        r"Tildes: ~~about \~5 layers~~ and \~10 more, double ~~x\~\~y~~, nested ~~a b~~, and "
+        "https://example.org/~user.\n\n"
+        "Code `raw` and script x<sup>old</sup>."
+    )

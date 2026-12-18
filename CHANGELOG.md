@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/). The output format is part of the public API, so every output change gets an entry.
 
+## [Unreleased]
+
+### Fixed
+
+- Rendered LaTeXML `ulem` strikethrough spans (`ltx_ulem_sout`, `\sout{...}`) as GFM `~~...~~` (keeping outer whitespace outside the markers, preserving nested/combined emphasis and color wrappers, and escaping any literal `~` in the same prose unit): e.g. `deleted tokens with red strikethrough` → `deleted tokens with ~~red strikethrough~~`.
+- Attached punctuation-only (`.`, `,`, `;`) `ltx_figure_panel` paragraphs immediately following a caption inside a `<figure>` (including single-cell `ltx_flex_figure` wrappers) to the end of that caption instead of emitting a standalone punctuation paragraph: e.g. `**Figure 3:** ... ~~red strikethrough~~\n\n.` → `**Figure 3:** ... ~~red strikethrough~~.`.
+
 ## [0.8.0] - 2026-12-18
 
 ### Changed

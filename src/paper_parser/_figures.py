@@ -14,6 +14,7 @@ from paper_parser._dom import (
     _iter_children,
     _tag_classes,
     _tag_name,
+    _text_content,
 )
 from paper_parser._equations import EQUATION_TABLE_CLASSES
 
@@ -34,6 +35,11 @@ _ATOMIC_BLOCK_TAGS = frozenset(
     {"table", "blockquote", "ul", "ol", "p", "pre", "h1", "h2", "h3", "h4", "h5", "h6"}
 )
 _NON_COMPOUND_CLASSES = _CODE_FLOAT_CLASSES | {"ltx_bibliography", "ltx_note"}
+# Punctuation LaTeXML isolates in a trailing `ltx_figure_panel` paragraph when an author leaves
+# punctuation right after `\caption{...}` inside a float (arXiv 1905.11006v2 #S4.F3).
+_CAPTION_TRAILING_PUNCT = frozenset({".", ",", ";"})
+_FLEX_WRAPPER_CLASSES = frozenset({"ltx_flex_figure", "ltx_flex_cell"})
+_NON_PUNCT_PANEL_TAGS = frozenset({"img", "object", "math", "svg", "table"})
 
 
 def _flex_rows(node: HtmlElement) -> list[list[Node]]:
@@ -49,6 +55,34 @@ def _flex_rows(node: HtmlElement) -> list[list[Node]]:
 
 def _is_caption(node: HtmlElement) -> bool:
     return _tag_name(node) == "figcaption" or _has_class(node, "ltx_caption")
+
+
+def _punctuation_panel_text(node: Node) -> str | None:
+    """Return the punctuation mark for a punctuation-only `ltx_figure_panel` paragraph
+    (directly or inside a single-cell `ltx_flex_figure` / `ltx_flex_cell`), else None."""
+    if not isinstance(node, HtmlElement):
+        return None
+    name = _tag_name(node)
+    classes = _tag_classes(node)
+    if name == "p" and "ltx_figure_panel" in classes:
+        if any(
+            _tag_name(el) in _NON_PUNCT_PANEL_TAGS or _has_class(el, "ltx_note")
+            for el in node.iter()
+            if el is not node
+        ):
+            return None
+        text = _text_content(node).strip()
+        return text if text in _CAPTION_TRAILING_PUNCT else None
+    if classes & _FLEX_WRAPPER_CLASSES:
+        items = [
+            child
+            for child in _iter_children(node)
+            if not _is_ignored_figure_child(child)
+            and not (isinstance(child, HtmlElement) and _has_class(child, "ltx_flex_break"))
+        ]
+        if len(items) == 1:
+            return _punctuation_panel_text(items[0])
+    return None
 
 
 def _has_own_caption(fig: HtmlElement) -> bool:
