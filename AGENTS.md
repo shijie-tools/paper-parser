@@ -13,7 +13,7 @@ paper-parser is a small, generic library that converts LaTeXML-generated paper H
 
 ## Rule precedence
 
-This file > the `paper-parser-conventions` skill (`.claude/skills/`) > the `python-library-conventions` and `python-house-style` skills > vendor skills.
+This file > the project skills in `.claude/skills/` (`paper-parser-conventions` for rules/layout/releases; `paper-parser-optimize` for snapshot quality audits and perf passes) > the `python-library-conventions` and `python-house-style` skills > vendor skills.
 
 ## Verification
 
