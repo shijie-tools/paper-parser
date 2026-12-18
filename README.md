@@ -291,7 +291,7 @@ LaTeXML draws TikZ and pgfplots figures as inline `<svg class="ltx_picture">`.
 
 ```bash
 uv sync
-git config core.hooksPath .githooks  # once per clone: rejects AI attribution lines in commit messages
+git config core.hooksPath .githooks  # once per clone: enforces Conventional Commits and rejects AI attribution
 bash scripts/check.sh                # the full gate (Git Bash on Windows)
 ```
 

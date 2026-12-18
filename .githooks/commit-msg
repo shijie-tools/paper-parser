@@ -1,9 +1,30 @@
 #!/usr/bin/env bash
-# Reject Claude/AI attribution in commit messages: history carries only the author's own name.
+# Enforce Conventional Commits and reject AI attribution lines in commit messages.
 # Enable once per clone:  git config core.hooksPath .githooks
 set -euo pipefail
 
-if grep -inE '^co-authored-by:.*(claude|anthropic)|generated with \[claude code\]' "$1" >&2; then
-  echo "commit-msg: remove the Claude attribution line(s) above and commit again" >&2
+msg="$(tr -d '\r' < "$1")"
+
+ai_pattern='^co-authored-by:.*(claude|anthropic|codex|openai|chatgpt|gemini|antigravity|copilot|cursor|noreply@anthropic\.com|noreply@openai\.com)|generated with \[?(claude code|codex|gemini|antigravity|copilot|cursor)|^(generated-by|assisted-by):'
+if printf '%s\n' "$msg" | grep -inE "$ai_pattern" >&2; then
+  echo "commit-msg: remove the AI attribution line(s) above and commit again" >&2
+  exit 1
+fi
+
+subject="$(printf '%s\n' "$msg" | awk '!/^[[:space:]]*#/ && NF { print; exit }')"
+if [ -z "$subject" ]; then
+  echo "commit-msg: empty commit message" >&2
+  exit 1
+fi
+
+case "$subject" in
+  "Merge "*|"Revert "*|"fixup! "*|"squash! "*)
+    exit 0
+    ;;
+esac
+
+cc_pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9._/-]+\))?!?: .+'
+if ! printf '%s\n' "$subject" | grep -qE "$cc_pattern"; then
+  echo "commit-msg: subject must follow Conventional Commits (type(scope): summary): $subject" >&2
   exit 1
 fi
