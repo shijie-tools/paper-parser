@@ -10,12 +10,10 @@ Project-specific rules only. `AGENTS.md` overrides this skill; for everything no
 ## Toolchain
 
 - Python 3.13 (`requires-python = ">=3.13"`, `.python-version`, mypy target).
-- Scoped inner-loop checks on changed files:
-  - Edit-time lint and format: `uv run ruff check --fix <files>` then `uv run ruff format <files>`
-  - Targeted unit tests (RED/GREEN): `uv run pytest -q tests/test_<area>.py`
+- Scoped inner-loop checks on changed files (chain into one shell call after edits to avoid extra tool turns):
+  - Edit-time lint, format, types, and targeted tests: `uv run ruff check --fix <files>`, then `uv run ruff format <files>`, then `uv run mypy <files>`, then `uv run pytest -q tests/test_<area>.py`
   - Whole-paper snapshots (once unit tests pass): `uv run pytest -q tests/test_snapshots.py`
-  - Type check: `uv run mypy <files>`
-- Full gate (run once before each code commit): `bash scripts/check.sh`.
+- Full gate (run once before each code commit): `bash scripts/check.sh` (on Windows PowerShell: `& "C:\Program Files\Git\bin\bash.exe" scripts/check.sh`).
 - Deviations from `python-house-style`:
   - ruff `RUF001`–`RUF003` are off project-wide because conversion rules match real Unicode punctuation (bullets, dashes);
   - no `pytest-xdist` (the suite is small).

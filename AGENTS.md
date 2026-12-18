@@ -18,7 +18,7 @@ This file > the project skills in `.claude/skills/` (`paper-parser-conventions` 
 ## Verification
 
 - **Inner loop:** run scoped checks on changed files using the commands in `paper-parser-conventions` / `python-house-style`.
-- **Full gate:** `bash scripts/check.sh` (Git Bash on Windows). Whoever commits runs it once before each code commit; CI runs it after a push. A `chore(release)` commit touching only `pyproject.toml`, `CHANGELOG.md`, and `uv.lock` right after a passing gate needs only `uv lock --check` and `uv build`.
+- **Full gate:** `bash scripts/check.sh` (on Windows PowerShell, `& "C:\Program Files\Git\bin\bash.exe" scripts/check.sh`, since `bash` may hit WSL without `uv`). Whoever commits runs it once before each code commit; CI runs it after a push. A `chore(release)` commit touching only `pyproject.toml`, `CHANGELOG.md`, and `uv.lock` right after a passing gate needs only `uv lock --check` and `uv build`.
 - Quote fresh verification output before claiming completion.
 
 ## All agents
@@ -32,13 +32,13 @@ This file > the project skills in `.claude/skills/` (`paper-parser-conventions` 
 
 ## Primary agent
 
-- Confirm the scope of each step with the user once at its start; inside that scope, proceed through implementation, diff review, one full gate run, and local commit.
+- Confirm the scope of each step with the user once at its start; inside that scope, proceed through implementation, diff review, one full gate run, and local commit. When a request changes the public API or output format, or its scope is unsettled, read only `README.md` (and `src/paper_parser/__init__.py` if needed) to align on scope before deep-reading implementation files or fetching sample papers.
 - Ask the user first before: adding or upgrading a dependency; changing the public API or output format; pushing or tagging; deleting files or rewriting history; anything involving tokens or credentials.
 - Route work by agent cost (an agent rereads files, so default to writing directly):
   - **Write directly, test-first** when the files are already read in this session or the change is under ~150 lines of non-test code in 1–2 modules (most conversion-rule fixes).
   - **`python-builder`** when scope is settled and the change spans 3+ modules or several hundred unread lines, or independent pieces can run in parallel. One task gets one builder; never split a confirmed task into sequential builder stages.
-  - **`python-reviewer`** once after implementation, on the risky diff only: untrusted input or network handling (`_arxiv.py`, SVG sanitising), breaking public API or `Block` changes, or cross-module refactors. Skip for routine single-rule fixes covered by unit tests and snapshots.
-- Brief a subagent with exact scope, acceptance criteria, target files, and the `paper-parser-conventions` skill.
+  - **`python-reviewer`** once after implementation, on the risky diff only: untrusted input or network handling (`_arxiv.py`, SVG sanitising) or breaking public API / `Block` changes. Skip for routine single-rule fixes and additive opt-in options/fields covered by unit tests and snapshots.
+- Brief a subagent with exact scope, acceptance criteria, target files, and the `paper-parser-conventions` skill. Between unrelated commits in the same session, suggest `/compact` or a fresh conversation to avoid carrying stale context.
 
 ## Commits
 
