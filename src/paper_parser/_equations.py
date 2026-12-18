@@ -109,6 +109,8 @@ def _replace_inner_dollar_math(latex: str) -> str:
 
 def _strip_wrapping_math_delimiters(latex: str) -> str:
     cleaned = latex.strip()
+    if "$" not in cleaned:
+        return cleaned
     while True:
         if (
             len(cleaned) >= 4
@@ -131,6 +133,8 @@ def _strip_wrapping_math_delimiters(latex: str) -> str:
             continue
         break
     cleaned = _replace_inner_dollar_math(cleaned)
+    if "$$" not in cleaned:
+        return cleaned
     return _DOUBLE_DOLLAR_RE.sub(
         lambda match: r"$ \$" if is_escaped(cleaned, match.start()) else r"\$\$",
         cleaned,
@@ -220,7 +224,7 @@ def _normalize_control_word(
 
 def _normalize_math_latex(latex: str, *, text_mode: bool = False) -> str:
     """Normalize LaTeXML text-expansion artifacts in extracted math LaTeX."""
-    if _MATH_NORMALIZE_TRIGGER_RE.search(latex) is None:
+    if r"\text" not in latex or _MATH_NORMALIZE_TRIGGER_RE.search(latex) is None:
         return latex
     out: list[str] = []
     pos = 0

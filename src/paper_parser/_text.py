@@ -48,6 +48,8 @@ def normalize_lines(value: str) -> str:
     dropped, since a final `\\` would show as a backslash. Also escapes GFM strikethrough tildes
     across the resulting paragraph.
     """
+    if LINE_BREAK not in value:
+        return normalize_prose(value)
     lines = [line for part in value.split(LINE_BREAK) if (line := normalize_inline_ws(part))]
     joined = "\\\n".join(lines[:1] + [_escape_block_start(line) for line in lines[1:]])
     return _escape_gfm_tildes(joined)
@@ -210,8 +212,8 @@ def join_inline(parts: Iterable[str]) -> str:
             continue
         if (
             out
-            and part.startswith("$")
-            and out[-1].endswith("$")
+            and part[0] == "$"
+            and out[-1][-1] == "$"
             and not is_escaped(out[-1], len(out[-1]) - 1)
         ):
             out.append(" ")

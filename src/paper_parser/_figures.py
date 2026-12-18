@@ -83,7 +83,7 @@ def _has_captioned_inner_figure(root: HtmlElement) -> bool:
     return False
 
 
-def _is_compound_figure_wrapper(node: HtmlElement, name: str, classes: set[str]) -> bool:
+def _is_compound_figure_wrapper(node: HtmlElement, name: str, classes: frozenset[str]) -> bool:
     """True for a captionless `<figure>` used solely to lay out independent captioned floats
     (arXiv 2402.19173v1 #A2.T27, 2512.14480 #S4.F3)."""
     return (
@@ -94,7 +94,7 @@ def _is_compound_figure_wrapper(node: HtmlElement, name: str, classes: set[str])
     )
 
 
-def _is_compound_flex_wrapper(node: HtmlElement, classes: set[str]) -> bool:
+def _is_compound_flex_wrapper(node: HtmlElement, classes: frozenset[str]) -> bool:
     """True for a captionless `ltx_flex_figure` laying out independent captioned floats."""
     return (
         "ltx_flex_figure" in classes
@@ -104,12 +104,12 @@ def _is_compound_flex_wrapper(node: HtmlElement, classes: set[str]) -> bool:
     )
 
 
-def _is_block_listing(name: str, classes: set[str]) -> bool:
+def _is_block_listing(name: str, classes: frozenset[str]) -> bool:
     """True for block listing/algorithm elements, excluding inline `ltx_lstlisting` spans."""
     return name != "span" and bool(classes & _LISTING_CLASSES)
 
 
-def _is_stripped_element(name: str, classes: set[str]) -> bool:
+def _is_stripped_element(name: str, classes: frozenset[str]) -> bool:
     if name == "svg" and "ltx_picture" in classes:
         return False
     return name in _STRIP_TAGS or bool(classes & _STRIP_CLASSES)
@@ -189,7 +189,7 @@ def _is_ignored_figure_child(node: Node) -> bool:
 
 
 def _split_multi_caption_figure(
-    node: HtmlElement, name: str, classes: set[str]
+    node: HtmlElement, name: str, classes: frozenset[str]
 ) -> list[list[Node]] | None:
     """Split a `<figure>` holding flat alternating `[content, <figcaption>]` pairs into groups.
 
@@ -291,7 +291,7 @@ def _group_id_node(content_elements: Sequence[HtmlElement]) -> HtmlElement | Non
 
 
 def _figure_block_type(
-    classes: set[str],
+    classes: frozenset[str],
     *,
     media_nodes: Sequence[HtmlElement] = (),
     inherited_float_type: _FloatBlockType | None = None,

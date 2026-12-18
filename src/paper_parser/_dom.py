@@ -1,11 +1,11 @@
 """DOM helpers shared by the renderers: parsing, traversal, classes, noise and URLs."""
 
 from collections.abc import Iterator
+from functools import lru_cache
 from typing import TypeIs
 from urllib.parse import urljoin, urlsplit
 
 from lxml import etree
-from lxml import html as lxml_html
 from lxml.html import HtmlElement
 
 type Node = HtmlElement | str
@@ -42,6 +42,11 @@ _STRIP_CLASSES = frozenset(
 _TABLE_SECTION_TAGS = frozenset({"thead", "tbody", "tfoot"})
 _TABLE_SECTION_CLASSES = frozenset({"ltx_thead", "ltx_tbody", "ltx_tfoot"})
 _TABLE_CELL_CLASSES = frozenset({"ltx_td", "ltx_th"})
+_EMPTY_CLASSES: frozenset[str] = frozenset()
+_PARSE_CHUNK_CHARS = 65_536
+# C-level element lookup returning plain `HtmlElement` instances (with `drop_tree()`), avoiding
+# `lxml.html`'s Python `HtmlElementClassLookup.lookup` callback on every accessed DOM node.
+_HTML_ELEMENT_LOOKUP = etree.ElementDefaultClassLookup(element=HtmlElement)
 
 
 def _parse_html(raw: str) -> HtmlElement | None:
@@ -49,9 +54,10 @@ def _parse_html(raw: str) -> HtmlElement | None:
     cleaned = raw.replace("\x00", "")
     if not cleaned or cleaned.isspace():
         return None
-    # Pass UTF-8 bytes so an `<?xml ... encoding="..."?>` declaration in a decoded str does not
-    # fail, and keep external network/entity loading off for untrusted HTML.
-    parser = lxml_html.HTMLParser(
+    # Feed UTF-8 bytes in chunks so an `<?xml ... encoding="..."?>` declaration in a decoded str
+    # does not fail, encoding a 4-byte UCS-4 string does not spike Python heap 4x, and external
+    # network/entity loading stays off for untrusted HTML.
+    parser = etree.HTMLParser(
         encoding="utf-8",
         recover=True,
         remove_comments=True,
@@ -59,27 +65,38 @@ def _parse_html(raw: str) -> HtmlElement | None:
         no_network=True,
         collect_ids=False,
     )
+    parser.set_element_class_lookup(_HTML_ELEMENT_LOOKUP)
     try:
-        return lxml_html.document_fromstring(
-            cleaned.encode("utf-8", errors="ignore"), parser=parser
-        )
+        for start in range(0, len(cleaned), _PARSE_CHUNK_CHARS):
+            parser.feed(
+                cleaned[start : start + _PARSE_CHUNK_CHARS].encode("utf-8", errors="ignore")
+            )
+        doc = parser.close()
     except etree.ParserError:
         return None
+    return doc if isinstance(doc, HtmlElement) else None
 
 
 def _tag_name(el: HtmlElement) -> str:
     tag = el.tag
+    if type(tag) is str:
+        return tag if tag.islower() else tag.lower()
     return tag.lower() if isinstance(tag, str) else ""
 
 
-def _tag_classes(el: HtmlElement) -> set[str]:
+@lru_cache(maxsize=2048)
+def _parse_classes(raw: str) -> frozenset[str]:
+    return frozenset(raw.split())
+
+
+def _tag_classes(el: HtmlElement) -> frozenset[str]:
     raw = el.get("class")
-    return set(raw.split()) if raw else set()
+    return _parse_classes(raw) if raw else _EMPTY_CLASSES
 
 
 def _has_class(el: HtmlElement, class_name: str) -> bool:
     raw = el.get("class")
-    return raw is not None and class_name in raw and class_name in raw.split()
+    return raw is not None and class_name in raw and class_name in _parse_classes(raw)
 
 
 def _is_script(node: Node) -> TypeIs[HtmlElement]:
@@ -118,14 +135,14 @@ def _find_first_by_class(
     root: HtmlElement, class_name: str, *, tag_name: str | None = None
 ) -> HtmlElement | None:
     """Return the first descendant matching `class_name` (and optional `tag_name`)."""
-    stack: list[HtmlElement] = list(reversed(root))
+    stack: list[HtmlElement] = list(root)[::-1]
     while stack:
         node = stack.pop()
         name = _tag_name(node)
         if (tag_name is None or name == tag_name) and _has_class(node, class_name):
             return node
         if len(node):
-            stack.extend(reversed(node))
+            stack.extend(list(node)[::-1])
     return None
 
 
@@ -134,13 +151,13 @@ def _find_all_by_class(
 ) -> list[HtmlElement]:
     """Return all descendants carrying `class_name` in document order."""
     matches: list[HtmlElement] = []
-    stack: list[HtmlElement] = list(reversed(root))
+    stack: list[HtmlElement] = list(root)[::-1]
     while stack:
         node = stack.pop()
         if _has_class(node, class_name):
             matches.append(node)
         if _tag_name(node) not in skip_tags and len(node):
-            stack.extend(reversed(node))
+            stack.extend(list(node)[::-1])
     return matches
 
 
@@ -204,7 +221,11 @@ def _resolve_html_base_url(doc: HtmlElement, base_url: str | None) -> str | None
     if effective_base is None:
         return None
 
-    base_tag = next((tag for tag in doc.iter("base") if tag.get("href") is not None), None)
+    # HTML5 parsers place `<base>` inside `<head>`; check `<head>` directly to avoid walking
+    # large document bodies (and MathML subtrees) when no `<base>` tag is present.
+    head = doc.find("head")
+    search_root = head if head is not None else doc
+    base_tag = next((tag for tag in search_root.iter("base") if tag.get("href") is not None), None)
     if base_tag is None:
         return effective_base
 

@@ -13,9 +13,9 @@ from paper_parser._dom import (
     _find_first_by_class,
     _find_first_tag,
     _has_class,
+    _parse_classes,
     _parse_html,
     _resolve_html_base_url,
-    _tag_classes,
     _tag_name,
 )
 from paper_parser._footnotes import _prepare_footnotes
@@ -36,28 +36,37 @@ def _find_document_root(doc: HtmlElement) -> HtmlElement:
     return doc
 
 
-def _preprocess_tree(root: HtmlElement) -> list[HtmlElement]:
-    """Strip noise elements in one top-down pass and collect LaTeXML footnote nodes.
+def _preprocess_tree(root: HtmlElement) -> tuple[list[HtmlElement], frozenset[HtmlElement]]:
+    """Strip noise elements in one top-down pass, collect footnotes, and index block-span `<p>`s.
 
     `drop_tree()` removes each stripped element while keeping its `.tail` text intact.
     """
     notes: list[HtmlElement] = []
-    stack: list[HtmlElement] = list(reversed(root))
+    block_span_paragraphs: set[HtmlElement] = set()
+    # Copy children via `list(node)[::-1]` rather than `reversed(node)` to avoid O(N^2) indexed
+    # child lookups on libxml2's doubly-linked child list for long sections/bibliographies.
+    stack: list[HtmlElement] = list(root)[::-1]
     while stack:
         node = stack.pop()
         name = _tag_name(node)
         if name in _STRIP_TAGS and not (name == "svg" and _has_class(node, "ltx_picture")):
             node.drop_tree()
             continue
-        classes = _tag_classes(node)
-        if classes & _STRIP_CLASSES:
-            node.drop_tree()
-            continue
-        if "ltx_note" in classes:
-            notes.append(node)
+        raw_cls = node.get("class")
+        if raw_cls:
+            classes = _parse_classes(raw_cls)
+            if classes & _STRIP_CLASSES:
+                node.drop_tree()
+                continue
+            if "ltx_note" in classes:
+                notes.append(node)
+            if "ltx_tabular" in classes or "ltx_figure" in classes:
+                for anc in node.iterancestors():
+                    if _tag_name(anc) == "p":
+                        block_span_paragraphs.add(anc)
         if name not in _SKIP_MATH_AND_SVG and len(node):
-            stack.extend(reversed(node))
-    return notes
+            stack.extend(list(node)[::-1])
+    return notes, frozenset(block_span_paragraphs)
 
 
 def _html_to_blocks(
@@ -73,7 +82,7 @@ def _html_to_blocks(
 
     effective_base_url = _resolve_html_base_url(doc, base_url)
     root = _find_document_root(doc)
-    notes = _preprocess_tree(root)
+    notes, block_span_paragraphs = _preprocess_tree(root)
     has_labeled_notes, has_unmarked_notes = _prepare_footnotes(notes)
     return _render_document_blocks(
         root,
@@ -81,6 +90,7 @@ def _html_to_blocks(
         figure_collector=figure_collector,
         has_labeled_notes=has_labeled_notes,
         has_unmarked_notes=has_unmarked_notes,
+        block_span_paragraphs=block_span_paragraphs,
     )
 
 

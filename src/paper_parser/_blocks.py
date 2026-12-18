@@ -184,6 +184,7 @@ def _render_item_blocks(
     ordered: bool,
     base_url: str | None,
     figure_collector: FigureCollector | None = None,
+    block_span_paragraphs: frozenset[HtmlElement] | None = None,
 ) -> str:
     """Render a list item that holds several blocks as blocks, its printed marker (if it is not
     the list's own) leading the first one."""
@@ -195,7 +196,12 @@ def _render_item_blocks(
                 marker = normalize_inline_ws(
                     _render_inline(child, base_url=base_url, figure_collector=figure_collector)
                 )
-        elif rendered := _render_block(child, base_url=base_url, figure_collector=figure_collector):
+        elif rendered := _render_block(
+            child,
+            base_url=base_url,
+            figure_collector=figure_collector,
+            block_span_paragraphs=block_span_paragraphs,
+        ):
             blocks.append(rendered)
     if marker:
         if blocks and blocks[0].startswith(("```", "$$")):
@@ -211,10 +217,15 @@ def _render_item(
     ordered: bool,
     base_url: str | None,
     figure_collector: FigureCollector | None = None,
+    block_span_paragraphs: frozenset[HtmlElement] | None = None,
 ) -> str:
     if _item_needs_block_render(item):
         return _render_item_blocks(
-            item, ordered=ordered, base_url=base_url, figure_collector=figure_collector
+            item,
+            ordered=ordered,
+            base_url=base_url,
+            figure_collector=figure_collector,
+            block_span_paragraphs=block_span_paragraphs,
         )
     parts = [
         _render_inline(sub, base_url=base_url, figure_collector=figure_collector)
@@ -247,6 +258,7 @@ def _render_list(
     ordered: bool,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
+    block_span_paragraphs: frozenset[HtmlElement] | None = None,
 ) -> str:
     """Render a list, one item per line; an item's first block sits on its marker line, its
     further blocks (and lines after a hard break) follow indented to its content."""
@@ -255,7 +267,11 @@ def _render_list(
     for child in _list_items(tag):
         numbered = ordered and _is_numbered_item(child)
         text = _render_item(
-            child, ordered=numbered, base_url=base_url, figure_collector=figure_collector
+            child,
+            ordered=numbered,
+            base_url=base_url,
+            figure_collector=figure_collector,
+            block_span_paragraphs=block_span_paragraphs,
         )
         if not text:
             continue
@@ -280,6 +296,7 @@ def _render_description_list(
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
+    block_span_paragraphs: frozenset[HtmlElement] | None = None,
 ) -> str:
     """Render a LaTeXML description list (`<dl>`, arXiv 1701.06639v1 #S2.I1) as `- <term> <def>`."""
     groups: list[tuple[list[HtmlElement], list[HtmlElement]]] = []
@@ -312,7 +329,11 @@ def _render_description_list(
             for dd in defs
             if (
                 rendered := _render_item(
-                    dd, ordered=False, base_url=base_url, figure_collector=figure_collector
+                    dd,
+                    ordered=False,
+                    base_url=base_url,
+                    figure_collector=figure_collector,
+                    block_span_paragraphs=block_span_paragraphs,
                 )
             )
         ]
@@ -364,6 +385,9 @@ def _has_block_span(node: HtmlElement) -> bool:
 
 
 def _split_display_math(rendered: str) -> list[str]:
+    if "\n$$\n" not in rendered:
+        text = normalize_lines(rendered)
+        return [text] if text else []
     # The split alternates paragraph text and the LaTeX of each display formula between them.
     parts = _DISPLAY_MATH_RE.split(rendered)
     blocks: list[str] = []
@@ -431,10 +455,16 @@ def _render_paragraph(
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
+    block_span_paragraphs: frozenset[HtmlElement] | None = None,
 ) -> str:
     if _is_citation_only(node):
         return ""
-    if len(node) and _has_block_span(node):
+    has_mixed = (
+        (node in block_span_paragraphs)
+        if block_span_paragraphs is not None
+        else (bool(len(node)) and _has_block_span(node))
+    )
+    if has_mixed:
         return "\n\n".join(
             _render_mixed_paragraph(node, base_url=base_url, figure_collector=figure_collector)
         )
@@ -445,7 +475,7 @@ def _render_paragraph(
 def _render_heading(
     node: HtmlElement,
     name: str,
-    classes: set[str],
+    classes: frozenset[str],
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
@@ -465,9 +495,15 @@ def _render_child_blocks(
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
+    block_span_paragraphs: frozenset[HtmlElement] | None = None,
 ) -> str:
     parts = [
-        _render_block(child, base_url=base_url, figure_collector=figure_collector)
+        _render_block(
+            child,
+            base_url=base_url,
+            figure_collector=figure_collector,
+            block_span_paragraphs=block_span_paragraphs,
+        )
         for child in _iter_children(node)
     ]
     return "\n\n".join(part for part in parts if part)
@@ -532,10 +568,17 @@ def _render_flex_row(
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
+    block_span_paragraphs: frozenset[HtmlElement] | None = None,
 ) -> str:
     """Render one flex-figure row; a row of two or more image-only cells stays one paragraph."""
     parts = [
-        _render_block(cell, base_url=base_url, figure_collector=figure_collector) for cell in cells
+        _render_block(
+            cell,
+            base_url=base_url,
+            figure_collector=figure_collector,
+            block_span_paragraphs=block_span_paragraphs,
+        )
+        for cell in cells
     ]
     if len(parts) >= 2 and all(_IMAGE_LINK_RE.fullmatch(part) for part in parts):
         return " ".join(parts)
@@ -547,10 +590,16 @@ def _render_flex_figure(
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
+    block_span_paragraphs: frozenset[HtmlElement] | None = None,
 ) -> str:
     """Render a LaTeXML `ltx_flex_figure` row by row; `ltx_flex_break` starts a new row."""
     parts = [
-        _render_flex_row(row, base_url=base_url, figure_collector=figure_collector)
+        _render_flex_row(
+            row,
+            base_url=base_url,
+            figure_collector=figure_collector,
+            block_span_paragraphs=block_span_paragraphs,
+        )
         for row in _flex_rows(node)
     ]
     return "\n\n".join(part for part in parts if part)
@@ -561,8 +610,14 @@ def _render_blockquote(
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
+    block_span_paragraphs: frozenset[HtmlElement] | None = None,
 ) -> str:
-    inner = _render_child_blocks(node, base_url=base_url, figure_collector=figure_collector)
+    inner = _render_child_blocks(
+        node,
+        base_url=base_url,
+        figure_collector=figure_collector,
+        block_span_paragraphs=block_span_paragraphs,
+    )
     if not inner:
         return ""
     return "\n".join(f"> {line}" if line else ">" for line in inner.splitlines())
@@ -579,10 +634,11 @@ def _render_pre(node: HtmlElement) -> str:
 def _render_element_by_name(
     node: HtmlElement,
     name: str,
-    classes: set[str],
+    classes: frozenset[str],
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
+    block_span_paragraphs: frozenset[HtmlElement] | None = None,
 ) -> str | None:
     """Render a block element by tag name; None for a generic container."""
     if name == "math":
@@ -596,37 +652,66 @@ def _render_element_by_name(
             node, name, classes, base_url=base_url, figure_collector=figure_collector
         )
     if name == "p":
-        return _render_paragraph(node, base_url=base_url, figure_collector=figure_collector)
+        return _render_paragraph(
+            node,
+            base_url=base_url,
+            figure_collector=figure_collector,
+            block_span_paragraphs=block_span_paragraphs,
+        )
     if name == "table" or "ltx_tabular" in classes:
         return _render_table(node, base_url=base_url, figure_collector=figure_collector)
     if name == "figcaption" or "ltx_caption" in classes:
         return _render_caption(node, base_url=base_url, figure_collector=figure_collector)
     if name == "blockquote":
-        return _render_blockquote(node, base_url=base_url, figure_collector=figure_collector)
+        return _render_blockquote(
+            node,
+            base_url=base_url,
+            figure_collector=figure_collector,
+            block_span_paragraphs=block_span_paragraphs,
+        )
     if name == "ul":
         return _render_list(
-            node, ordered=False, base_url=base_url, figure_collector=figure_collector
+            node,
+            ordered=False,
+            base_url=base_url,
+            figure_collector=figure_collector,
+            block_span_paragraphs=block_span_paragraphs,
         )
     if name == "ol":
         return _render_list(
-            node, ordered=True, base_url=base_url, figure_collector=figure_collector
+            node,
+            ordered=True,
+            base_url=base_url,
+            figure_collector=figure_collector,
+            block_span_paragraphs=block_span_paragraphs,
         )
     if name == "dl":
-        return _render_description_list(node, base_url=base_url, figure_collector=figure_collector)
+        return _render_description_list(
+            node,
+            base_url=base_url,
+            figure_collector=figure_collector,
+            block_span_paragraphs=block_span_paragraphs,
+        )
     if name == "pre":
         return _render_pre(node)
     if name == "figure":
-        return _render_child_blocks(node, base_url=base_url, figure_collector=figure_collector)
+        return _render_child_blocks(
+            node,
+            base_url=base_url,
+            figure_collector=figure_collector,
+            block_span_paragraphs=block_span_paragraphs,
+        )
     return None
 
 
 def _render_leaf_block(
     node: HtmlElement,
     name: str,
-    classes: set[str],
+    classes: frozenset[str],
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
+    block_span_paragraphs: frozenset[HtmlElement] | None = None,
 ) -> str | None:
     """Render a block that is not a plain container; None means its children are the blocks."""
     if name == "svg":
@@ -645,9 +730,19 @@ def _render_leaf_block(
     if _is_block_listing(name, classes):
         return _render_listing(node)
     if "ltx_flex_figure" in classes:
-        return _render_flex_figure(node, base_url=base_url, figure_collector=figure_collector)
+        return _render_flex_figure(
+            node,
+            base_url=base_url,
+            figure_collector=figure_collector,
+            block_span_paragraphs=block_span_paragraphs,
+        )
     return _render_element_by_name(
-        node, name, classes, base_url=base_url, figure_collector=figure_collector
+        node,
+        name,
+        classes,
+        base_url=base_url,
+        figure_collector=figure_collector,
+        block_span_paragraphs=block_span_paragraphs,
     )
 
 
@@ -656,6 +751,7 @@ def _render_block(
     *,
     base_url: str | None = None,
     figure_collector: FigureCollector | None = None,
+    block_span_paragraphs: frozenset[HtmlElement] | None = None,
 ) -> str:
     """Render an inner block (inside a list item, quote or figure) as Markdown."""
     if isinstance(node, str):
@@ -669,13 +765,19 @@ def _render_block(
         _tag_classes(node),
         base_url=base_url,
         figure_collector=figure_collector,
+        block_span_paragraphs=block_span_paragraphs,
     )
     if rendered is None:
-        return _render_child_blocks(node, base_url=base_url, figure_collector=figure_collector)
+        return _render_child_blocks(
+            node,
+            base_url=base_url,
+            figure_collector=figure_collector,
+            block_span_paragraphs=block_span_paragraphs,
+        )
     return rendered
 
 
-def _node_part(classes: set[str], inherited: _BlockPart) -> _BlockPart:
+def _node_part(classes: frozenset[str], inherited: _BlockPart) -> _BlockPart:
     if "ltx_bibliography" in classes:
         return "references"
     if "ltx_appendix" in classes:
@@ -687,7 +789,7 @@ def _node_part(classes: set[str], inherited: _BlockPart) -> _BlockPart:
 
 def _leaf_block_type(
     name: str,
-    classes: set[str],
+    classes: frozenset[str],
     *,
     node: HtmlElement | None = None,
     inherited_float_type: _FloatBlockType | None = None,
@@ -742,6 +844,7 @@ class _BlockCollector:
     figure_collector: FigureCollector | None = None
     has_labeled_notes: bool = True
     has_unmarked_notes: bool = True
+    block_span_paragraphs: frozenset[HtmlElement] | None = None
     seen_ids: set[str] = field(default_factory=set)
     blocks: list[Block] = field(default_factory=list)
 
@@ -798,7 +901,10 @@ class _BlockCollector:
             caption_fig = _paired_caption_figure(row)
             if caption_fig is not None:
                 rendered = _render_flex_row(
-                    row, base_url=self.base_url, figure_collector=self.figure_collector
+                    row,
+                    base_url=self.base_url,
+                    figure_collector=self.figure_collector,
+                    block_span_paragraphs=self.block_span_paragraphs,
                 )
                 self.append(
                     rendered,
@@ -880,7 +986,10 @@ class _BlockCollector:
             for group in groups:
                 parts = [
                     _render_block(
-                        item, base_url=self.base_url, figure_collector=self.figure_collector
+                        item,
+                        base_url=self.base_url,
+                        figure_collector=self.figure_collector,
+                        block_span_paragraphs=self.block_span_paragraphs,
                     )
                     for item in group
                 ]
@@ -904,6 +1013,7 @@ class _BlockCollector:
             classes,
             base_url=self.base_url,
             figure_collector=self.figure_collector,
+            block_span_paragraphs=self.block_span_paragraphs,
         )
         if rendered is None:
             for child in _iter_children(node):
@@ -927,12 +1037,14 @@ def _render_document_blocks(
     figure_collector: FigureCollector | None = None,
     has_labeled_notes: bool = True,
     has_unmarked_notes: bool = True,
+    block_span_paragraphs: frozenset[HtmlElement] | None = None,
 ) -> tuple[Block, ...]:
     collector = _BlockCollector(
         base_url=base_url,
         figure_collector=figure_collector,
         has_labeled_notes=has_labeled_notes,
         has_unmarked_notes=has_unmarked_notes,
+        block_span_paragraphs=block_span_paragraphs,
     )
     collector.collect(root, part="body")
     return tuple(collector.blocks)

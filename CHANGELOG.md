@@ -11,6 +11,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Removed heuristic code-language guessing (`python` / `cpp` / `algorithm` regexes) for fenced code blocks; fence info strings now come strictly from LaTeXML semantic classes (`ltx_lst_language_<name>`, `ltx_algorithm`, `ltx_float_algorithm`), leaving unannotated listings bare: e.g. ```` ```python ```` on an unannotated listing → ```` ``` ````.
 - Removed the static-TLD plain-text URL joiner; broken URLs inside `<a href="http(s)://...">` elements whose visible text matches their `href` are still repaired from `href`.
 - Restricted `## Abstract` heading normalization strictly to `ltx_title_abstract` elements rather than matching arbitrary headings whose text happens to be `"Abstract"`: e.g. `<h3 class="ltx_title_subsection">Abstract</h3>` now stays `### Abstract` (`level == 3`) instead of becoming `## Abstract` (`level == 2`).
+- Reduced converter CPU overhead and Python peak heap without changing output byte for byte: switched HTML parsing to `etree.HTMLParser` with C-level `ElementDefaultClassLookup(element=HtmlElement)` and 64 KiB chunked UTF-8 feeding, cached parsed `class` frozensets, fast-pathed `_tag_name` / `_render_inline` / `_render_link_text` / `_strip_wrapping_math_delimiters` / `normalize_lines`, and indexed block-span `<p>` elements during preprocessing.
 
 ### Fixed
 

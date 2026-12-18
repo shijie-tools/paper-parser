@@ -23,6 +23,7 @@ from paper_parser._text import (
     _escape_emphasis_chars,
     _find_closing_backticks,
     inline_code_ticks,
+    is_escaped,
     join_inline,
     normalize_inline_ws,
     normalize_prose,
@@ -46,7 +47,7 @@ _URL_BREAK_WS_RE = re.compile(rf"[\s{LINE_BREAK}]+")
 def _render_special_inline(
     node: HtmlElement,
     name: str,
-    classes: set[str],
+    classes: frozenset[str],
     *,
     base_url: str | None,
     figure_collector: FigureCollector | None,
@@ -130,7 +131,7 @@ def _render_code_piece(text: str) -> str:
     return f"{lead}{_inline_code(core)}{trail}"
 
 
-def _is_code_span(name: str, classes: set[str], *, font_spans: bool, in_code: bool) -> bool:
+def _is_code_span(name: str, classes: frozenset[str], *, font_spans: bool, in_code: bool) -> bool:
     if in_code:
         return False
     return name == "code" or (
@@ -262,13 +263,18 @@ def _render_link_text(node: HtmlElement, inner: str) -> str:
     if not stripped:
         return ""
     raw_href = node.get("href")
-    if not raw_href or stripped == raw_href.strip():
+    if not raw_href:
         return stripped
-    href = _valid_http_href(raw_href)
+    cleaned_href = raw_href.strip()
+    if not cleaned_href or stripped == cleaned_href or cleaned_href[0] not in ("h", "H"):
+        return stripped
+    href = _valid_http_href(cleaned_href)
     if href is None:
         return stripped
     code_body = _strip_single_code_span(stripped)
     target = code_body if code_body is not None else stripped
+    if "." not in target and ":" not in target:
+        return stripped
     collapsed = _URL_BREAK_WS_RE.sub("", target)
     matches = _urls_match(collapsed, href) or (
         bool(_URL_BREAK_WS_RE.search(target))
@@ -300,7 +306,7 @@ _FONT_CLASSES = frozenset(
 )
 
 
-def _font_within(classes: set[str], outer: _Font) -> _Font:
+def _font_within(classes: frozenset[str], outer: _Font) -> _Font:
     return _Font(
         bold=("ltx_font_bold" in classes or outer.bold) and "ltx_font_medium" not in classes,
         italic=("ltx_font_italic" in classes or outer.italic) and "ltx_font_upright" not in classes,
@@ -381,7 +387,7 @@ def _nest_emphasis(runs: list[tuple[str, _Font]], outer: _Font) -> str:
 
 def _render_font_span(
     node: HtmlElement,
-    classes: set[str],
+    classes: frozenset[str],
     *,
     base_url: str | None,
     figure_collector: FigureCollector | None,
@@ -403,6 +409,47 @@ def _render_font_span(
     return _nest_emphasis(merged, _Font())
 
 
+def _append_inline_part(out: list[str], part: str) -> None:
+    if out and part[0] == "$" and out[-1][-1] == "$" and not is_escaped(out[-1], len(out[-1]) - 1):
+        out.append(" ")
+    out.append(part)
+
+
+def _render_inline_children(
+    node: HtmlElement,
+    *,
+    base_url: str | None,
+    figure_collector: FigureCollector | None,
+    font_spans: bool,
+    emphasis: bool,
+    escape_emphasis: bool,
+    in_code: bool,
+) -> str:
+    """Render direct text and child elements without generator or `str`-recursion frames."""
+    parts: list[str] = []
+    text = node.text
+    if text:
+        parts.append(_escape_emphasis_chars(text) if escape_emphasis else text)
+    for child in node:
+        rendered = _render_inline(
+            child,
+            base_url=base_url,
+            figure_collector=figure_collector,
+            font_spans=font_spans,
+            emphasis=emphasis,
+            escape_emphasis=escape_emphasis,
+            in_code=in_code,
+        )
+        if rendered:
+            _append_inline_part(parts, rendered)
+        tail = child.tail
+        if tail:
+            _append_inline_part(parts, _escape_emphasis_chars(tail) if escape_emphasis else tail)
+    if len(parts) > 1:
+        return "".join(parts)
+    return parts[0] if parts else ""
+
+
 def _render_inline(
     node: Node,
     *,
@@ -420,8 +467,12 @@ def _render_inline(
         return _escape_emphasis_chars(node) if escape_emphasis else node
 
     name = _tag_name(node)
+    if name == "math":
+        return render_math(node)
+    if name == "br":
+        return LINE_BREAK
     # Fast path for the most frequent LaTeXML leaf wrapper (`<span class="ltx_text">word</span>`):
-    # avoids allocating a class set and generator frames for plain text leaves.
+    # avoids class lookup and helper dispatch for plain text leaves.
     if name == "span" and len(node) == 0 and node.get("class") in (None, "ltx_text"):
         text = node.text
         if not text:
@@ -460,17 +511,14 @@ def _render_inline(
         text = node.text
         inner = (_escape_emphasis_chars(text) if escape_emphasis else text) if text else ""
     else:
-        inner = join_inline(
-            _render_inline(
-                child,
-                base_url=base_url,
-                figure_collector=figure_collector,
-                font_spans=font_spans,
-                emphasis=emphasis,
-                escape_emphasis=escape_emphasis,
-                in_code=in_code,
-            )
-            for child in _iter_children(node)
+        inner = _render_inline_children(
+            node,
+            base_url=base_url,
+            figure_collector=figure_collector,
+            font_spans=font_spans,
+            emphasis=emphasis,
+            escape_emphasis=escape_emphasis,
+            in_code=in_code,
         )
     return _wrap_inline_text(node, name, inner, emphasis=emphasis)
 
