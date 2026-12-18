@@ -1177,3 +1177,109 @@ def test_convert_renders_ltx_ulem_sout_strikethrough_with_nesting_and_tildes() -
         "https://example.org/~user.\n\n"
         "Code `raw` and script x<sup>old</sup>."
     )
+
+
+def test_convert_skips_latexml_error_nodes_and_drops_blocks_left_empty() -> None:
+    # Trimmed from arXiv 2505.05741v2 (#p1.1): LaTeXML emits undefined macros as `ltx_ERROR`.
+    # Drop them everywhere, preserving sibling tail text and omitting blocks left empty.
+    html = """
+    <html><body><article class="ltx_document">
+      <div id="p1" class="ltx_para">
+        <span id="p1.1" class="ltx_ERROR ltx_centering undefined">\\@titlefont</span>
+        <p id="p1.2" class="ltx_p">Body after error.</p>
+      </div>
+      <p id="p2" class="ltx_p"><span class="ltx_ERROR undefined">\\badmacro</span></p>
+      <p id="p3" class="ltx_p">Keep <span class="ltx_ERROR undefined">\\foo</span>tail text.</p>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert [b.id for b in result.blocks] == ["p1.2", "p3"]
+    assert result.markdown == "Body after error.\n\nKeep tail text."
+
+
+def test_convert_strips_latexml_pubnotes_while_keeping_keywords() -> None:
+    # Modeled on arXiv 2505.05741v2 (ACM MM '25): ltx_pubnotes / ltx_pubnote hold conference,
+    # ISBN, DOI and CCS metadata that must not leak into body paragraphs; ltx_dates and author
+    # ltx_contact notes stay stripped while ltx_keywords stays intact.
+    html = """
+    <html><body><article class="ltx_document">
+      <h1 class="ltx_title ltx_title_document">Paper Title</h1>
+      <div class="ltx_authors">
+        <span class="ltx_creator ltx_role_author">
+          <span class="ltx_personname">Ada Example</span>
+          <span class="ltx_author_notes"><span class="ltx_author_notes_content">
+            <span class="ltx_contact ltx_role_note"><span class="ltx_contact_name">Note: </span>
+              Corresponding author.</span>
+          </span></span>
+        </span>
+      </div>
+      <div class="ltx_dates">2025</div>
+      <span class="ltx_pubnotes ltx_pubnotes_meta"><span class="ltx_pubnotes_content">
+        <span class="ltx_pubnote ltx_role_conference"><span
+          class="ltx_note_name">Conference: </span>Proceedings of ACM MM '25.</span>
+        <span class="ltx_pubnote ltx_role_booktitle">MM '25, Dublin, Ireland</span>
+        <span class="ltx_pubnote ltx_role_isbn"><span class="ltx_note_name">ISBN: </span>
+          979-8-4007-2035-2</span>
+        <span class="ltx_pubnote ltx_role_doi"><span class="ltx_note_name">DOI: </span>
+          <a href="https://doi.org/10.1145/123456">10.1145/123456</a></span>
+        <span class="ltx_pubnote ltx_role_ccs"><span class="ltx_note_name">CCS: </span>
+          Computing methodologies</span>
+      </span></span>
+      <span class="ltx_pubnote ltx_role_journal">Standalone Pubnote</span>
+      <div class="ltx_abstract" id="abstract1">
+        <h6 class="ltx_title ltx_title_abstract">Abstract</h6>
+        <p id="abstract1.1" class="ltx_p">Summary text.</p>
+      </div>
+      <div class="ltx_keywords">
+        <h6 class="ltx_title ltx_title_keywords">Keywords: </h6>object detection, transformers
+      </div>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert result.markdown == (
+        "# Paper Title\n\n"
+        "## Abstract\n\n"
+        "Summary text.\n\n"
+        "**Keywords:** object detection, transformers"
+    )
+    assert [(b.type, b.part) for b in result.blocks] == [
+        ("heading", "body"),
+        ("heading", "abstract"),
+        ("paragraph", "abstract"),
+        ("paragraph", "body"),
+    ]
+
+
+def test_convert_escapes_special_markdown_chars_inside_emphasis() -> None:
+    # Modeled on arXiv 2312.01597v4 (#S4.T1 caption): `<span class="ltx_font_bold">*</span>`
+    # rendered as `*****` instead of `**\***`. Also check italic, bold-italic, HTML tags,
+    # non-intraword underscores, backticks, backslashes, and untouched math/code/plain spans.
+    html = """
+    <html><body><article class="ltx_document">
+      <p class="ltx_p">Asterisk <span class="ltx_text ltx_font_bold">*</span>,
+        italic <span class="ltx_text ltx_font_italic">*</span>,
+        both <span class="ltx_text ltx_font_bold ltx_font_italic">*</span>,
+        tags <strong>a*b</strong> and <em>c*d</em>.</p>
+      <p class="ltx_p">Underscores <strong>_wrap_</strong>, <em>a _b_ c</em>,
+        <strong>a__b</strong>, clean <strong>train_val</strong>,
+        backtick <strong>a `b` c</strong>, and slash <strong>foo\\</strong>.</p>
+      <p class="ltx_p">Protected <strong><math alttext="a*b_1" display="inline"></math></strong>,
+        code <strong><code>a*b_c\\d</code></strong>,
+        reset <span class="ltx_text ltx_font_bold">bold* <span
+          class="ltx_text ltx_font_medium">plain*</span></span>,
+        and plain * here.</p>
+      <h2><span class="ltx_text ltx_font_bold">*</span> Heading</h2>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        r"Asterisk **\***, italic *\**, both ***\****, tags **a\*b** and *c\*d*."
+        "\n\n"
+        r"Underscores **\_wrap\_**, *a \_b\_ c*, **a\_\_b**, clean **train_val**, "
+        r"backtick **a \`b\` c**, and slash **foo\\**."
+        "\n\n"
+        r"Protected **$a*b_1$**, code **`a*b_c\d`**, reset **bold\*** plain*, and plain * here."
+        "\n\n"
+        "## * Heading"
+    )

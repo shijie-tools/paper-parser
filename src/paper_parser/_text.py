@@ -30,9 +30,10 @@ _ORDERED_START_RE = re.compile(r"^(\d{1,9})([.)])(?=\s|$)")
 # Markup opening a line, which can start an HTML block: "<div", "</p>", "<!--", "<?php". The
 # <sup> and <sub> the converter writes for scripts cannot interrupt a paragraph and stay HTML.
 _HTML_START_RE = re.compile(r"^<(?!su[bp]>)[A-Za-z/!?]")
-# The characters that open and close emphasis. Between the tags of a script nothing keeps them
-# from doing so: "A<sup>*</sup> and B<sup>*</sup>" reads as emphasis from one star to the next.
-_EMPHASIS_CHAR_RE = re.compile(r"[*_]")
+# Characters that can break CommonMark emphasis or code spans inside `*...*` / `**...**` and
+# `<sup>`/`<sub>` scripts: `\`, `*`, `` ` ``, and any `_` not strictly between two word characters
+# (arXiv 2312.01597v4 #S4.T1: `<span class="ltx_font_bold">*</span>` -> `**\***`).
+_EMPHASIS_CHAR_RE = re.compile(r"[\\*`]|(?<![^\W_])_|_(?![^\W_])")
 
 
 def _is_cmark_punct(ch: str) -> bool:

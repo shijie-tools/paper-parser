@@ -951,7 +951,217 @@ def test_convert_header_emphasis_merging_respects_escaped_asterisks_and_mismatch
     </article></body></html>
     """
     assert convert(html).markdown == (
-        "| Model* *sub* | **Alpha*** **Beta** | ***Top*** **Sub** | ***Both Lines*** |\n"
+        r"| Model* *sub* | **Alpha\* Beta** | ***Top*** **Sub** | ***Both Lines*** |" + "\n"
         "| --- | --- | --- | --- |\n"
         "| A | 1 | 2 | 3 |"
+    )
+
+
+def test_convert_parses_latexml_colspan_and_rowspan_classes_on_span_tables() -> None:
+    # Trimmed from arXiv 1910.11555v2 (#S4.T2): span-based ltx_tabular encodes spans via
+    # `ltx_colspan_N` / `ltx_rowspan_N` classes instead of HTML attributes.
+    html = """
+    <html><body><article class="ltx_document">
+      <span class="ltx_tabular ltx_guessed_headers">
+        <span class="ltx_tbody">
+          <span class="ltx_tr">
+            <span class="ltx_td ltx_th ltx_th_row ltx_border_t"></span>
+            <span class="ltx_td ltx_border_t ltx_colspan ltx_colspan_2">WMT14</span>
+            <span class="ltx_td ltx_border_t">IWSLT14</span>
+            <span class="ltx_td ltx_border_t"></span>
+            <span class="ltx_td ltx_border_t"></span>
+          </span>
+          <span class="ltx_tr">
+            <span class="ltx_td ltx_th ltx_th_row"><span
+              class="ltx_text ltx_font_bold">Models</span></span>
+            <span class="ltx_td">En-De</span>
+            <span class="ltx_td">De-En</span>
+            <span class="ltx_td">De-En</span>
+            <span class="ltx_td">Latency</span>
+            <span class="ltx_td">Speedup</span>
+          </span>
+          <span class="ltx_tr">
+            <span class="ltx_td ltx_th ltx_th_row ltx_border_t ltx_rowspan ltx_rowspan_2"
+              >LSTM</span>
+            <span class="ltx_td ltx_border_t">24.60</span>
+            <span class="ltx_td ltx_border_t">/</span>
+            <span class="ltx_td ltx_border_t">28.53</span>
+            <span class="ltx_td ltx_border_t">387ms</span>
+            <span class="ltx_td ltx_border_t">1.00</span>
+          </span>
+          <span class="ltx_tr">
+            <span class="ltx_td">25.10</span>
+            <span class="ltx_td">29.00</span>
+            <span class="ltx_td">29.40</span>
+            <span class="ltx_td">200ms</span>
+            <span class="ltx_td">1.93</span>
+          </span>
+        </span>
+      </span>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "| **Models** | WMT14 / En-De | WMT14 / De-En | IWSLT14 De-En | Latency | Speedup |\n"
+        "| --- | --- | --- | --- | --- | --- |\n"
+        "| LSTM | 24.60 | / | 28.53 | 387ms | 1.00 |\n"
+        "| LSTM | 25.10 | 29.00 | 29.40 | 200ms | 1.93 |"
+    )
+
+
+def test_convert_keeps_row_header_only_tables_headerless_without_merging_or_splitting() -> None:
+    # Structure from arXiv 2203.08773v1 (#S4.T7): every row carries ltx_th_row with no
+    # ltx_th_column and a double rule separates two example groups; none of the rows are column
+    # headers. Tables whose row 0 has ltx_th_row but is separated from row 1 by a full rule
+    # (arXiv 2506.13124v1 #S3.T2.2) keep row 0 as the column header.
+    html = """
+    <html><body><article class="ltx_document">
+      <table class="ltx_tabular ltx_guessed_headers">
+        <tbody class="ltx_tbody">
+          <tr class="ltx_tr">
+            <th class="ltx_td ltx_th ltx_th_row ltx_border_tt">Document</th>
+            <td class="ltx_td ltx_border_tt">First passage text.</td>
+          </tr>
+          <tr class="ltx_tr">
+            <th class="ltx_td ltx_th ltx_th_row">Summary</th>
+            <td class="ltx_td">Short summary text.</td>
+          </tr>
+          <tr class="ltx_tr">
+            <th class="ltx_td ltx_th ltx_th_row">REINA 1</th>
+            <td class="ltx_td">Retrieved example one.</td>
+          </tr>
+          <tr class="ltx_tr">
+            <th class="ltx_td ltx_th ltx_th_row">REINA 2</th>
+            <td class="ltx_td">Retrieved example two.</td>
+          </tr>
+          <tr class="ltx_tr">
+            <th class="ltx_td ltx_th ltx_th_row ltx_border_tt">Question</th>
+            <td class="ltx_td ltx_border_tt">What happened?</td>
+          </tr>
+          <tr class="ltx_tr">
+            <th class="ltx_td ltx_th ltx_th_row">Answer</th>
+            <td class="ltx_td">Warm room.</td>
+          </tr>
+        </tbody>
+      </table>
+      <table class="ltx_tabular ltx_guessed_headers">
+        <tbody class="ltx_tbody">
+          <tr class="ltx_tr">
+            <th class="ltx_td ltx_th ltx_th_row ltx_border_t">Parameter</th>
+            <td class="ltx_td ltx_border_t">Prior</td>
+          </tr>
+          <tr class="ltx_tr">
+            <th class="ltx_td ltx_th ltx_th_row ltx_border_t">Alpha</th>
+            <td class="ltx_td ltx_border_t">Uniform</td>
+          </tr>
+          <tr class="ltx_tr">
+            <th class="ltx_td ltx_th ltx_th_row">Beta</th>
+            <td class="ltx_td">Normal</td>
+          </tr>
+        </tbody>
+      </table>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert len(result.blocks) == 2
+    assert result.blocks[0].markdown == (
+        "|  |  |\n"
+        "| --- | --- |\n"
+        "| Document | First passage text. |\n"
+        "| Summary | Short summary text. |\n"
+        "| REINA 1 | Retrieved example one. |\n"
+        "| REINA 2 | Retrieved example two. |\n"
+        "| Question | What happened? |\n"
+        "| Answer | Warm room. |"
+    )
+    assert result.blocks[1].markdown == (
+        "| Parameter | Prior |\n| --- | --- |\n| Alpha | Uniform |\n| Beta | Normal |"
+    )
+
+
+def test_convert_does_not_split_table_on_full_width_group_label_rows_with_double_rules() -> None:
+    # Structure from arXiv 2505.05741v2 (#S3.T1, #S4.T2): full-width group-label rows carrying
+    # ltx_border_tt divide model families inside one table without introducing new column headers.
+    html = """
+    <html><body><article class="ltx_document">
+      <figure id="S3.T1" class="ltx_table">
+        <table class="ltx_tabular">
+          <tr class="ltx_tr">
+            <td class="ltx_td ltx_border_tt"><span class="ltx_text ltx_font_bold">Method</span></td>
+            <td class="ltx_td ltx_border_tt"><span class="ltx_text ltx_font_bold">AP</span></td>
+            <td class="ltx_td ltx_border_tt"><span class="ltx_text ltx_font_bold">GFLOPs</span></td>
+          </tr>
+          <tr class="ltx_tr">
+            <td class="ltx_td ltx_border_tt" colspan="3"><span
+              class="ltx_text ltx_font_italic">Non-end-to-end Object Detectors</span></td>
+          </tr>
+          <tr class="ltx_tr">
+            <td class="ltx_td">Cascade R-CNN</td>
+            <td class="ltx_td">15.1</td>
+            <td class="ltx_td">88.7</td>
+          </tr>
+          <tr class="ltx_tr">
+            <td class="ltx_td">DNTR</td>
+            <td class="ltx_td">26.2</td>
+            <td class="ltx_td">298.1</td>
+          </tr>
+          <tr class="ltx_tr">
+            <td class="ltx_td ltx_border_tt" colspan="3"><span
+              class="ltx_text ltx_font_italic">End-to-end Object Detectors</span></td>
+          </tr>
+          <tr class="ltx_tr">
+            <td class="ltx_td">DETR-DC5</td>
+            <td class="ltx_td">10.4</td>
+            <td class="ltx_td">113.1</td>
+          </tr>
+          <tr class="ltx_tr">
+            <td class="ltx_td">Dome-DETR-L</td>
+            <td class="ltx_td">39.0</td>
+            <td class="ltx_td">376.4</td>
+          </tr>
+        </table>
+      </figure>
+      <table class="ltx_tabular">
+        <tr class="ltx_tr">
+          <td class="ltx_td ltx_border_tt">Model</td>
+          <td class="ltx_td ltx_border_tt">Acc</td>
+          <td class="ltx_td ltx_border_tt">F1</td>
+        </tr>
+        <tr class="ltx_tr">
+          <td class="ltx_td ltx_border_t">Base</td>
+          <td class="ltx_td ltx_border_t">70.1</td>
+          <td class="ltx_td ltx_border_t">68.5</td>
+        </tr>
+        <tr class="ltx_tr">
+          <td class="ltx_td ltx_border_tt">Group B</td>
+          <td class="ltx_td ltx_border_tt"></td>
+          <td class="ltx_td ltx_border_tt"></td>
+        </tr>
+        <tr class="ltx_tr">
+          <td class="ltx_td">Ours</td>
+          <td class="ltx_td">81.2</td>
+          <td class="ltx_td">80.4</td>
+        </tr>
+      </table>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert len(result.blocks) == 2
+    assert result.blocks[0].markdown == (
+        "| **Method** | **AP** | **GFLOPs** |\n"
+        "| --- | --- | --- |\n"
+        "| *Non-end-to-end Object Detectors* |  |  |\n"
+        "| Cascade R-CNN | 15.1 | 88.7 |\n"
+        "| DNTR | 26.2 | 298.1 |\n"
+        "| *End-to-end Object Detectors* |  |  |\n"
+        "| DETR-DC5 | 10.4 | 113.1 |\n"
+        "| Dome-DETR-L | 39.0 | 376.4 |"
+    )
+    assert result.blocks[1].markdown == (
+        "| Model | Acc | F1 |\n"
+        "| --- | --- | --- |\n"
+        "| Base | 70.1 | 68.5 |\n"
+        "| Group B |  |  |\n"
+        "| Ours | 81.2 | 80.4 |"
     )

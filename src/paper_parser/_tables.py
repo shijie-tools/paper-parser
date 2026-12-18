@@ -35,15 +35,26 @@ _HYPHEN_WRAP_RIGHT_RE = re.compile(r"^[^\W_]")
 _EMPHASIS_MARKERS = ("***", "**", "*")
 
 
-def _parse_span_attr(tag: HtmlElement, attr: str) -> int:
-    raw = tag.get(attr)
-    if raw is None:
-        return 1
+def _clamp_span(raw: str) -> int:
     try:
         value = int(raw.strip())
     except ValueError:
         return 1
     return max(1, min(value, _MAX_TABLE_SPAN))
+
+
+def _parse_span(tag: HtmlElement, classes: frozenset[str], attr: str) -> int:
+    raw = tag.get(attr)
+    if raw is not None:
+        return _clamp_span(raw)
+    # Span-based LaTeXML tables (<span class="ltx_td">) cannot carry HTML colspan/rowspan
+    # attributes and encode spans as `ltx_colspan_N` / `ltx_rowspan_N` (arXiv 1910.11555v2 #S4.T2).
+    prefix = f"ltx_{attr}_"
+    span = 1
+    for cls in classes:
+        if cls.startswith(prefix):
+            span = max(span, _clamp_span(cls[len(prefix) :]))
+    return span
 
 
 class _TableSlot(NamedTuple):
@@ -77,8 +88,9 @@ def _table_grid(
         for cell in _row_cells(tr):
             while col_idx < len(grid[row_idx]) and grid[row_idx][col_idx] is not None:
                 col_idx += 1
-            colspan = _parse_span_attr(cell, "colspan")
-            rowspan = _parse_span_attr(cell, "rowspan")
+            classes = _tag_classes(cell)
+            colspan = _parse_span(cell, classes, "colspan")
+            rowspan = _parse_span(cell, classes, "rowspan")
             raw_text = normalize_prose(
                 _render_inline(
                     cell,
@@ -87,7 +99,6 @@ def _table_grid(
                     internal_ref_ids=internal_ref_ids,
                 )
             ).replace("|", r"\|")
-            classes = _tag_classes(cell)
             slot = _TableSlot(
                 raw_text,
                 row_idx,
@@ -225,15 +236,38 @@ def _rebase_grid_slice(
     ]
 
 
-def _is_subtable_header_boundary(
-    grid: list[list[_TableSlot | None]], row_idx: int, max_cols: int
-) -> bool:
+def _subtable_next_header(
+    grid: list[list[_TableSlot | None]],
+    rows: list[HtmlElement],
+    row_idx: int,
+    max_cols: int,
+) -> int | None:
+    """Return the header row count of a stacked subtable starting at `row_idx`, or None.
+
+    A stacked subtable opens on a full double rule (`ltx_border_tt` not cutting a `rowspan`) with
+    at least two non-empty column labels (or one column-grouping colspan) and no numeric cells, so
+    full-width section banners (arXiv 2505.05741v2 #S3.T1, #S4.T2) and single-cell group labels
+    stay in the current table. Both the new header and at least one distinct body row must remain.
+    """
     row = grid[row_idx]
-    return (
-        _is_below_full_double_rule(row, row_idx, max_cols)
-        and any(slot is not None and slot.text for slot in row)
-        and not _holds_numbers(row, row_idx)
+    if not _is_below_full_double_rule(row, row_idx, max_cols) or _holds_numbers(row, row_idx):
+        return None
+    non_empty = sum(1 for slot in row if slot is not None and not slot.spanned_column and slot.text)
+    if non_empty < 2 and not (non_empty == 1 and _groups_columns(row, row_idx, max_cols)):
+        return None
+    tail_grid = _rebase_grid_slice(grid, row_idx, len(grid))
+    tail_rows = rows[row_idx:]
+    next_header = _header_row_count(tail_grid, max_cols, tail_rows)
+    if next_header == 0 or row_idx + next_header >= len(grid):
+        return None
+    first_body = tail_grid[next_header]
+    has_header_end = (
+        _is_below_full_rule(first_body, next_header, max_cols)
+        or _holds_numbers(first_body, next_header)
+        or _is_in_thead(tail_rows[0])
+        or _row_th_flags(tail_rows[0])[2]
     )
+    return next_header if has_header_end else None
 
 
 def _split_stacked_subtables(
@@ -243,25 +277,23 @@ def _split_stacked_subtables(
 
     LaTeX tables sometimes stack multiple subtables inside one `<table>` separated by `\\toprule`
     or `\\hline\\hline` (`ltx_border_tt` on every column: arXiv 2012.15671v5 #S5.T1–T3,
-    2402.19173v1 #S7.T10.5). Only split where neither side loses its body rows and no `rowspan`
-    is cut.
+    2402.19173v1 #S7.T10.5). Only split where both sides keep a real column header and at least one
+    body row and no `rowspan` is cut.
     """
     total = len(grid)
     if total < 4:
         return [(grid, rows)]
 
-    splits = [0]
-    start = 0
     cur_header = _header_row_count(grid, max_cols, rows)
-    row_idx = start + cur_header + 1
+    if cur_header == 0:
+        return [(grid, rows)]
+    splits = [0]
+    row_idx = cur_header + 1
     while row_idx <= total - 2:
-        if _is_subtable_header_boundary(grid, row_idx, max_cols):
-            tail_grid = _rebase_grid_slice(grid, row_idx, total)
-            next_header = _header_row_count(tail_grid, max_cols, rows[row_idx:])
+        next_header = _subtable_next_header(grid, rows, row_idx, max_cols)
+        if next_header is not None:
             splits.append(row_idx)
-            start = row_idx
-            cur_header = next_header
-            row_idx = start + cur_header + 1
+            row_idx += next_header + 1
             continue
         row_idx += 1
 
@@ -294,16 +326,59 @@ def _label_row_count(grid: list[list[_TableSlot | None]], max_cols: int) -> int:
     return count
 
 
+def _is_in_thead(tr: HtmlElement) -> bool:
+    parent = tr.getparent()
+    return parent is not None and (_tag_name(parent) == "thead" or _has_class(parent, "ltx_thead"))
+
+
 def _leading_thead_rows(rows: list[HtmlElement]) -> int:
     """Count leading row elements placed directly inside `<thead>` or `span.ltx_thead`."""
     count = 0
     for tr in rows:
-        parent = tr.getparent()
-        if parent is not None and (_tag_name(parent) == "thead" or _has_class(parent, "ltx_thead")):
+        if _is_in_thead(tr):
             count += 1
         else:
             break
     return count
+
+
+def _row_th_flags(tr: HtmlElement) -> tuple[bool, bool, bool]:
+    """Return `(has_th_row, has_nonempty_th_row, has_th_column)` for a row's cells."""
+    has_row = False
+    has_nonempty_row = False
+    has_col = False
+    for cell in _row_cells(tr):
+        classes = _tag_classes(cell)
+        if "ltx_th_column" in classes:
+            has_col = True
+        if "ltx_th_row" in classes:
+            has_row = True
+            if any(chunk.strip() for chunk in cell.itertext()):
+                has_nonempty_row = True
+    return has_row, has_nonempty_row, has_col
+
+
+def _is_headerless_row_header_table(
+    grid: list[list[_TableSlot | None]], max_cols: int, rows: list[HtmlElement]
+) -> bool:
+    """True when leading rows carry `ltx_th_row` without `ltx_th_column` or a header rule.
+
+    Key-value and example tables (arXiv 2203.08773v1 #S4.T7) put row labels in `<th
+    class="ltx_th ltx_th_row">` on every row with no column headers; without this check,
+    `_ruled_header_row_count` would merge every row above the first internal divider into one
+    header row.
+    """
+    if _is_in_thead(rows[0]):
+        return False
+    _, has_nonempty_row0, has_col0 = _row_th_flags(rows[0])
+    if not has_nonempty_row0 or has_col0:
+        return False
+    if len(rows) == 1:
+        return True
+    if _is_in_thead(rows[1]) or _is_below_full_rule(grid[1], 1, max_cols):
+        return False
+    has_row1, _, has_col1 = _row_th_flags(rows[1])
+    return has_row1 and not has_col1
 
 
 def _thead_header_row_count(
@@ -313,11 +388,10 @@ def _thead_header_row_count(
 
     LaTeXML's header guesser (`ltx_guessed_headers`) can pull the first body row below `\\midrule`
     into `<thead>` (arXiv 2512.14480 #S4.F3.fig2.2.1: `Total words | 992 | 992` with
-    `ltx_border_t`). Stop before any full horizontal rule or numeric row, and keep a full-width
-    title row alone.
+    `ltx_border_t`). Stop before any full horizontal rule or numeric row.
     """
     limit = min(_leading_thead_rows(rows), len(grid) - 1)
-    if limit <= 1 or _is_full_width_row(grid[0], 0, max_cols):
+    if limit <= 1:
         return 1
     count = 1
     while count < limit:
@@ -334,7 +408,7 @@ def _ruled_header_row_count(grid: list[list[_TableSlot | None]], max_cols: int) 
     without using `\\multicolumn` (arXiv 2103.00020v1 #S7.T5.2, #S7.T6.2, #A5.T14.2), or place a
     shared sub-label below row 0 without a colspan in row 0 (arXiv 2402.19173v1 #S7.T13.5).
     """
-    if not _is_below_full_rule(grid[0], 0, max_cols) or _is_full_width_row(grid[0], 0, max_cols):
+    if not _is_below_full_rule(grid[0], 0, max_cols):
         return 1
     for row_idx in range(1, len(grid)):
         if _is_below_full_rule(grid[row_idx], row_idx, max_cols):
@@ -347,21 +421,12 @@ def _ruled_header_row_count(grid: list[list[_TableSlot | None]], max_cols: int) 
 def _header_row_count(
     grid: list[list[_TableSlot | None]], max_cols: int, rows: list[HtmlElement]
 ) -> int:
-    """How many leading rows form the header: the first, then each next row while the row above
-    groups columns under one label (a colspan narrower than the table) and no rule across the
-    table separates the two rows.
-
-    That is a header of several levels ("HumanEval" over "pass@1 | pass@10"), which a Markdown
-    table, having a single header row, can only show merged. The rules come from LaTeXML's
-    `ltx_border_t` classes (arXiv 2308.12950v3, #A7.T17.3: two rows of numeric sub-labels above
-    the rule).
-
-    A table ruled across above every one of its leading label rows, from the top, has no rule
-    that marks the header's end (arXiv 2602.00735v1, #Ch0.T3.5.1). There the label rows are the
-    header. When no colspan groups the first row, leading non-numeric unruled rows in `<thead>` or
-    a block of non-numeric rows between a top rule and the first full rule below it form the
-    header.
+    """How many leading rows form the header: 0 for headerless row-header tables, 1 for a
+    full-width title row, or multiple rows merged when leading rows group columns under a colspan,
+    form an unruled non-numeric `<thead>`, or sit between a top rule and the first full rule below.
     """
+    if _is_full_width_row(grid[0], 0, max_cols):
+        return 1
     labels = _label_row_count(grid, max_cols)
     if labels > 1 and all(_is_below_full_rule(grid[idx], idx, max_cols) for idx in range(labels)):
         return labels
@@ -377,6 +442,8 @@ def _header_row_count(
     thead_count = _thead_header_row_count(grid, max_cols, rows)
     if thead_count > 1:
         return thead_count
+    if _is_headerless_row_header_table(grid, max_cols, rows):
+        return 0
     return _ruled_header_row_count(grid, max_cols)
 
 
@@ -402,11 +469,9 @@ def _has_emphasis_run(text: str, length: int, *, opening: bool) -> bool:
 
 def _ends_with_emphasis(text: str, marker: str) -> bool:
     length = len(marker)
-    if (
-        not text.endswith(marker)
-        or text.endswith(marker + "*")
-        or is_escaped(text, len(text) - length)
-    ):
+    if not text.endswith(marker) or is_escaped(text, len(text) - length):
+        return False
+    if text.endswith(marker + "*") and not is_escaped(text, len(text) - length - 1):
         return False
     body = text[:-length]
     return bool(body) and not body[-1].isspace() and _has_emphasis_run(body, length, opening=True)
@@ -539,7 +604,9 @@ def _render_subtable(grid: list[list[_TableSlot | None]], rows: list[HtmlElement
         if any(cells):
             body_rows.append(cells)
 
-    header_cells = _merged_header(grid, header_count, max_cols)
+    header_cells = (
+        _merged_header(grid, header_count, max_cols) if header_count > 0 else [""] * max_cols
+    )
     # Drop spacer columns that are empty in both the header and every body row (arXiv
     # 2103.00020v1 #A1.T10.2, 2402.18614v1 #S3.T1.7), and omit all-empty strut tables
     # (arXiv 2312.10275v2 #p1.1).

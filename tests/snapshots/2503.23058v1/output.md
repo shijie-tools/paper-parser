@@ -38,8 +38,6 @@ The literature proposes multiple methods for calculating a value corresponding t
 
 **Table 1:** comparison of system complexity calculation methods
 
-\@tabular
-
 @cccccc@\
 Method Calculable Agreed methods Information Structure Context independent\
 Kolmogorov complexity - - + + -\
@@ -185,8 +183,6 @@ The model and system configurations were implemented using *OMNeT++*. The system
 
 **Table 2:** System configuration dimensionality
 
-\@tabular
-
 @ccc@\
 Configuration Dimension Abbreviation\
 Ordered 1 ($2^{0}$) Or\
@@ -211,8 +207,6 @@ The simulated software system model was designed to scale with the number of com
 **Figure 3:** Normalized statistical complexity of simulated systems
 
 **Table 3:** Normalized simulation results for t=500s
-
-\@tabular
 
 @crrrrrrrrrrrrr@\
 128 256 512 1024\

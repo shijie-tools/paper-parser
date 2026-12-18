@@ -37,6 +37,12 @@ _STRIP_CLASSES = frozenset(
         "ltx_bib_cited",
         # Invisible LaTeX spacing placeholders (\phantom, \hphantom, \vphantom; arXiv 2512.17369v3).
         "ltx_phantom",
+        # LaTeXML undefined-macro / parser error nodes (arXiv 2505.05741v2 #p1.1, 2503.23058v1).
+        "ltx_ERROR",
+        # Front-matter publication metadata (conference, booktitle, ISBN, DOI, CCS, journal,
+        # volume; arXiv 2505.05741v2, 2409.00921v1, 2506.13124v1).
+        "ltx_pubnotes",
+        "ltx_pubnote",
     }
 )
 _TABLE_SECTION_TAGS = frozenset({"thead", "tbody", "tfoot"})

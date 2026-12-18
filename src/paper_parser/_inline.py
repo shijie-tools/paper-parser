@@ -50,6 +50,7 @@ _CAPTION_LABEL_RE = re.compile(
 _URL_BREAK_WS_RE = re.compile(rf"[\s{LINE_BREAK}]+")
 # LaTeXML's ulem `\sout{...}` strikethrough span (arXiv 1905.11006v2 #S4.F3).
 _STRIKETHROUGH_CLASS = "ltx_ulem_sout"
+_EMPHASIS_TAGS = frozenset({"strong", "b", "em", "i"})
 
 
 def _render_special_inline(
@@ -175,7 +176,6 @@ def _render_code_span(
     figure_collector: FigureCollector | None,
     font_spans: bool,
     emphasis: bool,
-    escape_emphasis: bool,
     internal_ref_ids: frozenset[str] | None = None,
 ) -> str:
     """Render `<code>` or a LaTeXML typewriter span, keeping notes after and scripts outside.
@@ -205,7 +205,6 @@ def _render_code_span(
                     figure_collector=figure_collector,
                     font_spans=font_spans,
                     emphasis=emphasis,
-                    escape_emphasis=escape_emphasis,
                     internal_ref_ids=internal_ref_ids,
                 )
             )
@@ -228,7 +227,7 @@ def _render_code_span(
                     figure_collector=figure_collector,
                     font_spans=False,
                     emphasis=False,
-                    escape_emphasis=escape_emphasis,
+                    escape_emphasis=False,
                     in_code=True,
                 )
             )
@@ -407,6 +406,7 @@ def _font_runs(
     *,
     base_url: str | None,
     figure_collector: FigureCollector | None,
+    escape_emphasis: bool = False,
     in_strikethrough: bool = False,
     internal_ref_ids: frozenset[str] | None = None,
 ) -> list[tuple[str, _Font]]:
@@ -427,6 +427,7 @@ def _font_runs(
                             inner_font,
                             base_url=base_url,
                             figure_collector=figure_collector,
+                            escape_emphasis=escape_emphasis,
                             in_strikethrough=True,
                             internal_ref_ids=internal_ref_ids,
                         )
@@ -441,6 +442,7 @@ def _font_runs(
                         inner_font,
                         base_url=base_url,
                         figure_collector=figure_collector,
+                        escape_emphasis=escape_emphasis,
                         in_strikethrough=in_strikethrough,
                         internal_ref_ids=internal_ref_ids,
                     )
@@ -453,6 +455,7 @@ def _font_runs(
             child,
             base_url=base_url,
             figure_collector=figure_collector,
+            escape_emphasis=escape_emphasis or run_font.bold or run_font.italic,
             in_strikethrough=in_strikethrough,
             internal_ref_ids=internal_ref_ids,
         )
@@ -504,6 +507,7 @@ def _render_font_span(
     *,
     base_url: str | None,
     figure_collector: FigureCollector | None,
+    escape_emphasis: bool = False,
     in_strikethrough: bool = False,
     internal_ref_ids: frozenset[str] | None = None,
 ) -> str:
@@ -519,6 +523,7 @@ def _render_font_span(
             font,
             base_url=base_url,
             figure_collector=figure_collector,
+            escape_emphasis=escape_emphasis,
             in_strikethrough=in_strikethrough,
             internal_ref_ids=internal_ref_ids,
         )
@@ -621,7 +626,6 @@ def _render_inline(
             figure_collector=figure_collector,
             font_spans=font_spans,
             emphasis=emphasis,
-            escape_emphasis=escape_emphasis,
             internal_ref_ids=internal_ref_ids,
         )
     is_strike = (
@@ -633,14 +637,16 @@ def _render_inline(
             classes,
             base_url=base_url,
             figure_collector=figure_collector,
+            escape_emphasis=escape_emphasis,
             in_strikethrough=in_strikethrough or is_strike,
             internal_ref_ids=internal_ref_ids,
         )
         return _wrap_strikethrough(rendered) if is_strike else rendered
 
+    child_escape = escape_emphasis or (emphasis and not in_code and name in _EMPHASIS_TAGS)
     if len(node) == 0:
         text = node.text
-        inner = (_escape_emphasis_chars(text) if escape_emphasis else text) if text else ""
+        inner = (_escape_emphasis_chars(text) if child_escape else text) if text else ""
     else:
         inner = _render_inline_children(
             node,
@@ -648,7 +654,7 @@ def _render_inline(
             figure_collector=figure_collector,
             font_spans=font_spans,
             emphasis=emphasis,
-            escape_emphasis=escape_emphasis,
+            escape_emphasis=child_escape,
             in_code=in_code,
             in_strikethrough=in_strikethrough or is_strike,
             internal_ref_ids=None if name == "a" else internal_ref_ids,

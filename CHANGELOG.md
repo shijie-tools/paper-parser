@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/). The output format is part of the public API, so every output change gets an entry.
 
+## [Unreleased]
+
+### Fixed
+
+- Kept row-header-only tables (`ltx_th_row` without `ltx_th_column`, `<thead>`, column-grouping `colspan`, or a full rule below the first row) headerless with an empty Markdown header row (`|  |  |`) instead of merging rows above the first internal divider into one header row: e.g. `| Document Summary REINA 1 REINA 2 | ... |` → `|  |  |\n| --- | --- |\n| Document | ... |\n| Summary | ... |`.
+- Parsed LaTeXML `ltx_colspan_N` and `ltx_rowspan_N` classes on span-based tables (`<span class="ltx_tabular">`), aligning spanned columns and merging multi-row headers the same way as HTML `colspan`/`rowspan` attributes: e.g. `|  | WMT14 | IWSLT14 |  |  |  |` + `| **Models** | En-De | De-En | De-En | Latency | Speedup |` → `| **Models** | WMT14 / En-De | WMT14 / De-En | IWSLT14 De-En | Latency | Speedup |`.
+- Stopped splitting tables on full-width or single-cell group-label rows carrying `ltx_border_tt` (requiring stacked subtable boundaries to define multiple columns or a column-grouping colspan and keep a distinct column header and body row on both sides): e.g. `*End-to-end Object Detectors*` now stays a body row inside the single table while genuine stacked subtables (`Model | **Perl** | ...`) still split.
+- Stripped LaTeXML `ltx_ERROR` undefined-macro nodes (omitting blocks left empty while keeping sibling text): e.g. stray `\@titlefont` and `\@tabular` paragraphs removed.
+- Stripped front-matter publication metadata (`ltx_pubnotes`, `ltx_pubnote`: conference, booktitle, ISBN, DOI, CCS, journal, volume) instead of emitting them as body paragraphs between the title and abstract, while keeping `ltx_keywords` (`**Keywords:** ...`) intact.
+- Escaped literal `*`, `` ` ``, `\`, and non-intraword `_` inside Markdown bold/italic emphasis spans (outside math and inline code), and preserved header emphasis merging across escaped trailing `\*`: e.g. `<span class="ltx_text ltx_font_bold">*</span>` `*****` → `**\***`.
+
 ## [0.9.0] - 2026-12-18
 
 ### Added
