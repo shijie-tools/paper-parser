@@ -613,7 +613,7 @@ Thank you. I will now ask you some questions about your experience with these tw
 
 **Table 1:** Participant demographics for users and agents
 
-|  | **Users** **Smartphone** | **Users** **Feature phone** | **Agents** |
+|  | **Users / Smartphone** | **Users / Feature phone** | **Agents** |
 | --- | --- | --- | --- |
 | **Gender** |  |  |  |
 | Male | 10 | 7 | 8 |

@@ -17,7 +17,7 @@ from paper_parser._dom import (
 from paper_parser._equations import EQUATION_TABLE_CLASSES, render_equation_table
 from paper_parser._inline import _render_inline
 from paper_parser._svg import FigureCollector
-from paper_parser._text import _escape_gfm_tildes, normalize_prose
+from paper_parser._text import _escape_gfm_tildes, is_escaped, normalize_prose
 
 _MAX_TABLE_SPAN = 100
 
@@ -28,6 +28,11 @@ _NUMERIC_CELL_RE = re.compile(r"^[-+±−]?\d[\d.,]*%?$")
 # The two halves of a number a table splits on its decimal point to align it: "12" | ".5".
 _INTEGER_PART_RE = re.compile(r"^[-+±−]?\d+$")
 _FRACTION_PART_RE = re.compile(r"^[.,]\d")
+# A hyphenated word wrapped across two header rows in the same column ("Fine-" + "tune" in arXiv
+# 2212.00776 #A2.T11.5); excludes spaced dashes ("Score -") and double hyphens ("A--").
+_HYPHEN_WRAP_LEFT_RE = re.compile(r"[^\W_][-‐‑]$")
+_HYPHEN_WRAP_RIGHT_RE = re.compile(r"^[^\W_]")
+_EMPHASIS_MARKERS = ("***", "**", "*")
 
 
 def _parse_span_attr(tag: HtmlElement, attr: str) -> int:
@@ -369,13 +374,102 @@ def _header_row_count(
     return _ruled_header_row_count(grid, max_cols)
 
 
+def _has_emphasis_run(text: str, length: int, *, opening: bool) -> bool:
+    """True when `text` has an unescaped run of `length` `*` acting as an opener or closer."""
+    idx = 0
+    end = len(text)
+    while idx < end:
+        if text[idx] != "*" or is_escaped(text, idx):
+            idx += 1
+            continue
+        run_end = idx + 1
+        while run_end < end and text[run_end] == "*":
+            run_end += 1
+        if run_end - idx == length:
+            if opening and run_end < end and not text[run_end].isspace():
+                return True
+            if not opening and idx > 0 and not text[idx - 1].isspace():
+                return True
+        idx = run_end
+    return False
+
+
+def _ends_with_emphasis(text: str, marker: str) -> bool:
+    length = len(marker)
+    if (
+        not text.endswith(marker)
+        or text.endswith(marker + "*")
+        or is_escaped(text, len(text) - length)
+    ):
+        return False
+    body = text[:-length]
+    return bool(body) and not body[-1].isspace() and _has_emphasis_run(body, length, opening=True)
+
+
+def _starts_with_emphasis(text: str, marker: str) -> bool:
+    length = len(marker)
+    if not text.startswith(marker) or text.startswith(marker + "*"):
+        return False
+    body = text[length:]
+    return bool(body) and not body[0].isspace() and _has_emphasis_run(body, length, opening=False)
+
+
+def _is_hyphen_wrap(left: str, right: str) -> bool:
+    """True when `left` ends with a word-hyphen and `right` resumes the word on the next row."""
+    plain_left = left
+    for marker in _EMPHASIS_MARKERS:
+        if _ends_with_emphasis(plain_left, marker):
+            plain_left = plain_left[: -len(marker)]
+            break
+    plain_right = right
+    for marker in _EMPHASIS_MARKERS:
+        if _starts_with_emphasis(plain_right, marker):
+            plain_right = plain_right[len(marker) :]
+            break
+    return bool(
+        _HYPHEN_WRAP_LEFT_RE.search(plain_left) and _HYPHEN_WRAP_RIGHT_RE.match(plain_right)
+    )
+
+
+def _join_header_parts(left: str, right: str, sep: str) -> str:
+    """Join adjacent header fragments, merging matching emphasis runs across the boundary."""
+    for marker in _EMPHASIS_MARKERS:
+        if _ends_with_emphasis(left, marker) and _starts_with_emphasis(right, marker):
+            return left[: -len(marker)] + sep + right[len(marker) :]
+    return f"{left}{sep}{right}"
+
+
+def _slot_spans_columns(grid: list[list[_TableSlot | None]], row_idx: int, col: int) -> bool:
+    """True when the cell at `(row_idx, col)` spans more than one column in the grid."""
+    row = grid[row_idx]
+    slot = row[col] if col < len(row) else None
+    if slot is None:
+        return False
+    if slot.spanned_column:
+        return True
+    if col + 1 < len(row):
+        nxt = row[col + 1]
+        if nxt is not None and nxt.spanned_column and nxt.origin_row == slot.origin_row:
+            return True
+    return False
+
+
 def _merged_header(grid: list[list[_TableSlot | None]], count: int, max_cols: int) -> list[str]:
-    """One header cell per column, joining its labels top-down ("HumanEval pass@1").
+    """One header cell per column, joining its labels top-down.
+
+    Column groups (a cell spanning multiple columns, or a sub-label separated from its parent by a
+    partial `\\cmidrule` in a non-full-rule row, as in arXiv 2512.14480 #S4.T7.3 and 2204.02030
+    #S4.T1.2) join with ` / `; same-column wrapped labels join with a space, or directly when a
+    word wraps at a trailing hyphen (`Fine-` + `tune` -> `Fine-tune`, arXiv 2212.00776 #A2.T11.5).
+    Adjacent fragments carrying the same emphasis level merge into one span.
 
     A column spanned across every header row without a label of its own (a number split over two
     columns, say) stays blank; a column that has its own label in an earlier header row keeps it
     even when a later header row spans across it (arXiv 2402.19173v1 #S7.T13.5).
     """
+    full_rule_rows = {
+        row_idx for row_idx in range(count) if _is_below_full_rule(grid[row_idx], row_idx, max_cols)
+    }
     header: list[str] = []
     for col in range(max_cols):
         last = grid[count - 1][col] if col < len(grid[count - 1]) else None
@@ -388,14 +482,31 @@ def _merged_header(grid: list[list[_TableSlot | None]], count: int, max_cols: in
         if (last is None or last.spanned_column) and not has_own_label:
             header.append("")
             continue
-        parts: list[str] = []
-        for row in grid[:count]:
+        entries: list[tuple[str, bool, bool]] = []
+        for row_idx, row in enumerate(grid[:count]):
             slot = row[col] if col < len(row) else None
             if slot is None or not slot.text:
                 continue
-            if not parts or parts[-1] != slot.text:
-                parts.append(slot.text)
-        header.append(_escape_gfm_tildes(" ".join(parts)))
+            if not entries or entries[-1][0] != slot.text:
+                spans_cols = _slot_spans_columns(grid, row_idx, col)
+                partial_rule = (
+                    slot.origin_row == row_idx and slot.rule_above and row_idx not in full_rule_rows
+                )
+                entries.append((slot.text, spans_cols, partial_rule))
+        if not entries:
+            header.append("")
+            continue
+        acc, prev_spans, _ = entries[0]
+        for text, spans_cols, partial_rule in entries[1:]:
+            if prev_spans or spans_cols or partial_rule:
+                sep = " / "
+            elif _is_hyphen_wrap(acc, text):
+                sep = ""
+            else:
+                sep = " "
+            acc = _join_header_parts(acc, text, sep)
+            prev_spans = spans_cols
+        header.append(_escape_gfm_tildes(acc))
     return header
 
 

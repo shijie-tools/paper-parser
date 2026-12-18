@@ -149,7 +149,7 @@ To further enhance convergence, we use the Algorithm 1 as a preconditioner for t
 
 **Table 1:** The performance of RAS-PML-Imp, RAS-PML-Drch and RAS-Imp.
 
-| $\kappa$, $\delta$ in (10) with $C_{\kappa}=3/8,\ C_{\delta}=1/6$ $k$ | $\kappa$, $\delta$ in (10) with $C_{\kappa}=3/8,\ C_{\delta}=1/6$ grid | $\kappa$, $\delta$ in (10) with $C_{\kappa}=3/8,\ C_{\delta}=1/6$ $N$ | $\kappa$, $\delta$ in (10) with $C_{\kappa}=3/8,\ C_{\delta}=1/6$ pml | $\kappa$, $\delta$ in (10) with $C_{\kappa}=3/8,\ C_{\delta}=1/6$ ovlp | **RAS-PML-Imp** iter | **RAS-PML-Imp** relres | **RAS-PML-Drch** iter | **RAS-PML-Drch** relres | **RAS-Imp** iter | **RAS-Imp** relres |
+| $\kappa$, $\delta$ in (10) with $C_{\kappa}=3/8,\ C_{\delta}=1/6$ / $k$ | $\kappa$, $\delta$ in (10) with $C_{\kappa}=3/8,\ C_{\delta}=1/6$ / grid | $\kappa$, $\delta$ in (10) with $C_{\kappa}=3/8,\ C_{\delta}=1/6$ / $N$ | $\kappa$, $\delta$ in (10) with $C_{\kappa}=3/8,\ C_{\delta}=1/6$ / pml | $\kappa$, $\delta$ in (10) with $C_{\kappa}=3/8,\ C_{\delta}=1/6$ / ovlp | **RAS-PML-Imp** / iter | **RAS-PML-Imp** / relres | **RAS-PML-Drch** / iter | **RAS-PML-Drch** / relres | **RAS-Imp** / iter | **RAS-Imp** / relres |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 300 | $600^{2}$ | 4 | 8 | 4 | 12 | 1.88E-11 | 13 | 2.29E-11 | 30 | 6.44E-11 |
 | 600 | $1200^{2}$ | 16 | 11 | 5 | 17 | 9.15E-11 | 18 | 7.22E-11 | 43 | 7.13E-11 |
@@ -160,7 +160,7 @@ To further enhance convergence, we use the Algorithm 1 as a preconditioner for t
 
 **Table 2:** Use GMRES to improve the performance of RAS-PML-Imp, RAS-PML-Drch and RAS-Imp with slightly thin PML thickness.
 
-| $\kappa$, $\delta$ in (10) with $C_{\kappa}=3/8,\ C_{\delta}=1/6$ $k$ | $\kappa$, $\delta$ in (10) with $C_{\kappa}=3/8,\ C_{\delta}=1/6$ grid | $\kappa$, $\delta$ in (10) with $C_{\kappa}=3/8,\ C_{\delta}=1/6$ $N$ | $\kappa$, $\delta$ in (10) with $C_{\kappa}=3/8,\ C_{\delta}=1/6$ pml | $\kappa$, $\delta$ in (10) with $C_{\kappa}=3/8,\ C_{\delta}=1/6$ ovlp | **RAS-PML-Imp** iter | **RAS-PML-Imp** relres | **RAS-PML-Drch** iter | **RAS-PML-Drch** relres | **RAS-Imp** iter | **RAS-Imp** relres |
+| $\kappa$, $\delta$ in (10) with $C_{\kappa}=3/8,\ C_{\delta}=1/6$ / $k$ | $\kappa$, $\delta$ in (10) with $C_{\kappa}=3/8,\ C_{\delta}=1/6$ / grid | $\kappa$, $\delta$ in (10) with $C_{\kappa}=3/8,\ C_{\delta}=1/6$ / $N$ | $\kappa$, $\delta$ in (10) with $C_{\kappa}=3/8,\ C_{\delta}=1/6$ / pml | $\kappa$, $\delta$ in (10) with $C_{\kappa}=3/8,\ C_{\delta}=1/6$ / ovlp | **RAS-PML-Imp** / iter | **RAS-PML-Imp** / relres | **RAS-PML-Drch** / iter | **RAS-PML-Drch** / relres | **RAS-Imp** / iter | **RAS-Imp** / relres |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 300 | $600^{2}$ | 4 | 8 | 4 | 11 | 7.86E-11 | 12 | 8.84E-11 | 29 | 6.71E-11 |
 | 600 | $1200^{2}$ | 16 | 11 | 5 | 19 | 6.90E-11 | 19 | 6.28E-11 | 41 | 8.34E-11 |
@@ -175,7 +175,7 @@ We next compare the convergence behavior of RAS-PML under different choices of P
 
 **Table 3:** The performance of RAS-PML with different PML and overlapping width.
 
-| $k$ | grid | $N$ | $\kappa=2\frac{2\pi}{k}$ $\delta=\frac{2}{3}\frac{2\pi}{k}$ pml | $\kappa=2\frac{2\pi}{k}$ $\delta=\frac{2}{3}\frac{2\pi}{k}$ ovlp | $\kappa=2\frac{2\pi}{k}$ $\delta=\frac{2}{3}\frac{2\pi}{k}$ iter | $\kappa=2\frac{2\pi}{k}$ $\delta$ in (10) with $C_{\delta}=1/6$ pml | $\kappa=2\frac{2\pi}{k}$ $\delta$ in (10) with $C_{\delta}=1/6$ ovlp | $\kappa=2\frac{2\pi}{k}$ $\delta$ in (10) with $C_{\delta}=1/6$ iter | $\kappa$ in (10) with $C_{\kappa}=1/2$ $\delta=\frac{1}{3}\frac{2\pi}{k}$ pml | $\kappa$ in (10) with $C_{\kappa}=1/2$ $\delta=\frac{1}{3}\frac{2\pi}{k}$ ovlp | $\kappa$ in (10) with $C_{\kappa}=1/2$ $\delta=\frac{1}{3}\frac{2\pi}{k}$ iter | $\kappa$ in (10) with $C_{\kappa}=1/2$ $\delta=\frac{1}{3}\frac{2\pi}{k}$ ratio | $\kappa$ in (10) with $C_{\kappa}=1/2$ $\delta$ in (10) with $C_{\delta}=1/6$ pml | $\kappa$ in (10) with $C_{\kappa}=1/2$ $\delta$ in (10) with $C_{\delta}=1/6$ ovlp | $\kappa$ in (10) with $C_{\kappa}=1/2$ $\delta$ in (10) with $C_{\delta}=1/6$ iter | $\kappa$ in (10) with $C_{\kappa}=1/2$ $\delta$ in (10) with $C_{\delta}=1/6$ ratio |
+| $k$ | grid | $N$ | $\kappa=2\frac{2\pi}{k}$ / $\delta=\frac{2}{3}\frac{2\pi}{k}$ / pml | $\kappa=2\frac{2\pi}{k}$ / $\delta=\frac{2}{3}\frac{2\pi}{k}$ / ovlp | $\kappa=2\frac{2\pi}{k}$ / $\delta=\frac{2}{3}\frac{2\pi}{k}$ / iter | $\kappa=2\frac{2\pi}{k}$ / $\delta$ in (10) with $C_{\delta}=1/6$ / pml | $\kappa=2\frac{2\pi}{k}$ / $\delta$ in (10) with $C_{\delta}=1/6$ / ovlp | $\kappa=2\frac{2\pi}{k}$ / $\delta$ in (10) with $C_{\delta}=1/6$ / iter | $\kappa$ in (10) with $C_{\kappa}=1/2$ / $\delta=\frac{1}{3}\frac{2\pi}{k}$ / pml | $\kappa$ in (10) with $C_{\kappa}=1/2$ / $\delta=\frac{1}{3}\frac{2\pi}{k}$ / ovlp | $\kappa$ in (10) with $C_{\kappa}=1/2$ / $\delta=\frac{1}{3}\frac{2\pi}{k}$ / iter | $\kappa$ in (10) with $C_{\kappa}=1/2$ / $\delta=\frac{1}{3}\frac{2\pi}{k}$ / ratio | $\kappa$ in (10) with $C_{\kappa}=1/2$ / $\delta$ in (10) with $C_{\delta}=1/6$ / pml | $\kappa$ in (10) with $C_{\kappa}=1/2$ / $\delta$ in (10) with $C_{\delta}=1/6$ / ovlp | $\kappa$ in (10) with $C_{\kappa}=1/2$ / $\delta$ in (10) with $C_{\delta}=1/6$ / iter | $\kappa$ in (10) with $C_{\kappa}=1/2$ / $\delta$ in (10) with $C_{\delta}=1/6$ / ratio |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 300 | $600^{2}$ | 4 | 25 | 8 | 6 | 25 | 4 | 7 | 12 | 4 | 7 | - | 12 | 4 | 7 | - |
 | 600 | $1200^{2}$ | 16 | 25 | 8 | 13 | 25 | 5 | 14 | 16 | 4 | 14 | 2.00 | 16 | 5 | 14 | 2.00 |
@@ -186,7 +186,7 @@ We next compare the convergence behavior of RAS-PML under different choices of P
 
 **Table 4:** Time table where the total runtime increase with $\mathcal{O}(k)$.
 
-| $\kappa$, $\delta$ in (10) with $C_{\kappa}=1/2,\ C_{\delta}=1/6$ $k$ | $\kappa$, $\delta$ in (10) with $C_{\kappa}=1/2,\ C_{\delta}=1/6$ grid | $\kappa$, $\delta$ in (10) with $C_{\kappa}=1/2,\ C_{\delta}=1/6$ $N$ | $\kappa$, $\delta$ in (10) with $C_{\kappa}=1/2,\ C_{\delta}=1/6$ pml | $\kappa$, $\delta$ in (10) with $C_{\kappa}=1/2,\ C_{\delta}=1/6$ ovlp | rtol=1E-10 iter | rtol=1E-10 setup(s) | rtol=1E-10 solve(s) | total time(s) | total/$k$ |
+| $\kappa$, $\delta$ in (10) with $C_{\kappa}=1/2,\ C_{\delta}=1/6$ / $k$ | $\kappa$, $\delta$ in (10) with $C_{\kappa}=1/2,\ C_{\delta}=1/6$ / grid | $\kappa$, $\delta$ in (10) with $C_{\kappa}=1/2,\ C_{\delta}=1/6$ / $N$ | $\kappa$, $\delta$ in (10) with $C_{\kappa}=1/2,\ C_{\delta}=1/6$ / pml | $\kappa$, $\delta$ in (10) with $C_{\kappa}=1/2,\ C_{\delta}=1/6$ / ovlp | rtol=1E-10 / iter | rtol=1E-10 / setup(s) | rtol=1E-10 / solve(s) | total time(s) | total/$k$ |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 300 | $600^{2}$ | 4 | 12 | 4 | 7 | 0.95 | 0.27 | 1.22 | 0.0041 |
 | 600 | $1200^{2}$ | 16 | 16 | 5 | 14 | 1.12 | 0.68 | 1.80 | 0.0030 |

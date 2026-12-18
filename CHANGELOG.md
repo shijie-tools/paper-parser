@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- Improved multi-row/multi-column table header merging: column groups (`colspan > 1`, or 1-column sub-labels separated by a partial `\cmidrule` in a non-full-rule row) now join with ` / `, same-column wrapped labels keep a space or join directly across trailing word hyphens (`**Fine-**` + `**tune**` → `**Fine-tune**`), and adjacent header fragments with matching emphasis merge into one span instead of leaving fragmented `** **` boundaries: e.g. `| **Python** **EM** |` → `| **Python / EM** |`, `| **Tiny /** **Small** |` → `| **Tiny / Small** |`, `| ***Cityscapes*** (mIoU$\uparrow$) **DINO** **v3-S** |` → `| ***Cityscapes*** (mIoU$\uparrow$) / **DINO / v3-S** |`.
 - Normalized LaTeXML's private `\lx@sectionsign` macro to `§` in extracted math LaTeX (scanning `@` inside control words while keeping `\@` spacing and longer command names untouched): e.g. `Section ($\lx@sectionsign$ 4.3)` → `Section ($§$ 4.3)`.
 
 ## [0.7.0] - 2026-12-18

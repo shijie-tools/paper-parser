@@ -106,7 +106,7 @@ PT is divided into PT<sub>J</sub> and PT<sub>S</sub>, based on how `# of top 1% 
 
 **Table 1:** Average Pearson correlation and peak tuning metrics for models trained on M1S1 and M2S1. Correlation SEM $=0.009$ was consistent across models and monkeys. Despite `rf-CNN` unexpectedly outperforming `rf+sa-CNN`, the difference is recovered when `rf+sa-CNN` is trained incrementally (see Section 4.2).
 
-| Model | M1S1 CORR. | M1S1 $\Delta$ `ff-CNN` | M1S1 PT<sub>J</sub> | M1S1 PT<sub>S</sub> | M2S1 CORR. | M2S1 $\Delta$ `ff-CNN` | M2S1 PT<sub>J</sub> | M2S1 PT<sub>S</sub> |
+| Model | M1S1 / CORR. | M1S1 / $\Delta$ `ff-CNN` | M1S1 / PT<sub>J</sub> | M1S1 / PT<sub>S</sub> | M2S1 / CORR. | M2S1 / $\Delta$ `ff-CNN` | M2S1 / PT<sub>J</sub> | M2S1 / PT<sub>S</sub> |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `ff-CNN` | $0.393$ | $0.0\%$ | $3.3\pm 0.5$ | $5.6\pm 0.9$ | $0.477$ | $0.0\%$ | $8.6\pm 0.9$ | $16.2\pm 1.6$ |
 | `ff+sa-CNN` | $\mathbf{0.416}$ | $+6.6\%$ | $\mathbf{5.6}\pm 0.6$ | $\mathbf{10.5}\pm 1.1$ | $\mathbf{0.491}$ | $+3.3\%$ | $\mathbf{11.5}\pm 0.9$ | $\mathbf{23.5}\pm 1.8$ |
@@ -129,7 +129,7 @@ To test this hypothesis, we explored whether an incremental learning approach, w
 
 **Table 2:** Average Pearson correlation for models incrementally and simultaneously trained on M1S1 and M2S1. Correlation SEM $=0.009$ was consistent across models and monkeys.
 
-| Model (Training Method) | M1S1 CORR. | M1S1 $\Delta$ `rf-CNN` | M2S1 CORR. | M2S1 $\Delta$ `rf-CNN` |
+| Model (Training Method) | M1S1 / CORR. | M1S1 / $\Delta$ `rf-CNN` | M2S1 / CORR. | M2S1 / $\Delta$ `rf-CNN` |
 | --- | --- | --- | --- | --- |
 | `rf-CNN(Simul.)` | $\mathbf{0.420}$ | $0.0\%$ | $\mathbf{0.496}$ | $0.0\%$ |
 | `rf+sa-CNN`<sup>∗</sup>`(Simul.)` | $0.409$ | $-2.6\%$ | $0.480$ | $-3.2\%$ |
@@ -277,7 +277,7 @@ Comparing the attention highlighting between self-attention models from the incr
 
 **Table 3:** Average Pearson correlation and peak tuning metrics for models trained at different data sizes of M1S1. Correlation SEM $=0.008$ was consistent across models.
 
-| Model | 25% of M1S1 $\Delta$ CORR. of `ff-CNN` | 25% of M1S1 PT<sub>J</sub> | 25% of M1S1 PT<sub>S</sub> | 50% of M1S1 $\Delta$CORR. of `ff-CNN` | 50% of M1S1 PT<sub>J</sub> | 50% of M1S1 PT<sub>S</sub> |
+| Model | 25% of M1S1 / $\Delta$ CORR. of `ff-CNN` | 25% of M1S1 / PT<sub>J</sub> | 25% of M1S1 / PT<sub>S</sub> | 50% of M1S1 / $\Delta$CORR. of `ff-CNN` | 50% of M1S1 / PT<sub>J</sub> | 50% of M1S1 / PT<sub>S</sub> |
 | --- | --- | --- | --- | --- | --- | --- |
 | `ff-CNN` | $0.0\%$ | $0.232$ | $1.026$ | $0.0\%$ | $0.762$ | $1.556$ |
 | `ff+sa-CNN` | $+7.2\%$ | $0.927$ | $1.656$ | $+7.6\%$ | $1.026$ | $2.715$ |

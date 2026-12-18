@@ -33,7 +33,7 @@ def test_convert_expands_colspan_rowspan_escapes_pipes_and_pads_ragged_rows() ->
     table_lines = [line for line in md.splitlines() if line.startswith("|")]
     # The two header rows merge into one: a Markdown table has a single header row.
     assert table_lines == [
-        r"| Model | Scores Acc \| Top-1 | Scores F1 |",
+        r"| Model | Scores / Acc \| Top-1 | Scores / F1 |",
         "| --- | --- | --- |",
         "| Baseline | 88.1 | 87.5 |",
         "| SparseNet | 91.4 |  |",
@@ -72,7 +72,7 @@ def test_convert_merges_grouped_header_rows_and_repeats_row_labels() -> None:
 
     # A group label over sub-labels joins each of them; a row below the header rule never does.
     assert (
-        "| Method | Suite A Top-1 | Suite A Top-5 | Recall |\n"
+        "| Method | Suite A / Top-1 | Suite A / Top-5 | Recall |\n"
         "| --- | --- | --- | --- |\n"
         "| Baseline | 12.40 | 18.75 | 9.60 |"
     ) in md
@@ -87,7 +87,7 @@ def test_convert_merges_grouped_header_rows_and_repeats_row_labels() -> None:
     # Numeric sub-labels merge too; a column the last header row spans into (a number split over
     # two cells) stays blank.
     assert (
-        "| Model | 0-shot 25 | 0-shot 50 | Set B Score |  |\n"
+        "| Model | 0-shot / 25 | 0-shot / 50 | Set B / Score |  |\n"
         "| --- | --- | --- | --- | --- |\n"
         "| ViT-S | 38.3 | 39.3 | 44 | .2 |"
     ) in md
@@ -127,9 +127,10 @@ def test_convert_joins_numeric_sub_header_rows_above_the_header_rule() -> None:
     </article></body></html>
     """
     assert convert(html).markdown == (
-        "| Model | Size | Context Length / Key Position 8,000 0 "
-        "| Context Length / Key Position 8,000 0.2 | Context Length / Key Position 16,000 0 "
-        "| Context Length / Key Position 16,000 0.2 |\n"
+        "| Model | Size | Context Length / Key Position / 8,000 / 0 "
+        "| Context Length / Key Position / 8,000 / 0.2 "
+        "| Context Length / Key Position / 16,000 / 0 "
+        "| Context Length / Key Position / 16,000 / 0.2 |\n"
         "| --- | --- | --- | --- | --- | --- |\n"
         "| Code Llama | 7B | 100.0 | 95.3 | 54.7 | 100.0 |"
     )
@@ -174,8 +175,8 @@ def test_convert_joins_label_rows_to_the_header_when_every_header_row_is_ruled()
     </article></body></html>
     """
     assert convert(html).markdown == (
-        "| Plot | Soil | Mixed seeds Spring rows | Mixed seeds Spring yield "
-        "| Mixed seeds Autumn rows | Mixed seeds Autumn yield |\n"
+        "| Plot | Soil | Mixed seeds / Spring / rows | Mixed seeds / Spring / yield "
+        "| Mixed seeds / Autumn / rows | Mixed seeds / Autumn / yield |\n"
         "| --- | --- | --- | --- | --- | --- |\n"
         "| North | clay | 12 | 3.4 | 10 | 2.9 |\n"
         "| South | sand | 14 | 3.1 | 11 | 2.5 |"
@@ -351,7 +352,7 @@ def test_convert_merges_multi_row_header_when_last_header_row_has_colspan() -> N
     </article></body></html>
     """
     assert convert(html).markdown == (
-        "| Model | Format | Short Prompt Pass@1 | Long Prompt Pass@1 |\n"
+        "| Model | Format | Short Prompt / Pass@1 | Long Prompt / Pass@1 |\n"
         "| --- | --- | --- | --- |\n"
         "| Model-A | Text | 19.6 | 12.8 |"
     )
@@ -598,7 +599,7 @@ def test_convert_splits_vertically_stacked_subtables_on_full_double_rules() -> N
     assert result.blocks[0].id == "S5.T1"
     assert result.blocks[0].type == "table"
     assert result.markdown == (
-        "| Bilingual En-X | WMT-14 De | TED Es | TED Fr |\n"
+        "| Bilingual En-X | WMT-14 De | TED / Es | TED / Fr |\n"
         "| --- | --- | --- | --- |\n"
         "| BPE-30K | 27.3 | 39.1 | 38.4 |\n"
         "| VOLT | 27.8 | 39.6 | 39.0 |\n\n"
@@ -606,7 +607,7 @@ def test_convert_splits_vertically_stacked_subtables_on_full_double_rules() -> N
         "| --- | --- | --- | --- | --- |\n"
         "| BPE-30K | 31.0 | 40.2 | 39.5 | 36.9 |\n"
         "| VOLT | 31.5 | 40.8 | 40.1 | 37.5 |\n\n"
-        "| Vocab Size (K) | WMT-14 De | TED Es | TED Fr |\n"
+        "| Vocab Size (K) | WMT-14 De | TED / Es | TED / Fr |\n"
         "| --- | --- | --- | --- |\n"
         "| BPE-30K | 30 | 30 | 30 |\n"
         "| VOLT | 11 | 12 | 10 |"
@@ -805,3 +806,152 @@ def test_convert_drops_all_empty_table_body_rows() -> None:
     </article></body></html>
     """
     assert convert(html).markdown == "| Group | Count |\n| --- | --- |\n| High-school | 6 |"
+
+
+def test_convert_joins_wrapped_headers_merges_emphasis_and_separates_column_groups() -> None:
+    # Real LaTeXML header structures: arXiv 2212.00776 (#A2.T11.5 wrapped hyphenated/slash cells,
+    # #S5.T7.5 unruled same-column wrap alongside colspan group), 2512.14480 (#S4.T7.3 partial
+    # \cmidrule separating 1-column and multi-column groups), and 2608.02792 (#S4.T2.1 / #S6.T5.1
+    # 3-level mixed bold-italic and bold headers).
+    html = """
+    <html><body><article class="ltx_document">
+      <table class="ltx_tabular"><tbody>
+        <tr>
+          <th class="ltx_td ltx_border_tt" rowspan="2"><span
+            class="ltx_text ltx_font_bold">Hyperparameters</span></th>
+          <td class="ltx_td ltx_border_tt"><span class="ltx_text ltx_font_bold">Tiny /</span></td>
+          <td class="ltx_td ltx_border_tt"><span class="ltx_text ltx_font_bold">Fine-</span></td>
+          <td class="ltx_td ltx_border_tt"><span
+            class="ltx_text ltx_font_italic">Score -</span></td>
+          <td class="ltx_td ltx_border_tt">A--</td>
+        </tr>
+        <tr>
+          <td class="ltx_td"><span class="ltx_text ltx_font_bold">Small</span></td>
+          <td class="ltx_td"><span class="ltx_text ltx_font_bold">tune</span></td>
+          <td class="ltx_td"><span class="ltx_text ltx_font_italic">raw</span></td>
+          <td class="ltx_td">B</td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_t">Epochs</td>
+          <td class="ltx_td ltx_border_t">300</td>
+          <td class="ltx_td ltx_border_t">30</td>
+          <td class="ltx_td ltx_border_t">1.0</td>
+          <td class="ltx_td ltx_border_t">2.0</td>
+        </tr>
+      </tbody></table>
+      <table class="ltx_tabular"><tbody>
+        <tr>
+          <th class="ltx_td ltx_border_tt" rowspan="2"><span
+            class="ltx_text ltx_font_bold">Model</span></th>
+          <th class="ltx_td ltx_border_tt"><span
+            class="ltx_text ltx_font_bold">Class ↑</span></th>
+          <th class="ltx_td ltx_border_tt" colspan="2"><span
+            class="ltx_text ltx_font_bold">Segmentation ↑</span></th>
+          <th class="ltx_td ltx_border_tt"><span
+            class="ltx_text ltx_font_bold">Training</span></th>
+        </tr>
+        <tr>
+          <th class="ltx_td ltx_border_t"><span
+            class="ltx_text ltx_font_bold">ImageNet-1K</span></th>
+          <th class="ltx_td ltx_border_t"><span
+            class="ltx_text ltx_font_bold">PASCAL</span></th>
+          <th class="ltx_td ltx_border_t"><span
+            class="ltx_text ltx_font_bold">ADE20k</span></th>
+          <th class="ltx_td"><span class="ltx_text ltx_font_bold">Strategy</span></th>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_t">CLIP</td>
+          <td class="ltx_td ltx_border_t">75.6</td>
+          <td class="ltx_td ltx_border_t">57.8</td>
+          <td class="ltx_td ltx_border_t">28.0</td>
+          <td class="ltx_td ltx_border_t">Base</td>
+        </tr>
+      </tbody></table>
+      <table class="ltx_tabular"><tbody>
+        <tr>
+          <td class="ltx_td ltx_border_tt" rowspan="3"><span
+            class="ltx_text ltx_font_bold">Method</span></td>
+          <td class="ltx_td ltx_border_tt" colspan="2"><span
+            class="ltx_text ltx_font_bold ltx_font_italic">Cityscapes</span>
+            (mIoU<math alttext="\\uparrow" display="inline">↑</math>)</td>
+          <td class="ltx_td ltx_border_tt" colspan="2"><span
+            class="ltx_text ltx_font_bold ltx_font_italic">Output 448</span></td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_t" colspan="2"><span
+            class="ltx_text ltx_font_bold">DINO</span></td>
+          <td class="ltx_td ltx_border_t" colspan="2"><span
+            class="ltx_text ltx_font_bold">768-d</span></td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_t"><span class="ltx_text ltx_font_bold">v3-S</span></td>
+          <td class="ltx_td ltx_border_t"><span class="ltx_text ltx_font_bold">v3-B</span></td>
+          <td class="ltx_td ltx_border_t"><span class="ltx_text ltx_font_bold">FPS</span></td>
+          <td class="ltx_td ltx_border_t"><span class="ltx_text ltx_font_bold">GB</span></td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_t">Ours</td>
+          <td class="ltx_td ltx_border_t">81.2</td>
+          <td class="ltx_td ltx_border_t">82.4</td>
+          <td class="ltx_td ltx_border_t">120</td>
+          <td class="ltx_td ltx_border_t">1.4</td>
+        </tr>
+      </tbody></table>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert result.blocks[0].markdown == (
+        "| **Hyperparameters** | **Tiny / Small** | **Fine-tune** | *Score - raw* | A-- B |\n"
+        "| --- | --- | --- | --- | --- |\n"
+        "| Epochs | 300 | 30 | 1.0 | 2.0 |"
+    )
+    assert result.blocks[1].markdown == (
+        "| **Model** | **Class ↑ / ImageNet-1K** | **Segmentation ↑ / PASCAL** "
+        "| **Segmentation ↑ / ADE20k** | **Training Strategy** |\n"
+        "| --- | --- | --- | --- | --- |\n"
+        "| CLIP | 75.6 | 57.8 | 28.0 | Base |"
+    )
+    assert result.blocks[2].markdown == (
+        r"| **Method** | ***Cityscapes*** (mIoU$\uparrow$) / **DINO / v3-S** "
+        r"| ***Cityscapes*** (mIoU$\uparrow$) / **DINO / v3-B** "
+        "| ***Output 448*** / **768-d / FPS** | ***Output 448*** / **768-d / GB** |\n"
+        "| --- | --- | --- | --- | --- |\n"
+        "| Ours | 81.2 | 82.4 | 120 | 1.4 |"
+    )
+
+
+def test_convert_header_emphasis_merging_respects_escaped_asterisks_and_mismatched_levels() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <table class="ltx_tabular"><tbody>
+        <tr>
+          <th class="ltx_td ltx_border_tt">Model*</th>
+          <th class="ltx_td ltx_border_tt"><span
+            class="ltx_text ltx_font_bold">Alpha*</span></th>
+          <th class="ltx_td ltx_border_tt"><span
+            class="ltx_text ltx_font_bold ltx_font_italic">Top</span></th>
+          <th class="ltx_td ltx_border_tt"><span
+            class="ltx_text ltx_font_bold ltx_font_italic">Both</span></th>
+        </tr>
+        <tr>
+          <th class="ltx_td"><span class="ltx_text ltx_font_italic">sub</span></th>
+          <th class="ltx_td"><span class="ltx_text ltx_font_bold">Beta</span></th>
+          <th class="ltx_td"><span class="ltx_text ltx_font_bold">Sub</span></th>
+          <th class="ltx_td"><span
+            class="ltx_text ltx_font_bold ltx_font_italic">Lines</span></th>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_t">A</td>
+          <td class="ltx_td ltx_border_t">1</td>
+          <td class="ltx_td ltx_border_t">2</td>
+          <td class="ltx_td ltx_border_t">3</td>
+        </tr>
+      </tbody></table>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "| Model* *sub* | **Alpha*** **Beta** | ***Top*** **Sub** | ***Both Lines*** |\n"
+        "| --- | --- | --- | --- |\n"
+        "| A | 1 | 2 | 3 |"
+    )
