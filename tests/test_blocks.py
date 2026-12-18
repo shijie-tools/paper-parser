@@ -903,3 +903,51 @@ def test_convert_keeps_figure_with_two_captions_framing_one_table_as_one_block()
     assert [(block.id, block.type) for block in result.blocks] == [("S4.T1", "table")]
     assert "**Table 1:** Results." in result.blocks[0].markdown
     assert "**Notes on methodology.**" in result.blocks[0].markdown
+
+
+def test_convert_multi_caption_figure_splits_code_slice_and_rejects_adjacent_captions() -> None:
+    split_code_html = """
+    <html><body><article class="ltx_document">
+      <figure id="A1.F9" class="ltx_figure">
+        <div id="A1.F9.l1" class="ltx_listing ltx_lst_language_python">
+          <div class="ltx_listingline">return 42</div>
+        </div>
+        <figcaption class="ltx_caption"><span class="ltx_tag">Listing 1:</span>
+          Helper.</figcaption>
+        <img id="A1.F9.g1" src="plot.png" alt="Plot" />
+        <figcaption class="ltx_caption"><span class="ltx_tag">Figure 9:</span>
+          Plot.</figcaption>
+      </figure>
+    </article></body></html>
+    """
+    split_result = convert(split_code_html, base_url="https://arxiv.org/html/2408.04883v2/")
+    assert [(block.id, block.type) for block in split_result.blocks] == [
+        ("A1.F9.l1", "code"),
+        ("A1.F9.g1", "figure"),
+    ]
+
+    adjacent_last_html = """
+    <html><body><article class="ltx_document">
+      <figure id="A1.F10" class="ltx_figure">
+        <img src="a.png" alt="A" />
+        <figcaption class="ltx_caption">Cap 1</figcaption>
+        <figcaption class="ltx_caption">Cap 2</figcaption>
+      </figure>
+      <figure id="A1.F11" class="ltx_figure">
+        <figcaption class="ltx_caption">Cap 1</figcaption>
+        <figcaption class="ltx_caption">Cap 2</figcaption>
+        <img src="b.png" alt="B" />
+      </figure>
+      <figure id="A1.F12" class="ltx_figure">
+        <figcaption class="ltx_caption">Cap 1</figcaption>
+        <img src="c.png" alt="C" />
+        <figcaption class="ltx_caption">Cap 2</figcaption>
+      </figure>
+    </article></body></html>
+    """
+    unsplit = convert(adjacent_last_html, base_url="https://arxiv.org/html/2408.04883v2/")
+    assert [(block.id, block.type) for block in unsplit.blocks] == [
+        ("A1.F10", "figure"),
+        ("A1.F11", "figure"),
+        ("A1.F12", "figure"),
+    ]

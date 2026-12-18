@@ -1,6 +1,7 @@
 import importlib
 import re
 import sys
+from pathlib import Path
 
 import pytest
 from lxml.html import HtmlElement
@@ -274,8 +275,6 @@ def test_convert_renders_inline_svg_inside_equations_tables_lists_captions_and_f
 
 
 def test_convert_renders_all_equation_table_svgs_in_real_snapshot_2405_11943v2() -> None:
-    from pathlib import Path
-
     html = (
         Path(__file__).resolve().parent / "snapshots" / "2405.11943v2" / "input.html"
     ).read_text(encoding="utf-8")
@@ -283,3 +282,53 @@ def test_convert_renders_all_equation_table_svgs_in_real_snapshot_2405_11943v2()
 
     assert len(result.figures) == 9
     assert "*[Inline SVG figure not rendered]*" not in result.markdown
+
+
+def test_sanitize_inline_svg_strips_unsafe_style_values_and_keeps_malformed_viewbox() -> None:
+    svg = _first_tag(
+        '<svg viewBox="0 0 bad 10">'
+        '<path d="M 0 0" style="fill:url(#g); stroke:javascript:alert(1)"/>'
+        '<path d="M 1 1" style="opacity:expression(1); stroke-dasharray:3.0pt 1.5pt;'
+        ' stroke-width:2"/>'
+        "</svg>",
+        "svg",
+    )
+    sanitized = _sanitize_inline_svg_bytes(svg)
+
+    assert sanitized is not None
+    assert b'viewBox="0 0 bad 10"' in sanitized
+    assert b'<path d="M 0 0" />' in sanitized
+    assert b'<path d="M 1 1" style="stroke-dasharray:3.0 1.5;stroke-width:2" />' in sanitized
+    assert b"url(" not in sanitized
+    assert b"javascript:" not in sanitized
+    assert b"expression" not in sanitized
+
+    short_viewbox = _first_tag('<svg viewBox="0 0 10"><path d="M 0 0"/></svg>', "svg")
+    sanitized_short = _sanitize_inline_svg_bytes(short_viewbox)
+    assert sanitized_short is not None
+    assert b'viewBox="0 0 10"' in sanitized_short
+
+
+def test_convert_falls_back_to_placeholder_when_svg_is_degenerate_or_rasterizer_fails(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    degenerate_html = (
+        '<html><body><article class="ltx_document">'
+        '<figure class="ltx_figure">'
+        '<svg class="ltx_picture" viewBox="0 0 0 10"><path d="M 0 0"/></svg>'
+        "</figure></article></body></html>"
+    )
+    degenerate = convert(degenerate_html, render_svg=True)
+    assert degenerate.markdown == "*[Inline SVG figure not rendered]*"
+    assert degenerate.figures == {}
+
+    import pymupdf
+
+    def _boom(*_args: object, **_kwargs: object) -> object:
+        msg = "corrupt svg"
+        raise RuntimeError(msg)
+
+    monkeypatch.setattr(pymupdf, "open", _boom)
+    failed = convert(_PICTURE_FIGURE_HTML, render_svg=True)
+    assert failed.markdown == f"*[Inline SVG figure not rendered]*\n\n{_CAPTION_MD}"
+    assert failed.figures == {}

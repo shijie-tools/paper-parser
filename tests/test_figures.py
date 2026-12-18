@@ -459,3 +459,27 @@ def test_convert_renders_span_based_subfigures_and_captions_inside_paragraph() -
         "**(b)** Privacy-preserving deposit\n\n"
         "**Figure 5:** Techniques."
     )
+
+
+def test_convert_ignores_invalid_base_url_and_unsafe_html_base_href() -> None:
+    rel_img_html = """
+    <html><body><article class="ltx_document">
+      <figure class="ltx_figure"><img src="fig1.png" alt="Fig1" /></figure>
+    </article></body></html>
+    """
+    for bad_base in ("", "ftp://arxiv.org/html/2408.04883v2/", "https://arxiv.org/has space/"):
+        assert convert(rel_img_html, base_url=bad_base).markdown == ""
+
+    unsafe_base_tag_html = """
+    <html>
+      <head><base href="javascript:alert(1)"></head>
+      <body><article class="ltx_document">
+        <figure class="ltx_figure"><img src="fig1.png" alt="Fig1" /></figure>
+      </article></body>
+    </html>
+    """
+    md = convert(
+        unsafe_base_tag_html,
+        base_url="https://arxiv.org/html/2408.04883v2/",
+    ).markdown
+    assert md == "![Fig1](https://arxiv.org/html/2408.04883v2/fig1.png)"

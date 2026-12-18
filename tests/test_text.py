@@ -1014,3 +1014,58 @@ def test_convert_strips_invisible_ltx_phantom_placeholders() -> None:
     </article></body></html>
     """
     assert convert(html).markdown == "FTUAM-21-xx"
+
+
+def test_convert_preserves_tildes_in_image_urls_and_escaped_math_dollars() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <p class="ltx_p">See <img src="https://host/~alice/fig~1.png" alt="Plot" />
+        and <img src="https://host/~bob/fig(a~b).png" alt="Other" />
+        with ~5 layers.</p>
+      <p class="ltx_p">Keep <img src="https://host/~alice/fig~1.png" alt="Plot" />
+        intact from ~5 to ~10 layers.</p>
+      <p class="ltx_p">Cost <math alttext="\\$5~\\text{to}~\\$10" display="inline"></math>
+        with ~5 layers.</p>
+      <p class="ltx_p">Literal unclosed `tick from ~5 to ~10 layers.</p>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "See ![Plot](https://host/~alice/fig~1.png) "
+        "and ![Other](https://host/~bob/fig%28a~b%29.png) with ~5 layers.\n\n"
+        "Keep ![Plot](https://host/~alice/fig~1.png) intact from \\~5 to \\~10 layers.\n\n"
+        "Cost $\\$5~\\text{to}~\\$10$ with ~5 layers.\n\n"
+        "Literal unclosed `tick from \\~5 to \\~10 layers."
+    )
+
+
+def test_convert_renders_description_list_edge_cases() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <dl id="S2.I2" class="ltx_description">
+        <dd class="ltx_item"><p class="ltx_p">Leading definition without a term.</p></dd>
+        <div>
+          <dt class="ltx_item"><b>(A)</b></dt>
+          <dt class="ltx_item"><b>(A')</b></dt>
+          <dd class="ltx_item"><pre>x = 1</pre></dd>
+        </div>
+        <dt class="ltx_item"><b>(B)</b></dt>
+        <dd class="ltx_item"><p class="ltx_p">   </p></dd>
+        <dt class="ltx_item">   </dt>
+        <dd class="ltx_item">   </dd>
+      </dl>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert len(result.blocks) == 1
+    assert result.blocks[0].id == "S2.I2"
+    assert result.blocks[0].type == "list"
+    assert result.markdown == (
+        "- Leading definition without a term.\n"
+        "- **(A)** **(A')**\n"
+        "\n"
+        "  ```\n"
+        "  x = 1\n"
+        "  ```\n"
+        "- **(B)**"
+    )

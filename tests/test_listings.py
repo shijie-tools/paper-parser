@@ -419,3 +419,16 @@ def test_convert_renders_listings_and_pre_inside_list_items_as_indented_code_blo
         "  echo hi\n"
         "  ```"
     )
+
+
+def test_convert_listing_falls_back_to_plain_text_excluding_caption_and_data_div() -> None:
+    html = (
+        '<html><body><article class="ltx_document">'
+        '<div class="ltx_listing ltx_lst_language_python">'
+        '<figcaption class="ltx_caption"><span class="ltx_tag">Listing 1:</span> Demo</figcaption>'
+        '<div class="ltx_listing_data">⬇</div>'
+        "<span>x = 1</span>\n"
+        "y = 2"
+        "</div></article></body></html>"
+    )
+    assert convert(html).markdown == "**Listing 1:** Demo\n\n```python\nx = 1\ny = 2\n```"
