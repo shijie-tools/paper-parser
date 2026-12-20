@@ -272,7 +272,10 @@ def _render_note_paragraph(
     if not text:
         return ""
     if lead is None:
-        label = _printed_label(note)
+        printed = _printed_label(note)
+        # LaTeX unnumbered footnotes (\blfootnote / \footnotetext[0]) emit mark "0" (arXiv
+        # 2106.09685v2 #footnotex1, 2308.12950v3 #footnotex2); omit that placeholder label.
+        label = "" if printed == "0" else printed
     else:
         parts = (
             render_inline(

@@ -1165,3 +1165,114 @@ def test_convert_does_not_split_table_on_full_width_group_label_rows_with_double
         "| Group B |  |  |\n"
         "| Ours | 81.2 | 80.4 |"
     )
+
+
+def test_convert_rewrites_vertical_bars_inside_table_math_without_breaking_text_pipes() -> None:
+    # Trimmed math patterns from arXiv 2106.09685v2 (#S3.T1, #S7.T7), plus delimiter prefixes,
+    # pre-escaped \\|, mixed math/text pipes, inline code with $, and currency signs.
+    html = """
+    <html><body><article class="ltx_document">
+      <table class="ltx_tabular"><tbody>
+        <tr>
+          <td class="ltx_td">Expr | Note</td>
+          <td class="ltx_td">Metric | <math alttext="P(y|x)" display="inline"></math></td>
+        </tr>
+        <tr>
+          <td class="ltx_td"><math alttext="|\\Theta|" display="inline"></math></td>
+          <td class="ltx_td"><math alttext="||U^{\\top}W_{q}V^{\\top}||_{F}="
+            display="inline"></math></td>
+        </tr>
+        <tr>
+          <td class="ltx_td"><math alttext="||W_{q}||_{F}=61.95" display="inline"></math></td>
+          <td class="ltx_td"><math alttext="||\\Delta W_{q}||_{F}=6.91"
+            display="inline"></math></td>
+        </tr>
+        <tr>
+          <td class="ltx_td"><math alttext="\\|x\\|_{2}" display="inline"></math></td>
+          <td class="ltx_td"><math
+            alttext="\\left|x\\right| + \\left\\|x\\right\\| + \\big|a\\big| + \\left||x|\\right|"
+            display="inline"></math></td>
+        </tr>
+        <tr>
+          <td class="ltx_td"><math alttext="a \\\\ |b|" display="inline"></math></td>
+          <td class="ltx_td"><code>$a | b$</code> and $5 | $10</td>
+        </tr>
+        <tr>
+          <td class="ltx_td"><math alttext="|x|" display="block"></math></td>
+          <td class="ltx_td">plain | <math alttext="|z|" display="inline"></math></td>
+        </tr>
+      </tbody></table>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        r"| Expr \| Note | Metric \| $P(y\vert x)$ |"
+        "\n| --- | --- |\n"
+        r"| $\vert\Theta\vert$ | $\Vert U^{\top}W_{q}V^{\top}\Vert_{F}=$ |"
+        "\n"
+        r"| $\Vert W_{q}\Vert_{F}=61.95$ | $\Vert\Delta W_{q}\Vert_{F}=6.91$ |"
+        "\n"
+        r"| $\Vert x\Vert_{2}$ | $\left\vert x\right\vert + \left\Vert x\right\Vert"
+        r" + \big\vert a\big\vert + \left\vert\vert x\vert\right\vert$ |"
+        "\n"
+        r"| $a \\ \vert b\vert$ | `$a \| b$` and $5 \| $10 |"
+        "\n"
+        r"| $$ \vert x\vert $$ | plain \| $\vert z\vert$ |"
+    )
+
+
+def test_convert_merges_multi_row_header_bounded_by_thick_top_rule() -> None:
+    # Structure from arXiv 2106.09685v2 (#S5.T4 and #S7.T5): LaTeXML emits ltx_border_ttt for
+    # booktabs \\toprule on row 0; multi-row headers above the first full ltx_border_t still merge.
+    html = """
+    <html><body><article class="ltx_document">
+      <table class="ltx_tabular"><tbody>
+        <tr class="ltx_tr">
+          <td class="ltx_td ltx_border_r ltx_border_ttt" rowspan="2">Model&amp;Method</td>
+          <td class="ltx_td ltx_border_r ltx_border_ttt"># Trainable</td>
+          <td class="ltx_td ltx_border_ttt">WikiSQL</td>
+          <td class="ltx_td ltx_border_ttt">MNLI-m</td>
+        </tr>
+        <tr class="ltx_tr">
+          <td class="ltx_td ltx_border_r">Parameters</td>
+          <td class="ltx_td ltx_border_t">Acc. (%)</td>
+          <td class="ltx_td ltx_border_t">Acc. (%)</td>
+        </tr>
+        <tr class="ltx_tr">
+          <td class="ltx_td ltx_border_r ltx_border_t">GPT-3 (FT)</td>
+          <td class="ltx_td ltx_border_r ltx_border_t">175B</td>
+          <td class="ltx_td ltx_border_t">73.8</td>
+          <td class="ltx_td ltx_border_t">89.5</td>
+        </tr>
+      </tbody></table>
+      <table class="ltx_tabular"><tbody>
+        <tr class="ltx_tr">
+          <td class="ltx_td ltx_border_r ltx_border_ttt"></td>
+          <td class="ltx_td ltx_border_ttt" colspan="2"># of Trainable Parameters = 18M</td>
+        </tr>
+        <tr class="ltx_tr">
+          <td class="ltx_td ltx_border_r ltx_border_t">Weight Type</td>
+          <td class="ltx_td ltx_border_t"><math alttext="W_{q}" display="inline"></math></td>
+          <td class="ltx_td ltx_border_t"><math alttext="W_{v}" display="inline"></math></td>
+        </tr>
+        <tr class="ltx_tr">
+          <td class="ltx_td ltx_border_r">Rank</td>
+          <td class="ltx_td">8</td>
+          <td class="ltx_td">8</td>
+        </tr>
+      </tbody></table>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert len(result.blocks) == 2
+    assert result.blocks[0].markdown == (
+        "| Model&Method | # Trainable Parameters | WikiSQL / Acc. (%) | MNLI-m / Acc. (%) |\n"
+        "| --- | --- | --- | --- |\n"
+        "| GPT-3 (FT) | 175B | 73.8 | 89.5 |"
+    )
+    assert result.blocks[1].markdown == (
+        "| Weight Type | # of Trainable Parameters = 18M / $W_{q}$ "
+        "| # of Trainable Parameters = 18M / $W_{v}$ |\n"
+        "| --- | --- | --- |\n"
+        "| Rank | 8 | 8 |"
+    )

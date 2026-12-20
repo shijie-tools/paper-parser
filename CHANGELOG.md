@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/). The output format is part of the public API, so every output change gets an entry.
 
+## [Unreleased]
+
+### Fixed
+
+- Rewrote vertical bars inside `$...$` / `$$...$$` math in table cells as `\vert` / `\Vert` (`\|` and `||` → `\Vert`, single `|` → `\vert`, preserving delimiter prefixes such as `\left|` → `\left\vert` and `\left\|` → `\left\Vert`) instead of escaping every `|` in a cell to `\|`, while still escaping `|` outside math (including inside inline code spans): e.g. `| $\|\Theta\|$ |` → `| $\vert\Theta\vert$ |`, `| $\|\|W_{q}\|\|_{F}=61.95$ |` → `| $\Vert W_{q}\Vert_{F}=61.95$ |`.
+- Omitted the `"0"` placeholder label on unreferenced `footnotetext` and standalone footnote paragraphs (LaTeX's `\blfootnote` / `\footnotetext[0]` mark) while keeping symbol and positive integer labels: e.g. `0 Compared to V1, this draft...` → `Compared to V1, this draft...`.
+- Recognized LaTeXML's thick top-rule class (`ltx_border_ttt`, emitted for booktabs `\toprule`) alongside `ltx_border_t` and `ltx_border_tt` when merging multi-row table headers: e.g. `| Model&Method | # Trainable | WikiSQL |` + body `|  | Parameters | Acc. (%) |` → `| Model&Method | # Trainable Parameters | WikiSQL / Acc. (%) |`.
+
 ## [0.9.1] - 2026-12-18
 
 ### Fixed

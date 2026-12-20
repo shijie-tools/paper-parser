@@ -104,7 +104,7 @@ ParisTech.</span></span></span></p>
     """
     assert convert(html).markdown == (
         "Our approach applies a cascade of training and fine-tuning steps (Figure 2):\n\n"
-        "0 $\\dagger$: Core contributors. $\\ast$: Meta AI, CERMICS École des Ponts ParisTech.\n\n"
+        "$\\dagger$: Core contributors. $\\ast$: Meta AI, CERMICS École des Ponts ParisTech.\n\n"
         "- Code-training from foundation models."
     )
 
@@ -427,3 +427,28 @@ def test_convert_gives_footnote_labels_that_differ_only_in_case_distinct_labels(
     </article></body></html>
     """
     assert convert(html).markdown == "Lower[^a] and upper[^A-2].\n\n[^a]: Small.\n[^A-2]: Large."
+
+
+def test_convert_unreferenced_footnotetext_omits_zero_placeholder_label() -> None:
+    # Trimmed from arXiv 2106.09685v2 (#footnotex1): LaTeX unnumbered footnotes
+    # (\\blfootnote / \\footnotetext[0]) emit ltx_note_mark "0". Drop the "0" placeholder while
+    # keeping symbol and positive integer labels intact.
+    html = f"""
+    <html><body><article class="ltx_document">
+<div class="ltx_abstract"><h6 class="ltx_title ltx_title_abstract">Abstract</h6>
+<p class="ltx_p">Summary.</p></div>
+<span id="footnotex1" class="ltx_note ltx_role_footnotetext"><sup class="ltx_note_mark">0</sup>\
+<span class="ltx_note_outer"><span class="ltx_note_content"><sup class="ltx_note_mark">0</sup>\
+<span class="ltx_note_type">footnotetext: </span>Compared to V1, this draft includes better \
+baselines.</span></span></span>
+{_footnotetext("footnotex2", "†", "Equal contribution.")}
+{_footnotetext("footnotex3", "2", "Measured on dev.")}
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "## Abstract\n\n"
+        "Summary.\n\n"
+        "Compared to V1, this draft includes better baselines.\n\n"
+        "† Equal contribution.\n\n"
+        "2 Measured on dev."
+    )
