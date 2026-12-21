@@ -61,6 +61,32 @@ _MATH_SCRIPT_COMMANDS: dict[str, str] = {
     r"\textsuperscript": "^",
     r"\textsubscript": "_",
 }
+# LaTeX delimiter-sizing prefixes that consume a single following delimiter token (`\left|` ->
+# `\left\vert`, `\left\|` -> `\left\Vert`, `\left||x|\right|` -> `\left\vert\vert x\vert\right\vert`
+# without merging the two bars into `\Vert`).
+_MATH_DELIM_PREFIX_COMMANDS = frozenset(
+    {
+        r"\left",
+        r"\right",
+        r"\middle",
+        r"\big",
+        r"\Big",
+        r"\bigg",
+        r"\Bigg",
+        r"\bigl",
+        r"\bigr",
+        r"\bigm",
+        r"\Bigl",
+        r"\Bigr",
+        r"\Bigm",
+        r"\biggl",
+        r"\biggr",
+        r"\biggm",
+        r"\Biggl",
+        r"\Biggr",
+        r"\Biggm",
+    }
+)
 # Fast-path guard derived from the normalized command tables so they cannot drift apart.
 _MATH_NORMALIZE_TRIGGER_RE = re.compile(
     r"\\(?:"
@@ -223,6 +249,74 @@ def _normalize_control_word(
     return cmd, cmd_end
 
 
+def _scan_control_word(latex: str, pos: int) -> int:
+    """Return index right after a TeX control word starting at `pos` (`\\` + ASCII letters/`@`)."""
+    end = len(latex)
+    cmd_end = pos + 2
+    while (
+        cmd_end < end
+        and latex[cmd_end].isascii()
+        and (latex[cmd_end].isalpha() or latex[cmd_end] == "@")
+    ):
+        cmd_end += 1
+    return cmd_end
+
+
+def replace_math_pipes(latex: str) -> str:
+    """Replace vertical bars in table-cell math with `\\vert` / `\\Vert`.
+
+    GFM pipe tables split on unescaped `|` while remark-gfm + remark-math / KaTeX keep `\\|`
+    verbatim inside `$...$` (turning `$|\\Theta|$` into double-bar norm `$\\|\\Theta\\|$`, and
+    `$||W_{q}||_{F}$` into quadruple bars `$\\|\\|W_{q}\\|\\|_{F}$`; arXiv 2106.09685v2 #S3.T1,
+    #S7.T7). Rewriting `|` / `||` / `\\|` to `\\vert` / `\\Vert` removes raw `|` from math while
+    preserving LaTeX/KaTeX semantics.
+    """
+    if "|" not in latex:
+        return latex
+    out: list[str] = []
+    pos = 0
+    end = len(latex)
+    after_delim_prefix = False
+    while pos < end:
+        ch = latex[pos]
+        if ch == "\\":
+            if pos + 1 < end and latex[pos + 1] == "|":
+                out.append(r"\Vert")
+                pos += 2
+                if pos < end and latex[pos].isascii() and latex[pos].isalpha():
+                    out.append(" ")
+                after_delim_prefix = False
+                continue
+            if pos + 1 < end and latex[pos + 1].isascii() and latex[pos + 1].isalpha():
+                cmd_end = _scan_control_word(latex, pos)
+                cmd = latex[pos:cmd_end]
+                out.append(cmd)
+                after_delim_prefix = cmd in _MATH_DELIM_PREFIX_COMMANDS
+                pos = cmd_end
+                continue
+            step = 2 if pos + 1 < end else 1
+            out.append(latex[pos : pos + step])
+            pos += step
+            after_delim_prefix = False
+            continue
+        if ch == "|":
+            if not after_delim_prefix and pos + 1 < end and latex[pos + 1] == "|":
+                out.append(r"\Vert")
+                pos += 2
+            else:
+                out.append(r"\vert")
+                pos += 1
+            if pos < end and latex[pos].isascii() and latex[pos].isalpha():
+                out.append(" ")
+            after_delim_prefix = False
+            continue
+        out.append(ch)
+        if not ch.isspace():
+            after_delim_prefix = False
+        pos += 1
+    return "".join(out)
+
+
 def _normalize_math_latex(latex: str, *, text_mode: bool = False) -> str:
     """Normalize LaTeXML text-expansion artifacts in extracted math LaTeX."""
     if (r"\text" not in latex and r"\lx@" not in latex) or _MATH_NORMALIZE_TRIGGER_RE.search(
@@ -259,13 +353,7 @@ def _normalize_math_latex(latex: str, *, text_mode: bool = False) -> str:
             out.append(ctrl_sym)
             pos += 2
             continue
-        cmd_end = pos + 2
-        while (
-            cmd_end < end
-            and latex[cmd_end].isascii()
-            and (latex[cmd_end].isalpha() or latex[cmd_end] == "@")
-        ):
-            cmd_end += 1
+        cmd_end = _scan_control_word(latex, pos)
         replacement, pos = _normalize_control_word(
             latex, latex[pos:cmd_end], cmd_end, in_text_mode=text_mode and not in_inner_math
         )

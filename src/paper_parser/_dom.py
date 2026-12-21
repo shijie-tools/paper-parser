@@ -214,7 +214,10 @@ def _normalize_http_base_url(raw_url: str) -> str | None:
     cleaned = raw_url.strip()
     if not cleaned or _has_whitespace_or_control_chars(cleaned):
         return None
-    parsed = urlsplit(cleaned)
+    try:
+        parsed = urlsplit(cleaned)
+    except ValueError:
+        return None
     if parsed.scheme.lower() not in {"http", "https"} or not parsed.netloc:
         return None
     return cleaned

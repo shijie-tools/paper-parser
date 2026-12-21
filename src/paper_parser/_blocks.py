@@ -126,7 +126,6 @@ _HEADING_TAGS = frozenset({"h1", "h2", "h3", "h4", "h5", "h6"})
 # arXiv 2308.12950v3 #S2.I1.i3 holds <p> then <ol>; 2404.19245v2 #A1.I4.i1 holds <p>, then
 # <table class="ltx_equation ltx_eqn_table">, then more <p>.
 _ITEM_BLOCK_TAGS = frozenset({"p", "ul", "ol", "dl"})
-_EQUATION_TABLE_CLASSES = frozenset({"ltx_equation", "ltx_equationgroup"})
 # A list set in columns puts its items in one ltx_minipage block per column, inside the <ul>
 # (arXiv 2402.19173v1 #S4.I1.i1.I1.1).
 _LIST_COLUMN_CLASS = "ltx_minipage"
@@ -162,7 +161,7 @@ def _is_item_block(node: HtmlElement) -> bool:
     return (
         name in _ITEM_BLOCK_TAGS
         or _is_item_code_block(node)
-        or (name == "table" and bool(_tag_classes(node) & _EQUATION_TABLE_CLASSES))
+        or (name == "table" and bool(_tag_classes(node) & EQUATION_TABLE_CLASSES))
     )
 
 

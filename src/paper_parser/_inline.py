@@ -12,6 +12,7 @@ from paper_parser._dom import (
     _has_whitespace_or_control_chars,
     _is_script,
     _iter_children,
+    _normalize_http_base_url,
     _tag_classes,
     _tag_name,
 )
@@ -247,21 +248,6 @@ def _render_code_span(
     return rendered + after
 
 
-def _valid_http_href(raw_href: str | None) -> str | None:
-    if not raw_href:
-        return None
-    href = raw_href.strip()
-    if not href or any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in href):
-        return None
-    try:
-        parsed = urlsplit(href)
-    except ValueError:
-        return None
-    if parsed.scheme.lower() not in ("http", "https") or not parsed.netloc:
-        return None
-    return href
-
-
 def _urls_match(candidate: str, href: str) -> bool:
     try:
         pa = urlsplit(candidate)
@@ -330,7 +316,7 @@ def _render_link_text(
         return stripped
     if stripped == cleaned_href or cleaned_href[0] not in ("h", "H"):
         return stripped
-    href = _valid_http_href(cleaned_href)
+    href = _normalize_http_base_url(cleaned_href)
     if href is None:
         return stripped
     code_body = _strip_single_code_span(stripped)

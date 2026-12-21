@@ -21,6 +21,7 @@ EMPH_CLOSE = "\ufdd1"
 STRIKE_DELIM = "\ufdd2"
 _ASCII_PUNCT = frozenset(r"""!"#$%&'()*+,-./:;<=>?@[\]^_`{|}~""")
 _EMPH_MARKERS = frozenset({"*", "**"})
+_EMPHASIS_RUN_MARKERS = ("***", "**", "*")
 # The start of a line that CommonMark would read as a new block instead of the paragraph going on
 # after a hard break: a heading, bullet, block quote, code fence, rule or setext underline
 # (arXiv 2308.12950v3 breaks a chat transcript into lines such as "* ‘-type f‘ tells ...").
@@ -475,6 +476,21 @@ def _find_closing_dollar(text: str, start: int) -> int:
     return -1
 
 
+def _find_closing_double_dollar(text: str, start: int) -> int:
+    """Index right after the closing unescaped `$$` of a display math span, or -1."""
+    pos = start
+    end = len(text)
+    while pos < end:
+        ch = text[pos]
+        if ch == "\\":
+            pos += 2
+            continue
+        if ch == "$" and pos + 1 < end and text[pos + 1] == "$":
+            return pos + 2
+        pos += 1
+    return -1
+
+
 def _skip_link_destination(text: str, start: int) -> int:
     """Skip a Markdown `](url)` destination starting at `start` (pointing at `(`)."""
     pos = start + 1
@@ -585,6 +601,62 @@ def is_escaped(text: str, idx: int) -> bool:
         backslashes += 1
         pos -= 1
     return (backslashes % 2) == 1
+
+
+def _has_emphasis_run(text: str, length: int, *, opening: bool) -> bool:
+    """True when `text` has an unescaped run of `length` `*` acting as an opener or closer."""
+    idx = 0
+    end = len(text)
+    while idx < end:
+        if text[idx] != "*" or is_escaped(text, idx):
+            idx += 1
+            continue
+        run_end = idx + 1
+        while run_end < end and text[run_end] == "*":
+            run_end += 1
+        if run_end - idx == length:
+            if opening and run_end < end and not text[run_end].isspace():
+                return True
+            if not opening and idx > 0 and not text[idx - 1].isspace():
+                return True
+        idx = run_end
+    return False
+
+
+def _ends_with_emphasis(text: str, marker: str) -> bool:
+    length = len(marker)
+    if not text.endswith(marker) or is_escaped(text, len(text) - length):
+        return False
+    if text.endswith(marker + "*") and not is_escaped(text, len(text) - length - 1):
+        return False
+    body = text[:-length]
+    return bool(body) and not body[-1].isspace() and _has_emphasis_run(body, length, opening=True)
+
+
+def _starts_with_emphasis(text: str, marker: str) -> bool:
+    length = len(marker)
+    if not text.startswith(marker) or text.startswith(marker + "*"):
+        return False
+    body = text[length:]
+    return bool(body) and not body[0].isspace() and _has_emphasis_run(body, length, opening=False)
+
+
+def strip_edge_emphasis(text: str, *, end: bool) -> str:
+    """Remove a single valid emphasis marker at the end (`end=True`) or start (`end=False`)."""
+    for marker in _EMPHASIS_RUN_MARKERS:
+        if end and _ends_with_emphasis(text, marker):
+            return text[: -len(marker)]
+        if not end and _starts_with_emphasis(text, marker):
+            return text[len(marker) :]
+    return text
+
+
+def join_emphasis_parts(left: str, right: str, sep: str = "") -> str:
+    """Join adjacent inline fragments, merging matching `*`/`**`/`***` spans across the join."""
+    for marker in _EMPHASIS_RUN_MARKERS:
+        if _ends_with_emphasis(left, marker) and _starts_with_emphasis(right, marker):
+            return left[: -len(marker)] + sep + right[len(marker) :]
+    return f"{left}{sep}{right}"
 
 
 def join_inline(parts: Iterable[str]) -> str:

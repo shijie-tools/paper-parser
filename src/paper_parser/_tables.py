@@ -14,15 +14,22 @@ from paper_parser._dom import (
     _tag_classes,
     _tag_name,
 )
-from paper_parser._equations import EQUATION_TABLE_CLASSES, render_equation_table
+from paper_parser._equations import (
+    EQUATION_TABLE_CLASSES,
+    render_equation_table,
+    replace_math_pipes,
+)
 from paper_parser._inline import _render_inline
 from paper_parser._svg import FigureCollector
 from paper_parser._text import (
     _escape_gfm_tildes,
     _find_closing_backticks,
     _find_closing_dollar,
+    _find_closing_double_dollar,
     is_escaped,
+    join_emphasis_parts,
     normalize_prose,
+    strip_edge_emphasis,
 )
 
 _MAX_TABLE_SPAN = 100
@@ -30,32 +37,6 @@ _MAX_TABLE_SPAN = 100
 # LaTeXML marks a horizontal rule above a cell (\midrule, \hline, \toprule) with these classes
 # (including `ltx_border_ttt` for thick booktabs `\toprule`, arXiv 2106.09685v2 #S5.T4, #S7.T5).
 _RULE_ABOVE_CLASSES = frozenset({"ltx_border_t", "ltx_border_tt", "ltx_border_ttt"})
-# LaTeX delimiter-sizing prefixes that consume a single following delimiter token (`\left|` ->
-# `\left\vert`, `\left\|` -> `\left\Vert`, `\left||x|\right|` -> `\left\vert\vert x\vert\right\vert`
-# without merging the two bars into `\Vert`).
-_MATH_DELIM_PREFIX_COMMANDS = frozenset(
-    {
-        r"\left",
-        r"\right",
-        r"\middle",
-        r"\big",
-        r"\Big",
-        r"\bigg",
-        r"\Bigg",
-        r"\bigl",
-        r"\bigr",
-        r"\bigm",
-        r"\Bigl",
-        r"\Bigr",
-        r"\Bigm",
-        r"\biggl",
-        r"\biggr",
-        r"\biggm",
-        r"\Biggl",
-        r"\Biggr",
-        r"\Biggm",
-    }
-)
 # A table cell holding one number ("52.3", "-0.5", "12%"), emphasis markers aside.
 _NUMERIC_CELL_RE = re.compile(r"^[-+±−]?\d[\d.,]*%?$")
 # The two halves of a number a table splits on its decimal point to align it: "12" | ".5".
@@ -65,7 +46,6 @@ _FRACTION_PART_RE = re.compile(r"^[.,]\d")
 # 2212.00776 #A2.T11.5); excludes spaced dashes ("Score -") and double hyphens ("A--").
 _HYPHEN_WRAP_LEFT_RE = re.compile(r"[^\W_][-‐‑]$")
 _HYPHEN_WRAP_RIGHT_RE = re.compile(r"^[^\W_]")
-_EMPHASIS_MARKERS = ("***", "**", "*")
 
 
 def _clamp_span(raw: str) -> int:
@@ -104,82 +84,6 @@ class _TableSlot(NamedTuple):
     double_rule_above: bool = False
     nopad_left: bool = False
     nopad_right: bool = False
-
-
-def _find_closing_double_dollar(text: str, start: int) -> int:
-    """Index right after the closing unescaped `$$` of a display math span, or -1."""
-    pos = start
-    end = len(text)
-    while pos < end:
-        ch = text[pos]
-        if ch == "\\":
-            pos += 2
-            continue
-        if ch == "$" and pos + 1 < end and text[pos + 1] == "$":
-            return pos + 2
-        pos += 1
-    return -1
-
-
-def _replace_math_pipes(latex: str) -> str:
-    """Replace vertical bars in table-cell math with `\\vert` / `\\Vert`.
-
-    GFM pipe tables split on unescaped `|` while remark-gfm + remark-math / KaTeX keep `\\|`
-    verbatim inside `$...$` (turning `$|\\Theta|$` into double-bar norm `$\\|\\Theta\\|$`, and
-    `$||W_{q}||_{F}$` into quadruple bars `$\\|\\|W_{q}\\|\\|_{F}$`; arXiv 2106.09685v2 #S3.T1,
-    #S7.T7). Rewriting `|` / `||` / `\\|` to `\\vert` / `\\Vert` removes raw `|` from math while
-    preserving LaTeX/KaTeX semantics.
-    """
-    if "|" not in latex:
-        return latex
-    out: list[str] = []
-    pos = 0
-    end = len(latex)
-    after_delim_prefix = False
-    while pos < end:
-        ch = latex[pos]
-        if ch == "\\":
-            if pos + 1 < end and latex[pos + 1] == "|":
-                out.append(r"\Vert")
-                pos += 2
-                if pos < end and latex[pos].isascii() and latex[pos].isalpha():
-                    out.append(" ")
-                after_delim_prefix = False
-                continue
-            if pos + 1 < end and latex[pos + 1].isascii() and latex[pos + 1].isalpha():
-                cmd_end = pos + 2
-                while (
-                    cmd_end < end
-                    and latex[cmd_end].isascii()
-                    and (latex[cmd_end].isalpha() or latex[cmd_end] == "@")
-                ):
-                    cmd_end += 1
-                cmd = latex[pos:cmd_end]
-                out.append(cmd)
-                after_delim_prefix = cmd in _MATH_DELIM_PREFIX_COMMANDS
-                pos = cmd_end
-                continue
-            step = 2 if pos + 1 < end else 1
-            out.append(latex[pos : pos + step])
-            pos += step
-            after_delim_prefix = False
-            continue
-        if ch == "|":
-            if not after_delim_prefix and pos + 1 < end and latex[pos + 1] == "|":
-                out.append(r"\Vert")
-                pos += 2
-            else:
-                out.append(r"\vert")
-                pos += 1
-            if pos < end and latex[pos].isascii() and latex[pos].isalpha():
-                out.append(" ")
-            after_delim_prefix = False
-            continue
-        out.append(ch)
-        if not ch.isspace():
-            after_delim_prefix = False
-        pos += 1
-    return "".join(out)
 
 
 def _escape_code_span_pipes(code_span: str) -> str:
@@ -222,7 +126,7 @@ def _escape_table_cell_pipes(text: str) -> str:
             if pos + 1 < end and text[pos + 1] == "$":
                 close = _find_closing_double_dollar(text, pos + 2)
                 if close > 0:
-                    out.append(f"$${_replace_math_pipes(text[pos + 2 : close - 2])}$$")
+                    out.append(f"$${replace_math_pipes(text[pos + 2 : close - 2])}$$")
                     pos = close
                     continue
                 out.append("$$")
@@ -232,7 +136,7 @@ def _escape_table_cell_pipes(text: str) -> str:
             if close > 0:
                 inner = text[pos + 1 : close - 1]
                 if inner and not inner[0].isspace() and not inner[-1].isspace():
-                    out.append(f"${_replace_math_pipes(inner)}$")
+                    out.append(f"${replace_math_pipes(inner)}$")
                     pos = close
                     continue
             out.append("$")
@@ -329,15 +233,6 @@ def _split_number_boundaries(grid: list[list[_TableSlot | None]], max_cols: int)
     return boundaries
 
 
-def _join_parts(left: str, right: str) -> str:
-    """Join the halves of a split number; emphasis on both stays one span: "**64.08**"."""
-    for marker in ("**", "*"):
-        same = left.endswith(marker) and right.startswith(marker)
-        if same and not (left.endswith(marker + "*") or right.startswith(marker + "*")):
-            return left[: -len(marker)] + right[len(marker) :]
-    return left + right
-
-
 def _join_split_numbers(
     grid: list[list[_TableSlot | None]], boundaries: set[int]
 ) -> list[list[_TableSlot | None]]:
@@ -349,7 +244,7 @@ def _join_split_numbers(
             if col - 1 not in boundaries or slot is None or prev is None:
                 out.append(slot)
             elif not slot.spanned_column:
-                out[-1] = prev._replace(text=_join_parts(prev.text, slot.text))
+                out[-1] = prev._replace(text=join_emphasis_parts(prev.text, slot.text))
             # A cell spanning the boundary is already in the column before it.
         joined.append(out)
     return joined
@@ -623,67 +518,13 @@ def _header_row_count(
     return _ruled_header_row_count(grid, max_cols)
 
 
-def _has_emphasis_run(text: str, length: int, *, opening: bool) -> bool:
-    """True when `text` has an unescaped run of `length` `*` acting as an opener or closer."""
-    idx = 0
-    end = len(text)
-    while idx < end:
-        if text[idx] != "*" or is_escaped(text, idx):
-            idx += 1
-            continue
-        run_end = idx + 1
-        while run_end < end and text[run_end] == "*":
-            run_end += 1
-        if run_end - idx == length:
-            if opening and run_end < end and not text[run_end].isspace():
-                return True
-            if not opening and idx > 0 and not text[idx - 1].isspace():
-                return True
-        idx = run_end
-    return False
-
-
-def _ends_with_emphasis(text: str, marker: str) -> bool:
-    length = len(marker)
-    if not text.endswith(marker) or is_escaped(text, len(text) - length):
-        return False
-    if text.endswith(marker + "*") and not is_escaped(text, len(text) - length - 1):
-        return False
-    body = text[:-length]
-    return bool(body) and not body[-1].isspace() and _has_emphasis_run(body, length, opening=True)
-
-
-def _starts_with_emphasis(text: str, marker: str) -> bool:
-    length = len(marker)
-    if not text.startswith(marker) or text.startswith(marker + "*"):
-        return False
-    body = text[length:]
-    return bool(body) and not body[0].isspace() and _has_emphasis_run(body, length, opening=False)
-
-
 def _is_hyphen_wrap(left: str, right: str) -> bool:
     """True when `left` ends with a word-hyphen and `right` resumes the word on the next row."""
-    plain_left = left
-    for marker in _EMPHASIS_MARKERS:
-        if _ends_with_emphasis(plain_left, marker):
-            plain_left = plain_left[: -len(marker)]
-            break
-    plain_right = right
-    for marker in _EMPHASIS_MARKERS:
-        if _starts_with_emphasis(plain_right, marker):
-            plain_right = plain_right[len(marker) :]
-            break
+    plain_left = strip_edge_emphasis(left, end=True)
+    plain_right = strip_edge_emphasis(right, end=False)
     return bool(
         _HYPHEN_WRAP_LEFT_RE.search(plain_left) and _HYPHEN_WRAP_RIGHT_RE.match(plain_right)
     )
-
-
-def _join_header_parts(left: str, right: str, sep: str) -> str:
-    """Join adjacent header fragments, merging matching emphasis runs across the boundary."""
-    for marker in _EMPHASIS_MARKERS:
-        if _ends_with_emphasis(left, marker) and _starts_with_emphasis(right, marker):
-            return left[: -len(marker)] + sep + right[len(marker) :]
-    return f"{left}{sep}{right}"
 
 
 def _slot_spans_columns(grid: list[list[_TableSlot | None]], row_idx: int, col: int) -> bool:
@@ -751,7 +592,7 @@ def _merged_header(grid: list[list[_TableSlot | None]], count: int, max_cols: in
                 sep = ""
             else:
                 sep = " "
-            acc = _join_header_parts(acc, text, sep)
+            acc = join_emphasis_parts(acc, text, sep)
             prev_spans = spans_cols
         header.append(_escape_gfm_tildes(acc))
     return header
