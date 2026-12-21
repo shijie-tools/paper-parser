@@ -426,3 +426,41 @@ def test_convert_math_normalization_respects_command_boundaries_escapes_and_phys
         r"unclosed $x\textsuperscript{unclosed$, "
         r"and physics $\expectationvalue*{A} + \innerproduct{x}{y} + \absolutevalue{z}$."
     )
+
+
+def test_convert_normalizes_general_latexml_text_and_lx_symbols_and_left_aligned_pads() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <p class="ltx_p">Symbols <math
+        alttext="\\text{\\textquoteleft a\\textquoteright\\textendash\\textemdash 90\\textdegree}"
+        display="inline"></math> and
+        <math alttext="\\text{5\\textpm 1\\texttimes 2}\\;\\lx@paragraphsign\\lx@dagger"
+        display="inline"></math>.</p>
+      <table class="ltx_equationgroup ltx_eqn_align ltx_eqn_table"><tbody>
+        <tr class="ltx_equation ltx_eqn_row">
+          <td class="ltx_eqn_cell ltx_eqn_left_padleft"></td>
+          <td class="ltx_eqn_cell ltx_align_right"><math alttext="a" display="inline"></math></td>
+          <td class="ltx_eqn_cell ltx_align_left"><math
+            alttext="= b + c" display="inline"></math></td>
+          <td class="ltx_eqn_cell ltx_eqn_left_padright"></td>
+          <td class="ltx_eqn_cell ltx_eqn_eqno"><span class="ltx_tag">(1)</span></td>
+        </tr>
+        <tr class="ltx_equation ltx_eqn_row">
+          <td class="ltx_eqn_cell ltx_eqn_left_padleft"></td>
+          <td class="ltx_eqn_cell ltx_align_right"></td>
+          <td class="ltx_eqn_cell ltx_align_left"><math alttext="= d" display="inline"></math></td>
+          <td class="ltx_eqn_cell ltx_eqn_left_padright"></td>
+        </tr>
+      </tbody></table>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        r"Symbols $\text{‘a’–—90°}$ and $\text{5±1×2}\;¶†$."
+        "\n\n"
+        "$$\n"
+        "\\begin{align*}\n"
+        "a & = b + c \\tag{1} \\\\\n"
+        " & = d\n"
+        "\\end{align*}\n"
+        "$$"
+    )

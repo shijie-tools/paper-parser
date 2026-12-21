@@ -58,10 +58,11 @@ def _is_caption(node: HtmlElement) -> bool:
 
 
 def _punctuation_panel_text(node: Node) -> str | None:
-    """Return the punctuation mark for a punctuation-only `ltx_figure_panel` paragraph
-    (directly or inside a single-cell `ltx_flex_figure` / `ltx_flex_cell`), else None."""
-    if not isinstance(node, HtmlElement):
-        return None
+    """Return the punctuation mark for stray punctuation following a caption (bare text, a
+    punctuation-only `ltx_figure_panel` paragraph, or a single-cell flex wrapper), else None."""
+    if isinstance(node, str):
+        text = node.strip()
+        return text if text in _CAPTION_TRAILING_PUNCT else None
     name = _tag_name(node)
     classes = _tag_classes(node)
     if name == "p" and "ltx_figure_panel" in classes:
@@ -212,8 +213,8 @@ def _has_figure_media(nodes: Sequence[HtmlElement]) -> bool:
     return False
 
 
-def _is_direct_figcaption(node: Node) -> bool:
-    return isinstance(node, HtmlElement) and _tag_name(node) == "figcaption"
+def _is_direct_caption(node: Node) -> bool:
+    return isinstance(node, HtmlElement) and _is_caption(node)
 
 
 def _is_ignored_figure_child(node: Node) -> bool:
@@ -225,23 +226,27 @@ def _is_ignored_figure_child(node: Node) -> bool:
 def _split_multi_caption_figure(
     node: HtmlElement, name: str, classes: frozenset[str]
 ) -> list[list[Node]] | None:
-    """Split a `<figure>` holding flat alternating `[content, <figcaption>]` pairs into groups.
+    """Split a `<figure>` holding flat alternating `[content, caption]` pairs into groups.
 
     LaTeX authors sometimes put multiple `\\caption` or `\\captionof` floats inside one float
     environment so they stay on the same page; LaTeXML emits them as flat sibling blocks and
-    direct `<figcaption>` elements inside one `<figure>` (arXiv 2103.00020v1 #A1.F22,
-    #A6.T20.fig1). Returns None unless the children partition cleanly into two or more
+    direct `<figcaption>` or `ltx_caption` elements inside one `<figure>` (arXiv 2103.00020v1
+    #A1.F22, #A6.T20.fig1). Returns None unless the children partition cleanly into two or more
     caption-last or caption-first pairs.
     """
     if name != "figure" or (classes & _NON_COMPOUND_CLASSES):
         return None
     items = [child for child in _iter_children(node) if not _is_ignored_figure_child(child)]
-    caption_count = sum(1 for item in items if _is_direct_figcaption(item))
+    caption_count = sum(1 for item in items if _is_direct_caption(item))
     if caption_count < 2:
         return None
 
-    starts_with_cap = _is_direct_figcaption(items[0])
-    ends_with_cap = _is_direct_figcaption(items[-1])
+    starts_with_cap = _is_direct_caption(items[0])
+    ends_with_cap = _is_direct_caption(items[-1]) or (
+        len(items) >= 2
+        and _punctuation_panel_text(items[-1]) is not None
+        and _is_direct_caption(items[-2])
+    )
     if starts_with_cap == ends_with_cap:
         return None
 
@@ -249,18 +254,20 @@ def _split_multi_caption_figure(
     if ends_with_cap:
         buf: list[Node] = []
         for item in items:
-            if _is_direct_figcaption(item):
+            if _is_direct_caption(item):
                 if not buf:
                     return None
                 groups.append([*buf, item])
                 buf = []
+            elif not buf and groups and _punctuation_panel_text(item) is not None:
+                groups[-1].append(item)
             else:
                 buf.append(item)
         return groups if len(groups) >= 2 and not buf else None
 
     current: list[Node] = []
     for item in items:
-        if _is_direct_figcaption(item):
+        if _is_direct_caption(item):
             if current:
                 if len(current) < 2:
                     return None

@@ -19,7 +19,7 @@ from paper_parser._dom import (
 )
 from paper_parser._equations import extract_math_latex, strip_leading_displaystyle
 from paper_parser._inline import _render_caption
-from paper_parser._text import _WHITESPACE_RUN_RE, dynamic_fence, normalize_inline_ws
+from paper_parser._text import _WHITESPACE_RUN_RE, dynamic_fence, join_inline, normalize_inline_ws
 
 logger = logging.getLogger(__name__)
 
@@ -27,13 +27,18 @@ _DATA_BASE64_RE = re.compile(r"^data:[^,]*;base64,(.+)$", re.IGNORECASE | re.DOT
 # The listings language LaTeXML names in a class, in the author's spelling: "ltx_lst_language_bash",
 # "ltx_lst_language_Python" (matched against the lowercased class list).
 _LST_LANGUAGE_CLASS_RE = re.compile(r"(?:^|\s)ltx_lst_language_([\w+#.-]+)(?=\s|$)")
+_LANGUAGE_ALIASES: dict[str, str] = {
+    "c++": "cpp",
+    "cxx": "cpp",
+    "python3": "python",
+}
 _ALGORITHM_CONTAINER_CLASSES = frozenset({"ltx_algorithm", "ltx_float_algorithm"})
 # A run of two or more em spaces between the words of a line, as LaTeX quad spacing leaves it.
 _MIDLINE_EM_SPACES_RE = re.compile(r"(?<=\S)(?:\s*[\u2001\u2003]){2,}\s*(?=\S)")
-# An algorithm line opens with one em space per nesting level, then an en space, sometimes followed
-# by a hair or six-per-em space: "\u2003\u2003\u2002" is two levels deep (arXiv 2401.11627v2,
-# #alg1.l9; 2205.07459v1, #alg3).
-_NESTING_SPACE = "\u2003"
+# An algorithm line opens with one em space/quad per nesting level, then an en space, sometimes
+# followed by a hair or six-per-em space: "\u2003\u2003\u2002" is two levels deep (arXiv
+# 2401.11627v2, #alg1.l9; 2205.07459v1, #alg3).
+_NESTING_SPACES = frozenset({"\u2001", "\u2003"})
 _INDENT_PER_LEVEL = "  "
 
 
@@ -86,14 +91,12 @@ def _decode_listing_data(tag: HtmlElement) -> str | None:
 
 def _detect_code_language(tag: HtmlElement, *, is_algorithm: bool) -> str:
     classes = " ".join(sorted(_tag_classes(tag))).lower()
-    if "python" in classes:
-        return "python"
-    if "c++" in classes or "cpp" in classes or "cxx" in classes:
-        return "cpp"
+    if (language := _LST_LANGUAGE_CLASS_RE.search(classes)) is not None:
+        raw = language.group(1)
+        return _LANGUAGE_ALIASES.get(raw, raw)
     if is_algorithm:
         return "algorithm"
-    language = _LST_LANGUAGE_CLASS_RE.search(classes)
-    return language.group(1) if language is not None else ""
+    return ""
 
 
 def _collect_line_text(
@@ -129,7 +132,7 @@ def _listing_line_text(line_elem: HtmlElement) -> str:
     """
     parts: list[str] = []
     _collect_line_text(line_elem, parts, strip_displaystyle=False)
-    text = "".join(parts).strip("\r\n")
+    text = join_inline(parts).strip("\r\n")
     return _MIDLINE_EM_SPACES_RE.sub(" ", text)
 
 
@@ -145,9 +148,9 @@ def _algorithm_line_text(line_elem: HtmlElement) -> str:
         number = normalize_inline_ws(_text_content(number_tag))
     parts: list[str] = []
     _collect_line_text(line_elem, parts, strip_displaystyle=True, skip_node=number_tag)
-    text = "".join(parts)
+    text = join_inline(parts)
     body = text.lstrip()
-    depth = text[: len(text) - len(body)].count(_NESTING_SPACE)
+    depth = sum(1 for ch in text[: len(text) - len(body)] if ch in _NESTING_SPACES)
     content = f"{_INDENT_PER_LEVEL * depth}{normalize_inline_ws(body)}"
     return f"{number} {content}".rstrip() if number else content.rstrip()
 

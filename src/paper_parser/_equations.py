@@ -19,9 +19,7 @@ from paper_parser._dom import (
 from paper_parser._text import is_escaped, normalize_inline_ws, normalize_prose
 
 EQUATION_TABLE_CLASSES = frozenset({"ltx_equation", "ltx_equationgroup", "ltx_eqn_table"})
-_EQUATION_PAD_CLASSES = frozenset(
-    {"ltx_eqn_center_padleft", "ltx_eqn_center_padright", "ltx_eqn_leftpad", "ltx_eqn_rightpad"}
-)
+_EQUATION_PAD_SUFFIXES = ("padleft", "padright", "_leftpad", "_rightpad")
 _EQUATION_TAG_CLASSES = frozenset({"ltx_tag", "ltx_tag_equation"})
 
 _TEX_ENCODING_RE = re.compile(r"tex", re.IGNORECASE)
@@ -32,12 +30,47 @@ _DOUBLE_DOLLAR_RE = re.compile(r"\$\$")
 _EQN_PUNCT_RE = re.compile(r"^[.,;:()\[\]]+$")
 _MAX_EQN_INLINE_PROSE_CHARS = 48
 
-# TeX text-symbol control words emitted by LaTeXML in math mode: `\textquoteright`
-# (arXiv 2412.18716v2), `\textmu` (arXiv 2605.01940v1), and `\lx@sectionsign` (arXiv 2204.02030).
+# Standard TeX/textcomp and LaTeXML internal `\lx@*` text-symbol control words emitted in math
+# `alttext` (e.g. `\textquoteright` in arXiv 2412.18716v2, `\textmu` in 2605.01940v1,
+# `\lx@sectionsign` in 2204.02030).
 _TEXT_SYMBOL_COMMANDS: dict[str, str] = {
+    r"\textquoteleft": "‘",
     r"\textquoteright": "’",
+    r"\textquotedblleft": "“",
+    r"\textquotedblright": "”",
+    r"\textendash": "–",
+    r"\textemdash": "—",
+    r"\textellipsis": "…",
     r"\textmu": "µ",
+    r"\textdegree": "°",
+    r"\textpm": "±",
+    r"\texttimes": "×",
+    r"\textdiv": "÷",
+    r"\textminus": "−",
+    r"\textohm": "Ω",
+    r"\textcelsius": "℃",
+    r"\textbullet": "•",
+    r"\textperiodcentered": "·",
+    r"\textdagger": "†",
+    r"\textdaggerdbl": "‡",
+    r"\textsection": "§",
+    r"\textparagraph": "¶",
+    r"\textcopyright": "©",
+    r"\textregistered": "®",
+    r"\texttrademark": "™",
+    r"\textasteriskcentered": "∗",
+    r"\textbar": "|",
+    r"\textless": "<",
+    r"\textgreater": ">",
+    r"\textunderscore": "_",
+    r"\textasciitilde": "~",
+    r"\textasciicircum": "^",
     r"\lx@sectionsign": "§",
+    r"\lx@paragraphsign": "¶",
+    r"\lx@dagger": "†",
+    r"\lx@ddagger": "‡",
+    r"\lx@copyright": "©",
+    r"\lx@pounds": "£",
 }
 # Commands whose braced argument switches from math mode into text mode (tracked so
 # `\textsuperscript` / `\textsubscript` inside text boxes wrap their script in `\(...\)`).
@@ -529,8 +562,15 @@ def _join_equation_tokens(tokens: list[tuple[Literal["math", "text", "punct"], s
     return "".join(parts).strip()
 
 
+def _is_equation_pad_class(classes: frozenset[str]) -> bool:
+    """True for LaTeXML equation layout padding cells (center, left, or right aligned)."""
+    return any(
+        cls.startswith("ltx_eqn_") and cls.endswith(_EQUATION_PAD_SUFFIXES) for cls in classes
+    )
+
+
 def _is_empty_equation_pad_cell(cell: HtmlElement, *, require_no_math: bool) -> bool:
-    if not (_tag_classes(cell) & _EQUATION_PAD_CLASSES):
+    if not _is_equation_pad_class(_tag_classes(cell)):
         return False
     if require_no_math and _find_first_tag(cell, "math") is not None:
         return False

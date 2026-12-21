@@ -70,7 +70,8 @@ def test_convert_renders_typewriter_spans_as_code_unless_they_hold_math() -> Non
     <html><body><article class="ltx_document">
       <p class="ltx_p">We tune on <span class="ltx_text ltx_font_typewriter">notes-2k</span>
         with<span class="ltx_text ltx_font_bold"> rank 8 </span>adapters and <span
-        class="ltx_text ltx_font_typewriter">$x$</span> math.</p>
+        class="ltx_text ltx_font_typewriter"><math alttext="x" display="inline">x</math></span>
+        math.</p>
     </article></body></html>
     """
     assert convert(html).markdown == "We tune on `notes-2k` with **rank 8** adapters and $x$ math."
@@ -1196,6 +1197,38 @@ def test_convert_skips_latexml_error_nodes_and_drops_blocks_left_empty() -> None
 
     assert [b.id for b in result.blocks] == ["p1.2", "p3"]
     assert result.markdown == "Body after error.\n\nKeep tail text."
+
+
+def test_convert_generalizes_typewriter_math_strikethrough_caption_tag_and_frontmatter() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <p class="ltx_p">Env <span class="ltx_text ltx_font_typewriter">$PATH</span> and
+        <span class="ltx_text ltx_font_typewriter">echo $HOME</span> stay code, while
+        <span class="ltx_text ltx_font_typewriter"><math
+          alttext="x" display="inline">x</math></span>
+        stays math.</p>
+      <p class="ltx_p">Strike <del>deleted</del>, <s>struck</s>, and <span
+        class="ltx_text ltx_soul_st">soul text</span>.</p>
+      <figure class="ltx_figure">
+        <figcaption class="ltx_caption"><span class="ltx_text"><span
+          class="ltx_tag ltx_tag_figure">Figure 2: </span>Nested label body.</span></figcaption>
+      </figure>
+      <div class="ltx_note ltx_note_frontmatter">Frontmatter note</div>
+      <span class="ltx_note ltx_role_curraddr">Current address</span>
+      <span class="ltx_note ltx_role_corresp">Correspondence</span>
+      <span class="ltx_note ltx_role_dedicatory">Dedicated to X</span>
+      <span class="ltx_text ltx_role_email">a@example.org</span>
+      <span class="ltx_text ltx_role_orcid">0000-0000</span>
+      <p class="ltx_p">Body link <a class="ltx_ref ltx_role_url"
+        href="https://example.org">https://example.org</a> stays.</p>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "Env `$PATH` and `echo $HOME` stay code, while $x$ stays math.\n\n"
+        "Strike ~~deleted~~, ~~struck~~, and ~~soul text~~.\n\n"
+        "**Figure 2:** Nested label body.\n\n"
+        "Body link https://example.org stays."
+    )
 
 
 def test_convert_strips_latexml_pubnotes_while_keeping_keywords() -> None:

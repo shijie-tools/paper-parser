@@ -9,6 +9,7 @@ from lxml.html import HtmlElement
 from paper_parser._dom import (
     _SCRIPT_CLASSES,
     Node,
+    _find_first_tag,
     _has_whitespace_or_control_chars,
     _is_script,
     _iter_children,
@@ -49,9 +50,15 @@ _CAPTION_LABEL_RE = re.compile(
 )
 # Whitespace and line breaks LaTeXML inserts inside rendered `\url{}` / `hyperref` anchor text.
 _URL_BREAK_WS_RE = re.compile(rf"[\s{LINE_BREAK}]+")
-# LaTeXML's ulem `\sout{...}` strikethrough span (arXiv 1905.11006v2 #S4.F3).
-_STRIKETHROUGH_CLASS = "ltx_ulem_sout"
+# HTML and LaTeXML strikethrough markup: `<del>`, `<s>`, `<strike>`, ulem `\sout`
+# (`ltx_ulem_sout`, arXiv 1905.11006v2 #S4.F3), and soul `\st` (`ltx_soul_st`).
+_STRIKETHROUGH_TAGS = frozenset({"del", "s", "strike"})
+_STRIKETHROUGH_CLASSES = frozenset({"ltx_ulem_sout", "ltx_soul_st"})
 _EMPHASIS_TAGS = frozenset({"strong", "b", "em", "i"})
+
+
+def _is_strikethrough(name: str, classes: frozenset[str]) -> bool:
+    return name in _STRIKETHROUGH_TAGS or bool(classes & _STRIKETHROUGH_CLASSES)
 
 
 def _render_special_inline(
@@ -189,6 +196,7 @@ def _render_code_span(
     code_buf: list[str] = []
     notes_out: list[str] = []
     has_script = False
+    has_math = False
 
     def _flush_code() -> None:
         if code_buf:
@@ -221,6 +229,13 @@ def _render_code_span(
                 has_script = True
                 runs.append((True, [script]))
         else:
+            if (
+                is_typewriter
+                and not has_math
+                and isinstance(child, HtmlElement)
+                and (_tag_name(child) == "math" or _find_first_tag(child, "math") is not None)
+            ):
+                has_math = True
             code_buf.append(
                 _render_inline(
                     child,
@@ -235,10 +250,8 @@ def _render_code_span(
     _flush_code()
     after = "".join(notes_out)
 
-    # LaTeXML's typewriter text; with math in it, code would show the TeX raw.
-    if is_typewriter and any(
-        not is_script and any("$" in part for part in parts) for is_script, parts in runs
-    ):
+    # LaTeXML's typewriter text; with a <math> element in it, code would show the TeX raw.
+    if is_typewriter and has_math:
         return join_inline(part for _, parts in runs for part in parts) + after
     if not has_script:
         return _inline_code("".join(part for _, parts in runs for part in parts)) + after
@@ -402,7 +415,7 @@ def _font_runs(
             child_classes = _tag_classes(child)
             if child_classes & _FONT_CLASSES:
                 inner_font = _font_within(child_classes, font)
-                if not in_strikethrough and _STRIKETHROUGH_CLASS in child_classes:
+                if not in_strikethrough and bool(child_classes & _STRIKETHROUGH_CLASSES):
                     base_font = _Font(
                         bold=font.bold and inner_font.bold,
                         italic=font.italic and inner_font.italic,
@@ -615,7 +628,7 @@ def _render_inline(
             internal_ref_ids=internal_ref_ids,
         )
     is_strike = (
-        emphasis and not in_code and not in_strikethrough and _STRIKETHROUGH_CLASS in classes
+        emphasis and not in_code and not in_strikethrough and _is_strikethrough(name, classes)
     )
     if font_spans and name == "span" and (classes & _FONT_CLASSES):
         rendered = _render_font_span(
@@ -666,6 +679,53 @@ def _find_caption_tag_span(tag: HtmlElement) -> HtmlElement | None:
     return None
 
 
+def _render_caption_without_tag(
+    node: HtmlElement,
+    skip: HtmlElement,
+    *,
+    base_url: str | None,
+    figure_collector: FigureCollector | None,
+    internal_ref_ids: frozenset[str] | None,
+) -> str:
+    """Render `node`'s inline content excluding `skip`, even when `skip` is nested in a wrapper."""
+    if skip.getparent() is node:
+        return join_inline(
+            _render_inline(
+                child,
+                base_url=base_url,
+                figure_collector=figure_collector,
+                internal_ref_ids=internal_ref_ids,
+            )
+            for child in _iter_children(node)
+            if child is not skip
+        )
+    ancestors = set(skip.iterancestors())
+    parts: list[str] = []
+    for child in _iter_children(node):
+        if child is skip:
+            continue
+        if isinstance(child, HtmlElement) and child in ancestors:
+            parts.append(
+                _render_caption_without_tag(
+                    child,
+                    skip,
+                    base_url=base_url,
+                    figure_collector=figure_collector,
+                    internal_ref_ids=internal_ref_ids,
+                )
+            )
+        else:
+            parts.append(
+                _render_inline(
+                    child,
+                    base_url=base_url,
+                    figure_collector=figure_collector,
+                    internal_ref_ids=internal_ref_ids,
+                )
+            )
+    return join_inline(parts)
+
+
 def _render_caption(
     tag: HtmlElement,
     *,
@@ -684,19 +744,17 @@ def _render_caption(
                 internal_ref_ids=internal_ref_ids,
             )
         )
-        rest_parts = [
-            _render_inline(
-                child,
+        # Manual line breaks inside \caption (arXiv 2205.07459v1, 2103.00020) collapse to spaces
+        # just like headings and table cells rather than becoming Markdown hard breaks.
+        rest = normalize_prose(
+            _render_caption_without_tag(
+                tag,
+                tag_span,
                 base_url=base_url,
                 figure_collector=figure_collector,
                 internal_ref_ids=internal_ref_ids,
             )
-            for child in _iter_children(tag)
-            if child is not tag_span
-        ]
-        # Manual line breaks inside \caption (arXiv 2205.07459v1, 2103.00020) collapse to spaces
-        # just like headings and table cells rather than becoming Markdown hard breaks.
-        rest = normalize_prose(join_inline(rest_parts))
+        )
         if label:
             return f"**{label}** {rest}" if rest else f"**{label}**"
 

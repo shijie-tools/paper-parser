@@ -432,3 +432,34 @@ def test_convert_listing_falls_back_to_plain_text_excluding_caption_and_data_div
         "</div></article></body></html>"
     )
     assert convert(html).markdown == "**Listing 1:** Demo\n\n```python\nx = 1\ny = 2\n```"
+
+
+def test_convert_listing_language_aliases_em_quad_indent_and_adjacent_math() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <div class="ltx_listing ltx_lst_language_cxx">
+        <div class="ltx_listingline">int x = 1;</div>
+      </div>
+      <div class="ltx_listing ltx_lst_language_Python3">
+        <div class="ltx_listingline">x = 1</div>
+      </div>
+      <div class="ltx_listing ltx_custom_cpp_box">
+        <div class="ltx_listingline">plain text</div>
+      </div>
+      <figure class="ltx_float ltx_float_algorithm">
+        <div class="ltx_listing">
+          <div class="ltx_listingline">
+            <span class="ltx_tag ltx_tag_listingline">1:</span>
+            \u2001\u2002<math alttext="a" display="inline"></math><math
+              alttext="b" display="inline"></math>
+          </div>
+        </div>
+      </figure>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "```cpp\nint x = 1;\n```\n\n"
+        "```python\nx = 1\n```\n\n"
+        "```\nplain text\n```\n\n"
+        "```algorithm\n1:   $a$ $b$\n```"
+    )

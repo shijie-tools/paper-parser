@@ -542,3 +542,31 @@ def test_convert_attaches_punctuation_only_figure_panel_to_preceding_caption() -
         "![NoCap](https://arxiv.org/html/1905.11006v2/nocap.png)\n\n"
         "."
     )
+
+
+def test_convert_splits_ltx_caption_multi_caption_figure_and_attaches_trailing_punctuation() -> (
+    None
+):
+    html = """
+    <html><body><article class="ltx_document">
+      <figure id="S4.F8" class="ltx_figure">
+        <img id="S4.F8.g1" src="a.png" alt="A"/>
+        <div class="ltx_caption"><span class="ltx_tag">Figure 8: </span>First panel</div>
+        <p class="ltx_p ltx_figure_panel">.</p>
+        <img id="S4.F8.g2" src="b.png" alt="B"/>
+        <div class="ltx_caption"><span class="ltx_tag">Figure 9: </span>Second panel</div>
+      </figure>
+    </article></body></html>
+    """
+    result = convert(html, base_url="https://arxiv.org/html/2401.00001v1/")
+
+    assert [(b.id, b.type) for b in result.blocks] == [
+        ("S4.F8.g1", "figure"),
+        ("S4.F8.g2", "figure"),
+    ]
+    assert result.blocks[0].markdown == (
+        "![A](https://arxiv.org/html/2401.00001v1/a.png)\n\n**Figure 8:** First panel."
+    )
+    assert result.blocks[1].markdown == (
+        "![B](https://arxiv.org/html/2401.00001v1/b.png)\n\n**Figure 9:** Second panel"
+    )

@@ -99,7 +99,7 @@ def test_sanitize_inline_svg_drops_unsafe_tags_and_attrs_and_keeps_text_runs() -
         b"<?xml version='1.0' encoding='utf-8'?>\n"
         b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8.00 -8.00 26.00 36.00"'
         b' width="26.00" height="36.00">'
-        b'<rect x="-9999" y="-9999" width="19998" height="19998" fill="#ffffff" />'
+        b'<rect x="-8.00" y="-8.00" width="26.00" height="36.00" fill="#ffffff" />'
         b'<path d="M 0 0" stroke-dasharray="3.0 1" stroke-width="2" />'
         b'<text x="1">Label  tail<tspan /><tspan>sub</tspan></text></svg>'
     )
@@ -332,3 +332,22 @@ def test_convert_falls_back_to_placeholder_when_svg_is_degenerate_or_rasterizer_
     failed = convert(_PICTURE_FIGURE_HTML, render_svg=True)
     assert failed.markdown == f"*[Inline SVG figure not rendered]*\n\n{_CAPTION_MD}"
     assert failed.figures == {}
+
+
+def test_sanitize_inline_svg_renders_msubsup_and_scales_backdrop_to_viewbox() -> None:
+    svg = _first_tag(
+        '<svg viewBox="20000 30000 100 50">'
+        '<foreignObject width="40" height="20">'
+        "<math><semantics><msubsup><mi>x</mi><mi>i</mi><mn>2</mn></msubsup></semantics></math>"
+        "</foreignObject></svg>",
+        "svg",
+    )
+    sanitized = _sanitize_inline_svg_bytes(svg)
+
+    assert sanitized is not None
+    assert b'x="19992.00" y="29992.00" width="116.00" height="66.00" fill="#ffffff"' in sanitized
+    assert (
+        b"<tspan>x</tspan>"
+        b'<tspan dy="2.2" font-size="72%">i</tspan><tspan dy="-2.2">\xe2\x80\x8b</tspan>'
+        b'<tspan dy="-3.2" font-size="72%">2</tspan><tspan dy="3.2">\xe2\x80\x8b</tspan>'
+    ) in sanitized

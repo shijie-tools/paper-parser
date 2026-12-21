@@ -32,6 +32,16 @@ _STRIP_CLASSES = frozenset(
         "ltx_role_affiliation",
         # The authors' addresses as a note after the abstract (arXiv 2402.18614v1).
         "ltx_role_address",
+        # Other unambiguous LaTeXML front-matter / contact / layout metadata classes that can
+        # appear outside `ltx_authors` (arXiv 1701.06639v1, 2409.00921v1, 2506.13124v1).
+        "ltx_note_frontmatter",
+        "ltx_role_curraddr",
+        "ltx_role_dedicatory",
+        "ltx_role_corresp",
+        "ltx_role_correspondent",
+        "ltx_role_email",
+        "ltx_role_orcid",
+        "ltx_role_newpage",
         # Bibliography back-reference spans ("Cited by: §1, ...") inside ltx_bibitem
         # (arXiv 2602.00735v1, 2605.01940v1, 2512.14480).
         "ltx_bib_cited",

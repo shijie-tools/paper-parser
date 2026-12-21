@@ -158,6 +158,17 @@ def _collect_foreignobject_runs(node: Node, raw_runs: list[tuple[str, str | None
             if script_text:
                 raw_runs.append((script_text, "sub" if name == "msub" else "sup"))
             return
+    if name == "msubsup":
+        children = list(node)
+        if len(children) == 3:
+            _collect_foreignobject_runs(children[0], raw_runs)
+            sub_text = _extract_mathml_label_text(children[1]).strip()
+            sup_text = _extract_mathml_label_text(children[2]).strip()
+            if sub_text:
+                raw_runs.append((sub_text, "sub"))
+            if sup_text:
+                raw_runs.append((sup_text, "sup"))
+            return
     if name == "mover":
         moved = _extract_mathml_label_text(node)
         if moved:
@@ -249,23 +260,25 @@ def _sanitize_svg_style(raw: str) -> str:
     return ";".join(kept)
 
 
-def _pad_svg_viewbox(attrs: dict[str, str]) -> bool:
+def _pad_svg_viewbox(attrs: dict[str, str]) -> tuple[bool, tuple[str, str, str, str] | None]:
     if "viewBox" not in attrs:
-        return True
+        return True, None
     parts = attrs["viewBox"].split()
     if len(parts) != 4:
-        return True
+        return True, None
     try:
         vx, vy, vw, vh = (float(p) for p in parts)
     except ValueError:
-        return True
+        return True, None
     if vw <= 0 or vh <= 0:
-        return False
+        return False, None
     pad = 8.0
-    attrs["viewBox"] = f"{vx - pad:.2f} {vy - pad:.2f} {vw + 2 * pad:.2f} {vh + 2 * pad:.2f}"
-    attrs["width"] = f"{vw + 2 * pad:.2f}"
-    attrs["height"] = f"{vh + 2 * pad:.2f}"
-    return True
+    bx, by = f"{vx - pad:.2f}", f"{vy - pad:.2f}"
+    bw, bh = f"{vw + 2 * pad:.2f}", f"{vh + 2 * pad:.2f}"
+    attrs["viewBox"] = f"{bx} {by} {bw} {bh}"
+    attrs["width"] = bw
+    attrs["height"] = bh
+    return True, (bx, by, bw, bh)
 
 
 def _sanitize_svg_attr_value(key_l: str, attr_val: str) -> str | None:
@@ -313,15 +326,19 @@ def _copy_svg_node(node: HtmlElement, parent: ET.Element | None) -> ET.Element |
 
     out_name = "clipPath" if name == "clippath" else name
     attrs = _svg_element_attrs(node, out_name)
-    if out_name == "svg" and not _pad_svg_viewbox(attrs):
-        return None
+    backdrop_box: tuple[str, str, str, str] | None = None
+    if out_name == "svg":
+        ok, backdrop_box = _pad_svg_viewbox(attrs)
+        if not ok:
+            return None
 
     el = ET.Element(out_name, attrs) if parent is None else ET.SubElement(parent, out_name, attrs)
     if out_name == "svg":
+        bx, by, bw, bh = backdrop_box or ("-9999", "-9999", "19998", "19998")
         ET.SubElement(
             el,
             "rect",
-            {"x": "-9999", "y": "-9999", "width": "19998", "height": "19998", "fill": "#ffffff"},
+            {"x": bx, "y": by, "width": bw, "height": bh, "fill": "#ffffff"},
         )
     _copy_svg_children(node, el, out_name)
     return el

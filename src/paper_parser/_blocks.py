@@ -30,7 +30,7 @@ from paper_parser._figures import (
     _is_caption,
     _is_compound_figure_wrapper,
     _is_compound_flex_wrapper,
-    _is_direct_figcaption,
+    _is_direct_caption,
     _paired_caption_figure,
     _punctuation_panel_text,
     _split_multi_caption_figure,
@@ -524,11 +524,11 @@ def _render_child_blocks(node: HtmlElement, ctx: _RenderContext) -> str:
     return "\n\n".join(part for part in parts if part)
 
 
-def _render_figure(node: HtmlElement, ctx: _RenderContext) -> str:
-    """Render `<figure>` children, attaching a trailing punctuation-only panel to its caption."""
+def _render_figure_items(items: Sequence[Node], ctx: _RenderContext) -> str:
+    """Render figure items, attaching stray trailing punctuation after a caption onto it."""
     parts: list[str] = []
     last_was_caption = False
-    for child in _iter_children(node):
+    for child in items:
         if last_was_caption and (punct := _punctuation_panel_text(child)) is not None:
             parts[-1] += punct
             last_was_caption = False
@@ -539,6 +539,11 @@ def _render_figure(node: HtmlElement, ctx: _RenderContext) -> str:
         parts.append(rendered)
         last_was_caption = isinstance(child, HtmlElement) and _is_caption(child)
     return "\n\n".join(parts)
+
+
+def _render_figure(node: HtmlElement, ctx: _RenderContext) -> str:
+    """Render `<figure>` children, attaching trailing punctuation panels to their caption."""
+    return _render_figure_items(list(_iter_children(node)), ctx)
 
 
 def _block_notes(nodes: Sequence[HtmlElement], *, include_self: bool) -> list[HtmlElement]:
@@ -924,11 +929,12 @@ class _BlockCollector:
         if (groups := _split_multi_caption_figure(node, name, classes)) is not None:
             fallback_type = _figure_block_type(classes, inherited_float_type=inherited_float_type)
             for group in groups:
-                parts = [_render_block(item, self.ctx) for item in group]
-                group_rendered = "\n\n".join(part for part in parts if part)
+                group_rendered = _render_figure_items(group, self.ctx)
                 group_elements = [item for item in group if isinstance(item, HtmlElement)]
                 content_elements = [
-                    item for item in group_elements if not _is_direct_figcaption(item)
+                    item
+                    for item in group_elements
+                    if not _is_direct_caption(item) and _punctuation_panel_text(item) is None
                 ]
                 self.append(
                     group_rendered,
