@@ -1,6 +1,6 @@
 [project]
 name = "paper-parser"
-version = "0.9.2"
+version = "0.9.3"
 description = "Convert LaTeXML-generated paper HTML into Markdown."
 readme = "README.md"
 requires-python = ">=3.13"
