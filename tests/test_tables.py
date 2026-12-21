@@ -1276,3 +1276,151 @@ def test_convert_merges_multi_row_header_bounded_by_thick_top_rule() -> None:
         "| --- | --- | --- |\n"
         "| Rank | 8 | 8 |"
     )
+
+
+def test_convert_recognizes_bottom_border_and_thick_rules_symmetrically() -> None:
+    # LaTeXML can place horizontal rules on the bottom of row r-1 (ltx_border_b / ltx_border_bb)
+    # as well as on the top of row r (ltx_border_t / ltx_border_tt / ltx_border_ttt). Both sides
+    # define the same row boundary for header merging, partial cmidrules, and stacked subtables.
+    html = """
+    <html><body><article class="ltx_document">
+      <table class="ltx_tabular"><tbody>
+        <tr>
+          <td class="ltx_td ltx_border_tt ltx_border_b" rowspan="2">Model</td>
+          <td class="ltx_td ltx_border_tt ltx_border_b">Vision</td>
+          <td class="ltx_td ltx_border_tt">Training</td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_b">Top-1</td>
+          <td class="ltx_td ltx_border_b">Epochs</td>
+        </tr>
+        <tr>
+          <td class="ltx_td">ResNet</td>
+          <td class="ltx_td">76.1</td>
+          <td class="ltx_td">90</td>
+        </tr>
+      </tbody></table>
+      <table class="ltx_tabular"><tbody>
+        <tr>
+          <td class="ltx_td ltx_border_tt">Model</td>
+          <td class="ltx_td ltx_border_tt">Acc</td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_t ltx_border_bb">Base</td>
+          <td class="ltx_td ltx_border_t ltx_border_bb">80.0</td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_b">Task</td>
+          <td class="ltx_td ltx_border_b">F1</td>
+        </tr>
+        <tr>
+          <td class="ltx_td">NER</td>
+          <td class="ltx_td">91.2</td>
+        </tr>
+      </tbody></table>
+      <table class="ltx_tabular"><tbody>
+        <tr>
+          <td class="ltx_td ltx_border_ttt">Model</td>
+          <td class="ltx_td ltx_border_ttt">Score</td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_t">A</td>
+          <td class="ltx_td ltx_border_t">1.0</td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_ttt">Dataset</td>
+          <td class="ltx_td ltx_border_ttt">BLEU</td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_t">WMT</td>
+          <td class="ltx_td ltx_border_t">32.5</td>
+        </tr>
+      </tbody></table>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert len(result.blocks) == 3
+    assert result.blocks[0].markdown == (
+        "| Model | Vision / Top-1 | Training Epochs |\n| --- | --- | --- |\n| ResNet | 76.1 | 90 |"
+    )
+    assert result.blocks[1].markdown == (
+        "| Model | Acc |\n| --- | --- |\n| Base | 80.0 |\n\n"
+        "| Task | F1 |\n| --- | --- |\n| NER | 91.2 |"
+    )
+    assert result.blocks[2].markdown == (
+        "| Model | Score |\n| --- | --- |\n| A | 1.0 |\n\n"
+        "| Dataset | BLEU |\n| --- | --- |\n| WMT | 32.5 |"
+    )
+
+
+def test_convert_detects_math_uncertainty_delta_and_annotated_numeric_body_rows() -> None:
+    # Body rows holding math-wrapped numbers, ± uncertainties, parenthesized deltas, or
+    # footnote/superscript marks are data rows and must not merge into headers or split subtables.
+    html = """
+    <html><body><article class="ltx_document">
+      <table class="ltx_tabular ltx_guessed_headers">
+        <thead>
+          <tr><th>Method</th><th>Acc</th><th>Delta</th></tr>
+          <tr>
+            <th>Ours</th>
+            <th><math alttext="91.2 \\pm 0.3" display="inline"></math></th>
+            <th>38.3 (+5.6)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Base</td><td>88.0</td><td>32.7</td></tr>
+        </tbody>
+      </table>
+      <table class="ltx_tabular"><tbody>
+        <tr>
+          <td class="ltx_td ltx_border_tt">Method</td>
+          <td class="ltx_td ltx_border_tt">Score</td>
+        </tr>
+        <tr>
+          <td class="ltx_td">Alpha</td>
+          <td class="ltx_td">74.2<sup class="ltx_sup">†</sup></td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_t">Beta</td>
+          <td class="ltx_td ltx_border_t"><math alttext="75.0\\%" display="inline"></math></td>
+        </tr>
+      </tbody></table>
+      <table class="ltx_tabular"><tbody>
+        <tr>
+          <td class="ltx_td ltx_border_tt">Model</td>
+          <td class="ltx_td ltx_border_tt">Mean</td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_t">A</td>
+          <td class="ltx_td ltx_border_t"><math alttext="80.1" display="inline"></math></td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_tt">Average</td>
+          <td class="ltx_td ltx_border_tt">81.5 ± 0.4</td>
+        </tr>
+        <tr>
+          <td class="ltx_td">Best</td>
+          <td class="ltx_td">83.0</td>
+        </tr>
+      </tbody></table>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert len(result.blocks) == 3
+    assert result.blocks[0].markdown == (
+        r"| Method | Acc | Delta |"
+        "\n| --- | --- | --- |\n"
+        r"| Ours | $91.2 \pm 0.3$ | 38.3 (+5.6) |"
+        "\n| Base | 88.0 | 32.7 |"
+    )
+    assert result.blocks[1].markdown == (
+        "| Method | Score |\n"
+        "| --- | --- |\n"
+        "| Alpha | 74.2<sup>†</sup> |\n"
+        r"| Beta | $75.0\%$ |"
+    )
+    assert result.blocks[2].markdown == (
+        "| Model | Mean |\n| --- | --- |\n| A | $80.1$ |\n| Average | 81.5 ± 0.4 |\n| Best | 83.0 |"
+    )

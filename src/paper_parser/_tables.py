@@ -3,7 +3,7 @@
 import re
 from functools import partial
 from itertools import pairwise
-from typing import NamedTuple
+from typing import Literal, NamedTuple
 
 from lxml.html import HtmlElement
 
@@ -34,11 +34,16 @@ from paper_parser._text import (
 
 _MAX_TABLE_SPAN = 100
 
-# LaTeXML marks a horizontal rule above a cell (\midrule, \hline, \toprule) with these classes
-# (including `ltx_border_ttt` for thick booktabs `\toprule`, arXiv 2106.09685v2 #S5.T4, #S7.T5).
-_RULE_ABOVE_CLASSES = frozenset({"ltx_border_t", "ltx_border_tt", "ltx_border_ttt"})
-# A table cell holding one number ("52.3", "-0.5", "12%"), emphasis markers aside.
-_NUMERIC_CELL_RE = re.compile(r"^[-+±−]?\d[\d.,]*%?$")
+# Trailing footnote/script/significance marks on a table cell ("74.2<sup>†</sup>", "52.3[^1]").
+_CELL_ANNOTATION_RE = re.compile(r"(?:\[\^[^\]\s]+\]|<(?:sup|sub)>.*?</(?:sup|sub)>|\\\*)+$")
+# TeX math spacing/sign macros normalized before testing whether a cell holds a numeric datum.
+_MATH_PM_RE = re.compile(r"\\(?:pm|mp)(?![A-Za-z])")
+_MATH_SPACE_RE = re.compile(r"\\[,;! ]")
+# A table cell holding a numeric value ("52.3", "-0.5", "12%"), optionally with an uncertainty
+# ("81.5 ± 0.4") or parenthesized delta ("38.3 (+5.6)").
+_NUMERIC_CELL_RE = re.compile(
+    r"^[-+±−]?\d[\d.,]*%?(?:\s*[±∓]\s*[-+]?\d[\d.,]*%?|\s*\(\s*[-+±−]?\d[\d.,]*%?\s*\))?$"
+)
 # The two halves of a number a table splits on its decimal point to align it: "12" | ".5".
 _INTEGER_PART_RE = re.compile(r"^[-+±−]?\d+$")
 _FRACTION_PART_RE = re.compile(r"^[.,]\d")
@@ -46,6 +51,21 @@ _FRACTION_PART_RE = re.compile(r"^[.,]\d")
 # 2212.00776 #A2.T11.5); excludes spaced dashes ("Score -") and double hyphens ("A--").
 _HYPHEN_WRAP_LEFT_RE = re.compile(r"[^\W_][-‐‑]$")
 _HYPHEN_WRAP_RIGHT_RE = re.compile(r"^[^\W_]")
+
+
+def _border_strength(classes: frozenset[str], side: Literal["t", "b"]) -> int:
+    """Rule thickness on `side` (`t` top, `b` bottom): 0 none, 1 single, >=2 double/thick.
+
+    LaTeXML encodes `\\hline`, `\\midrule`, `\\toprule`, and `\\bottomrule` via `ltx_border_t`,
+    `ltx_border_tt`, `ltx_border_ttt` (arXiv 2106.09685v2 #S5.T4) and `ltx_border_b` / `bb` / `bbb`.
+    """
+    strength = 0
+    for cls in classes:
+        if cls.startswith("ltx_border_"):
+            suffix = cls[11:]
+            if suffix and all(ch == side for ch in suffix):
+                strength = max(strength, len(suffix))
+    return strength
 
 
 def _clamp_span(raw: str) -> int:
@@ -71,17 +91,16 @@ def _parse_span(tag: HtmlElement, classes: frozenset[str], attr: str) -> int:
 
 
 class _TableSlot(NamedTuple):
-    """One grid position: the text of the cell covering it, the row that cell starts in, whether
-    the position is a later column of that cell's colspan, whether a horizontal rule (`ltx_border_t`
-    or `ltx_border_tt`) or specifically a double rule (`ltx_border_tt`) runs above the cell, and
-    whether the cell has no padding on its left or right (a column joined to its neighbour with no
-    space between them, `@{}` in the LaTeX column spec)."""
+    """One grid position: the cell text, its row span `[origin_row, end_row]`, whether it is a
+    later column of a colspan, its top/bottom horizontal rule thicknesses (`0` none, `1` single,
+    `>=2` double/thick), and whether it has no left/right padding (`@{}` in the LaTeX spec)."""
 
     text: str
     origin_row: int
+    end_row: int
     spanned_column: bool
-    rule_above: bool
-    double_rule_above: bool = False
+    rule_above: int
+    rule_below: int = 0
     nopad_left: bool = False
     nopad_right: bool = False
 
@@ -182,9 +201,10 @@ def _table_grid(
             slot = _TableSlot(
                 raw_text,
                 row_idx,
+                row_idx + rowspan - 1,
                 False,
-                bool(classes & _RULE_ABOVE_CLASSES),
-                "ltx_border_tt" in classes,
+                _border_strength(classes, "t"),
+                _border_strength(classes, "b"),
                 "ltx_nopad_l" in classes,
                 "ltx_nopad_r" in classes,
             )
@@ -244,7 +264,11 @@ def _join_split_numbers(
             if col - 1 not in boundaries or slot is None or prev is None:
                 out.append(slot)
             elif not slot.spanned_column:
-                out[-1] = prev._replace(text=join_emphasis_parts(prev.text, slot.text))
+                out[-1] = prev._replace(
+                    text=join_emphasis_parts(prev.text, slot.text),
+                    rule_above=min(prev.rule_above, slot.rule_above),
+                    rule_below=min(prev.rule_below, slot.rule_below),
+                )
             # A cell spanning the boundary is already in the column before it.
         joined.append(out)
     return joined
@@ -275,36 +299,58 @@ def _groups_columns(row: list[_TableSlot | None], row_idx: int, max_cols: int) -
     return spans and not _is_full_width_row(row, row_idx, max_cols)
 
 
-def _is_below_full_rule(row: list[_TableSlot | None], row_idx: int, max_cols: int) -> bool:
-    """True when a rule runs above the row across every column: the rule under the header.
+def _cell_boundary_strength(grid: list[list[_TableSlot | None]], row_idx: int, col: int) -> int:
+    """Horizontal rule thickness directly above `(row_idx, col)`, or 0 if a rowspan crosses it."""
+    row = grid[row_idx]
+    slot = row[col] if col < len(row) else None
+    if slot is None or slot.origin_row != row_idx:
+        return 0
+    strength = slot.rule_above
+    if row_idx > 0:
+        prev_row = grid[row_idx - 1]
+        above = prev_row[col] if col < len(prev_row) else None
+        if above is not None and above.end_row == row_idx - 1:
+            strength = max(strength, above.rule_below)
+    return strength
 
-    A rule under one group label only (`\\cmidrule`) leaves the columns outside the group bare.
+
+def _row_boundary_strength(grid: list[list[_TableSlot | None]], row_idx: int, max_cols: int) -> int:
+    """Minimum horizontal rule thickness across every column above `row_idx` (0 if incomplete).
+
+    Combines row `row_idx`'s top rules (`ltx_border_t*`) with row `row_idx - 1`'s bottom rules
+    (`ltx_border_b*`), returning 0 whenever any earlier `rowspan` crosses the boundary or a rule
+    covers only a subset of columns (`\\cmidrule`).
     """
-    return len(row) == max_cols and all(
-        slot is not None and slot.origin_row == row_idx and slot.rule_above for slot in row
-    )
-
-
-def _is_below_full_double_rule(row: list[_TableSlot | None], row_idx: int, max_cols: int) -> bool:
-    """True when `ltx_border_tt` runs above every column without cutting an earlier `rowspan`."""
-    return len(row) == max_cols and all(
-        slot is not None and slot.origin_row == row_idx and slot.double_rule_above for slot in row
-    )
+    if len(grid[row_idx]) < max_cols:
+        return 0
+    return min(_cell_boundary_strength(grid, row_idx, col) for col in range(max_cols))
 
 
 def _rebase_grid_slice(
     grid: list[list[_TableSlot | None]], start: int, end: int
 ) -> list[list[_TableSlot | None]]:
-    """Return `grid[start:end]` with `origin_row` shifted so indices stay 0-based."""
+    """Return `grid[start:end]` with row indices shifted to 0-based and top boundary preserved."""
     if start == 0:
         return grid[:end]
-    return [
-        [
-            slot._replace(origin_row=slot.origin_row - start) if slot is not None else None
-            for slot in row
-        ]
-        for row in grid[start:end]
-    ]
+    rebased: list[list[_TableSlot | None]] = []
+    for offset, row in enumerate(grid[start:end]):
+        new_row: list[_TableSlot | None] = []
+        for col, slot in enumerate(row):
+            if slot is None:
+                new_row.append(None)
+                continue
+            rule_above = (
+                _cell_boundary_strength(grid, start, col) if offset == 0 else slot.rule_above
+            )
+            new_row.append(
+                slot._replace(
+                    origin_row=slot.origin_row - start,
+                    end_row=slot.end_row - start,
+                    rule_above=rule_above,
+                )
+            )
+        rebased.append(new_row)
+    return rebased
 
 
 def _subtable_next_header(
@@ -315,13 +361,14 @@ def _subtable_next_header(
 ) -> int | None:
     """Return the header row count of a stacked subtable starting at `row_idx`, or None.
 
-    A stacked subtable opens on a full double rule (`ltx_border_tt` not cutting a `rowspan`) with
-    at least two non-empty column labels (or one column-grouping colspan) and no numeric cells, so
-    full-width section banners (arXiv 2505.05741v2 #S3.T1, #S4.T2) and single-cell group labels
-    stay in the current table. Both the new header and at least one distinct body row must remain.
+    A stacked subtable opens on a full thick/double horizontal boundary (strength >= 2, not cutting
+    a `rowspan`) with at least two non-empty column labels (or one column-grouping colspan) and no
+    numeric cells, so full-width section banners (arXiv 2505.05741v2 #S3.T1, #S4.T2) and
+    single-cell group labels stay in the current table. Both the new header and at least one
+    distinct body row must remain.
     """
     row = grid[row_idx]
-    if not _is_below_full_double_rule(row, row_idx, max_cols) or _holds_numbers(row, row_idx):
+    if _row_boundary_strength(grid, row_idx, max_cols) < 2 or _holds_numbers(row, row_idx):
         return None
     non_empty = sum(1 for slot in row if slot is not None and not slot.spanned_column and slot.text)
     if non_empty < 2 and not (non_empty == 1 and _groups_columns(row, row_idx, max_cols)):
@@ -333,7 +380,7 @@ def _subtable_next_header(
         return None
     first_body = tail_grid[next_header]
     has_header_end = (
-        _is_below_full_rule(first_body, next_header, max_cols)
+        _row_boundary_strength(tail_grid, next_header, max_cols) >= 1
         or _holds_numbers(first_body, next_header)
         or _is_in_thead(tail_rows[0])
         or _row_th_flags(tail_rows[0])[2]
@@ -344,12 +391,11 @@ def _subtable_next_header(
 def _split_stacked_subtables(
     grid: list[list[_TableSlot | None]], rows: list[HtmlElement], max_cols: int
 ) -> list[tuple[list[list[_TableSlot | None]], list[HtmlElement]]]:
-    """Split vertically stacked subtables separated by full-width `ltx_border_tt` label rows.
+    """Split vertically stacked subtables separated by full-width double/thick label rows.
 
     LaTeX tables sometimes stack multiple subtables inside one `<table>` separated by `\\toprule`
-    or `\\hline\\hline` (`ltx_border_tt` on every column: arXiv 2012.15671v5 #S5.T1–T3,
-    2402.19173v1 #S7.T10.5). Only split where both sides keep a real column header and at least one
-    body row and no `rowspan` is cut.
+    or `\\hline\\hline` (arXiv 2012.15671v5 #S5.T1–T3, 2402.19173v1 #S7.T10.5). Only split where
+    both sides keep a real column header and at least one body row and no `rowspan` is cut.
     """
     total = len(grid)
     if total < 4:
@@ -374,24 +420,55 @@ def _split_stacked_subtables(
     return [(_rebase_grid_slice(grid, s, e), rows[s:e]) for s, e in pairwise(splits)]
 
 
+def _is_numeric_cell(text: str) -> bool:
+    """True when `text` holds a numeric datum (plain, math, ± uncertainty, or delta)."""
+    cleaned = _CELL_ANNOTATION_RE.sub("", text.strip()).replace("*", "").strip()
+    cleaned = _CELL_ANNOTATION_RE.sub("", cleaned).strip()
+    if (
+        len(cleaned) >= 2
+        and cleaned.startswith("$")
+        and cleaned.endswith("$")
+        and "$" not in cleaned[1:-1]
+    ):
+        cleaned = cleaned[1:-1].strip()
+        cleaned = cleaned.replace(r"\%", "%")
+        cleaned = _MATH_PM_RE.sub("±", cleaned)
+        cleaned = _MATH_SPACE_RE.sub(" ", cleaned).strip()
+    return bool(_NUMERIC_CELL_RE.fullmatch(cleaned))
+
+
 def _holds_numbers(row: list[_TableSlot | None], row_idx: int) -> bool:
-    """True when a cell starting in this row holds one number: a body row, not labels."""
+    """True when a cell starting in this row holds a numeric datum: a body row, not labels."""
     return any(
-        slot is not None
-        and slot.origin_row == row_idx
-        and bool(_NUMERIC_CELL_RE.match(slot.text.replace("*", "").strip()))
+        slot is not None and slot.origin_row == row_idx and _is_numeric_cell(slot.text)
         for slot in row
     )
 
 
-def _label_row_count(grid: list[list[_TableSlot | None]], max_cols: int) -> int:
-    """How many leading rows read as labels: the first, then each next row while the row above
-    groups columns and the row holds no numbers."""
+def _grouped_header_row_count(grid: list[list[_TableSlot | None]], max_cols: int) -> int:
+    """Count leading rows grouped by partial colspans above the first full boundary rule.
+
+    When every leading non-numeric grouped row carries a full horizontal boundary above it (as in
+    arXiv 2602.00735v1 #Ch0.T3.5.1), rules do not mark the header end so all grouped label rows
+    join; otherwise stop at the first full horizontal boundary.
+    """
+    label_rows = 1
+    while label_rows < len(grid) - 1:
+        if not _groups_columns(grid[label_rows - 1], label_rows - 1, max_cols):
+            break
+        if _holds_numbers(grid[label_rows], label_rows):
+            break
+        label_rows += 1
+    if label_rows > 1 and all(
+        _row_boundary_strength(grid, idx, max_cols) >= 1 for idx in range(label_rows)
+    ):
+        return label_rows
+
     count = 1
     while count < len(grid) - 1:
         if not _groups_columns(grid[count - 1], count - 1, max_cols):
             break
-        if _holds_numbers(grid[count], count):
+        if _row_boundary_strength(grid, count, max_cols) >= 1:
             break
         count += 1
     return count
@@ -446,46 +523,48 @@ def _is_headerless_row_header_table(
         return False
     if len(rows) == 1:
         return True
-    if _is_in_thead(rows[1]) or _is_below_full_rule(grid[1], 1, max_cols):
+    if _is_in_thead(rows[1]) or _row_boundary_strength(grid, 1, max_cols) >= 1:
         return False
     has_row1, _, has_col1 = _row_th_flags(rows[1])
     return has_row1 and not has_col1
 
 
-def _thead_header_row_count(
+def _ungrouped_header_row_count(
     grid: list[list[_TableSlot | None]], max_cols: int, rows: list[HtmlElement]
 ) -> int:
-    """Count leading `<thead>` rows that belong to the header when row 0 has no colspan.
+    """Count leading header rows when row 0 has no partial colspan.
 
-    LaTeXML's header guesser (`ltx_guessed_headers`) can pull the first body row below `\\midrule`
-    into `<thead>` (arXiv 2512.14480 #S4.F3.fig2.2.1: `Total words | 992 | 992` with
-    `ltx_border_t`). Stop before any full horizontal rule or numeric row.
+    Checks in order:
+    1. Explicit `<thead>` rows, stopping at any full horizontal boundary or numeric row (protecting
+       against LaTeXML's `ltx_guessed_headers` pulling body rows below `\\midrule` into `<thead>`,
+       arXiv 2512.14480 #S4.F3.fig2.2.1).
+    2. Headerless row-header-only tables (`ltx_th_row` without `ltx_th_column` or a row-1 rule).
+    3. Non-numeric wrapped headers bounded by a top rule on row 0 and the first full rule below
+       (arXiv 2103.00020v1 #S7.T5.2, 2402.19173v1 #S7.T13.5).
     """
-    limit = min(_leading_thead_rows(rows), len(grid) - 1)
-    if limit <= 1:
-        return 1
-    count = 1
-    while count < limit:
-        if _is_below_full_rule(grid[count], count, max_cols) or _holds_numbers(grid[count], count):
-            break
-        count += 1
-    return count
+    thead_limit = min(_leading_thead_rows(rows), len(grid) - 1)
+    if thead_limit > 1:
+        count = 1
+        while count < thead_limit:
+            if _row_boundary_strength(grid, count, max_cols) >= 1 or _holds_numbers(
+                grid[count], count
+            ):
+                break
+            count += 1
+        if count > 1:
+            return count
 
+    if _is_headerless_row_header_table(grid, max_cols, rows):
+        return 0
 
-def _ruled_header_row_count(grid: list[list[_TableSlot | None]], max_cols: int) -> int:
-    """Count leading non-numeric rows bounded by a top rule on row 0 and the first full rule below.
-
-    LaTeX tables wrap long single-column headers over two rows between `\\toprule` and `\\midrule`
-    without using `\\multicolumn` (arXiv 2103.00020v1 #S7.T5.2, #S7.T6.2, #A5.T14.2), or place a
-    shared sub-label below row 0 without a colspan in row 0 (arXiv 2402.19173v1 #S7.T13.5).
-    """
-    if not _is_below_full_rule(grid[0], 0, max_cols):
-        return 1
-    for row_idx in range(1, len(grid)):
-        if _is_below_full_rule(grid[row_idx], row_idx, max_cols):
-            if row_idx > 1 and all(not _holds_numbers(grid[idx], idx) for idx in range(row_idx)):
-                return row_idx
-            return 1
+    if _row_boundary_strength(grid, 0, max_cols) >= 1:
+        for row_idx in range(1, len(grid)):
+            if _row_boundary_strength(grid, row_idx, max_cols) >= 1:
+                if row_idx > 1 and all(
+                    not _holds_numbers(grid[idx], idx) for idx in range(row_idx)
+                ):
+                    return row_idx
+                return 1
     return 1
 
 
@@ -493,29 +572,13 @@ def _header_row_count(
     grid: list[list[_TableSlot | None]], max_cols: int, rows: list[HtmlElement]
 ) -> int:
     """How many leading rows form the header: 0 for headerless row-header tables, 1 for a
-    full-width title row, or multiple rows merged when leading rows group columns under a colspan,
-    form an unruled non-numeric `<thead>`, or sit between a top rule and the first full rule below.
-    """
+    full-width title row, or multiple rows merged by column grouping, `<thead>`, or full rules."""
     if _is_full_width_row(grid[0], 0, max_cols):
         return 1
-    labels = _label_row_count(grid, max_cols)
-    if labels > 1 and all(_is_below_full_rule(grid[idx], idx, max_cols) for idx in range(labels)):
-        return labels
-    count = 1
-    while count < len(grid) - 1:
-        if not _groups_columns(grid[count - 1], count - 1, max_cols):
-            break
-        if _is_below_full_rule(grid[count], count, max_cols):
-            break
-        count += 1
-    if count > 1:
-        return count
-    thead_count = _thead_header_row_count(grid, max_cols, rows)
-    if thead_count > 1:
-        return thead_count
-    if _is_headerless_row_header_table(grid, max_cols, rows):
-        return 0
-    return _ruled_header_row_count(grid, max_cols)
+    grouped = _grouped_header_row_count(grid, max_cols)
+    if grouped > 1:
+        return grouped
+    return _ungrouped_header_row_count(grid, max_cols, rows)
 
 
 def _is_hyphen_wrap(left: str, right: str) -> bool:
@@ -556,7 +619,7 @@ def _merged_header(grid: list[list[_TableSlot | None]], count: int, max_cols: in
     even when a later header row spans across it (arXiv 2402.19173v1 #S7.T13.5).
     """
     full_rule_rows = {
-        row_idx for row_idx in range(count) if _is_below_full_rule(grid[row_idx], row_idx, max_cols)
+        row_idx for row_idx in range(count) if _row_boundary_strength(grid, row_idx, max_cols) >= 1
     }
     header: list[str] = []
     for col in range(max_cols):
@@ -578,7 +641,8 @@ def _merged_header(grid: list[list[_TableSlot | None]], count: int, max_cols: in
             if not entries or entries[-1][0] != slot.text:
                 spans_cols = _slot_spans_columns(grid, row_idx, col)
                 partial_rule = (
-                    slot.origin_row == row_idx and slot.rule_above and row_idx not in full_rule_rows
+                    _cell_boundary_strength(grid, row_idx, col) >= 1
+                    and row_idx not in full_rule_rows
                 )
                 entries.append((slot.text, spans_cols, partial_rule))
         if not entries:

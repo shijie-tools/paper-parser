@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/). The output format is part of the public API, so every output change gets an entry.
 
+## [Unreleased]
+
+### Fixed
+
+- Generalized table horizontal-rule detection to combine top rules (`ltx_border_t+`) on row `r` with bottom rules (`ltx_border_b+`) on row `r - 1` by thickness (never crossing a `rowspan`), unifying multi-row header merging, partial `\cmidrule` separators, and stacked subtable splitting (`>= 2` rules such as `ltx_border_tt`, `ltx_border_ttt`, or `ltx_border_bb`): e.g. a bottom-ruled subtable boundary now splits cleanly into two pipe tables, and bottom-ruled wrapped headers merge into `| Model | Vision / Top-1 | Training Epochs |`.
+- Generalized table numeric body-row detection to recognize math-wrapped numbers (`$80.1$`, `$75.0\%$`), `±` uncertainties (`$91.2 \pm 0.3$`, `81.5 ± 0.4`), parenthesized deltas (`38.3 (+5.6)`), and footnote/script-annotated values (`74.2<sup>†</sup>`), preventing numeric body rows from merging into guessed headers or splitting subtables: e.g. `| Method Ours | Acc $91.2 \pm 0.3$ |` → header `| Method | Acc |` + body `| Ours | $91.2 \pm 0.3$ |`.
+
 ## [0.9.2] - 2026-12-20
 
 ### Fixed
