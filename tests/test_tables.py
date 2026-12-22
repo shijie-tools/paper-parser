@@ -1424,3 +1424,211 @@ def test_convert_detects_math_uncertainty_delta_and_annotated_numeric_body_rows(
     assert result.blocks[2].markdown == (
         "| Model | Mean |\n| --- | --- |\n| A | $80.1$ |\n| Average | 81.5 ± 0.4 |\n| Best | 83.0 |"
     )
+
+
+def test_convert_merges_topless_ruled_grouped_headers_closed_by_body_rule() -> None:
+    # The structure of arXiv 1612.03144v2 (#S5.T5), with invented text: row 0 groups columns with
+    # partial colspans and has no top rule, row 1 holds non-numeric sub-labels below a full rule,
+    # and a second full rule opens the body (both numeric and non-numeric bodies, and 3-level
+    # grouped headers).
+    html = """
+    <html><body><article class="ltx_document">
+      <table class="ltx_tabular ltx_centering ltx_guessed_headers ltx_align_middle">
+        <thead class="ltx_thead">
+          <tr class="ltx_tr">
+            <th class="ltx_td ltx_th ltx_th_column ltx_border_r"></th>
+            <th class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_r"
+              colspan="2">Backbone-A</th>
+            <th class="ltx_td ltx_align_center ltx_th ltx_th_column" colspan="2">Backbone-B</th>
+          </tr>
+          <tr class="ltx_tr">
+            <th class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_r ltx_border_t"
+              >share weights?</th>
+            <th class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_r ltx_border_t"
+              >AP<sub class="ltx_sub"><span class="ltx_text ltx_font_italic">@0.5</span></sub></th>
+            <th class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_r ltx_border_t"
+              >AP</th>
+            <th class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_r ltx_border_t"
+              >AP<sub class="ltx_sub"><span class="ltx_text ltx_font_italic">@0.5</span></sub></th>
+            <th class="ltx_td ltx_align_center ltx_th ltx_th_column ltx_border_t">AP</th>
+          </tr>
+        </thead>
+        <tbody class="ltx_tbody">
+          <tr class="ltx_tr">
+            <td class="ltx_td ltx_align_center ltx_border_r ltx_border_t">no</td>
+            <td class="ltx_td ltx_align_center ltx_border_r ltx_border_t">56.9</td>
+            <td class="ltx_td ltx_align_center ltx_border_r ltx_border_t">33.9</td>
+            <td class="ltx_td ltx_align_center ltx_border_r ltx_border_t">58.0</td>
+            <td class="ltx_td ltx_align_center ltx_border_t">35.0</td>
+          </tr>
+          <tr class="ltx_tr">
+            <td class="ltx_td ltx_align_center ltx_border_r">yes</td>
+            <td class="ltx_td ltx_align_center ltx_border_r"><span
+              class="ltx_text ltx_font_bold">57.2</span></td>
+            <td class="ltx_td ltx_align_center ltx_border_r"><span
+              class="ltx_text ltx_font_bold">34.3</span></td>
+            <td class="ltx_td ltx_align_center ltx_border_r"><span
+              class="ltx_text ltx_font_bold">58.2</span></td>
+            <td class="ltx_td ltx_align_center"><span
+              class="ltx_text ltx_font_bold">35.2</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <table class="ltx_tabular"><tbody>
+        <tr>
+          <td class="ltx_td"></td>
+          <td class="ltx_td" colspan="2">Encoder</td>
+          <td class="ltx_td" colspan="2">Decoder</td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_t">Variant</td>
+          <td class="ltx_td ltx_border_t">Fast</td>
+          <td class="ltx_td ltx_border_t">Causal</td>
+          <td class="ltx_td ltx_border_t">Fast</td>
+          <td class="ltx_td ltx_border_t">Causal</td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_t">Model A</td>
+          <td class="ltx_td ltx_border_t">✓</td>
+          <td class="ltx_td ltx_border_t">✓</td>
+          <td class="ltx_td ltx_border_t">✓</td>
+          <td class="ltx_td ltx_border_t">✗</td>
+        </tr>
+        <tr>
+          <td class="ltx_td">Model B</td>
+          <td class="ltx_td">✗</td>
+          <td class="ltx_td">✓</td>
+          <td class="ltx_td">✓</td>
+          <td class="ltx_td">✓</td>
+        </tr>
+      </tbody></table>
+      <table class="ltx_tabular"><tbody>
+        <tr>
+          <td class="ltx_td"></td>
+          <td class="ltx_td" colspan="4">Suite</td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_t"></td>
+          <td class="ltx_td ltx_border_t" colspan="2">Split A</td>
+          <td class="ltx_td ltx_border_t" colspan="2">Split B</td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_t">Method</td>
+          <td class="ltx_td ltx_border_t">P</td>
+          <td class="ltx_td ltx_border_t">R</td>
+          <td class="ltx_td ltx_border_t">P</td>
+          <td class="ltx_td ltx_border_t">R</td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_t">Base</td>
+          <td class="ltx_td ltx_border_t">80.1</td>
+          <td class="ltx_td ltx_border_t">79.2</td>
+          <td class="ltx_td ltx_border_t">81.0</td>
+          <td class="ltx_td ltx_border_t">80.5</td>
+        </tr>
+      </tbody></table>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert len(result.blocks) == 3
+    assert result.blocks[0].markdown == (
+        "| share weights? | Backbone-A / AP<sub>@0.5</sub> | Backbone-A / AP "
+        "| Backbone-B / AP<sub>@0.5</sub> | Backbone-B / AP |\n"
+        "| --- | --- | --- | --- | --- |\n"
+        "| no | 56.9 | 33.9 | 58.0 | 35.0 |\n"
+        "| yes | **57.2** | **34.3** | **58.2** | **35.2** |"
+    )
+    assert result.blocks[1].markdown == (
+        "| Variant | Encoder / Fast | Encoder / Causal | Decoder / Fast | Decoder / Causal |\n"
+        "| --- | --- | --- | --- | --- |\n"
+        "| Model A | ✓ | ✓ | ✓ | ✗ |\n"
+        "| Model B | ✗ | ✓ | ✓ | ✓ |"
+    )
+    assert result.blocks[2].markdown == (
+        "| Method | Suite / Split A / P | Suite / Split A / R "
+        "| Suite / Split B / P | Suite / Split B / R |\n"
+        "| --- | --- | --- | --- | --- |\n"
+        "| Base | 80.1 | 79.2 | 81.0 | 80.5 |"
+    )
+
+
+def test_convert_does_not_merge_body_banner_rowspan_or_single_rule_body_into_grouped_header() -> (
+    None
+):
+    # Negative cases for grouped headers: a non-numeric body row under the sole header rule (with
+    # no top rule or second rule below), a full-width section banner row below the header rule,
+    # and a body row whose rowspan crosses into the next row must stay in the body.
+    html = """
+    <html><body><article class="ltx_document">
+      <table class="ltx_tabular ltx_guessed_headers">
+        <thead>
+          <tr><th colspan="2">Measures</th><th>Old</th><th>New</th></tr>
+          <tr>
+            <th class="ltx_border_t">Baseline</th>
+            <th class="ltx_border_t">Small</th>
+            <th class="ltx_border_t">-</th>
+            <th class="ltx_border_t">-</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Ours</td><td>Large</td><td>52.3</td><td>57.9</td></tr>
+        </tbody>
+      </table>
+      <table class="ltx_tabular"><tbody>
+        <tr>
+          <th class="ltx_border_tt" colspan="2">Method</th>
+          <th class="ltx_border_tt">AP@0.5</th>
+          <th class="ltx_border_tt">AP</th>
+        </tr>
+        <tr>
+          <td class="ltx_border_t" colspan="4"><em>Baselines</em></td>
+        </tr>
+        <tr>
+          <td class="ltx_border_t">Conv4</td>
+          <td class="ltx_border_t">R50</td>
+          <td class="ltx_border_t">53.1</td>
+          <td class="ltx_border_t">31.6</td>
+        </tr>
+      </tbody></table>
+      <table class="ltx_tabular"><tbody>
+        <tr>
+          <th class="ltx_border_tt" colspan="2">Measures</th>
+          <th class="ltx_border_tt">Old</th>
+          <th class="ltx_border_tt">New</th>
+        </tr>
+        <tr>
+          <th class="ltx_border_t" rowspan="2">Accuracy</th>
+          <th class="ltx_border_t">Small</th>
+          <td class="ltx_border_t">Good</td>
+          <td class="ltx_border_t">Better</td>
+        </tr>
+        <tr>
+          <th>Large</th>
+          <td>Fair</td>
+          <td>Best</td>
+        </tr>
+      </tbody></table>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert len(result.blocks) == 3
+    assert result.blocks[0].markdown == (
+        "| Measures |  | Old | New |\n"
+        "| --- | --- | --- | --- |\n"
+        "| Baseline | Small | - | - |\n"
+        "| Ours | Large | 52.3 | 57.9 |"
+    )
+    assert result.blocks[1].markdown == (
+        "| Method |  | AP@0.5 | AP |\n"
+        "| --- | --- | --- | --- |\n"
+        "| *Baselines* |  |  |  |\n"
+        "| Conv4 | R50 | 53.1 | 31.6 |"
+    )
+    assert result.blocks[2].markdown == (
+        "| Measures |  | Old | New |\n"
+        "| --- | --- | --- | --- |\n"
+        "| Accuracy | Small | Good | Better |\n"
+        "| Accuracy | Large | Fair | Best |"
+    )

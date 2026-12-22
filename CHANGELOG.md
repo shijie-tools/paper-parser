@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/). The output format is part of the public API, so every output change gets an entry.
 
+## [Unreleased]
+
+### Fixed
+
+- Merged multi-row grouped table headers that omit a top rule on row 0 when a full horizontal boundary separates the grouped sub-header row(s) from the body (and avoided pulling full-width section banner rows or `rowspan`-crossing body rows into grouped headers): e.g. `|  | ResNet-50 |  | ResNet-101 |  |` + body `| share features? | AP<sub>@0.5</sub> | AP | AP<sub>@0.5</sub> | AP |` → `| share features? | ResNet-50 / AP<sub>@0.5</sub> | ResNet-50 / AP | ResNet-101 / AP<sub>@0.5</sub> | ResNet-101 / AP |`.
+
 ## [0.9.3] - 2026-12-22
 
 ### Fixed

@@ -445,30 +445,46 @@ def _holds_numbers(row: list[_TableSlot | None], row_idx: int) -> bool:
     )
 
 
+def _rowspan_crosses(grid: list[list[_TableSlot | None]], row_idx: int) -> bool:
+    """True when any cell starting before `row_idx` continues into `row_idx`."""
+    if row_idx <= 0 or row_idx >= len(grid):
+        return False
+    return any(slot is not None and slot.origin_row < row_idx for slot in grid[row_idx])
+
+
 def _grouped_header_row_count(grid: list[list[_TableSlot | None]], max_cols: int) -> int:
-    """Count leading rows grouped by partial colspans above the first full boundary rule.
+    """Count leading rows grouped by partial colspans above the header's closing boundary.
 
     When every leading non-numeric grouped row carries a full horizontal boundary above it (as in
-    arXiv 2602.00735v1 #Ch0.T3.5.1), rules do not mark the header end so all grouped label rows
-    join; otherwise stop at the first full horizontal boundary.
+    arXiv 2602.00735v1 #Ch0.T3.5.1), or when a full horizontal boundary closes the grouped label
+    rows below them (as in arXiv 1612.03144v2 #S5.T5, which omits the top rule above row 0),
+    internal rules do not mark the header end so all grouped label rows join (provided no rowspan
+    crosses the resulting boundary); otherwise stop at the first full horizontal boundary.
     """
     label_rows = 1
     while label_rows < len(grid) - 1:
         if not _groups_columns(grid[label_rows - 1], label_rows - 1, max_cols):
             break
-        if _holds_numbers(grid[label_rows], label_rows):
+        if _is_full_width_row(grid[label_rows], label_rows, max_cols) or _holds_numbers(
+            grid[label_rows], label_rows
+        ):
             break
         label_rows += 1
-    if label_rows > 1 and all(
-        _row_boundary_strength(grid, idx, max_cols) >= 1 for idx in range(label_rows)
-    ):
-        return label_rows
+    if label_rows > 1 and not _rowspan_crosses(grid, label_rows):
+        all_ruled_above = all(
+            _row_boundary_strength(grid, idx, max_cols) >= 1 for idx in range(label_rows)
+        )
+        if all_ruled_above or _row_boundary_strength(grid, label_rows, max_cols) >= 1:
+            return label_rows
 
     count = 1
     while count < len(grid) - 1:
         if not _groups_columns(grid[count - 1], count - 1, max_cols):
             break
-        if _row_boundary_strength(grid, count, max_cols) >= 1:
+        if (
+            _is_full_width_row(grid[count], count, max_cols)
+            or _row_boundary_strength(grid, count, max_cols) >= 1
+        ):
             break
         count += 1
     return count
