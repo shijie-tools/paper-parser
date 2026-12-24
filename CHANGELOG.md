@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- Normalized text-mode `\begin{tabular}{...}...\end{tabular}` environments inside extracted math LaTeX to `\begin{cases}...\end{cases}` (when wrapped in `\left\{...\right.` with at most two unruled columns and no `\hline`, dropping any trailing `\\`) or `\begin{array}{...}...\end{array}` (mapping `p`/`m`/`b`/`X` columns to `l`, dropping `@{...}`/`!{...}`/`>{...}`/`<{...}` modifiers, expanding `*{n}{...}`, unwrapping top-level `\(...\)`, and wrapping plain-text cell runs in `\text{...}` while preserving existing `\text{...}` boxes and their inner `\(...\)`): e.g. `\left\{\begin{tabular}{@{}p{0.5cm}p{1.8cm}}\(1\)&\(q(x)\leq p(x)\)\\ \end{tabular}\right.` → `\begin{cases}1&q(x)\leq p(x)\end{cases}`, `\begin{tabular}{l}\text{if \(h'\in...\)}\end{tabular}` → `\begin{array}{l}\text{if \(h'\in...\)}\end{array}`.
 - Normalized raw TeX `\vskip` / `\hskip` glue primitives leaked by LaTeXML into math `alttext`: stripped `\vskip <glue>` and non-positive or leading/trailing `\hskip <glue>` (preserving token boundaries when an adjacent control word meets a following letter, and leaving comments, escaped `\\vskip`/`\\hskip`, longer command names, and non-dimension uses untouched), while rewriting interior positive `\hskip <dimen>` separators to standard `\hspace{<dimen>}`: e.g. `\vskip-5.69054ptc_{i,z_{i}}` → `c_{i,z_{i}}`, `\hskip-5.0pt\mathcal{L}` → `\mathcal{L}`, `A_{\beta}\hskip 28.45274pt\text{with}` → `A_{\beta}\hspace{28.45274pt}\text{with}`.
 
 ## [0.9.5] - 2026-12-24

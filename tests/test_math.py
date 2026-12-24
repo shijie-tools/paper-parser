@@ -501,7 +501,7 @@ def test_convert_strips_empty_optional_alignment_brackets_on_math_environments()
     assert convert(html).markdown == (
         r"Array $\begin{array}{ll}a &= b\end{array}$, "
         r"spaced $\begin{array} {c}x\end{array}$, "
-        r"tabular $\begin{tabular}{l}\text{if }x\end{tabular}$, "
+        r"tabular $\begin{array}{l}\text{if }\text{x}\end{array}$, "
         r"aligned $\begin{aligned}a &= b\end{aligned}$, "
         r"gathered $\begin{gathered}a \\ b\end{gathered}$, "
         r"alignedat $\begin{alignedat}{2}a &= b\end{alignedat}$, "
@@ -593,4 +593,81 @@ def test_convert_strips_tex_vskip_and_hskip_primitives_in_math() -> None:
         "a % \\vskip-2pt\n"
         "+ \\hspace{0.5cm} b\n"
         "$$"
+    )
+
+
+def test_convert_normalizes_tabular_inside_math_to_cases_and_array() -> None:
+    # Modeled on arXiv 2211.17192v2 (#S3.SS2.p4.1, #A1.SS5.p3.1) and 2505.03349v1 (#A3.Ex66.m1):
+    # LaTeXML preserves text-mode `\begin{tabular}{...}...\end{tabular}` (often with nested
+    # `\(...\)` math delimiters) inside MathML `alttext`. Normalize `\left\{\begin{tabular}...
+    # \end{tabular}\right.` piecewise definitions to `\begin{cases}...\end{cases}` and other
+    # math-mode `tabular` environments to `\begin{array}{...}...\end{array}`.
+    piecewise_1 = (
+        r"\beta=E_{x\sim q(x)}\left\{\begin{tabular}{@{}p{0.5cm}p{1.8cm}}"
+        r"\(1\)&amp;\(q(x)\leq p(x)\)\\ "
+        r"\(\frac{p(x)}{q(x)}\)&amp;\(q(x)&gt;p(x)\)\\ "
+        r"\end{tabular}\right.=\sum_{x}\min(p(x),q(x))"
+    )
+    piecewise_2 = (
+        r"\alpha=E_{x\sim q(x)}\left\{\begin{tabular}{@{}p{0.5cm}p{2cm}}"
+        r"\(1\)&amp;\(lq(x)\leq p(x)\)\\ "
+        r"\(\frac{p(x)}{lq(x)}\)&amp;\(lq(x)&gt;p(x)\)\\ "
+        r"\end{tabular}\right."
+    )
+    text_box_tabular = (
+        r"\begin{tabular}[]{l}\text{if \(h^{\prime}\in\{2,\dots,\gamma-1\}\),}\\"
+        "&#10;"
+        r"\text{s.t.\ \(p_{G_{h^{\prime}}}\leq C^{+}_{i}(h)\)}\end{tabular}"
+    )
+    mixed_cases = (
+        r"\left\{\begin{tabular}{ll}\(1\) &amp; if \(x &gt; 0\) \\ "
+        r"\(0\) &amp; otherwise \\ \end{tabular}\right."
+    )
+    colspec_array = (
+        r"\begin{tabular}[t]{@{}m{1cm}|*{2}{p{1cm}}}"
+        r"\(a\) &amp; \(b\) &amp; \(c\) \\ \hline \(1\) &amp; \(2\) &amp; \(3\)\end{tabular}"
+    )
+    three_col_left = r"\left\{\begin{tabular}{lll}\(a\) &amp; \(b\) &amp; \(c\)\end{tabular}\right."
+    both_braces = r"\left\{\begin{tabular}{ll}\(a\) &amp; \(b\)\end{tabular}\right\}"
+    dollar_cases = (
+        r"\left\{\begin{tabular}{ll}$1$ &amp; $x&gt;0$ \\ $0$ &amp; otherwise\end{tabular}\right."
+    )
+    guards = r"a % \begin{tabular}{l}x\end{tabular}&#10;+ \\begin{tabular}{l}y\end{tabular}"
+
+    html = f"""
+    <html><body><article class="ltx_document">
+      <p class="ltx_p">One <math alttext="{piecewise_1}" display="inline"></math> and
+        two <math alttext="{piecewise_2}" display="inline"></math>.</p>
+      <math alttext="{text_box_tabular}" display="block"></math>
+      <p class="ltx_p">Mixed <math alttext="{mixed_cases}" display="inline"></math>,
+        dollar <math alttext="{dollar_cases}" display="inline"></math>,
+        array <math alttext="{colspec_array}" display="inline"></math>,
+        three-col <math alttext="{three_col_left}" display="inline"></math>,
+        both-braces <math alttext="{both_braces}" display="inline"></math>,
+        unclosed <math alttext="\\begin{{tabular}}{{l}}x" display="inline"></math>.</p>
+      <math alttext="{guards}" display="block"></math>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        r"One $\beta=E_{x\sim q(x)}\begin{cases}1&q(x)\leq p(x)\\ "
+        r"\frac{p(x)}{q(x)}&q(x)>p(x)\end{cases}=\sum_{x}\min(p(x),q(x))$ and "
+        r"two $\alpha=E_{x\sim q(x)}\begin{cases}1&lq(x)\leq p(x)\\ "
+        r"\frac{p(x)}{lq(x)}&lq(x)>p(x)\end{cases}$."
+        "\n\n"
+        "$$\n"
+        r"\begin{array}{l}\text{if \(h^{\prime}\in\{2,\dots,\gamma-1\}\),}\\"
+        "\n"
+        r"\text{s.t.\ \(p_{G_{h^{\prime}}}\leq C^{+}_{i}(h)\)}\end{array}"
+        "\n$$\n\n"
+        r"Mixed $\begin{cases}1 & \text{if }x > 0 \\ 0 & \text{otherwise}\end{cases}$, "
+        r"dollar $\begin{cases}1 & x>0 \\ 0 & \text{otherwise}\end{cases}$, "
+        r"array $\begin{array}[t]{l|ll}a & b & c \\ \hline 1 & 2 & 3\end{array}$, "
+        r"three-col $\left\{\begin{array}{lll}a & b & c\end{array}\right.$, "
+        r"both-braces $\left\{\begin{array}{ll}a & b\end{array}\right\}$, "
+        r"unclosed $\begin{tabular}{l}x$."
+        "\n\n"
+        "$$\n"
+        "a % \\begin{tabular}{l}x\\end{tabular}\n"
+        r"+ \\begin{tabular}{l}y\end{tabular}"
+        "\n$$"
     )

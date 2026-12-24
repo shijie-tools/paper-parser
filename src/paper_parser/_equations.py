@@ -167,6 +167,18 @@ _TEX_GLUE_RE = re.compile(
 )
 _TRAILING_HSPACE_RE = re.compile(r"[ \t]*")
 _END_ENV_LOOKAHEAD_RE = re.compile(r"\\end[ \t]*\{")
+# Text-mode `\begin{tabular}{...}...\end{tabular}` environments leaked by LaTeXML into math
+# `alttext` (e.g. `\left\{\begin{tabular}{@{}p{0.5cm}p{1.8cm}}\(1\)&\(q(x)\leq p(x)\)\\ ...`
+# in arXiv 2211.17192v2 #S3.SS2.p4.1 and `\begin{tabular}[]{l}\text{if ...}\end{tabular}` in
+# 2505.03349v1 #A3.Ex66.m1).
+_TABULAR_TRIGGER_RE = re.compile(r"\\begin[ \t]*\{[ \t]*tabular[ \t]*\}")
+_LEFT_BRACE_TABULAR_RE = re.compile(r"[ \t\r\n]*\\\{[ \t\r\n]*\\begin[ \t]*\{[ \t]*tabular[ \t]*\}")
+_RIGHT_DOT_RE = re.compile(r"[ \t\r\n]*\\right[ \t\r\n]*\.")
+_OPT_BRACKETS_RE = re.compile(r"[ \t]*\[([^\]]*)\]")
+_ROW_BREAK_TAIL_RE = re.compile(r"\*?(?:[ \t]*\[[^\]]*\])?[ \t]*(?:\r?\n)?")
+_TABULAR_HLINE_RE = re.compile(r"\\hline(?![A-Za-z@])")
+_TABULAR_BARE_PUNCT_RE = re.compile(r"^[.,;:]+$")
+_MAX_COLSPEC_REPEAT = 50
 # Fast-path guard derived from the normalized command tables so they cannot drift apart.
 _MATH_NORMALIZE_TRIGGER_RE = re.compile(
     r"\\(?:"
@@ -369,6 +381,358 @@ def _normalize_skip_command(latex: str, cmd: str, cmd_end: int, out: list[str]) 
     return (" " if needs_space else ""), next_pos
 
 
+def _normalize_colspec_repeat(colspec: str, pos: int, depth: int) -> tuple[str, int, int] | None:
+    """Expand one `*{<n>}{<spec>}` tabular colspec repeat starting after `*`."""
+    count_group = _read_braced_group(colspec, pos)
+    if count_group is None:
+        return None
+    inner_group = _read_braced_group(colspec, count_group[1])
+    if inner_group is None:
+        return None
+    try:
+        count = int(count_group[0].strip())
+    except ValueError:
+        return None
+    if count < 0 or count > _MAX_COLSPEC_REPEAT:
+        return None
+    expanded = _normalize_tabular_colspec(inner_group[0], _depth=depth + 1)
+    if expanded is None:
+        return None
+    return expanded[0] * count, expanded[1] * count, inner_group[1]
+
+
+def _consume_colspec_item(colspec: str, pos: int, depth: int) -> tuple[str, int, int] | None:
+    """Consume one column-spec token at `pos`; return `(rendered, col_delta, next_pos)` or None."""
+    ch = colspec[pos]
+    if ch.isspace():
+        return "", 0, pos + 1
+    if ch in ("l", "c", "r"):
+        return ch, 1, pos + 1
+    if ch == "|":
+        return "|", 0, pos + 1
+    if ch == "X":
+        return "l", 1, pos + 1
+    if ch in ("p", "m", "b"):
+        group = _read_braced_group(colspec, pos + 1)
+        return ("l", 1, group[1]) if group is not None else None
+    if ch in ("w", "W"):
+        align_g = _read_braced_group(colspec, pos + 1)
+        width_g = _read_braced_group(colspec, align_g[1]) if align_g is not None else None
+        if align_g is None or width_g is None:
+            return None
+        align = align_g[0].strip()
+        return (align if align in ("l", "c", "r") else "l"), 1, width_g[1]
+    if ch in ("@", "!", ">", "<"):
+        group = _read_braced_group(colspec, pos + 1)
+        return ("", 0, group[1]) if group is not None else None
+    if ch == "*":
+        return _normalize_colspec_repeat(colspec, pos + 1, depth)
+    return "", 0, pos + 1
+
+
+def _normalize_tabular_colspec(colspec: str, *, _depth: int = 0) -> tuple[str, int] | None:
+    """Normalize a LaTeX `tabular` column spec for `array`; return `(spec, col_count)` or None."""
+    if _depth > 8:
+        return None
+    out: list[str] = []
+    cols = 0
+    pos = 0
+    end = len(colspec)
+    while pos < end:
+        item = _consume_colspec_item(colspec, pos, _depth)
+        if item is None:
+            return None
+        piece, col_delta, pos = item
+        if piece:
+            out.append(piece)
+        cols += col_delta
+    return ("".join(out), cols) if cols > 0 else None
+
+
+def _find_matching_end_env(latex: str, body_start: int, env_name: str) -> tuple[int, int] | None:
+    """Find `(body_end, after_end)` for the `\\end{<env_name>}` matching an opened environment."""
+    depth = 1
+    pos = body_start
+    end = len(latex)
+    while pos < end:
+        ch = latex[pos]
+        if ch == "%":
+            nl = latex.find("\n", pos)
+            pos = end if nl < 0 else nl + 1
+            continue
+        if ch != "\\":
+            pos += 1
+            continue
+        if pos + 1 >= end:
+            break
+        if not (latex[pos + 1].isascii() and latex[pos + 1].isalpha()):
+            pos += 2
+            continue
+        cmd_end = _scan_control_word(latex, pos)
+        cmd = latex[pos:cmd_end]
+        if cmd in (r"\begin", r"\end"):
+            group = _read_braced_group(latex, cmd_end)
+            if group is not None and group[0].strip() == env_name:
+                depth += 1 if cmd == r"\begin" else -1
+                if depth == 0:
+                    return pos, group[1]
+                pos = group[1]
+                continue
+        pos = cmd_end
+    return None
+
+
+def _find_matching_inline_math_end(text: str, start: int) -> int | None:
+    """Return index of `\\)` closing an inline `\\(` whose inner content starts at `start`."""
+    pos = start
+    end = len(text)
+    while pos < end:
+        ch = text[pos]
+        if ch == "%":
+            nl = text.find("\n", pos)
+            pos = end if nl < 0 else nl + 1
+            continue
+        if ch == "\\":
+            if pos + 1 < end and text[pos + 1] == ")":
+                return pos
+            pos += 2
+            continue
+        pos += 1
+    return None
+
+
+def _step_env_depth(text: str, pos: int, env_depth: int) -> tuple[int, int]:
+    """Scan a control word at `pos`, updating nested `\\begin`/`\\end` depth."""
+    cmd_end = _scan_control_word(text, pos)
+    cmd = text[pos:cmd_end]
+    if cmd in (r"\begin", r"\end") and _read_braced_group(text, cmd_end) is not None:
+        env_depth = max(0, env_depth + (1 if cmd == r"\begin" else -1))
+    return cmd_end, env_depth
+
+
+def _split_tabular_rows(body: str) -> tuple[list[str], list[str]]:
+    """Split a `tabular` body at top-level `\\\\` into `(rows, separators)`."""
+    rows: list[str] = []
+    seps: list[str] = []
+    row_start = 0
+    brace_depth = 0
+    env_depth = 0
+    pos = 0
+    end = len(body)
+    while pos < end:
+        ch = body[pos]
+        if ch == "%":
+            nl = body.find("\n", pos)
+            pos = end if nl < 0 else nl + 1
+        elif ch == "{":
+            brace_depth += 1
+            pos += 1
+        elif ch == "}":
+            brace_depth = max(0, brace_depth - 1)
+            pos += 1
+        elif ch == "\\" and pos + 1 < end:
+            nxt = body[pos + 1]
+            if nxt == "\\" and brace_depth == 0 and env_depth == 0:
+                tail = _ROW_BREAK_TAIL_RE.match(body, pos + 2)
+                sep_end = tail.end() if tail is not None else pos + 2
+                rows.append(body[row_start:pos])
+                seps.append(body[pos:sep_end])
+                row_start = pos = sep_end
+            elif nxt.isascii() and nxt.isalpha():
+                pos, env_depth = _step_env_depth(body, pos, env_depth)
+            else:
+                pos += 2
+        else:
+            pos += 1
+    rows.append(body[row_start:])
+    return rows, seps
+
+
+def _split_tabular_cells(row: str) -> list[str]:
+    """Split one `tabular` row at top-level `&`."""
+    cells: list[str] = []
+    cell_start = 0
+    brace_depth = 0
+    env_depth = 0
+    pos = 0
+    end = len(row)
+    while pos < end:
+        ch = row[pos]
+        if ch == "%":
+            nl = row.find("\n", pos)
+            pos = end if nl < 0 else nl + 1
+        elif ch == "{":
+            brace_depth += 1
+            pos += 1
+        elif ch == "}":
+            brace_depth = max(0, brace_depth - 1)
+            pos += 1
+        elif ch == "&" and brace_depth == 0 and env_depth == 0:
+            cells.append(row[cell_start:pos])
+            cell_start = pos = pos + 1
+        elif ch == "\\" and pos + 1 < end:
+            nxt = row[pos + 1]
+            if nxt.isascii() and nxt.isalpha():
+                pos, env_depth = _step_env_depth(row, pos, env_depth)
+            else:
+                pos += 2
+        else:
+            pos += 1
+    cells.append(row[cell_start:])
+    return cells
+
+
+def _try_scan_tabular_math_token(cell: str, pos: int) -> tuple[str, int] | None:
+    """Scan a math-valid token starting at `\\` inside a text-mode `tabular` cell, else None."""
+    end = len(cell)
+    if pos + 1 >= end:
+        return None
+    nxt = cell[pos + 1]
+    if nxt == "(":
+        close_pos = _find_matching_inline_math_end(cell, pos + 2)
+        if close_pos is not None:
+            return _normalize_math_latex(cell[pos + 2 : close_pos], text_mode=False), close_pos + 2
+        return None
+    if not (nxt.isascii() and nxt.isalpha()):
+        return None
+    cmd_end = _scan_control_word(cell, pos)
+    cmd = cell[pos:cmd_end]
+    if cmd == r"\hline":
+        return r"\hline", cmd_end
+    if cmd in _TEXT_BOX_COMMANDS:
+        group = _read_braced_group(cell, cmd_end)
+        if group is not None:
+            return f"{cmd}{{{_normalize_math_latex(group[0], text_mode=True)}}}", group[1]
+    if cmd == r"\begin":
+        group = _read_braced_group(cell, cmd_end)
+        if group is not None:
+            env_end = _find_matching_end_env(cell, group[1], group[0].strip())
+            if env_end is not None:
+                return _normalize_math_latex(cell[pos : env_end[1]], text_mode=False), env_end[1]
+    return None
+
+
+def _render_tabular_cell_pieces(pieces: list[tuple[Literal["math", "text"], str]]) -> str:
+    """Render parsed cell pieces, wrapping non-empty prose fragments in `\\text{...}`."""
+    rendered: list[str] = []
+    last_idx = len(pieces) - 1
+    for idx, (kind, value) in enumerate(pieces):
+        if kind == "math":
+            rendered.append(value)
+            continue
+        norm = _normalize_math_latex(value, text_mode=True)
+        stripped = norm.strip()
+        if not stripped or _TABULAR_BARE_PUNCT_RE.fullmatch(stripped):
+            rendered.append(norm)
+            continue
+        keep_lead_out = idx == 0 or pieces[idx - 1][1] == r"\hline"
+        lead = norm[: len(norm) - len(norm.lstrip(" \t\r\n"))] if keep_lead_out else ""
+        rem = norm[len(lead) :]
+        trail = rem[len(rem.rstrip(" \t\r\n")) :] if idx == last_idx else ""
+        core = rem[: len(rem) - len(trail)]
+        rendered.append(f"{lead}\\text{{{core}}}{trail}")
+    return "".join(rendered)
+
+
+def _normalize_tabular_cell(cell: str) -> str:
+    """Convert one text-mode `tabular` cell into math-mode content."""
+    pieces: list[tuple[Literal["math", "text"], str]] = []
+    text_buf: list[str] = []
+    pos = 0
+    end = len(cell)
+
+    def _flush() -> None:
+        if text_buf:
+            pieces.append(("text", "".join(text_buf)))
+            text_buf.clear()
+
+    while pos < end:
+        ch = cell[pos]
+        if ch == "%":
+            _flush()
+            nl = cell.find("\n", pos)
+            stop = end if nl < 0 else nl
+            pieces.append(("math", cell[pos:stop]))
+            pos = stop
+        elif ch == "\\":
+            token = _try_scan_tabular_math_token(cell, pos)
+            if token is not None:
+                _flush()
+                pieces.append(("math", token[0]))
+                pos = token[1]
+            else:
+                step = 2 if pos + 1 < end else 1
+                text_buf.append(cell[pos : pos + step])
+                pos += step
+        else:
+            text_buf.append(ch)
+            pos += 1
+    _flush()
+    return _render_tabular_cell_pieces(pieces)
+
+
+def _normalize_tabular_body(body: str, *, is_cases: bool) -> str:
+    """Normalize rows and cells of a `tabular` body for `cases` or `array`."""
+    rows, seps = _split_tabular_rows(body)
+    normalized_rows = [
+        "&".join(_normalize_tabular_cell(c) for c in _split_tabular_cells(r)) for r in rows
+    ]
+    if is_cases and len(normalized_rows) > 1 and not normalized_rows[-1].strip():
+        normalized_rows.pop()
+        seps.pop()
+        normalized_rows[-1] = normalized_rows[-1].rstrip(" \t\r\n")
+    out: list[str] = []
+    for idx, row in enumerate(normalized_rows):
+        out.append(row)
+        if idx < len(seps):
+            out.append(seps[idx])
+    return "".join(out)
+
+
+def _parse_tabular_env(latex: str, after_begin_brace: int) -> tuple[str, str, int, str, int] | None:
+    """Parse optional `[pos]`, `{colspec}`, body, and `\\end{tabular}` after `\\begin{tabular}`."""
+    pos = after_begin_brace
+    opt_pos = ""
+    opt = _OPT_BRACKETS_RE.match(latex, pos)
+    if opt is not None:
+        opt_content = opt.group(1).strip()
+        if opt_content:
+            opt_pos = f"[{opt_content}]"
+        pos = opt.end()
+    colspec_group = _read_braced_group(latex, pos)
+    if colspec_group is None:
+        return None
+    normalized_spec = _normalize_tabular_colspec(colspec_group[0])
+    if normalized_spec is None:
+        return None
+    env_end = _find_matching_end_env(latex, colspec_group[1], "tabular")
+    if env_end is None:
+        return None
+    body = latex[colspec_group[1] : env_end[0]]
+    return opt_pos, normalized_spec[0], normalized_spec[1], body, env_end[1]
+
+
+def _try_normalize_left_tabular_cases(latex: str, cmd_end: int) -> tuple[str, int] | None:
+    """Convert `\\left\\{\\begin{tabular}...\\end{tabular}\\right.` to `\\begin{cases}...`."""
+    left_match = _LEFT_BRACE_TABULAR_RE.match(latex, cmd_end)
+    if left_match is None:
+        return None
+    parsed = _parse_tabular_env(latex, left_match.end())
+    if parsed is None:
+        return None
+    _, colspec, col_count, body, after_end = parsed
+    right_match = _RIGHT_DOT_RE.match(latex, after_end)
+    if (
+        right_match is None
+        or col_count > 2
+        or "|" in colspec
+        or _TABULAR_HLINE_RE.search(body) is not None
+    ):
+        return None
+    converted = _normalize_tabular_body(body, is_cases=True)
+    return f"\\begin{{cases}}{converted}\\end{{cases}}", right_match.end()
+
+
 def _normalize_control_word(
     latex: str,
     cmd: str,
@@ -377,15 +741,25 @@ def _normalize_control_word(
     in_text_mode: bool,
     out: list[str],
 ) -> tuple[str, int]:
-    """Rewrite one LaTeXML text-artifact control word, TeX skip, or empty alignment option."""
+    """Rewrite one LaTeXML text-artifact control word, TeX skip, or environment in math."""
     if cmd in _SKIP_COMMANDS:
         return _normalize_skip_command(latex, cmd, cmd_end, out)
+    if cmd == r"\left" and not in_text_mode:
+        cases = _try_normalize_left_tabular_cases(latex, cmd_end)
+        return cases if cases is not None else (cmd, cmd_end)
     if cmd == r"\begin":
         group = _read_braced_group(latex, cmd_end)
         if group is None:
             return cmd, cmd_end
         env_name, next_pos = group
-        if env_name.strip() in _OPT_ARG_MATH_ENVS:
+        stripped_env = env_name.strip()
+        if stripped_env == "tabular" and not in_text_mode:
+            parsed = _parse_tabular_env(latex, next_pos)
+            if parsed is not None:
+                opt_pos, colspec, _, body, after_end = parsed
+                converted = _normalize_tabular_body(body, is_cases=False)
+                return f"\\begin{{array}}{opt_pos}{{{colspec}}}{converted}\\end{{array}}", after_end
+        if stripped_env in _OPT_ARG_MATH_ENVS:
             opt = _EMPTY_OPT_BRACKETS_RE.match(latex, next_pos)
             if opt is not None:
                 return f"{cmd}{latex[cmd_end:next_pos]}", opt.end()
@@ -477,12 +851,13 @@ def replace_math_pipes(latex: str) -> str:
 
 
 def _normalize_math_latex(latex: str, *, text_mode: bool = False) -> str:
-    """Normalize LaTeXML text-expansion, TeX skip, and empty-option artifacts in math LaTeX."""
+    """Normalize LaTeXML text-expansion, TeX skip, tabular, and empty-option math artifacts."""
     has_text_trigger = (
         r"\text" in latex or r"\lx@" in latex
     ) and _MATH_NORMALIZE_TRIGGER_RE.search(latex) is not None
-    has_env_trigger = (
-        r"\begin" in latex and "[" in latex and _EMPTY_OPT_ENV_TRIGGER_RE.search(latex) is not None
+    has_env_trigger = r"\begin" in latex and (
+        ("[" in latex and _EMPTY_OPT_ENV_TRIGGER_RE.search(latex) is not None)
+        or ("tabular" in latex and _TABULAR_TRIGGER_RE.search(latex) is not None)
     )
     has_skip_trigger = (r"\vskip" in latex or r"\hskip" in latex) and _SKIP_TRIGGER_RE.search(
         latex
