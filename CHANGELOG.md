@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/). The output format is part of the public API, so every output change gets an entry.
 
+## [Unreleased]
+
+### Fixed
+
+- Normalized raw TeX `\vskip` / `\hskip` glue primitives leaked by LaTeXML into math `alttext`: stripped `\vskip <glue>` and non-positive or leading/trailing `\hskip <glue>` (preserving token boundaries when an adjacent control word meets a following letter, and leaving comments, escaped `\\vskip`/`\\hskip`, longer command names, and non-dimension uses untouched), while rewriting interior positive `\hskip <dimen>` separators to standard `\hspace{<dimen>}`: e.g. `\vskip-5.69054ptc_{i,z_{i}}` → `c_{i,z_{i}}`, `\hskip-5.0pt\mathcal{L}` → `\mathcal{L}`, `A_{\beta}\hskip 28.45274pt\text{with}` → `A_{\beta}\hspace{28.45274pt}\text{with}`.
+
 ## [0.9.5] - 2026-12-24
 
 ### Fixed

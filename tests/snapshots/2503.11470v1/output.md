@@ -228,7 +228,7 @@ The topological dictionary learning problem is formulated as a joint optimizatio
 
 $$
 \begin{align*}
- & \hskip-22.76228pt\underset{\mathbf{h,S,p}}{\arg\min}\;\;\|\mathbf{Y-D(h,p)S}\|^{2}_{F}+\gamma\|\mathbf{h}\|^{2}_{2} \tag{𝐏 0 mathbfP\_0} \\
+ & \underset{\mathbf{h,S,p}}{\arg\min}\;\;\|\mathbf{Y-D(h,p)S}\|^{2}_{F}+\gamma\|\mathbf{h}\|^{2}_{2} \tag{𝐏 0 mathbfP\_0} \\
  & \text{subject to} \\
  & (a)\;\;\|[\mathbf{S}]^{i}\|_{0}\leq K_{0},\quad i=1,\ldots,T \\
  & (b)\;\;0\preceq\mathbf{D}_{i}\preceq d\mathbf{I},\quad i=1,\ldots,M \\
@@ -250,7 +250,7 @@ Fixing the sparse signal representations, $\overline{\mathbf{S}}$, and the upper
 
 $$
 \begin{align*}
- & \hskip-22.76228pt\underset{\mathbf{h}}{\arg\min}\;\;\|\mathbf{Y-D(h,\overline{p})\overline{S}}\|^{2}_{F}+\gamma\|\mathbf{h}\|^{2}_{2} \tag{𝐏 1 mathbfP\_1} \\
+ & \underset{\mathbf{h}}{\arg\min}\;\;\|\mathbf{Y-D(h,\overline{p})\overline{S}}\|^{2}_{F}+\gamma\|\mathbf{h}\|^{2}_{2} \tag{𝐏 1 mathbfP\_1} \\
  & \text{subject to} \\
  & (b)\;\;0\preceq\mathbf{D}_{i}\preceq d\mathbf{I},\quad i=1,\ldots,M \\
  & (c)\;\;(d-\varepsilon)\mathbf{I}\preceq\sum_{i=1}^{M}\mathbf{D}_{i}\preceq(d+\varepsilon)\mathbf{I} \\
@@ -266,7 +266,7 @@ Problem $\mathbf{P}_{1}$ is a semidefinite program (SDP) that can be solved usin
 
 $$
 \begin{align*}
- & \hskip-22.76228pt\underset{\mathbf{h}}{\arg\min}\;\;\mathbf{h}^{T}\mathbf{Q}\mathbf{h}-\mathbf{r}^{T}\mathbf{h} \tag{𝐏 1 ′ mathbfP\_1\^{}prime} \\
+ & \underset{\mathbf{h}}{\arg\min}\;\;\mathbf{h}^{T}\mathbf{Q}\mathbf{h}-\mathbf{r}^{T}\mathbf{h} \tag{𝐏 1 ′ mathbfP\_1\^{}prime} \\
  & \text{subject to} \\
  & 0\leq\mathbf{I}_{M}\otimes\mathbf{F}\mathbf{h}\leq d \\
  & (d-\varepsilon)\mathbf{1}\leq\mathbf{1}^{T}\otimes\mathbf{F}\mathbf{h}\leq(d+\varepsilon)\mathbf{1}
@@ -326,7 +326,7 @@ In this case, the sparse representation $\mathbf{S}$ is updated by solving probl
 
 $$
 \begin{align*}
- & \hskip-22.76228pt\underset{\mathbf{S}}{\arg\min}\;\;\|\mathbf{Y-\overline{D}S}\|^{2}_{F} \tag{𝐏 2 mathbfP\_2} \\
+ & \underset{\mathbf{S}}{\arg\min}\;\;\|\mathbf{Y-\overline{D}S}\|^{2}_{F} \tag{𝐏 2 mathbfP\_2} \\
  & \text{subject to} \\
  & (a)\;\|[\mathbf{S}]^{i}\|_{0}\leq K_{0},\quad i=1,\ldots,T
 \end{align*}
@@ -341,7 +341,7 @@ P 2 is a *sparse coding* sub-problem that is typically used in compressive sensi
 Here, we optimize $\mathbf{P}_{0}$ with respect to the upper Laplacian parameters $\mathbf{p}$. Consistent with previous steps, the other two optimization variables, $\overline{\mathbf{h}}$ and $\overline{\mathbf{S}}$, are kept fixed. The resulting sub-problem reads as:
 
 $$
-\hskip-22.76228pt\underset{\mathbf{p}\in\{0,1\}^{|\mathcal{C}|}}{\arg\min}\;\;\|\mathbf{Y-D(\overline{h},p)\overline{S}}\|^{2}_{F} \tag{𝐏 3 mathbfP\_3}
+\underset{\mathbf{p}\in\{0,1\}^{|\mathcal{C}|}}{\arg\min}\;\;\|\mathbf{Y-D(\overline{h},p)\overline{S}}\|^{2}_{F} \tag{𝐏 3 mathbfP\_3}
 $$
 
 Problem P 3 constitutes a non-linear integer programming problem and is NP-hard. To address this computational challenge, we propose two distinct strategies. The first strategy employs a greedy approach to iteratively select the active polygons within the cell complex, while the second strategy addresses Problem P 3 by solving its continuous relaxation. In both cases, we have to carefully regulate the update frequency of the vector $\mathbf{p}$ relative to the other variables, $\mathbf{h}$ and $\mathbf{S}$, to prevent potential issues with domain adaptation. The detailed implementation of the proposed algorithms is presented in the following paragraphs.
@@ -420,7 +420,7 @@ Taking into account that the dimensional hyperparameters $J$ and $M$ and the ass
 **Algorithm 2 : Relaxed Topology Inference.** The greedy selection in Algorithm 1 for solving problem P 3 can be computationally expensive. To mitigate this, we relax the discrete constraint in P 3, reformulating it as a continuous optimization problem with respect to the polygon variable vector $\mathbf{p}$, which we also assume to be sparse. Thus, we obtain the following relaxed problem:
 
 $$
-\hskip-22.76228pt\underset{\mathbf{p}\in[0,1]^{|\mathcal{C}|}}{\arg\min}\;\;\|\mathbf{Y-D(\overline{h},p)\overline{S}}\|^{2}_{F}+\lambda G(\mathbf{p}) \tag{𝐏 3 ′ mathbfP\_3\^{}prime}
+\underset{\mathbf{p}\in[0,1]^{|\mathcal{C}|}}{\arg\min}\;\;\|\mathbf{Y-D(\overline{h},p)\overline{S}}\|^{2}_{F}+\lambda G(\mathbf{p}) \tag{𝐏 3 ′ mathbfP\_3\^{}prime}
 $$
 
 where $G$ is a sparsity-inducing penalty (SIP) function, which can be selected among many possible candidates [26]. We then proceed minimizing $\mathbf{P}_{3}^{\prime}$ by means of a proximal gradient descent algorithm, whose proximal operator is designed to take into account the SIP $G$ and the box constraint. As an example, considering a hard thresholding proximal operator boxed into the interval $[0,1]$, we end up into the following parameter update:
@@ -534,12 +534,12 @@ The objective function of $\mathbf{P}_{1}$ can be recast as
 $$
 \begin{align*}
 f(\mathbf{h}) & =\|\mathbf{Y-D(h,\overline{p})\overline{S}}\|^{2}_{F}+\gamma\|\mathbf{h}\|^{2}_{2} \\
- & \hskip-11.38092pt=\sum_{n=1}^{N}\sum_{m=1}^{T}[\mathbf{Y-D\overline{S}}]^{2}_{mn}+\gamma\|\mathbf{h}\|^{2}_{2} \\
- & \hskip-11.38092pt\overset{(a)}{=}\sum_{n=1}^{N}\sum_{m=1}^{T}\Bigg([\mathbf{Y}]_{mn}-\sum_{i=1}^{M}h_{i}^{(id)}\left[\mathbf{I}\overline{\mathbf{S}}_{i}\right]_{mn} \\
+ & =\sum_{n=1}^{N}\sum_{m=1}^{T}[\mathbf{Y-D\overline{S}}]^{2}_{mn}+\gamma\|\mathbf{h}\|^{2}_{2} \\
+ & \overset{(a)}{=}\sum_{n=1}^{N}\sum_{m=1}^{T}\Bigg([\mathbf{Y}]_{mn}-\sum_{i=1}^{M}h_{i}^{(id)}\left[\mathbf{I}\overline{\mathbf{S}}_{i}\right]_{mn} \\
  & \quad\>+\sum_{i=1}^{M}\sum_{j=1}^{J}h^{(u)}_{ij}\left[(\mathbf{L}^{(u)}_{k})^{j}\overline{\mathbf{S}}_{i}\right]_{mn} \\
  & \quad\>+\sum_{i=1}^{M}\sum_{j=1}^{J}h^{(d)}_{ij}\left[(\mathbf{L}^{(d)}_{k})^{j}\overline{\mathbf{S}}_{i}\right]_{mn}\Bigg)^{2}+\gamma\|\mathbf{h}\|^{2}_{2} \\
- & \hskip-11.38092pt\overset{(b)}{=}\sum_{n=1}^{N}\sum_{m=1}^{T}([\mathbf{Y}]_{mn}-\mathbf{v}^{T}_{mn}\mathbf{h})^{2}+\gamma\mathbf{h}^{T}\mathbf{h} \\
- & \hskip-11.38092pt=\|\mathbf{Y}\|^{2}_{F}-\underbrace{2\sum_{n=1}^{N}\sum_{m=1}^{T}[\mathbf{Y}]_{mn}\mathbf{v}^{T}_{mn}}_{\mathbf{r}}\mathbf{h}\>+ \\
+ & \overset{(b)}{=}\sum_{n=1}^{N}\sum_{m=1}^{T}([\mathbf{Y}]_{mn}-\mathbf{v}^{T}_{mn}\mathbf{h})^{2}+\gamma\mathbf{h}^{T}\mathbf{h} \\
+ & =\|\mathbf{Y}\|^{2}_{F}-\underbrace{2\sum_{n=1}^{N}\sum_{m=1}^{T}[\mathbf{Y}]_{mn}\mathbf{v}^{T}_{mn}}_{\mathbf{r}}\mathbf{h}\>+ \\
  & \quad+\mathbf{h}^{T}\underbrace{\left(\sum_{n=1}^{N}\sum_{m=1}^{T}\mathbf{v}_{mn}\mathbf{v}^{T}_{mn}+\gamma\mathbf{I}\right)}_{\mathbf{Q}}\mathbf{h},
 \end{align*}
 $$

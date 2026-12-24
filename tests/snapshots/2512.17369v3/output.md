@@ -351,7 +351,7 @@ $$
 or finally the third possibility,
 
 $$
-\dot{A}_{\beta}=\phi A_{\beta}\hskip 28.45274pt\text{with}\hskip 28.45274pt\bar{\nabla}_{\alpha}A^{\alpha}=0 \tag{47}
+\dot{A}_{\beta}=\phi A_{\beta}\hspace{28.45274pt}\text{with}\hspace{28.45274pt}\bar{\nabla}_{\alpha}A^{\alpha}=0 \tag{47}
 $$
 
 Let us study the new conditions in turn.
@@ -391,7 +391,7 @@ $$
 to conclude
 
 $$
-FP_{\mu\nu}=0\hskip 5.69046pt\text{with}\hskip 5.69046pt\bar{\nabla}_{\alpha}A_{\beta}=\bar{\nabla}_{\beta}A_{\alpha}\Rightarrow R_{\mu\nu}=\bar{R}_{\mu\nu} \tag{53}
+FP_{\mu\nu}=0\hspace{5.69046pt}\text{with}\hspace{5.69046pt}\bar{\nabla}_{\alpha}A_{\beta}=\bar{\nabla}_{\beta}A_{\alpha}\Rightarrow R_{\mu\nu}=\bar{R}_{\mu\nu} \tag{53}
 $$
 
 this means that whenever the deformation is irrotational, it maintains Ricci flatness.

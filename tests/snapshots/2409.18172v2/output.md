@@ -430,7 +430,7 @@ From this discussion, we can identify a few possible natural choices for which C
 - the natural Casimir operator of the Heisenberg algebra given by
 
   $$
-  \hskip 10.0pta_{0}=\mathcal{C}\!\left(\!\frac{1}{\sqrt{2}}\!\left(\!\sqrt{t}-\!\frac{1}{\sqrt{t}}\right)\pm\sqrt{2L_{0}+\frac{1}{2}\!\left(t-2+\frac{1}{t}\right)}\right)\!,\! \tag{45}
+  a_{0}=\mathcal{C}\!\left(\!\frac{1}{\sqrt{2}}\!\left(\!\sqrt{t}-\!\frac{1}{\sqrt{t}}\right)\pm\sqrt{2L_{0}+\frac{1}{2}\!\left(t-2+\frac{1}{t}\right)}\right)\!,\! \tag{45}
   $$
 
   as dictated by (40), with the plus (minus) sign corresponding to $t\in[0,1]$ ($t\notin[0,1]$);

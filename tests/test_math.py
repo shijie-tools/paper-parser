@@ -517,3 +517,80 @@ def test_convert_strips_empty_optional_alignment_brackets_on_math_environments()
         "x’\\end{array}\n"
         "$$"
     )
+
+
+def test_convert_strips_tex_vskip_and_hskip_primitives_in_math() -> None:
+    # Modeled on arXiv 2201.12329v4 (#S4.E5), 2303.00257v1 (#S3.EGx6), and 2505.05741v2 (#S3.E4):
+    # LaTeXML leaks TeX glue-skipping primitives (`\vskip`, `\hskip`) with undelimited dimension
+    # arguments into math `alttext`. Strip them while preserving adjacent tokens, command
+    # boundaries, comments, escaped backslashes, and non-dimension uses.
+    cases_alt = (
+        r"p(z_{i})=\begin{cases}\vskip-5.69054ptc_{i,z_{i}}&amp;\text{if }i&gt;0\\"
+        "&#10;"
+        r"0&amp;\text{otherwise}\end{cases}.\vskip-0.28453pt"
+    )
+    html = f"""
+    <html><body><article class="ltx_document">
+      <table class="ltx_equation ltx_eqn_table"><tbody>
+        <tr class="ltx_equation ltx_eqn_row">
+          <td class="ltx_eqn_cell"><math
+            alttext="\\vskip-2.84544pt\\text{{Attn}}(x,y)=x\\cdot y,\\vskip-2.84544pt"
+            display="inline"></math></td>
+          <td class="ltx_eqn_cell ltx_eqn_eqno"><span class="ltx_tag">(5)</span></td>
+        </tr>
+      </tbody></table>
+      <table class="ltx_equation ltx_eqn_table"><tbody>
+        <tr class="ltx_equation ltx_eqn_row">
+          <td class="ltx_eqn_cell"><math alttext="{cases_alt}" display="inline"></math></td>
+          <td class="ltx_eqn_cell ltx_eqn_eqno"><span class="ltx_tag">(6)</span></td>
+        </tr>
+      </tbody></table>
+      <table class="ltx_equation ltx_eqn_table"><tbody>
+        <tr class="ltx_equation ltx_eqn_row">
+          <td class="ltx_eqn_cell"><math
+            alttext="\\hskip-5.0pt\\mathcal{{L}}_{{DRFL}}=\\sum_{{i}}x_{{i}},"
+            display="inline"></math></td>
+          <td class="ltx_eqn_cell ltx_eqn_eqno"><span class="ltx_tag">(4)</span></td>
+        </tr>
+      </tbody></table>
+      <p class="ltx_p">Spaced <math alttext="\\vskip -2.8pt x + \\hskip 1em y"
+        display="inline"></math>,
+        leading <math alttext="\\hskip 10.0pta_{{0}} = 1" display="inline"></math>,
+        interior <math alttext="A_{{\\beta}}\\hskip 28.45274pt\\text{{with}}\\hskip .5cm b"
+        display="inline"></math>,
+        glue <math alttext="\\vskip 2pt plus 1pt minus 0.5pt a + \\hskip 0pt plus 1fil b"
+        display="inline"></math>,
+        cmd boundary <math alttext="\\alpha\\hskip-2pt x + \\beta\\hskip-1pt\\gamma"
+        display="inline"></math>,
+        trailing <math alttext="z \\vskip 1.5mm" display="inline"></math>,
+        non-match <math
+          alttext="\\vskipfoo + \\hskipbar + \\\\vskip-2pt + \\vskip\\baselineskip"
+        display="inline"></math>.</p>
+      <math alttext="a % \\vskip-2pt&#10;+ \\hskip +0.5cm b" display="block"></math>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "$$\n"
+        r"\text{Attn}(x,y)=x\cdot y, \tag{5}"
+        "\n$$\n\n"
+        "$$\n"
+        r"p(z_{i})=\begin{cases}c_{i,z_{i}}&\text{if }i>0\\"
+        "\n"
+        r"0&\text{otherwise}\end{cases}. \tag{6}"
+        "\n$$\n\n"
+        "$$\n"
+        r"\mathcal{L}_{DRFL}=\sum_{i}x_{i}, \tag{4}"
+        "\n$$\n\n"
+        r"Spaced $x + \hspace{1em} y$, "
+        r"leading $a_{0} = 1$, "
+        r"interior $A_{\beta}\hspace{28.45274pt}\text{with}\hspace{0.5cm} b$, "
+        r"glue $a + b$, "
+        r"cmd boundary $\alpha x + \beta\gamma$, "
+        r"trailing $z$, "
+        r"non-match $\vskipfoo + \hskipbar + \\vskip-2pt + \vskip\baselineskip$."
+        "\n\n"
+        "$$\n"
+        "a % \\vskip-2pt\n"
+        "+ \\hspace{0.5cm} b\n"
+        "$$"
+    )

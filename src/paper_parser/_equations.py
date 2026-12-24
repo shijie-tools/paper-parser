@@ -148,6 +148,25 @@ _EMPTY_OPT_ENV_TRIGGER_RE = re.compile(
     + "|".join(re.escape(env) for env in sorted(_OPT_ARG_MATH_ENVS))
     + r")[ \t]*\}[ \t]*\[\s*\]"
 )
+# Raw TeX glue-skipping primitives leaked by LaTeXML into math `alttext` (e.g. `\vskip-2.84544pt`
+# in arXiv 2201.12329v4 #S4.E5, `\vskip-5.69054ptc_{i,z_{i}}` in 2303.00257v1 #S3.EGx6,
+# `\hskip-5.0pt` in 2505.05741v2 #S3.E4, `\hskip 10.0pt` in 2409.18172v2 #S5.E45, and interior
+# `\hskip 28.45274pt` around `\text{with}` in 2512.17369v3 #S3.E47).
+_SKIP_COMMANDS = frozenset({r"\vskip", r"\hskip"})
+_SKIP_TRIGGER_RE = re.compile(r"\\[vh]skip(?![A-Za-z@])")
+_TEX_UNIT = r"(?:pt|pc|in|bp|cm|mm|dd|cc|sp|em|ex|px)"
+_TEX_STRETCH = (
+    rf"(?:[+-][ \t]*)*(?:\d+(?:\.\d*)?|\.\d+)[ \t]*(?:filll|fill|fil|(?:true[ \t]+)?{_TEX_UNIT})"
+)
+_TEX_GLUE_RE = re.compile(
+    rf"[ \t]*(?P<signs>(?:[+-][ \t]*)*)"
+    rf"(?P<num>\d+(?:\.\d*)?|\.\d+)[ \t]*(?:true[ \t]+)?(?P<unit>{_TEX_UNIT})"
+    rf"(?:[ \t]*plus[ \t]*{_TEX_STRETCH})?"
+    rf"(?:[ \t]*minus[ \t]*{_TEX_STRETCH})?",
+    re.IGNORECASE,
+)
+_TRAILING_HSPACE_RE = re.compile(r"[ \t]*")
+_END_ENV_LOOKAHEAD_RE = re.compile(r"\\end[ \t]*\{")
 # Fast-path guard derived from the normalized command tables so they cannot drift apart.
 _MATH_NORMALIZE_TRIGGER_RE = re.compile(
     r"\\(?:"
@@ -288,10 +307,79 @@ def _consume_control_word_tail(text: str, pos: int) -> int:
     return pos
 
 
+def _ends_with_control_word(out: list[str]) -> bool:
+    """True when the last non-empty emitted token is an unterminated TeX control word."""
+    for token in reversed(out):
+        if token:
+            return (
+                len(token) >= 2
+                and token[0] == "\\"
+                and all(ch.isascii() and (ch.isalpha() or ch == "@") for ch in token[1:])
+            )
+    return False
+
+
+def _has_math_content_before(out: list[str]) -> bool:
+    """True when `out` has non-boundary math content before the current position."""
+    for token in reversed(out):
+        stripped = token.strip()
+        if not stripped:
+            continue
+        return stripped not in (r"\displaystyle", "&", r"\\")
+    return False
+
+
+def _has_math_content_after(latex: str, pos: int) -> bool:
+    """True when `latex[pos:]` has non-boundary math content after the current position."""
+    end = len(latex)
+    while pos < end and latex[pos] in (" ", "\t", "\r", "\n"):
+        pos += 1
+    if pos >= end or latex[pos] == "&" or latex.startswith(r"\\", pos):
+        return False
+    return _END_ENV_LOOKAHEAD_RE.match(latex, pos) is None
+
+
+def _normalize_skip_command(latex: str, cmd: str, cmd_end: int, out: list[str]) -> tuple[str, int]:
+    """Strip `\\vskip` and non-positive/edge `\\hskip`; rewrite interior positive `\\hskip`."""
+    glue = _TEX_GLUE_RE.match(latex, cmd_end)
+    if glue is None:
+        return cmd, cmd_end
+    glue_end = glue.end()
+    is_negative = glue.group("signs").count("-") % 2 == 1
+    raw_num = glue.group("num")
+    if (
+        cmd == r"\hskip"
+        and not is_negative
+        and float(raw_num) > 0
+        and _has_math_content_before(out)
+        and _has_math_content_after(latex, glue_end)
+    ):
+        clean_num = raw_num.rstrip(".")
+        if clean_num.startswith("."):
+            clean_num = f"0{clean_num}"
+        return f"\\hspace{{{clean_num}{glue.group('unit').lower()}}}", glue_end
+    ws_match = _TRAILING_HSPACE_RE.match(latex, glue_end)
+    next_pos = ws_match.end() if ws_match is not None else glue_end
+    needs_space = (
+        _ends_with_control_word(out)
+        and next_pos < len(latex)
+        and latex[next_pos].isascii()
+        and (latex[next_pos].isalpha() or latex[next_pos] == "@")
+    )
+    return (" " if needs_space else ""), next_pos
+
+
 def _normalize_control_word(
-    latex: str, cmd: str, cmd_end: int, *, in_text_mode: bool
+    latex: str,
+    cmd: str,
+    cmd_end: int,
+    *,
+    in_text_mode: bool,
+    out: list[str],
 ) -> tuple[str, int]:
-    """Rewrite one LaTeXML text-artifact control word or empty alignment option at `cmd_end`."""
+    """Rewrite one LaTeXML text-artifact control word, TeX skip, or empty alignment option."""
+    if cmd in _SKIP_COMMANDS:
+        return _normalize_skip_command(latex, cmd, cmd_end, out)
     if cmd == r"\begin":
         group = _read_braced_group(latex, cmd_end)
         if group is None:
@@ -389,14 +477,17 @@ def replace_math_pipes(latex: str) -> str:
 
 
 def _normalize_math_latex(latex: str, *, text_mode: bool = False) -> str:
-    """Normalize LaTeXML text-expansion and empty-option artifacts in extracted math LaTeX."""
+    """Normalize LaTeXML text-expansion, TeX skip, and empty-option artifacts in math LaTeX."""
     has_text_trigger = (
         r"\text" in latex or r"\lx@" in latex
     ) and _MATH_NORMALIZE_TRIGGER_RE.search(latex) is not None
     has_env_trigger = (
         r"\begin" in latex and "[" in latex and _EMPTY_OPT_ENV_TRIGGER_RE.search(latex) is not None
     )
-    if not (has_text_trigger or has_env_trigger):
+    has_skip_trigger = (r"\vskip" in latex or r"\hskip" in latex) and _SKIP_TRIGGER_RE.search(
+        latex
+    ) is not None
+    if not (has_text_trigger or has_env_trigger or has_skip_trigger):
         return latex
     out: list[str] = []
     pos = 0
@@ -430,7 +521,11 @@ def _normalize_math_latex(latex: str, *, text_mode: bool = False) -> str:
             continue
         cmd_end = _scan_control_word(latex, pos)
         replacement, pos = _normalize_control_word(
-            latex, latex[pos:cmd_end], cmd_end, in_text_mode=text_mode and not in_inner_math
+            latex,
+            latex[pos:cmd_end],
+            cmd_end,
+            in_text_mode=text_mode and not in_inner_math,
+            out=out,
         )
         out.append(replacement)
     return "".join(out)
@@ -449,7 +544,7 @@ def extract_math_latex(tag: HtmlElement) -> str:
         chunks = []
         _math_text_chunks(tag, chunks)
         latex = normalize_inline_ws(" ".join(chunks))
-    return _normalize_math_latex(_strip_wrapping_math_delimiters(latex)) if latex else ""
+    return _normalize_math_latex(_strip_wrapping_math_delimiters(latex)).strip() if latex else ""
 
 
 def strip_leading_displaystyle(latex: str) -> str:
