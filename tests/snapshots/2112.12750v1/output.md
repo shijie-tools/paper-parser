@@ -179,17 +179,17 @@ In Table 2, we provide evaluation results for CLIP, SimCLR, and SLIP across thre
 
 | Model | Method | 0-shot | Linear | Finetuned |
 | --- | --- | --- | --- | --- |
-| ViT-S/16 | CLIP | 32.7 | 59.3 | 78.2 |
-|  | SimCLR | - | 58.1 | 79.9 |
+| ViT-S/16 | CLIP | <u>32.7</u> | <u>59.3</u> | 78.2 |
+|  | SimCLR | - | 58.1 | <u>79.9</u> |
 |  | SLIP | **38.3** (+5.6) | **66.4** (+7.1) | **80.3** (+0.4) |
-| ViT-B/16 | CLIP | 37.6 | 66.5 | 80.5 |
-|  | SimCLR | - | 64.0 | 82.5 |
+| ViT-B/16 | CLIP | <u>37.6</u> | <u>66.5</u> | 80.5 |
+|  | SimCLR | - | 64.0 | <u>82.5</u> |
 |  | SLIP | **42.8** (+5.2) | **72.1** (+5.6) | **82.6** (+0.1) |
-| ViT-L/16 | CLIP | 40.4 | 70.5 | 81.0 |
-|  | SimCLR | - | 66.7 | 84.0 |
+| ViT-L/16 | CLIP | <u>40.4</u> | <u>70.5</u> | 81.0 |
+|  | SimCLR | - | 66.7 | <u>84.0</u> |
 |  | SLIP | **46.2** (+4.8) | **76.0** (+5.5) | **84.2** (+0.2) |
 
-**Table 2:** Full ImageNet results. SLIP significantly improves performance on ImageNet in the zero-shot transfer, linear classification, and end-to-end finetuning settings. Improvements over stronger baseline (underlined) shown in green.
+**Table 2:** Full ImageNet results. SLIP significantly improves performance on ImageNet in the zero-shot transfer, linear classification, and end-to-end finetuning settings. Improvements over stronger baseline (<u>underlined</u>) shown in green.
 
 #### Zero-shot transfer.
 

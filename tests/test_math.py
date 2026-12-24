@@ -464,3 +464,56 @@ def test_convert_normalizes_general_latexml_text_and_lx_symbols_and_left_aligned
         "\\end{align*}\n"
         "$$"
     )
+
+
+def test_convert_strips_empty_optional_alignment_brackets_on_math_environments() -> None:
+    # Modeled on arXiv 1911.02727v3 (#A4.E9), 1701.06639v1 (#S3.E3.m1), 2503.11470v1 (#S2.E3.m1),
+    # and 2505.03349v1 (#A3.Ex66.m1): LaTeXML emits empty `[]` optional alignment arguments that
+    # KaTeX rejects. Strip empty `[]` / `[ ]` on optional-argument alignment environments while
+    # preserving non-empty options, comments, escaped backslashes, and content `[...]` in other
+    # environments.
+    html = """
+    <html><body><article class="ltx_document">
+      <p class="ltx_p">Array <math alttext="\\begin{array}[]{ll}a &amp;= b\\end{array}"
+        display="inline"></math>,
+        spaced <math alttext="\\begin{array} [ ] {c}x\\end{array}" display="inline"></math>,
+        tabular <math alttext="\\begin{tabular}[]{l}\\text{if }x\\end{tabular}"
+        display="inline"></math>,
+        aligned <math alttext="\\begin{aligned}[]a &amp;= b\\end{aligned}"
+        display="inline"></math>,
+        gathered <math alttext="\\begin{gathered}[]a \\\\ b\\end{gathered}"
+        display="inline"></math>,
+        alignedat <math alttext="\\begin{alignedat}[]{2}a &amp;= b\\end{alignedat}"
+        display="inline"></math>,
+        and matrix* <math alttext="\\begin{pmatrix*}[]-1 &amp; 2\\end{pmatrix*}"
+        display="inline"></math>.</p>
+      <p class="ltx_p">Keep non-empty <math
+        alttext="\\begin{array}[t]{ll}a &amp;= b\\end{array} + \\begin{aligned}[b]x\\end{aligned}"
+        display="inline"></math> and <math
+        alttext="\\begin{pmatrix*}[r]-1\\end{pmatrix*}" display="inline"></math>,
+        keep non-opt env <math alttext="\\begin{align*}[] = \\emptyset\\end{align*}"
+        display="inline"></math>,
+        and keep escaped <math alttext="\\\\begin{array}[]{l}" display="inline"></math>.</p>
+      <math alttext="\\begin{array}[]{l} % \\begin{array}[]{l}&#10;x\\textquoteright\\end{array}"
+        display="block"></math>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        r"Array $\begin{array}{ll}a &= b\end{array}$, "
+        r"spaced $\begin{array} {c}x\end{array}$, "
+        r"tabular $\begin{tabular}{l}\text{if }x\end{tabular}$, "
+        r"aligned $\begin{aligned}a &= b\end{aligned}$, "
+        r"gathered $\begin{gathered}a \\ b\end{gathered}$, "
+        r"alignedat $\begin{alignedat}{2}a &= b\end{alignedat}$, "
+        r"and matrix* $\begin{pmatrix*}-1 & 2\end{pmatrix*}$."
+        "\n\n"
+        r"Keep non-empty $\begin{array}[t]{ll}a &= b\end{array} + "
+        r"\begin{aligned}[b]x\end{aligned}$ and $\begin{pmatrix*}[r]-1\end{pmatrix*}$, "
+        r"keep non-opt env $\begin{align*}[] = \emptyset\end{align*}$, "
+        r"and keep escaped $\\begin{array}[]{l}$."
+        "\n\n"
+        "$$\n"
+        "\\begin{array}{l} % \\begin{array}[]{l}\n"
+        "x’\\end{array}\n"
+        "$$"
+    )

@@ -93,17 +93,17 @@ The `update` function is intended to respond to EmojiPaint user actions in the G
 
 ![Figure](https://arxiv.org/html/2409.00921v1/emojipaint-fig-1.1-round.png)
 
-**Figure 3.** (a) The types relevant to the EmojiPainter MVU app. (b) An excerpt of already-implemented functions in another file (with definitions collapsed by Hazel’s outliner). (c) The stubbed function header, where the developer has requested LLM completion by inserting `??` in the hole.
+**Figure 3.** (a) The types relevant to the EmojiPainter MVU app. (b) An excerpt of already-implemented functions in another file (with definitions collapsed by Hazel’s outliner). (c) The stubbed function header, where the developer has requested LLM completion by inserting <mark>`??`</mark> in the hole.
 
 ### 2.2. Hazel Assistant
 
-The Hazel Assistant is a programming assistant that generates code completions by two mechanisms. To provide fast, local completions, the Hazel Assistant generates type-directed completions (Blinn et al., 2022), using localized syntactic and static information to inform small completions with type-directed lookahead as shown in Figure 4(a-b). This feature can be invoked even when there are syntax errors because Hazel tracks syntactic obligations in a backpack, e.g. as shown in Figure 4(b) where both `=>` and `end` are necessary to complete the case expression (Moon et al., 2023).
+The Hazel Assistant is a programming assistant that generates code completions by two mechanisms. To provide fast, local completions, the Hazel Assistant generates type-directed completions (Blinn et al., 2022), using localized syntactic and static information to inform small completions with type-directed lookahead as shown in Figure 4(a-b). This feature can be invoked even when there are syntax errors because Hazel tracks syntactic obligations in a backpack, e.g. as shown in Figure 4(b) where both <mark>`=>`</mark> and <mark>`end`</mark> are necessary to complete the case expression (Moon et al., 2023).
 
 ![Figure](https://arxiv.org/html/2409.00921v1/hazel-assistant-1-and-2-round.png)
 
 **Figure 4.** The Hazel Assistant defaults to providing only type-directed token completion.
 
-To request an LLM completion from the Hazel Assistant, the developer can fill any expression hole with `??` which starts to animate as suggested in Figure 3(c). GPT-4, our underlying model in this section, is not particularly fast as of this writing, so the developer can continue to edit elsewhere while waiting for GPT-4 to return a completion. For this example, Figure 5 shows an example of a GPT-4-generated completion. The developer can inspect this completion (which would display any type errors found) and accept it with the `Tab` key.
+To request an LLM completion from the Hazel Assistant, the developer can fill any expression hole with <mark>`??`</mark> which starts to animate as suggested in Figure 3(c). GPT-4, our underlying model in this section, is not particularly fast as of this writing, so the developer can continue to edit elsewhere while waiting for GPT-4 to return a completion. For this example, Figure 5 shows an example of a GPT-4-generated completion. The developer can inspect this completion (which would display any type errors found) and accept it with the `Tab` key.
 
 ![Figure](https://arxiv.org/html/2409.00921v1/hazel-llm-assistant-round.png)
 
@@ -159,7 +159,7 @@ For the smaller completion model (StarCoder2-15B) discussed below, which has a l
 
 ![Figure](https://arxiv.org/html/2409.00921v1/prompt-construction-new.png)
 
-**Figure 6.** A programmer requests a hole filling (A) by typing `??`, either intentionally or in a fit of frustration. The Hazel Language Server provides codebase-wide (B) semantic information relevant to the hole, collecting types based on the expected type (C) and selecting type-relevant headers from the context (D). These are combined into a contextualized text prompt (E) which is sent (F) to the LLM resulting in hole filling (G).
+**Figure 6.** A programmer requests a hole filling (A) by typing <mark>`??`</mark>, either intentionally or in a fit of frustration. The Hazel Language Server provides codebase-wide (B) semantic information relevant to the hole, collecting types based on the expected type (C) and selecting type-relevant headers from the context (D). These are combined into a contextualized text prompt (E) which is sent (F) to the LLM resulting in hole filling (G).
 
 The base EmojiPaint update function program sketch is as follows:
 
@@ -177,7 +177,7 @@ While we use Hazel to illustrate our approach, our goal is to outline an approxi
 
 #### 2.5.1. Relevant Type Definitions
 
-Given the above program sketch, the expected type of the hole `??` is `(Model, Action) -> Model`. While in this example, adding the expected type to the prompt is strictly redundant, as it already appears as the function’s type annotation, in general Hazel’s bidirectional type system (Omar et al., 2017; Zhao et al., 2024) allows a similar expected type to be extracted in any position for which there exists type constraints, such as in function argument position, or in a module signature including `update`.
+Given the above program sketch, the expected type of the hole <mark>`??`</mark> is `(Model, Action) -> Model`. While in this example, adding the expected type to the prompt is strictly redundant, as it already appears as the function’s type annotation, in general Hazel’s bidirectional type system (Omar et al., 2017; Zhao et al., 2024) allows a similar expected type to be extracted in any position for which there exists type constraints, such as in function argument position, or in a module signature including `update`.
 
 Absent this sort of context, this type is elucidatory on its own. Based on the provided comment, a language model might and likely will ‘guess’ that these refer to the state and state changes of an Model-View-Update application. But as we shall see, it is unlikely to guess the precise structures of the types the programmer has actually used. An example demonstrating the common case is show in Figure 7:
 
@@ -382,7 +382,7 @@ One phenomenon of note was that sometimes even poor error messages proved effect
 
 ![Figure](https://arxiv.org/html/2409.00921v1/emojipaint-error-rounds-2-round.png)
 
-**Figure 11.** Here, a parse error (match/with used instead of `case`) was corrected, even though the Hazel error message in this case is somewhat unclear: *“The parser has detected unmatched delimiters: `=>`, `=>`, `=>`, `=>`. The presence of a `=>` in the list likely indicates that a `->` was mistakenly used in a case expression.”*
+**Figure 11.** Here, a parse error (match/with used instead of `case`) was corrected, even though the Hazel error message in this case is somewhat unclear: *“The parser has detected unmatched delimiters: <mark>`=>`</mark>, <mark>`=>`</mark>, <mark>`=>`</mark>, <mark>`=>`</mark>. The presence of a <mark>`=>`</mark> in the list likely indicates that a <mark>`->`</mark> was mistakenly used in a case expression.”*
 
 The combination of types and headers performed well against the Vector Retrieval baseline, though it should be noted that this was disproportionately due to a single confounding chunk which was retrieved for each example, even though it is only relevant to the Todo application (see Figure 12). We believe that, due to the fact that this chunk coincidentally includes the word symbol `Model` twice alongside `Action`, it is deemed relevant to each `update` sketch. The inclusion of this snippet often resulted in the language model attempting to implement a Todo application, or some hybrid thereof. We debated refining the chunking strategy to remove this confounder, but found it easy to inadvertently create similar scenarios; ultimately, it is a representative artefact of a process which is fundamentally non-scope-aware. See section 4 for further discussion.
 
@@ -436,7 +436,7 @@ Our methodology roughly follows the Hazel experiments. As TypeScript is a high r
 
 **Figure 17.** Hovering over a simulated program hole in TypeScript
 
-Specifically, we prefix the sketch file with the declaration: `declare function _<T>(): T`. Then, we represent a program hole as an application of that generic function: `_()`. Calling the TypeScript language server’s hover method on the hole gives us a corresponding type signature. It should be noted that this method of emulating typed holes is not fully general. While it works consistently for holes replacing the bodies of function definitions, it fails in some syntactic positions, including as an operand of infix operators.
+Specifically, we prefix the sketch file with the declaration: `declare function _<T>(): T`. Then, we represent a program hole as an application of that generic function: <mark>`_()`</mark>. Calling the TypeScript language server’s hover method on the hole gives us a corresponding type signature. It should be noted that this method of emulating typed holes is not fully general. While it works consistently for holes replacing the bodies of function definitions, it fails in some syntactic positions, including as an operand of infix operators.
 
 Static retrieval of type definitions is performed via the TypeScript language server. In particular we use coordinated calls to the *Go to Type Definition* and *Hover* methods to recursively retrieve relevant types from the source lexically.
 

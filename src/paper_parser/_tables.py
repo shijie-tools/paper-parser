@@ -221,9 +221,32 @@ def _table_grid(
     return grid
 
 
+_CELL_WRAPPER_PAIRS = (("<u>", "</u>"), ("<mark>", "</mark>"), ("~~", "~~"))
+
+
+def _strip_cell_decorations(text: str) -> str:
+    """Strip outer inline wrappers (`<u>`, `<mark>`, `~~`, `*`) and trailing cell annotations."""
+    cleaned = text.strip()
+    while True:
+        prev = cleaned
+        cleaned = _CELL_ANNOTATION_RE.sub("", cleaned).strip()
+        for open_tag, close_tag in _CELL_WRAPPER_PAIRS:
+            if (
+                cleaned.startswith(open_tag)
+                and cleaned.endswith(close_tag)
+                and len(cleaned) > len(open_tag) + len(close_tag)
+                and close_tag not in cleaned[len(open_tag) : -len(close_tag)]
+            ):
+                cleaned = cleaned[len(open_tag) : -len(close_tag)].strip()
+        cleaned = cleaned.replace("*", "").strip()
+        if cleaned == prev:
+            return cleaned
+
+
 def _is_split_number(left: str, right: str) -> bool:
     return bool(
-        _INTEGER_PART_RE.match(left.strip("* ")) and _FRACTION_PART_RE.match(right.lstrip("* "))
+        _INTEGER_PART_RE.match(_strip_cell_decorations(left))
+        and _FRACTION_PART_RE.match(_strip_cell_decorations(right))
     )
 
 
@@ -422,8 +445,7 @@ def _split_stacked_subtables(
 
 def _is_numeric_cell(text: str) -> bool:
     """True when `text` holds a numeric datum (plain, math, ± uncertainty, or delta)."""
-    cleaned = _CELL_ANNOTATION_RE.sub("", text.strip()).replace("*", "").strip()
-    cleaned = _CELL_ANNOTATION_RE.sub("", cleaned).strip()
+    cleaned = _strip_cell_decorations(text)
     if (
         len(cleaned) >= 2
         and cleaned.startswith("$")

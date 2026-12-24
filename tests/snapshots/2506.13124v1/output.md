@@ -55,30 +55,30 @@ The posterior, which is proportional to (likelihood $\times$ prior), is determin
 | name | SNR<sup>a</sup> | log $\epsilon$<sup>b</sup> | $12+\text{log\,(O/H)}$<sup>c</sup> | log $q$<sup>d</sup> | $E(B-V)$<sup>e</sup> | modelled emission lines <sup>f</sup> |
 | --- | --- | --- | --- | --- | --- | --- |
 | mock_snr100 | 100 | -$\infty$ | 8.8 | 7.1 | 0.1 | C ii 1335, C iv 1549, C iii] 1908, C ii] 2324, [O ii] 3726 |
-|  |  |  |  |  |  | [O ii] 3729, [Ne iii] 3869, [S ii] 4069, H $\gamma$, [O iii] 4363 |
+|  |  |  |  |  |  | [O ii] 3729, [Ne iii] 3869, <u>[S ii] 4069</u>, H $\gamma$, <u>[O iii] 4363</u> |
 |  |  |  |  |  |  | He i 4471, [O iii] 4959, [O iii] 5007, He i 5016, [Ar iii] 5192 |
-|  |  |  |  |  |  | [N i] 5198, [N ii] 5755, He i 5875, [O i] 6300, [S iii] 6312 |
+|  |  |  |  |  |  | [N i] 5198, <u>[N ii] 5755</u>, He i 5875, [O i] 6300, <u>[S iii] 6312</u> |
 |  |  |  |  |  |  | [N ii] 6548, H $\alpha$, [N ii] 6584, He i 6678, [S ii] 6717 |
-|  |  |  |  |  |  | [S ii] 6731, [Ar iii] 7136, [O ii] 7318, [Ar iii] 7751, [S iii] 9068 |
+|  |  |  |  |  |  | [S ii] 6731, [Ar iii] 7136, <u>[O ii] 7318</u>, [Ar iii] 7751, [S iii] 9068 |
 |  |  |  |  |  |  | [S iii] 9532 |
 | mock_snr010_a | 10 | -$\infty$ | 8.8 | 7.1 | 0.1 | C ii 1335, C iv 1549, C iii] 1908, C ii] 2324, [O ii] 3726 |
-|  |  |  |  |  |  | [O ii] 3729, [Ne iii] 3869, [S ii] 4069, H $\gamma$, [O iii] 4363 |
+|  |  |  |  |  |  | [O ii] 3729, [Ne iii] 3869, <u>[S ii] 4069</u>, H $\gamma$, <u>[O iii] 4363</u> |
 |  |  |  |  |  |  | He i 4471, [O iii] 4959, [O iii] 5007, He i 5016, [Ar iii] 5192 |
-|  |  |  |  |  |  | [N i] 5198, [N ii] 5755, He i 5875, [O i] 6300, [S iii] 6312 |
+|  |  |  |  |  |  | [N i] 5198, <u>[N ii] 5755</u>, He i 5875, [O i] 6300, <u>[S iii] 6312</u> |
 |  |  |  |  |  |  | [N ii] 6548, H $\alpha$, [N ii] 6584, He i 6678, [S ii] 6717 |
-|  |  |  |  |  |  | [S ii] 6731, [Ar iii] 7136, [O ii] 7318, [Ar iii] 7751, [S iii] 9068 |
+|  |  |  |  |  |  | [S ii] 6731, [Ar iii] 7136, <u>[O ii] 7318</u>, [Ar iii] 7751, [S iii] 9068 |
 |  |  |  |  |  |  | [S iii] 9532 |
 | mock_snr010_b | 10 | 0.1<sup>‡</sup> | 8.8 | 7.1 | 0.1 | C ii 1335, C iv 1549, C iii] 1908, C ii] 2324, [O ii] 3726 |
-|  |  |  |  |  |  | [O ii] 3729, [Ne iii] 3869, [S ii] 4069, H $\gamma$, [O iii] 4363 |
+|  |  |  |  |  |  | [O ii] 3729, [Ne iii] 3869, <u>[S ii] 4069</u>, H $\gamma$, <u>[O iii] 4363</u> |
 |  |  |  |  |  |  | He i 4471, [O iii] 4959, [O iii] 5007, He i 5016, [Ar iii] 5192 |
-|  |  |  |  |  |  | [N i] 5198, [N ii] 5755, He i 5875, [O i] 6300, [S iii] 6312 |
+|  |  |  |  |  |  | [N i] 5198, <u>[N ii] 5755</u>, He i 5875, [O i] 6300, <u>[S iii] 6312</u> |
 |  |  |  |  |  |  | [N ii] 6548, H $\alpha$, [N ii] 6584, He i 6678, [S ii] 6717 |
-|  |  |  |  |  |  | [S ii] 6731, [Ar iii] 7136, [O ii] 7318, [Ar iii] 7751, [S iii] 9068 |
+|  |  |  |  |  |  | [S ii] 6731, [Ar iii] 7136, <u>[O ii] 7318</u>, [Ar iii] 7751, [S iii] 9068 |
 |  |  |  |  |  |  | [S iii] 9532 |
 | mock_snr010_c | 10 | 0.1<sup>‡</sup> | 8.8 | 7.1 | 0.1 | [O ii] 3726, [O ii] 3729, [O iii] 4959, [O iii] 5007, [N ii] 6548 |
 |  |  |  |  |  |  | H $\alpha$, [N ii] 6584, [S ii] 6717, [S ii] 6731 |
-| mock_snr010_d | 10 | 0.1 | 8.8 | 7.1 | 0.1 | C ii] 2324, [O ii] 3726, [O ii] 3729, [Ne iii] 3869, [S ii] 4069 |
-|  |  |  |  |  |  | H $\gamma$, [O iii] 4363, He i 4471, [O iii] 4959, [O iii] 5007 |
+| mock_snr010_d | 10 | 0.1 | 8.8 | 7.1 | 0.1 | C ii] 2324, [O ii] 3726, [O ii] 3729, [Ne iii] 3869, <u>[S ii] 4069</u> |
+|  |  |  |  |  |  | H $\gamma$, <u>[O iii] 4363</u>, He i 4471, [O iii] 4959, [O iii] 5007 |
 | mock_snr010_e | 10 | 0.1 | 8.8 | 7.1 | 0.1 | [O ii] 3726, [O ii] 3729, [O iii] 4959, [O iii] 5007 |
 | mock_snr020_a<sup>†</sup> | 20 | -$\infty$ | 8.8 | 7.1 | 0.1 | same as mock_snr010_a |
 | mock_snr020_b<sup>†</sup> | 20 | 0.1<sup>‡</sup> | 8.8 | 7.1 | 0.1 | same as mock_snr010_b |

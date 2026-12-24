@@ -1379,7 +1379,7 @@ $$
 and
 
 $$
-S^{+}_{i}(h):=\begin{cases}C^{+}_{i}(h^{\prime})+(1+\varepsilon)\varepsilon\left(\sum\limits_{i=k+1}^{\gamma}|G_{i}|+3\right)p_{G_{h^{\prime}}}&\begin{tabular}[]{l}\text{if \(h^{\prime}\in\{2,\dots,\gamma-1\}\),}\\
+S^{+}_{i}(h):=\begin{cases}C^{+}_{i}(h^{\prime})+(1+\varepsilon)\varepsilon\left(\sum\limits_{i=k+1}^{\gamma}|G_{i}|+3\right)p_{G_{h^{\prime}}}&\begin{tabular}{l}\text{if \(h^{\prime}\in\{2,\dots,\gamma-1\}\),}\\
 \text{s.t.\ \(p_{G_{h^{\prime}}}\leq C^{+}_{i}(h)<p_{G_{h^{\prime}-1}}\)}\end{tabular}\\
 C^{+}_{i}(1)+(1+\varepsilon)\varepsilon\left(\sum\limits_{i=2}^{\gamma}|G_{i}|+3\right)p_{G_{1}}&\text{if \(p_{G_{1}}\leq C^{+}_{i}(h)\)}\end{cases}\,.
 $$

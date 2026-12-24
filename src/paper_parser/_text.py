@@ -19,6 +19,15 @@ EMPH_CLOSE = "\ufdd1"
 # Internal noncharacter sentinel marking intentional `~~` strikethrough delimiters (`ltx_ulem_sout`)
 # so `_escape_gfm_tildes` escapes literal `~` in the same prose unit without escaping `~~`.
 STRIKE_DELIM = "\ufdd2"
+# Internal noncharacter sentinels wrapping semantic highlight spans (`<mark>...</mark>`) with a
+# canonical color key so `resolve_marks` merges adjacent same-color spans across whitespace.
+MARK_OPEN = "\ufdd3"
+MARK_CLOSE = "\ufdd4"
+_ADJACENT_SAME_MARK_RE = re.compile(
+    rf"{MARK_CLOSE}([^{MARK_OPEN}{MARK_CLOSE}]+){MARK_CLOSE}([ \t\n\r\f]*){MARK_OPEN}\1{MARK_OPEN}"
+)
+_MARK_OPEN_RE = re.compile(rf"{MARK_OPEN}[^{MARK_OPEN}{MARK_CLOSE}]+{MARK_OPEN}")
+_MARK_CLOSE_RE = re.compile(rf"{MARK_CLOSE}[^{MARK_OPEN}{MARK_CLOSE}]+{MARK_CLOSE}")
 _ASCII_PUNCT = frozenset(r"""!"#$%&'()*+,-./:;<=>?@[\]^_`{|}~""")
 _EMPH_MARKERS = frozenset({"*", "**"})
 _EMPHASIS_RUN_MARKERS = ("***", "**", "*")
@@ -29,8 +38,12 @@ _BLOCK_START_RE = re.compile(r"^(?:#{1,6}(?=\s|$)|[-+*](?=\s|$)|>|```|~~~|(?:[-*
 # An ordered-list marker opening a line: "1. Check the software’s task manager".
 _ORDERED_START_RE = re.compile(r"^(\d{1,9})([.)])(?=\s|$)")
 # Markup opening a line, which can start an HTML block: "<div", "</p>", "<!--", "<?php". The
-# <sup> and <sub> the converter writes for scripts cannot interrupt a paragraph and stay HTML.
-_HTML_START_RE = re.compile(r"^<(?!su[bp]>)[A-Za-z/!?]")
+# <sup>, <sub>, <u> and <mark> tags the converter emits are inline and stay HTML.
+_HTML_START_RE = re.compile(r"^<(?!su[bp]>|u>|mark>)[A-Za-z/!?]")
+# Inline HTML tags emitted by the converter; treated as atomic spans during flanking repair.
+_INLINE_HTML_TAGS = ("sup", "sub", "u", "mark")
+# Inline HTML wrappers whose adjacent identical spans merge when joining table header/decimal parts.
+_MERGE_INLINE_TAGS = (("<u>", "</u>"), ("<mark>", "</mark>"))
 # Characters that can break CommonMark emphasis or code spans inside `*...*` / `**...**` and
 # `<sup>`/`<sub>` scripts: `\`, `*`, `` ` ``, and any `_` not strictly between two word characters
 # (arXiv 2312.01597v4 #S4.T1: `<span class="ltx_font_bold">*</span>` -> `**\***`).
@@ -186,7 +199,7 @@ def _peel_leading_unit(text: str) -> tuple[str, str]:
         close = _find_closing_backticks(text, run_end, run_end)
         if close > 0:
             return text[:close], text[close:]
-    for tag in ("sup", "sub"):
+    for tag in _INLINE_HTML_TAGS:
         open_tag, close_tag = f"<{tag}>", f"</{tag}>"
         if text.startswith(open_tag) and (idx := text.find(close_tag, len(open_tag))) >= 0:
             stop = idx + len(close_tag)
@@ -215,7 +228,7 @@ def _peel_trailing_unit(text: str) -> tuple[str, str]:
         idx = text.rfind("`" * fence_len, 0, len(text) - fence_len)
         if idx >= 0:
             return text[:idx], text[idx:]
-    for tag in ("sup", "sub"):
+    for tag in _INLINE_HTML_TAGS:
         open_tag, close_tag = f"<{tag}>", f"</{tag}>"
         if (
             text.endswith(close_tag)
@@ -365,8 +378,18 @@ def _emit_emphasis_nodes(nodes: list[str | _EmphSpan]) -> str:
     return "".join(out)
 
 
+def resolve_marks(value: str) -> str:
+    """Merge adjacent same-color highlight spans across whitespace and emit `<mark>...</mark>`."""
+    if MARK_OPEN not in value and MARK_CLOSE not in value:
+        return value
+    merged = _ADJACENT_SAME_MARK_RE.sub(r"\2", value)
+    return _MARK_CLOSE_RE.sub("</mark>", _MARK_OPEN_RE.sub("<mark>", merged))
+
+
 def resolve_emphasis(value: str) -> str:
-    """Resolve internal emphasis sentinels, repairing CommonMark §6.2 flanking failures."""
+    """Resolve internal highlight and emphasis sentinels, repairing CommonMark §6.2 flanking."""
+    if MARK_OPEN in value or MARK_CLOSE in value:
+        value = resolve_marks(value)
     if EMPH_OPEN not in value and EMPH_CLOSE not in value:
         return value
     return _emit_emphasis_nodes(_fix_emphasis_nodes(_parse_emphasis_tokens(value), "", ""))
@@ -374,6 +397,8 @@ def resolve_emphasis(value: str) -> str:
 
 def normalize_inline_ws(value: str) -> str:
     """Collapse all whitespace to single spaces; a line break becomes a space too."""
+    if MARK_OPEN in value or MARK_CLOSE in value:
+        value = resolve_marks(value.replace(LINE_BREAK, " "))
     if EMPH_OPEN in value or EMPH_CLOSE in value:
         value = resolve_emphasis(value)
     return " ".join(value.replace(LINE_BREAK, " ").split())
@@ -432,6 +457,8 @@ def normalize_lines(value: str) -> str:
     """
     if LINE_BREAK not in value:
         return normalize_prose(value)
+    if MARK_OPEN in value or MARK_CLOSE in value:
+        value = resolve_marks(value)
     if EMPH_OPEN in value or EMPH_CLOSE in value:
         value = resolve_emphasis(value)
     lines = [line for part in value.split(LINE_BREAK) if (line := normalize_inline_ws(part))]
@@ -574,6 +601,8 @@ def _escape_gfm_tildes(text: str) -> str:
 
 def normalize_markdown(value: str) -> str:
     text = value.replace("\r\n", "\n").replace("\r", "\n").replace("\x00", "")
+    if MARK_OPEN in text or MARK_CLOSE in text:
+        text = resolve_marks(text)
     if STRIKE_DELIM in text:
         text = text.replace(STRIKE_DELIM, "~~")
     lines = [line.rstrip() for line in text.split("\n")]
@@ -652,7 +681,16 @@ def strip_edge_emphasis(text: str, *, end: bool) -> str:
 
 
 def join_emphasis_parts(left: str, right: str, sep: str = "") -> str:
-    """Join adjacent inline fragments, merging matching `*`/`**`/`***` spans across the join."""
+    """Join adjacent inline fragments, merging matching HTML tags and `*`/`**`/`***` spans."""
+    for open_tag, close_tag in _MERGE_INLINE_TAGS:
+        if (
+            left.endswith(close_tag)
+            and open_tag in left[: -len(close_tag)]
+            and right.startswith(open_tag)
+            and close_tag in right[len(open_tag) :]
+        ):
+            left = left[: -len(close_tag)]
+            right = right[len(open_tag) :]
     for marker in _EMPHASIS_RUN_MARKERS:
         if _ends_with_emphasis(left, marker) and _starts_with_emphasis(right, marker):
             return left[: -len(marker)] + sep + right[len(marker) :]

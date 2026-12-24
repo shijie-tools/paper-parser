@@ -1632,3 +1632,82 @@ def test_convert_does_not_merge_body_banner_rowspan_or_single_rule_body_into_gro
         "| Accuracy | Small | Good | Better |\n"
         "| Accuracy | Large | Fair | Best |"
     )
+
+
+def test_convert_treats_underlined_scores_as_numeric_and_joins_underlined_split_decimals() -> None:
+    # Modeled on arXiv 1905.11006v2 (#S4.T3) and 2112.12750v1: underlined scores (including
+    # bold+underlined) are numeric data rows, not non-numeric header labels, and decimal-aligned
+    # underlined numbers join into one `<u>...</u>` span.
+    html = """
+    <html><body><article class="ltx_document">
+      <table class="ltx_tabular ltx_guessed_headers">
+        <thead>
+          <tr><th>Model</th><th>BLEU</th><th>TER</th></tr>
+          <tr>
+            <th>Distill</th>
+            <th><span class="ltx_text ltx_underline ltx_font_bold">25.8</span></th>
+            <th><span class="ltx_text ltx_underline">56.6</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Oracle</td><td>24.1</td><td>58.0</td></tr>
+        </tbody>
+      </table>
+      <table class="ltx_tabular"><tbody>
+        <tr>
+          <td class="ltx_td">Model</td>
+          <td class="ltx_td" colspan="2">Score</td>
+        </tr>
+        <tr>
+          <td class="ltx_td">Ours</td>
+          <td class="ltx_td ltx_nopad_r"><span class="ltx_text ltx_underline">64</span></td>
+          <td class="ltx_td ltx_nopad_l"><span class="ltx_text ltx_underline">.08</span></td>
+        </tr>
+      </tbody></table>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert len(result.blocks) == 2
+    assert result.blocks[0].markdown == (
+        "| Model | BLEU | TER |\n"
+        "| --- | --- | --- |\n"
+        "| Distill | <u>**25.8**</u> | <u>56.6</u> |\n"
+        "| Oracle | 24.1 | 58.0 |"
+    )
+    assert result.blocks[1].markdown == (
+        "| Model | Score |\n| --- | --- |\n| Ours | <u>64.08</u> |"
+    )
+
+
+def test_convert_preserves_inline_highlights_in_tables_and_skips_cell_row_shading() -> None:
+    # Modeled on arXiv 1904.09324v2 (#S3.F1) and 2104.08771v2 (#A1.tab1): inline highlighted spans
+    # inside table cells become `<mark>...</mark>` (and count as numeric when holding numbers),
+    # while cell/row background shading (`<td>`/`<tr>`) is ignored to avoid zebra-striping noise.
+    html = """
+    <html><body><article class="ltx_document">
+      <table class="ltx_tabular ltx_guessed_headers">
+        <thead>
+          <tr><th>System</th><th>Translation</th><th>Score</th></tr>
+          <tr style="--ltx-bg-color:#DDEEFF;">
+            <th style="background-color:#FFFF00;">src+xattn</th>
+            <td><span class="ltx_text" style="--ltx-bg-color:#BFFF00;">découverte</span></td>
+            <td><span class="ltx_text" style="--ltx-bg-color:#BFFF00;">91.2</span></td>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>src+body</td>
+            <td>amende</td>
+            <td>78.4</td>
+          </tr>
+        </tbody>
+      </table>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "| System | Translation | Score |\n"
+        "| --- | --- | --- |\n"
+        "| src+xattn | <mark>découverte</mark> | <mark>91.2</mark> |\n"
+        "| src+body | amende | 78.4 |"
+    )

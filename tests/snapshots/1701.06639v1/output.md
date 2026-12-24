@@ -373,7 +373,7 @@ Equation (2) provides a polynomial time reduction from the coefficients of $\chi
 Finally, evaluating $\chi(G;a-e(G))$ is $\#{\mathbf{P}}$-hard for $a\not\in\mathbb{N}$. To see this, first observe the following polynomial identity by the multiplicativity of the chromatic polynomial over disjoint unions:
 
 $$
-\begin{array}[]{l}\chi(G\sqcup K_{1,n};X\!-\!e(G\sqcup K_{1,n}))=\\
+\begin{array}{l}\chi(G\sqcup K_{1,n};X\!-\!e(G\sqcup K_{1,n}))=\\
 \chi(K_{1,n};X\!-\!e(G\sqcup K_{1,n}))\cdot\chi(G;X\!-\!e(G\sqcup K_{1,n}))=\\
 (X\!-\!e(G)\!-\!n)\cdot(X\!-\!e(G)\!-\!n\!-\!1)^{n}\cdot\chi(G;X\!-\!e(G)\!-\!n).\end{array} \tag{3}
 $$

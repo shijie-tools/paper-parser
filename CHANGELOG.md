@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/). The output format is part of the public API, so every output change gets an entry.
 
+## [Unreleased]
+
+### Fixed
+
+- Stripped empty optional alignment brackets (`[]` / `[ ]`) after `\begin{<env>}` on optional-argument LaTeX math alignment/matrix environments (`array`, `darray`, `tabular`, `aligned`, `gathered`, `alignedat`, `matrix*`, `pmatrix*`, `bmatrix*`, `Bmatrix*`, `vmatrix*`, `Vmatrix*`, `smallmatrix*`) for KaTeX compatibility while preserving non-empty options, `%` comments, escaped `\\begin`, and other environments: e.g. `\begin{array}[]{ll}` → `\begin{array}{ll}`, `\begin{tabular}[]{l}` → `\begin{tabular}{l}`.
+- Preserved HTML `<u>`, LaTeXML underline spans (`ltx_underline`, `ltx_ulem_uline`, `ltx_ulem_uuline`, `ltx_ulem_uwave`, `ltx_ulem_dashuline`, `ltx_ulem_dotuline`, `ltx_soul_ul`), and inline CSS `text-decoration: underline` / `line-through` decorations as `<u>...</u>` (and `~~...~~`), keeping outer whitespace outside the markers, nesting cleanly with bold/italic/strikethrough/code, recognizing underlined numeric table cells and split decimals, and exempting `<u>` from hard-break HTML escaping: e.g. `<span class="ltx_text ltx_underline ltx_font_bold">25.8</span>` `**25.8**` → `<u>**25.8**</u>`.
+- Preserved inline semantic highlights (`<mark>`, `ltx_soul_hl`, and chromatic inline `--ltx-bg-color` / `background-color` / `background` spans, filtering out transparent, white, black, neutral-gray backgrounds, `ltx_rule` bars, and table cell/row shading) as `<mark>...</mark>`, merging adjacent same-color highlight spans separated only by whitespace while keeping different colors separate: e.g. consecutive `#FFFF00` token spans `departure of the French` → `<mark>departure of the French</mark>`, `<span style="--ltx-bg-color:#FADC78;">??</span>` `` `??` `` → `` <mark>`??`</mark> ``.
+
 ## [0.9.4] - 2026-12-22
 
 ### Fixed

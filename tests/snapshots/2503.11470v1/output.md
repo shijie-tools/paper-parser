@@ -69,7 +69,7 @@ $$
 **Algebraic Representation.** The structure of a cell complex ${\cal X}_{K}$ is fully described by the set of its incidence matrices $\mathbf{B}_{k}$, $k=1,\ldots,K$, given a reference orientation [51]. Although orienting cells is not mathematically trivial, it is only a "bookkeeping matter" [52]. For this reason, here we assume that a reference orientation of the complex is given, and detailed explanations can be found in [50, 52]. The incidence matrices reflect the boundary relation from Definition 2, i.e., the non-zero entries of $\mathbf{B}_{k}$ establish which $k$-cells are incident to which $(k-1)$-cells. We use the notation $\sigma^{k-1}_{i}\sim\sigma^{k}_{j}$ to indicate two cells with the same orientation, and $\sigma^{k-1}_{i}\sim\sigma^{k}_{j}$ to indicate that they have opposite orientation. Mathematically, the entries of $\mathbf{B}_{k}$ are defined as follows:
 
 $$
-\big[\mathbf{B}_{k}\big]_{i,j}=\left\{\begin{array}[]{rll}0,&\text{if}\;\sigma^{k-1}_{i}\not\prec\sigma^{k}_{j}\\
+\big[\mathbf{B}_{k}\big]_{i,j}=\left\{\begin{array}{rll}0,&\text{if}\;\sigma^{k-1}_{i}\not\prec\sigma^{k}_{j}\\
 1,&\text{if}\;\sigma^{k-1}_{i}\prec\sigma^{k}_{j}\;\text{and}\;\sigma^{k-1}_{i}\sim\sigma^{k}_{j}\\
 -1,&\text{if}\;\sigma^{k-1}_{i}\prec\sigma^{k}_{j}\;\text{and}\;\sigma^{k-1}_{i}\not\sim\sigma^{k}_{j}\\
 \end{array}\right.. \tag{3}

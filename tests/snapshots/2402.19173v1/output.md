@@ -913,14 +913,14 @@ While the above subsection has studied various code completion tasks, Code LLMs 
 | **Model** | **Prompt** | **Python** | **JavaScript** | **Java** | **Go** | **C++** | **Rust** | **Avg.** |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | StarCoderBase-15B | Instruct | 12.6 | 16.8 | 18.9 | 12.5 | 11.2 | 0.6 | 12.1 |
-| StarCoderBase-15B | Commit | 25.6 | 29.4 | 28.8 | 28.7 | 28.2 | 19.7 | 26.7 |
+| StarCoderBase-15B | Commit | 25.6 | 29.4 | 28.8 | 28.7 | 28.2 | <u>19.7</u> | 26.7 |
 | CodeLlama-13B-Instruct | Instruct | 19.4 | 18.9 | 24.1 | 21.6 | 10.1 | 0.4 | 15.8 |
 | CodeLlama-34B-Instruct | Instruct | 36.5 | 28.1 | 36.4 | 25.7 | 25.2 | 18.5 | 28.4 |
-| DeepSeekCoder-6.7B-Instruct | Instruct | 44.9 | **55.3** | **52.2** | 42.9 | 37.9 | 19.5 | **42.1** |
-| DeepSeekCoder-33B-Instruct | Instruct | 47.5 | 47.6 | 46.5 | **52.0** | **48.0** | 10.2 | **42.1** |
+| DeepSeekCoder-6.7B-Instruct | Instruct | 44.9 | **55.3** | **52.2** | 42.9 | <u>37.9</u> | 19.5 | **42.1** |
+| DeepSeekCoder-33B-Instruct | Instruct | <u>47.5</u> | <u>47.6</u> | 46.5 | **52.0** | **48.0** | 10.2 | **42.1** |
 | OctoCoder-15B | Instruct | 30.4 | 28.4 | 30.6 | 30.2 | 26.1 | 16.5 | 27.0 |
 | StarCoder2-15B | Instruct | 9.7 | 20.7 | 24.1 | 36.3 | 25.6 | 15.4 | 22.0 |
-| StarCoder2-15B | Issue | **48.6** | 41.6 | 48.4 | 48.5 | 20.7 | **24.2** | 38.7 |
+| StarCoder2-15B | Issue | **48.6** | 41.6 | <u>48.4</u> | <u>48.5</u> | 20.7 | **24.2** | <u>38.7</u> |
 
 ##### About the benchmark
 

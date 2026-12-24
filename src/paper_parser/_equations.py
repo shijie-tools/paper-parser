@@ -120,6 +120,34 @@ _MATH_DELIM_PREFIX_COMMANDS = frozenset(
         r"\Biggm",
     }
 )
+# Math alignment/matrix environments accepting an optional `[pos]`/`[align]` argument where
+# LaTeXML emits an empty `[]` that KaTeX rejects (`\begin{array}[]{ll}` in arXiv 1911.02727v3
+# #A4.E9, 1701.06639v1 #S3.E3.m1, 2503.11470v1 #S2.E3.m1; `\begin{tabular}[]{l}` in 2505.03349v1
+# #A3.Ex66.m1). Environments without an optional argument (e.g. `align*`, `equation`) are excluded
+# so leading `[]` math content stays intact.
+_OPT_ARG_MATH_ENVS = frozenset(
+    {
+        "array",
+        "darray",
+        "tabular",
+        "aligned",
+        "gathered",
+        "alignedat",
+        "matrix*",
+        "pmatrix*",
+        "bmatrix*",
+        "Bmatrix*",
+        "vmatrix*",
+        "Vmatrix*",
+        "smallmatrix*",
+    }
+)
+_EMPTY_OPT_BRACKETS_RE = re.compile(r"[ \t]*\[\s*\]")
+_EMPTY_OPT_ENV_TRIGGER_RE = re.compile(
+    r"\\begin[ \t]*\{[ \t]*(?:"
+    + "|".join(re.escape(env) for env in sorted(_OPT_ARG_MATH_ENVS))
+    + r")[ \t]*\}[ \t]*\[\s*\]"
+)
 # Fast-path guard derived from the normalized command tables so they cannot drift apart.
 _MATH_NORMALIZE_TRIGGER_RE = re.compile(
     r"\\(?:"
@@ -263,7 +291,17 @@ def _consume_control_word_tail(text: str, pos: int) -> int:
 def _normalize_control_word(
     latex: str, cmd: str, cmd_end: int, *, in_text_mode: bool
 ) -> tuple[str, int]:
-    """Rewrite one LaTeXML text-artifact control word at `cmd_end`."""
+    """Rewrite one LaTeXML text-artifact control word or empty alignment option at `cmd_end`."""
+    if cmd == r"\begin":
+        group = _read_braced_group(latex, cmd_end)
+        if group is None:
+            return cmd, cmd_end
+        env_name, next_pos = group
+        if env_name.strip() in _OPT_ARG_MATH_ENVS:
+            opt = _EMPTY_OPT_BRACKETS_RE.match(latex, next_pos)
+            if opt is not None:
+                return f"{cmd}{latex[cmd_end:next_pos]}", opt.end()
+        return cmd, cmd_end
     if (symbol := _TEXT_SYMBOL_COMMANDS.get(cmd)) is not None:
         return symbol, _consume_control_word_tail(latex, cmd_end)
     if (script_op := _MATH_SCRIPT_COMMANDS.get(cmd)) is not None:
@@ -351,10 +389,14 @@ def replace_math_pipes(latex: str) -> str:
 
 
 def _normalize_math_latex(latex: str, *, text_mode: bool = False) -> str:
-    """Normalize LaTeXML text-expansion artifacts in extracted math LaTeX."""
-    if (r"\text" not in latex and r"\lx@" not in latex) or _MATH_NORMALIZE_TRIGGER_RE.search(
-        latex
-    ) is None:
+    """Normalize LaTeXML text-expansion and empty-option artifacts in extracted math LaTeX."""
+    has_text_trigger = (
+        r"\text" in latex or r"\lx@" in latex
+    ) and _MATH_NORMALIZE_TRIGGER_RE.search(latex) is not None
+    has_env_trigger = (
+        r"\begin" in latex and "[" in latex and _EMPTY_OPT_ENV_TRIGGER_RE.search(latex) is not None
+    )
+    if not (has_text_trigger or has_env_trigger):
         return latex
     out: list[str] = []
     pos = 0
