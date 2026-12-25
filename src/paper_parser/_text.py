@@ -398,10 +398,14 @@ def resolve_emphasis(value: str) -> str:
 def normalize_inline_ws(value: str) -> str:
     """Collapse all whitespace to single spaces; a line break becomes a space too."""
     if MARK_OPEN in value or MARK_CLOSE in value:
-        value = resolve_marks(value.replace(LINE_BREAK, " "))
+        if LINE_BREAK in value:
+            value = value.replace(LINE_BREAK, " ")
+        value = resolve_marks(value)
     if EMPH_OPEN in value or EMPH_CLOSE in value:
         value = resolve_emphasis(value)
-    return " ".join(value.replace(LINE_BREAK, " ").split())
+    if LINE_BREAK in value:
+        value = value.replace(LINE_BREAK, " ")
+    return " ".join(value.split())
 
 
 def _escape_emphasis_chars(text: str) -> str:
@@ -600,12 +604,17 @@ def _escape_gfm_tildes(text: str) -> str:
 
 
 def normalize_markdown(value: str) -> str:
-    text = value.replace("\r\n", "\n").replace("\r", "\n").replace("\x00", "")
-    if MARK_OPEN in text or MARK_CLOSE in text:
-        text = resolve_marks(text)
-    if STRIKE_DELIM in text:
-        text = text.replace(STRIKE_DELIM, "~~")
-    lines = [line.rstrip() for line in text.split("\n")]
+    if "\r" in value:
+        value = value.replace("\r\n", "\n").replace("\r", "\n")
+    if "\x00" in value:
+        value = value.replace("\x00", "")
+    if MARK_OPEN in value or MARK_CLOSE in value:
+        value = resolve_marks(value)
+    if STRIKE_DELIM in value:
+        value = value.replace(STRIKE_DELIM, "~~")
+    if "\n" not in value:
+        return value.strip()
+    lines = [line.rstrip() for line in value.split("\n")]
     joined = "\n".join(lines)
     return _EXCESS_BLANK_LINES_RE.sub("\n\n", joined).strip()
 

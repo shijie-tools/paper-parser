@@ -1,15 +1,16 @@
 """Render tables as Markdown tables, and equation tables through `_equations`."""
 
 import re
-from functools import partial
+from functools import lru_cache, partial
 from itertools import pairwise
-from typing import Literal, NamedTuple
+from typing import NamedTuple
 
 from lxml.html import HtmlElement
 
 from paper_parser._dom import (
     _collect_table_rows,
     _has_class,
+    _parse_classes,
     _row_cells,
     _tag_classes,
     _tag_name,
@@ -60,21 +61,6 @@ _HYPHEN_WRAP_LEFT_RE = re.compile(r"[^\W_][-‐‑]$")
 _HYPHEN_WRAP_RIGHT_RE = re.compile(r"^[^\W_]")
 
 
-def _border_strength(classes: frozenset[str], side: Literal["t", "b"]) -> int:
-    """Rule thickness on `side` (`t` top, `b` bottom): 0 none, 1 single, >=2 double/thick.
-
-    LaTeXML encodes `\\hline`, `\\midrule`, `\\toprule`, and `\\bottomrule` via `ltx_border_t`,
-    `ltx_border_tt`, `ltx_border_ttt` (arXiv 2106.09685v2 #S5.T4) and `ltx_border_b` / `bb` / `bbb`.
-    """
-    strength = 0
-    for cls in classes:
-        if cls.startswith("ltx_border_"):
-            suffix = cls[11:]
-            if suffix and all(ch == side for ch in suffix):
-                strength = max(strength, len(suffix))
-    return strength
-
-
 def _clamp_span(raw: str) -> int:
     try:
         value = int(raw.strip())
@@ -83,18 +69,30 @@ def _clamp_span(raw: str) -> int:
     return max(1, min(value, _MAX_TABLE_SPAN))
 
 
-def _parse_span(tag: HtmlElement, classes: frozenset[str], attr: str) -> int:
-    raw = tag.get(attr)
-    if raw is not None:
-        return _clamp_span(raw)
-    # Span-based LaTeXML tables (<span class="ltx_td">) cannot carry HTML colspan/rowspan
-    # attributes and encode spans as `ltx_colspan_N` / `ltx_rowspan_N` (arXiv 1910.11555v2 #S4.T2).
-    prefix = f"ltx_{attr}_"
-    span = 1
+@lru_cache(maxsize=1024)
+def _cell_class_meta(raw_cls: str) -> tuple[int, int, int, int, bool, bool]:
+    """Parse span, border thickness, and nopad flags from a table cell's class string once."""
+    classes = _parse_classes(raw_cls)
+    colspan = 1
+    rowspan = 1
+    border_t = 0
+    border_b = 0
     for cls in classes:
-        if cls.startswith(prefix):
-            span = max(span, _clamp_span(cls[len(prefix) :]))
-    return span
+        if cls.startswith("ltx_border_"):
+            suffix = cls[11:]
+            if suffix:
+                if all(ch == "t" for ch in suffix):
+                    border_t = max(border_t, len(suffix))
+                elif all(ch == "b" for ch in suffix):
+                    border_b = max(border_b, len(suffix))
+        elif cls.startswith("ltx_colspan_"):
+            colspan = max(colspan, _clamp_span(cls[12:]))
+        elif cls.startswith("ltx_rowspan_"):
+            rowspan = max(rowspan, _clamp_span(cls[12:]))
+    return colspan, rowspan, border_t, border_b, "ltx_nopad_l" in classes, "ltx_nopad_r" in classes
+
+
+_DEFAULT_CELL_META = (1, 1, 0, 0, False, False)
 
 
 class _TableSlot(NamedTuple):
@@ -192,9 +190,14 @@ def _table_grid(
         for cell in _row_cells(tr):
             while col_idx < len(grid[row_idx]) and grid[row_idx][col_idx] is not None:
                 col_idx += 1
-            classes = _tag_classes(cell)
-            colspan = _parse_span(cell, classes, "colspan")
-            rowspan = _parse_span(cell, classes, "rowspan")
+            raw_cls = cell.get("class")
+            cls_colspan, cls_rowspan, border_t, border_b, nopad_l, nopad_r = (
+                _cell_class_meta(raw_cls) if raw_cls else _DEFAULT_CELL_META
+            )
+            raw_colspan = cell.get("colspan")
+            colspan = _clamp_span(raw_colspan) if raw_colspan is not None else cls_colspan
+            raw_rowspan = cell.get("rowspan")
+            rowspan = _clamp_span(raw_rowspan) if raw_rowspan is not None else cls_rowspan
             raw_text = _escape_table_cell_pipes(
                 normalize_prose(
                     _render_inline(
@@ -210,10 +213,10 @@ def _table_grid(
                 row_idx,
                 row_idx + rowspan - 1,
                 False,
-                _border_strength(classes, "t"),
-                _border_strength(classes, "b"),
-                "ltx_nopad_l" in classes,
-                "ltx_nopad_r" in classes,
+                border_t,
+                border_b,
+                nopad_l,
+                nopad_r,
             )
             for dr in range(rowspan):
                 target_row = row_idx + dr

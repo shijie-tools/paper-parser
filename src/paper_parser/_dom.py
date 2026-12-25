@@ -1,5 +1,6 @@
 """DOM helpers shared by the renderers: parsing, traversal, classes, noise and URLs."""
 
+import re
 from collections.abc import Iterator
 from functools import lru_cache
 from typing import TypeIs
@@ -60,6 +61,8 @@ _TABLE_SECTION_CLASSES = frozenset({"ltx_thead", "ltx_tbody", "ltx_tfoot"})
 _TABLE_CELL_CLASSES = frozenset({"ltx_td", "ltx_th"})
 _EMPTY_CLASSES: frozenset[str] = frozenset()
 _PARSE_CHUNK_CHARS = 65_536
+# Any Unicode whitespace or ASCII control character forbidden inside URLs and fragment ids.
+_WS_OR_CTRL_RE = re.compile(r"[\s\x00-\x1f\x7f]")
 # C-level element lookup returning plain `HtmlElement` instances (with `drop_tree()`), avoiding
 # `lxml.html`'s Python `HtmlElementClassLookup.lookup` callback on every accessed DOM node.
 _HTML_ELEMENT_LOOKUP = etree.ElementDefaultClassLookup(element=HtmlElement)
@@ -67,7 +70,7 @@ _HTML_ELEMENT_LOOKUP = etree.ElementDefaultClassLookup(element=HtmlElement)
 
 def _parse_html(raw: str) -> HtmlElement | None:
     """Parse an HTML document or fragment into an `HtmlElement`, or None when empty."""
-    cleaned = raw.replace("\x00", "")
+    cleaned = raw.replace("\x00", "") if "\x00" in raw else raw
     if not cleaned or cleaned.isspace():
         return None
     # Feed UTF-8 bytes in chunks so an `<?xml ... encoding="..."?>` declaration in a decoded str
@@ -151,14 +154,18 @@ def _find_first_by_class(
     root: HtmlElement, class_name: str, *, tag_name: str | None = None
 ) -> HtmlElement | None:
     """Return the first descendant matching `class_name` (and optional `tag_name`)."""
-    stack: list[HtmlElement] = list(root)[::-1]
+    stack = list(root)
+    stack.reverse()
     while stack:
         node = stack.pop()
-        name = _tag_name(node)
+        raw_tag = node.tag
+        name = raw_tag if type(raw_tag) is str and raw_tag.islower() else _tag_name(node)
         if (tag_name is None or name == tag_name) and _has_class(node, class_name):
             return node
         if len(node):
-            stack.extend(list(node)[::-1])
+            children = list(node)
+            children.reverse()
+            stack.extend(children)
     return None
 
 
@@ -167,13 +174,19 @@ def _find_all_by_class(
 ) -> list[HtmlElement]:
     """Return all descendants carrying `class_name` in document order."""
     matches: list[HtmlElement] = []
-    stack: list[HtmlElement] = list(root)[::-1]
+    stack = list(root)
+    stack.reverse()
     while stack:
         node = stack.pop()
         if _has_class(node, class_name):
             matches.append(node)
-        if _tag_name(node) not in skip_tags and len(node):
-            stack.extend(list(node)[::-1])
+        if len(node):
+            raw_tag = node.tag
+            name = raw_tag if type(raw_tag) is str and raw_tag.islower() else _tag_name(node)
+            if name not in skip_tags:
+                children = list(node)
+                children.reverse()
+                stack.extend(children)
     return matches
 
 
@@ -204,7 +217,7 @@ def _row_cells(tr: HtmlElement) -> list[HtmlElement]:
 
 
 def _has_whitespace_or_control_chars(value: str) -> bool:
-    return any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in value)
+    return _WS_OR_CTRL_RE.search(value) is not None
 
 
 def _url_reference(raw: str | None) -> str | None:

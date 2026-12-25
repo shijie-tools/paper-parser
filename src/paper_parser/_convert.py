@@ -2,12 +2,12 @@
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from functools import lru_cache
 
 from lxml.html import HtmlElement
 
 from paper_parser._blocks import Block, _render_document_blocks
 from paper_parser._dom import (
-    _SKIP_MATH_AND_SVG,
     _STRIP_CLASSES,
     _STRIP_TAGS,
     _find_first_by_class,
@@ -52,6 +52,24 @@ def _unwrap_inline_text_svg(svg_tag: HtmlElement, fo: HtmlElement) -> HtmlElemen
     return wrapper
 
 
+_CLS_STRIP = 1
+_CLS_NOTE = 2
+_CLS_BLOCK_SPAN = 4
+
+
+@lru_cache(maxsize=2048)
+def _classify_preprocess_classes(raw_cls: str) -> int:
+    classes = _parse_classes(raw_cls)
+    if classes & _STRIP_CLASSES:
+        return _CLS_STRIP
+    flags = 0
+    if "ltx_note" in classes:
+        flags |= _CLS_NOTE
+    if "ltx_tabular" in classes or "ltx_figure" in classes:
+        flags |= _CLS_BLOCK_SPAN
+    return flags
+
+
 def _preprocess_tree(root: HtmlElement) -> tuple[list[HtmlElement], frozenset[HtmlElement]]:
     """Strip noise elements in one top-down pass, collect footnotes, and index block-span `<p>`s.
 
@@ -59,12 +77,14 @@ def _preprocess_tree(root: HtmlElement) -> tuple[list[HtmlElement], frozenset[Ht
     """
     notes: list[HtmlElement] = []
     block_span_paragraphs: set[HtmlElement] = set()
-    # Copy children via `list(node)[::-1]` rather than `reversed(node)` to avoid O(N^2) indexed
-    # child lookups on libxml2's doubly-linked child list for long sections/bibliographies.
-    stack: list[HtmlElement] = list(root)[::-1]
+    # Copy children via `list(node)` + in-place `reverse()` rather than `reversed(node)` to avoid
+    # O(N^2) indexed child lookups on libxml2's doubly-linked child list and extra slice copies.
+    stack = list(root)
+    stack.reverse()
     while stack:
         node = stack.pop()
-        name = _tag_name(node)
+        raw_tag = node.tag
+        name = raw_tag if type(raw_tag) is str and raw_tag.islower() else _tag_name(node)
         if name == "svg":
             svg_classes = _tag_classes(node)
             if "ltx_picture" not in svg_classes or (svg_classes & _STRIP_CLASSES):
@@ -75,23 +95,27 @@ def _preprocess_tree(root: HtmlElement) -> tuple[list[HtmlElement], frozenset[Ht
             ) is not None:
                 stack.append(unwrapped)
                 continue
-        elif name in _STRIP_TAGS:
+            continue
+        if name in _STRIP_TAGS:
             node.drop_tree()
             continue
         raw_cls = node.get("class")
         if raw_cls:
-            classes = _parse_classes(raw_cls)
-            if classes & _STRIP_CLASSES:
+            flags = _classify_preprocess_classes(raw_cls)
+            if flags & _CLS_STRIP:
                 node.drop_tree()
                 continue
-            if "ltx_note" in classes:
+            if flags & _CLS_NOTE:
                 notes.append(node)
-            if "ltx_tabular" in classes or "ltx_figure" in classes:
+            if flags & _CLS_BLOCK_SPAN:
                 for anc in node.iterancestors():
-                    if _tag_name(anc) == "p":
+                    anc_tag = anc.tag
+                    if anc_tag == "p" or (anc_tag != "span" and _tag_name(anc) == "p"):
                         block_span_paragraphs.add(anc)
-        if name not in _SKIP_MATH_AND_SVG and len(node):
-            stack.extend(list(node)[::-1])
+        if name != "math" and len(node):
+            children = list(node)
+            children.reverse()
+            stack.extend(children)
     return notes, frozenset(block_span_paragraphs)
 
 

@@ -911,7 +911,8 @@ class _BlockCollector:
                         Block(id=None, type="paragraph", part=part, level=None, markdown=markdown)
                     )
             return
-        name = _tag_name(node)
+        raw_tag = node.tag
+        name = raw_tag if type(raw_tag) is str and raw_tag.islower() else _tag_name(node)
         classes = _tag_classes(node)
         current_part = _node_part(classes, part)
         if _is_compound_figure_wrapper(node, name, classes):
@@ -962,8 +963,16 @@ class _BlockCollector:
             return
         rendered = _render_leaf_block(node, name, classes, self.ctx)
         if rendered is None:
-            for child in _iter_children(node):
+            if node.text and not node.text.isspace():
+                self.collect(
+                    node.text, part=current_part, inherited_float_type=inherited_float_type
+                )
+            for child in node:
                 self.collect(child, part=current_part, inherited_float_type=inherited_float_type)
+                if child.tail and not child.tail.isspace():
+                    self.collect(
+                        child.tail, part=current_part, inherited_float_type=inherited_float_type
+                    )
             return
         self.append(
             rendered,

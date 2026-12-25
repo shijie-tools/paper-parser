@@ -3,6 +3,7 @@
 import colorsys
 import math
 import re
+from functools import lru_cache
 from typing import NamedTuple
 from urllib.parse import urlsplit
 
@@ -18,6 +19,7 @@ from paper_parser._dom import (
     _is_script,
     _iter_children,
     _normalize_http_base_url,
+    _parse_classes,
     _tag_classes,
     _tag_name,
 )
@@ -101,6 +103,20 @@ _INLINE_HIGHLIGHT_TAGS = frozenset(
     }
 )
 _HIGHLIGHT_CLASSES = frozenset({"ltx_soul_hl"})
+_SPECIAL_INLINE_TAGS = frozenset({"svg", "sup", "sub", "img", "object"})
+_DECORATION_TAGS = _STRIKETHROUGH_TAGS | _UNDERLINE_TAGS | {"mark"}
+_DECORATION_CLASSES = _STRIKETHROUGH_CLASSES | _UNDERLINE_CLASSES | _HIGHLIGHT_CLASSES
+_INLINE_WRAP_TAGS = frozenset({"strong", "b", "em", "i", "a"})
+_NON_PASSTHROUGH_INLINE_TAGS = (
+    _SPECIAL_INLINE_TAGS | _DECORATION_TAGS | _INLINE_WRAP_TAGS | {"code"}
+)
+
+_ICLS_NOTE = 1
+_ICLS_NOTE_TYPE = 2
+_ICLS_SCRIPT = 4
+_ICLS_DECOR = 8
+_ICLS_CODE = 16
+_ICLS_FONT = 32
 _IMPORTANT_RE = re.compile(r"\s*!important\s*$", re.IGNORECASE)
 _HEX_COLOR_RE = re.compile(r"^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
 _FUNC_COLOR_RE = re.compile(r"^(rgba?|hsla?)\(([^()]+)\)$", re.IGNORECASE)
@@ -991,10 +1007,24 @@ def _render_font_span(
     return _nest_emphasis(merged, _Font())
 
 
-def _append_inline_part(out: list[str], part: str) -> None:
-    if out and part[0] == "$" and out[-1][-1] == "$" and not is_escaped(out[-1], len(out[-1]) - 1):
-        out.append(" ")
-    out.append(part)
+@lru_cache(maxsize=2048)
+def _classify_inline_classes(raw_cls: str) -> int:
+    """Bitmask of inline-relevant LaTeXML classes, cached per raw class string."""
+    classes = _parse_classes(raw_cls)
+    flags = 0
+    if "ltx_note" in classes:
+        flags |= _ICLS_NOTE
+    if "ltx_note_type" in classes:
+        flags |= _ICLS_NOTE_TYPE
+    if classes & _SCRIPT_CLASSES:
+        flags |= _ICLS_SCRIPT
+    if classes & _DECORATION_CLASSES:
+        flags |= _ICLS_DECOR
+    if "ltx_font_typewriter" in classes or "ltx_lstlisting" in classes:
+        flags |= _ICLS_CODE
+    if classes & _FONT_CLASSES:
+        flags |= _ICLS_FONT
+    return flags
 
 
 def _render_inline_children(
@@ -1031,10 +1061,25 @@ def _render_inline_children(
             internal_ref_ids=internal_ref_ids,
         )
         if rendered:
-            _append_inline_part(parts, rendered)
+            if (
+                parts
+                and rendered[0] == "$"
+                and parts[-1][-1] == "$"
+                and not is_escaped(parts[-1], len(parts[-1]) - 1)
+            ):
+                parts.append(" ")
+            parts.append(rendered)
         tail = child.tail
         if tail:
-            _append_inline_part(parts, _escape_emphasis_chars(tail) if escape_emphasis else tail)
+            piece = _escape_emphasis_chars(tail) if escape_emphasis else tail
+            if (
+                parts
+                and piece[0] == "$"
+                and parts[-1][-1] == "$"
+                and not is_escaped(parts[-1], len(parts[-1]) - 1)
+            ):
+                parts.append(" ")
+            parts.append(piece)
     if len(parts) > 1:
         return "".join(parts)
     return parts[0] if parts else ""
@@ -1060,52 +1105,73 @@ def _render_inline(
     if isinstance(node, str):
         return _escape_emphasis_chars(node) if escape_emphasis else node
 
-    name = _tag_name(node)
+    raw_tag = node.tag
+    name = raw_tag if type(raw_tag) is str and raw_tag.islower() else _tag_name(node)
     if name == "math":
         return render_math(node)
     if name == "br":
         return LINE_BREAK
-    style = node.get("style")
-    # Fast path for the most frequent LaTeXML leaf wrapper (`<span class="ltx_text">word</span>`):
-    # avoids class lookup and helper dispatch for plain text leaves.
-    if (
-        name == "span"
-        and len(node) == 0
-        and node.get("class") in (None, "ltx_text")
-        and not _has_inline_style_decoration(style)
-    ):
-        text = node.text
-        if not text:
-            return ""
-        return _escape_emphasis_chars(text) if escape_emphasis else text
 
-    classes = _tag_classes(node)
-    special = _render_special_inline(
-        node,
-        name,
-        classes,
-        base_url=base_url,
-        figure_collector=figure_collector,
-        internal_ref_ids=internal_ref_ids,
-    )
-    if special is not None:
-        return special
-    decor_tokens = _text_decoration_tokens(style) if (emphasis and not in_code) else frozenset()
-    is_strike = (
+    raw_cls = node.get("class")
+    cls_flags = _classify_inline_classes(raw_cls) if raw_cls else 0
+    style = node.get("style")
+    has_style_decor = style is not None and _has_inline_style_decoration(style)
+
+    # Fast path for ordinary elements without special tags, inline decorations, code, or font spans.
+    if cls_flags == 0 and not has_style_decor and name not in _NON_PASSTHROUGH_INLINE_TAGS:
+        if len(node) == 0:
+            text = node.text
+            if not text:
+                return ""
+            return _escape_emphasis_chars(text) if escape_emphasis else text
+        return _render_inline_children(
+            node,
+            base_url=base_url,
+            figure_collector=figure_collector,
+            font_spans=font_spans,
+            emphasis=emphasis,
+            escape_emphasis=escape_emphasis,
+            in_code=in_code,
+            in_strikethrough=in_strikethrough,
+            in_underline=in_underline,
+            in_highlight=in_highlight,
+            internal_ref_ids=internal_ref_ids,
+        )
+
+    classes = _parse_classes(raw_cls) if raw_cls else frozenset()
+    if (
+        name in _SPECIAL_INLINE_TAGS
+        or (cls_flags & (_ICLS_NOTE | _ICLS_NOTE_TYPE))
+        or ((cls_flags & _ICLS_SCRIPT) and name in ("sup", "sub"))
+    ):
+        special = _render_special_inline(
+            node,
+            name,
+            classes,
+            base_url=base_url,
+            figure_collector=figure_collector,
+            internal_ref_ids=internal_ref_ids,
+        )
+        if special is not None:
+            return special
+
+    if (
         emphasis
         and not in_code
-        and not in_strikethrough
-        and _is_strikethrough(name, classes, decor_tokens)
-    )
-    is_underline = (
-        emphasis and not in_code and not in_underline and _is_underline(name, classes, decor_tokens)
-    )
-    highlight_key = (
-        _highlight_key(name, classes, style)
-        if (emphasis and not in_code and not in_highlight)
-        else None
-    )
-    if _is_code_span(name, classes, font_spans=font_spans, in_code=in_code):
+        and (has_style_decor or (cls_flags & _ICLS_DECOR) or name in _DECORATION_TAGS)
+    ):
+        decor_tokens = _text_decoration_tokens(style) if has_style_decor else frozenset()
+        is_strike = not in_strikethrough and _is_strikethrough(name, classes, decor_tokens)
+        is_underline = not in_underline and _is_underline(name, classes, decor_tokens)
+        highlight_key = None if in_highlight else _highlight_key(name, classes, style)
+    else:
+        is_strike = False
+        is_underline = False
+        highlight_key = None
+
+    if not in_code and (
+        name == "code" or (font_spans and name == "span" and (cls_flags & _ICLS_CODE))
+    ):
         rendered = _render_code_span(
             node,
             is_typewriter=name == "span",
@@ -1118,7 +1184,7 @@ def _render_inline(
         return _apply_inline_decorations(
             rendered, strike=is_strike, underline=is_underline, highlight_key=highlight_key
         )
-    if font_spans and name == "span" and (classes & _FONT_CLASSES):
+    if font_spans and name == "span" and (cls_flags & _ICLS_FONT):
         rendered = _render_font_span(
             node,
             classes,
@@ -1152,14 +1218,18 @@ def _render_inline(
             in_highlight=in_highlight or highlight_key is not None,
             internal_ref_ids=None if name == "a" else internal_ref_ids,
         )
-    wrapped = _wrap_inline_text(
-        node,
-        name,
-        classes,
-        inner,
-        emphasis=emphasis,
-        internal_ref_ids=internal_ref_ids,
-        in_code=in_code,
+    wrapped = (
+        _wrap_inline_text(
+            node,
+            name,
+            classes,
+            inner,
+            emphasis=emphasis,
+            internal_ref_ids=internal_ref_ids,
+            in_code=in_code,
+        )
+        if name in _INLINE_WRAP_TAGS
+        else inner
     )
     return _apply_inline_decorations(
         wrapped, strike=is_strike, underline=is_underline, highlight_key=highlight_key
