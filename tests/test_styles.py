@@ -142,3 +142,29 @@ def test_convert_renders_semantic_highlights_merges_same_color_and_skips_neutral
         "suppressed `raw` and x<sup>2</sup>, flanking *foo* <mark>bar</mark>baz, "
         "and break:\\\n<mark>next</mark>."
     )
+
+
+def test_convert_coalesces_adjacent_identical_decorations_without_separator() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <p class="ltx_p">Strike <del>a</del><del>b</del>, <span
+        class="ltx_text ltx_ulem_sout">x</span><span class="ltx_text ltx_ulem_sout">y</span>,
+        spaced <del>a</del> <del>b</del>, code <code>~~a~~~~b~~</code>.</p>
+      <p class="ltx_p">Underline <u>a</u><u>b</u>, <span
+        class="ltx_text ltx_underline">x</span><span class="ltx_text ltx_underline">y</span>,
+        spaced <u>a</u> <u>b</u>, code <code>&lt;u&gt;a&lt;/u&gt;&lt;u&gt;b&lt;/u&gt;</code>.</p>
+      <p class="ltx_p">Highlight <mark>a</mark><mark>b</mark>, same-color <span
+        style="--ltx-bg-color:#FFFF00;">x</span><span style="--ltx-bg-color:#ff0;">y</span>,
+        diff-color <span style="--ltx-bg-color:#81E072;">g</span><span
+        style="--ltx-bg-color:#DB7367;">r</span>.</p>
+      <p class="ltx_p">Nested <u><b>a</b></u><u><b>b</b></u>, <b><u>a</u></b><b><u>b</u></b>,
+        <del><b>a</b></del><del><b>b</b></del>, <b><del>a</del></b><b><del>b</del></b>.</p>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "Strike ~~ab~~, ~~xy~~, spaced ~~a~~ ~~b~~, code `~~a~~~~b~~`.\n\n"
+        "Underline <u>ab</u>, <u>xy</u>, spaced <u>a</u> <u>b</u>, code `<u>a</u><u>b</u>`.\n\n"
+        "Highlight <mark>ab</mark>, same-color <mark>xy</mark>, "
+        "diff-color <mark>g</mark><mark>r</mark>.\n\n"
+        "Nested <u>**ab**</u>, **<u>ab</u>**, ~~**ab**~~, **~~ab~~**."
+    )

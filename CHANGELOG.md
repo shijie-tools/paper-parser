@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/). The output format is part of the public API, so every output change gets an entry.
 
+## [Unreleased]
+
+### Fixed
+
+- Coalesced adjacent inline emphasis spans with no intervening text (identical `*`/`**`/`***` runs, partially overlapping bold/italic runs, and redundant nested identical emphasis) as well as back-to-back `~~...~~` strikethrough and `<u>...</u>` underline spans at the inline sentinel layer—leaving spaces, inline code, fenced code, and math untouched—so LaTeXML split bold numbers/units no longer emit broken CommonMark `****` delimiters: e.g. `**+6.0****AP**` → `**+6.0AP**`, `**218****M**` → `**218M**`, `*a**b*` → `*ab*`, `<u>a</u><u>b</u>` → `<u>ab</u>`, `~~a~~~~b~~` → `~~ab~~`.
+
 ## [0.9.8] - 2026-12-25
 
 ### Fixed

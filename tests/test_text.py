@@ -1099,8 +1099,9 @@ def test_convert_moves_non_flanking_edge_punctuation_outside_emphasis_markers() 
       <p class="ltx_p">See <cite><span class="ltx_text ltx_font_italic">[</span><a
         href="#b">MS07</a><span class="ltx_text ltx_font_italic">]</span></cite> and <span
         class="ltx_text ltx_font_italic">[</span><a href="#v">Via13</a><span
-        class="ltx_text ltx_font_italic">, Theorem 3.2]</span> and <em>preferred option</em><span
-        class="ltx_text ltx_font_italic">.</span></p>
+        class="ltx_text ltx_font_italic">, Theorem 3.2]</span>, plain option<span
+        class="ltx_text ltx_font_italic">.</span> and <em>preferred option</em><span
+        class="ltx_text ltx_font_italic">.</span>Next.</p>
       <p class="ltx_p"><span class="ltx_text ltx_font_bold ltx_font_italic">Definition 3
         (<math alttext="k" display="inline">k</math>-skeleton).</span>The complex.</p>
     </article></body></html>
@@ -1113,7 +1114,7 @@ def test_convert_moves_non_flanking_edge_punctuation_outside_emphasis_markers() 
         "| Model | BLEU |\n"
         "| --- | --- |\n"
         "| *latent*-GLAT | 27.5 |\n\n"
-        "See [MS07] and [Via13, *Theorem 3.2]* and *preferred option*.\n\n"
+        "See [MS07] and [Via13, *Theorem 3.2]*, plain option. and *preferred option*.Next.\n\n"
         "***Definition 3 ($k$-skeleton)***.The complex."
     )
 
@@ -1305,4 +1306,49 @@ def test_convert_merges_nested_html_emphasis_and_decorated_font_spans() -> None:
         "*Given* upright *text.*\n\n"
         "**Unnumbered caption[^1].**\n\n"
         "[^1]: Footnote text."
+    )
+
+
+def test_convert_coalesces_adjacent_and_overlapping_emphasis_runs() -> None:
+    # Modeled on arXiv 2203.03605v4 (#abstract1.1 and #S4.T3.2.1.9.2): LaTeXML splits a bold
+    # number (`ltx_markedasmath ltx_font_bold`) from its immediately following bold unit
+    # (`ltx_font_bold`), producing `**+6.0****AP**` and `**218****M**` without coalescing.
+    html = """
+    <html><body><article class="ltx_document">
+      <p class="ltx_p" id="abstract1.1">yielding <span class="ltx_text ltx_markedasmath
+        ltx_font_bold">+6.0</span><span class="ltx_text ltx_font_bold">AP</span> and (<span
+        class="ltx_text ltx_markedasmath ltx_font_bold">63.2</span><span class="ltx_text
+        ltx_font_bold">AP</span>).</p>
+      <table class="ltx_tabular"><tbody>
+        <tr><td>Model</td><td>Params</td></tr>
+        <tr><td>DINO</td><td><span class="ltx_text ltx_markedasmath ltx_font_bold"
+          >218</span><span class="ltx_text ltx_font_bold">M</span></td></tr>
+      </tbody></table>
+      <p class="ltx_p">Italic <em>a</em><em>b</em>, period <em>preferred option</em><span
+        class="ltx_text ltx_font_italic">.</span>, triple <strong><em>a</em></strong><span
+        class="ltx_text ltx_font_bold ltx_font_italic">b</span>, hyphen <b>foo-</b><b>bar</b>,
+        empty gap <b>a</b><span></span><b>b</b>, nested <strong>a <strong>b</strong> c</strong>
+        and <em>x <em>y</em> z</em>.</p>
+      <p class="ltx_p">Overlap: <b>a</b><b><em>b</em></b>, <b><em>a</em></b><b>b</b>,
+        <em>a</em><b><em>b</em></b>, <b><em>a</em></b><em>b</em>, distinct
+        <b>a</b><em>b</em>.</p>
+      <p class="ltx_p">Separated: <b>a</b> <b>b</b>, <b>a </b><b>b</b>,
+        <b>a<br class="ltx_break"/></b><b>b</b>, math <b><math alttext="x"
+        display="inline"></math></b><b><math alttext="y" display="inline"></math></b>.</p>
+      <p class="ltx_p">Protected: <code>**a****b**</code> and <math alttext="a**b"
+        display="inline"></math>.</p>
+      <pre>**a****b**</pre>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "yielding **+6.0AP** and (**63.2AP**).\n\n"
+        "| Model | Params |\n"
+        "| --- | --- |\n"
+        "| DINO | **218M** |\n\n"
+        "Italic *ab*, period *preferred option.*, triple ***ab***, hyphen **foo-bar**, "
+        "empty gap **ab**, nested **a b c** and *x y z*.\n\n"
+        "Overlap: **a*b***, ***a*b**, *a**b***, ***a**b*, distinct **a***b*.\n\n"
+        "Separated: **a** **b**, **a** **b**, **a**\\\n**b**, math **$x$ $y$**.\n\n"
+        "Protected: `**a****b**` and $a**b$.\n\n"
+        "```\n**a****b**\n```"
     )

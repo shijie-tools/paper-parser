@@ -20,9 +20,15 @@ EMPH_CLOSE = "\ufdd1"
 # so `_escape_gfm_tildes` escapes literal `~` in the same prose unit without escaping `~~`.
 STRIKE_DELIM = "\ufdd2"
 # Internal noncharacter sentinels wrapping semantic highlight spans (`<mark>...</mark>`) with a
-# canonical color key so `resolve_marks` merges adjacent same-color spans across whitespace.
+# canonical color key so adjacent same-color spans merge across whitespace.
 MARK_OPEN = "\ufdd3"
 MARK_CLOSE = "\ufdd4"
+# Internal noncharacter sentinels wrapping underline spans (`<u>...</u>`) so adjacent identical
+# underline runs collapse without touching literal `<u>` inside inline code or math.
+UNDERLINE_OPEN = "\ufdd5"
+UNDERLINE_CLOSE = "\ufdd6"
+_ADJACENT_UNDERLINE = f"{UNDERLINE_CLOSE}{UNDERLINE_OPEN}"
+_ADJACENT_STRIKE = f"{STRIKE_DELIM}{STRIKE_DELIM}"
 _ADJACENT_SAME_MARK_RE = re.compile(
     rf"{MARK_CLOSE}([^{MARK_OPEN}{MARK_CLOSE}]+){MARK_CLOSE}([ \t\n\r\f]*){MARK_OPEN}\1{MARK_OPEN}"
 )
@@ -378,33 +384,122 @@ def _emit_emphasis_nodes(nodes: list[str | _EmphSpan]) -> str:
     return "".join(out)
 
 
-def resolve_marks(value: str) -> str:
-    """Merge adjacent same-color highlight spans across whitespace and emit `<mark>...</mark>`."""
-    if MARK_OPEN not in value and MARK_CLOSE not in value:
-        return value
-    merged = _ADJACENT_SAME_MARK_RE.sub(r"\2", value)
-    return _MARK_CLOSE_RE.sub("</mark>", _MARK_OPEN_RE.sub("<mark>", merged))
+def _collapse_adjacent_decorations(value: str) -> str:
+    """Collapse back-to-back identical highlight, underline, and strikethrough sentinels."""
+    if MARK_CLOSE in value and MARK_OPEN in value:
+        value = _ADJACENT_SAME_MARK_RE.sub(r"\2", value)
+    if _ADJACENT_UNDERLINE in value:
+        value = value.replace(_ADJACENT_UNDERLINE, "")
+    if _ADJACENT_STRIKE in value:
+        value = value.replace(_ADJACENT_STRIKE, "")
+    return value
+
+
+def _materialize_decorations(value: str) -> str:
+    """Collapse adjacent decoration sentinels and emit `<mark>` / `<u>` tags."""
+    value = _collapse_adjacent_decorations(value)
+    if MARK_OPEN in value or MARK_CLOSE in value:
+        value = _MARK_CLOSE_RE.sub("</mark>", _MARK_OPEN_RE.sub("<mark>", value))
+    if UNDERLINE_OPEN in value or UNDERLINE_CLOSE in value:
+        value = value.replace(UNDERLINE_OPEN, "<u>").replace(UNDERLINE_CLOSE, "</u>")
+    return value
+
+
+def _flatten_emphasis_runs(
+    nodes: list[str | _EmphSpan],
+    bold: bool,
+    italic: bool,
+    out: list[tuple[str, bool, bool]],
+) -> None:
+    """Flatten `_EmphSpan` trees into merged `(text, bold, italic)` runs.
+
+    Adjacent emphasis spans with identical or overlapping bold/italic flags (e.g.
+    `<span class="ltx_markedasmath ltx_font_bold">+6.0</span><span class="ltx_font_bold">AP</span>`
+    in arXiv 2203.03605v4 #abstract1.1 and #S4.T3) coalesce into one run instead of emitting
+    invalid CommonMark back-to-back delimiters (`**+6.0****AP**`).
+    """
+    for item in nodes:
+        if isinstance(item, str):
+            if not item:
+                continue
+            if out and out[-1][1] == bold and out[-1][2] == italic:
+                out[-1] = (join_inline((out[-1][0], item)), bold, italic)
+            else:
+                out.append((item, bold, italic))
+        else:
+            _flatten_emphasis_runs(
+                item.children,
+                bold or item.marker == "**",
+                italic or item.marker == "*",
+                out,
+            )
+
+
+def _emphasis_run_stretch(runs: list[tuple[str, bool, bool]], start: int, *, bold: bool) -> int:
+    end = start
+    while end < len(runs) and (runs[end][1] if bold else runs[end][2]):
+        end += 1
+    return end
+
+
+def _rebuild_emphasis_nodes(
+    runs: list[tuple[str, bool, bool]], outer_bold: bool, outer_italic: bool
+) -> list[str | _EmphSpan]:
+    """Rebuild `_EmphSpan` trees from merged runs and materialize leaf decoration sentinels."""
+    out: list[str | _EmphSpan] = []
+    idx = 0
+    while idx < len(runs):
+        text, is_bold, is_italic = runs[idx]
+        new_bold = is_bold and not outer_bold
+        new_italic = is_italic and not outer_italic
+        if not (new_bold or new_italic):
+            out.append(_materialize_decorations(text))
+            idx += 1
+            continue
+        bold_end = _emphasis_run_stretch(runs, idx, bold=True) if new_bold else idx
+        italic_end = _emphasis_run_stretch(runs, idx, bold=False) if new_italic else idx
+        if italic_end >= bold_end:
+            children = _rebuild_emphasis_nodes(runs[idx:italic_end], outer_bold, True)
+            out.append(_EmphSpan("*", children))
+            idx = italic_end
+        else:
+            children = _rebuild_emphasis_nodes(runs[idx:bold_end], True, outer_italic)
+            out.append(_EmphSpan("**", children))
+            idx = bold_end
+    return out
+
+
+def _has_inline_sentinels(value: str) -> bool:
+    return (
+        EMPH_OPEN in value
+        or EMPH_CLOSE in value
+        or MARK_OPEN in value
+        or MARK_CLOSE in value
+        or UNDERLINE_OPEN in value
+        or UNDERLINE_CLOSE in value
+        or STRIKE_DELIM in value
+    )
 
 
 def resolve_emphasis(value: str) -> str:
-    """Resolve internal highlight and emphasis sentinels, repairing CommonMark §6.2 flanking."""
-    if MARK_OPEN in value or MARK_CLOSE in value:
-        value = resolve_marks(value)
-    if EMPH_OPEN not in value and EMPH_CLOSE not in value:
+    """Resolve inline formatting sentinels, coalescing adjacent runs and fixing §6.2 flanking."""
+    if not _has_inline_sentinels(value):
         return value
-    return _emit_emphasis_nodes(_fix_emphasis_nodes(_parse_emphasis_tokens(value), "", ""))
+    value = _collapse_adjacent_decorations(value)
+    if EMPH_OPEN not in value and EMPH_CLOSE not in value:
+        return _materialize_decorations(value)
+    runs: list[tuple[str, bool, bool]] = []
+    _flatten_emphasis_runs(_parse_emphasis_tokens(value), False, False, runs)
+    nodes = _rebuild_emphasis_nodes(runs, False, False)
+    return _emit_emphasis_nodes(_fix_emphasis_nodes(nodes, "", ""))
 
 
 def normalize_inline_ws(value: str) -> str:
     """Collapse all whitespace to single spaces; a line break becomes a space too."""
-    if MARK_OPEN in value or MARK_CLOSE in value:
-        if LINE_BREAK in value:
-            value = value.replace(LINE_BREAK, " ")
-        value = resolve_marks(value)
-    if EMPH_OPEN in value or EMPH_CLOSE in value:
-        value = resolve_emphasis(value)
     if LINE_BREAK in value:
         value = value.replace(LINE_BREAK, " ")
+    if _has_inline_sentinels(value):
+        value = resolve_emphasis(value)
     return " ".join(value.split())
 
 
@@ -461,9 +556,7 @@ def normalize_lines(value: str) -> str:
     """
     if LINE_BREAK not in value:
         return normalize_prose(value)
-    if MARK_OPEN in value or MARK_CLOSE in value:
-        value = resolve_marks(value)
-    if EMPH_OPEN in value or EMPH_CLOSE in value:
+    if _has_inline_sentinels(value):
         value = resolve_emphasis(value)
     lines = [line for part in value.split(LINE_BREAK) if (line := normalize_inline_ws(part))]
     joined = "\\\n".join(lines[:1] + [_escape_block_start(line) for line in lines[1:]])
@@ -608,10 +701,16 @@ def normalize_markdown(value: str) -> str:
         value = value.replace("\r\n", "\n").replace("\r", "\n")
     if "\x00" in value:
         value = value.replace("\x00", "")
-    if MARK_OPEN in value or MARK_CLOSE in value:
-        value = resolve_marks(value)
-    if STRIKE_DELIM in value:
-        value = value.replace(STRIKE_DELIM, "~~")
+    if (
+        MARK_OPEN in value
+        or MARK_CLOSE in value
+        or UNDERLINE_OPEN in value
+        or UNDERLINE_CLOSE in value
+        or STRIKE_DELIM in value
+    ):
+        value = _materialize_decorations(value)
+        if STRIKE_DELIM in value:
+            value = value.replace(STRIKE_DELIM, "~~")
     if "\n" not in value:
         return value.strip()
     lines = [line.rstrip() for line in value.split("\n")]

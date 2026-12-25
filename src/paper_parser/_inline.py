@@ -42,6 +42,8 @@ from paper_parser._text import (
     MARK_CLOSE,
     MARK_OPEN,
     STRIKE_DELIM,
+    UNDERLINE_CLOSE,
+    UNDERLINE_OPEN,
     _escape_emphasis_chars,
     _escape_link_label,
     _find_closing_backticks,
@@ -167,13 +169,13 @@ def _wrap_strikethrough(inner: str) -> str:
     return f"{lead}{STRIKE_DELIM}{core}{STRIKE_DELIM}{trail}"
 
 
-def _wrap_html_tag(inner: str, tag: str) -> str:
-    """Wrap inner in `<tag>...</tag>`, keeping outer whitespace and breaks outside."""
+def _wrap_underline(inner: str) -> str:
+    """Wrap inner in sentinel-marked underline delimiters, keeping outer whitespace outside."""
     edges = _EMPHASIS_EDGES_RE.match(inner)
     if edges is None or not edges.group(2):
         return inner
     lead, core, trail = edges.groups()
-    return f"{lead}<{tag}>{core}</{tag}>{trail}"
+    return f"{lead}{UNDERLINE_OPEN}{core}{UNDERLINE_CLOSE}{trail}"
 
 
 def _wrap_mark(inner: str, key: str) -> str:
@@ -194,7 +196,7 @@ def _apply_inline_decorations(
 ) -> str:
     """Wrap `inner` in active underline (`<u>`), strikethrough (`~~`), and highlight (`<mark>`)."""
     if underline:
-        inner = _wrap_html_tag(inner, "u")
+        inner = _wrap_underline(inner)
     if strike:
         inner = _wrap_strikethrough(inner)
     if highlight_key is not None:

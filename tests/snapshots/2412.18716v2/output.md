@@ -453,7 +453,7 @@ You will be working on a mobile phone which happens to be on paper. This is *nam
 *[Researcher’s note: These are a test that the participant can read. Observe to make judgments on this. Only continue if participant passes tests]*
 
 Thank you. For the purpose of the tasks today, we will assign you a name, a phone number and an ID number to use wherever these will be needed. Here is your ID. Please keep it where you other ID is. (Researchers note: Ensure the participant has kept this ID where their national ID is) These are your other details (Researcher to hand the participant the paper with their created profile). While working on the tasks you might encounter areas that we do not have a screen for, and that’s okay, we will guide you through it. As you work on your activities, please tell us what you are thinking and what’s going through your mind. For example, you might say, “I was expecting a different screen.” “I am feeling confused” “this is different from what I am used to” or any other such thoughts that may come to your mind. All of this information is important for us to know. Remember we are not evaluating you in any way, we are evaluating the new mobile money process from MoMoCom. I also want to let you know that I don’t work for MoMocom, so you won’t hurt my feelings if you don’t like something. During the activities, please imagine that you are transacting as you normally would in your regular life. When you finish a task, please let me know you are done. You may ask questions while doing the activity, however, I may not be able to answer all of them until the end of the session. Do you have any questions?\
-*[Researcher’s note: Test that the participants understand the role play] Please take a look at the paper profile I gave you. Remember you are going to pretend to be this person today. Tell me, what is your name today? And *fake study name?* What is your phone number? ID number?*
+*[Researcher’s note: Test that the participants understand the role play] Please take a look at the paper profile I gave you. Remember you are going to pretend to be this person today. Tell me, what is your name today? And fake study name? What is your phone number? ID number?*
 
 Before we start, I would like to show you how I would think aloud when I want to call someone called Eko Kolipo on my phone.
 
@@ -500,7 +500,7 @@ Advertisement Material**\
 Thank you *fake name* for completing the first task. Before we move on to the other two tasks, I will show you a sample advertisement from MoMoCom explaining some of the features of their new product MoPESA, that will provide a different way to verify your identity and also allow a person to either withdraw cash themselves, or to withdraw and send someone else to collect. *[Researcher’s note: Show ad(s) and demo]*
 
 - *This is the advertisement showing the different ways you can use to be identified:* *Show the general ad with the three identity processes.*
-- *Now, I will show you how their registration of identification would work - In your case, it would be* *preferred biometric option*.
+- *Now, I will show you how their registration of identification would work - In your case, it would be* *preferred biometric option.*
 
 **Comprehension Questions**
 
