@@ -1044,7 +1044,7 @@ def test_convert_populates_references_block_entry_ids_in_list_order() -> None:
     lines = [line for line in refs.markdown.splitlines() if line.startswith("- ")]
     assert len(lines) == len(refs.entry_ids)
     assert lines[refs.entry_ids.index("bib.bib48")].startswith("- [47] J. Li, R. Selvaraju")
-    assert lines[refs.entry_ids.index("bib.bib49")].startswith("- [52] L. H. Li*")
+    assert lines[refs.entry_ids.index("bib.bib49")].startswith(r"- [52] L. H. Li\*")
 
     # Existing 5-argument construction keeps working; Block stays frozen and JSON-serializable.
     plain = Block(id="p1", type="paragraph", part="body", level=None, markdown="Hi")

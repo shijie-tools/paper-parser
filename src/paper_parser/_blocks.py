@@ -50,6 +50,7 @@ from paper_parser._references import _render_bibliography, _render_bibliography_
 from paper_parser._svg import FigureCollector, render_inline_svg
 from paper_parser._tables import _render_table
 from paper_parser._text import (
+    _escape_plain_asterisks,
     dynamic_fence,
     join_inline,
     normalize_inline_ws,
@@ -708,7 +709,7 @@ def _render_leaf_block(
 def _render_block(node: Node, ctx: _RenderContext) -> str:
     """Render an inner block (inside a list item, quote or figure) as Markdown."""
     if isinstance(node, str):
-        return normalize_prose(node)
+        return normalize_prose(_escape_plain_asterisks(node))
     if _is_unmarked_footnotetext(node):
         # The top-level block around it prints it after itself, in _with_footnotes.
         return ""
@@ -905,7 +906,7 @@ class _BlockCollector:
         if isinstance(node, str):
             if not node or node.isspace():
                 return
-            if text := normalize_prose(node):
+            if text := normalize_prose(_escape_plain_asterisks(node)):
                 markdown = normalize_markdown(text)
                 if markdown:
                     self.blocks.append(

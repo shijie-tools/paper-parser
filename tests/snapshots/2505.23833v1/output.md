@@ -581,20 +581,20 @@ Therefore, $\mathcal{F}$ provides a valid mapping from scores to abstract reason
 
 **Figure 6:** Memory Dependence vs. Average Score(Large Scale)
 
-**Table 4:** Detailed Performance Comparison: Fine-tuned Llama-3.1-8B-Instruct Variants and Human Baseline. Accuracies are percentages. (*) denotes training on unmapped symbols; (**) denotes training on fully remapped symbols. “Untrained” is the base model. “N/A” indicates data not applicable for that row/column (e.g., human baseline for fine-tuning, or models not subjected to fine-tuning on these specific configurations).
+**Table 4:** Detailed Performance Comparison: Fine-tuned Llama-3.1-8B-Instruct Variants and Human Baseline. Accuracies are percentages. (\*) denotes training on unmapped symbols; (\*\*) denotes training on fully remapped symbols. “Untrained” is the base model. “N/A” indicates data not applicable for that row/column (e.g., human baseline for fine-tuning, or models not subjected to fine-tuning on these specific configurations).
 
 | **Dataset** | **Model / Participant Group** | **Untrained** | **Fine-tuned (Epoch 8)** | **Human Baseline** |
 | --- | --- | --- | --- | --- |
-| `fixed_len_chat_bit_dataset` | Llama-3.1-8B-Instruct* Direct | 13% | 18% | 97% |
-| `fixed_len_chat_bit_dataset` | Llama-3.1-8B-Instruct* CoT | 5% | 7% | 97% |
-| `fixed_len_chat_bit_dataset` | Llama-3.1-8B-Instruct** Direct | 13% | 60% | 97% |
-| `fixed_len_chat_bit_dataset` | Llama-3.1-8B-Instruct** CoT | 5% | 11% | 97% |
+| `fixed_len_chat_bit_dataset` | Llama-3.1-8B-Instruct\* Direct | 13% | 18% | 97% |
+| `fixed_len_chat_bit_dataset` | Llama-3.1-8B-Instruct\* CoT | 5% | 7% | 97% |
+| `fixed_len_chat_bit_dataset` | Llama-3.1-8B-Instruct\*\* Direct | 13% | 60% | 97% |
+| `fixed_len_chat_bit_dataset` | Llama-3.1-8B-Instruct\*\* CoT | 5% | 11% | 97% |
 | `fixed_len_chat_bit_dataset` | Gemini-2.0-Flash-Thinking-Exp Direct | 57% | N/A | 97% |
 | `fixed_len_chat_bit_dataset` | Gemini-2.0-Flash-Thinking-Exp CoT | 46% | N/A | 97% |
-| `fixed_len_chat_str_dataset` | Llama-3.1-8B-Instruct* Direct | 27% | 27% | 47% |
-| `fixed_len_chat_str_dataset` | Llama-3.1-8B-Instruct* CoT | 3% | 7% | 47% |
-| `fixed_len_chat_str_dataset` | Llama-3.1-8B-Instruct** Direct | 27% | 25% | 47% |
-| `fixed_len_chat_str_dataset` | Llama-3.1-8B-Instruct** CoT | 3% | 2% | 47% |
+| `fixed_len_chat_str_dataset` | Llama-3.1-8B-Instruct\* Direct | 27% | 27% | 47% |
+| `fixed_len_chat_str_dataset` | Llama-3.1-8B-Instruct\* CoT | 3% | 7% | 47% |
+| `fixed_len_chat_str_dataset` | Llama-3.1-8B-Instruct\*\* Direct | 27% | 25% | 47% |
+| `fixed_len_chat_str_dataset` | Llama-3.1-8B-Instruct\*\* CoT | 3% | 2% | 47% |
 | `fixed_len_chat_str_dataset` | Gemini-2.0-Flash-Thinking-Exp Direct | 19% | N/A | 47% |
 | `fixed_len_chat_str_dataset` | Gemini-2.0-Flash-Thinking-Exp CoT | 17% | N/A | 47% |
 | `add_base3_raw_dataset` | Gemini-2.0-Flash-Thinking-Exp | 75% | N/A | 87% |
@@ -783,7 +783,7 @@ Here we provide example instances for each task category in our benchmark, drawi
 
   - Addition: ‘27 + 15817 = ?’
   - Subtraction: ‘100 - 25 = ?’
-  - Multiplication: ‘12 * 8 = ?’
+  - Multiplication: ‘12 \* 8 = ?’
   - Division: ‘24 / 8 = ?’
 - **EC (Extended Calculation):** This category includes a variety of extended computational tasks:
 
@@ -831,7 +831,7 @@ Here we provide example instances for each task category in our benchmark, drawi
 
   - Ternary Addition: ‘2200102 (base3) + 11100111 (base3) = ? (base3)’
   - Quaternary Subtraction: ‘321 (base4) - 13 (base4) = ? (base4)’
-  - Quinary Multiplication: ‘23 (base5) * 4 (base5) = ? (base5)’
+  - Quinary Multiplication: ‘23 (base5) \* 4 (base5) = ? (base5)’
   - Base Conversion: ‘25 (base10) to base 3 = ? (base3)’
 - **MA (Math Application):**
 
@@ -842,9 +842,9 @@ Here we provide example instances for each task category in our benchmark, drawi
 
     - Linear Function: Input-Output pairs: (1, 5), (2, 8), (3, 11). Question: fun(4) = ? (Function is f(x) = 3x + 2)
     - Quadratic Function: Input-Output pairs: (1, 2), (2, 7), (3, 14). Question: fun(4) = ? (Function is f(x) = x2̂ + 1)
-    - Exponential Function: Input-Output pairs: (1, 6), (2, 18), (3, 54). Question: fun(4) = ? (Function is f(x) = 2 * 3x̂)
-    - Logarithmic Function: Input-Output pairs: (1, 0), (e, a), (e2̂, 2a). Question: fun(e3̂) = ? (Function is f(x) = a * ln(x))
-    - Sine Function: Input-Output pairs: (0, 0), ($\pi$/2, a), ($\pi$, 0). Question: fun(3$\pi$/2) = ? (Function is f(x) = a * sin(x))
+    - Exponential Function: Input-Output pairs: (1, 6), (2, 18), (3, 54). Question: fun(4) = ? (Function is f(x) = 2 \* 3x̂)
+    - Logarithmic Function: Input-Output pairs: (1, 0), (e, a), (e2̂, 2a). Question: fun(e3̂) = ? (Function is f(x) = a \* ln(x))
+    - Sine Function: Input-Output pairs: (0, 0), ($\pi$/2, a), ($\pi$, 0). Question: fun(3$\pi$/2) = ? (Function is f(x) = a \* sin(x))
 - **SR (Symbolic Reasoning):**
 
   - For the Symbolic Reasoning (SR) dataset, we utilized tasks from the Extended Calculation (EC) category, excluding tasks involving square root calculations (sqrt) and date-related operations (data).
@@ -999,7 +999,7 @@ The main LLM evaluations were conducted utilizing two distinct server configurat
 
 To investigate the impact of training data on abstract reasoning with remapped symbols, we fine-tuned the Llama-3.1-8B-Instruct model. Input prompts and their corresponding answers were formatted as a continuous sequence, specifically structured as `<s>[INST] {prompt} [/INST] {answer}</s>`. We utilized the AutoTokenizer from the “meta-llama/Llama-3.1-8B-Instruct” pretrained model, configuring it with padding on the left side and setting the pad token to be the tokenizer’s end-of-sequence (EOS) token. All inputs were tokenized to a maximum length of 2048, with truncation and padding applied as necessary.
 
-Two distinct training data configurations were employed. The “Unmapped Symbols Training (*)” involved fine-tuning the model on 2,000 samples generated using original, unmapped symbols, structured similarly to our “fixed_len_chat_bit_raw_dataset”. Conversely, the “Fully Mapped Symbols Training (**)” fine-tuned the model on 2,000 samples where symbols (both operands and operators) were systematically remapped, mirroring the structure of our “fixed_len_chat_bit_dataset”.
+Two distinct training data configurations were employed. The “Unmapped Symbols Training (\*)” involved fine-tuning the model on 2,000 samples generated using original, unmapped symbols, structured similarly to our “fixed_len_chat_bit_raw_dataset”. Conversely, the “Fully Mapped Symbols Training (\*\*)” fine-tuned the model on 2,000 samples where symbols (both operands and operators) were systematically remapped, mirroring the structure of our “fixed_len_chat_bit_dataset”.
 
 Key hyperparameters, based on our experimental script, included a per-device batch size of 4, 2 gradient accumulation steps, the Paged AdamW 8-bit optimizer, a learning rate of 2e-5, and a cosine learning rate scheduler with a warmup ratio of 0.03. BF16 precision was used, the seed was set to 42, and gradient checkpointing was enabled.
 

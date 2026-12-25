@@ -186,7 +186,7 @@ $$
 \chi(L(G);X)=\chi_{edge}(G;X), \tag{*}
 $$
 
-where $L(G)$ is the line graph of $G$. Although proper edge colorings have been studied in the literature, the polynomial $\chi_{edge}(G;X)$ has not received wide attention, probably because of (* ‣ 2).
+where $L(G)$ is the line graph of $G$. Although proper edge colorings have been studied in the literature, the polynomial $\chi_{edge}(G;X)$ has not received wide attention, probably because of (\* ‣ 2).
 
 ### 2.1 Many chromatic polynomials
 

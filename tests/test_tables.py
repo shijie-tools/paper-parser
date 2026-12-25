@@ -234,7 +234,7 @@ def test_convert_joins_numbers_split_on_the_decimal_point() -> None:
     assert (
         "| Model | Score | Name | Tag |\n"
         "| --- | --- | --- | --- |\n"
-        "| Run A | 41.26* | abc | def |\n"
+        r"| Run A | 41.26\* | abc | def |" + "\n"
         "| Run B | **57.13** | x | y |\n"
         "| Run C | - | p | q |"
     ) in md
@@ -951,7 +951,7 @@ def test_convert_header_emphasis_merging_respects_escaped_asterisks_and_mismatch
     </article></body></html>
     """
     assert convert(html).markdown == (
-        r"| Model* *sub* | **Alpha\* Beta** | ***Top*** **Sub** | ***Both Lines*** |" + "\n"
+        r"| Model\* *sub* | **Alpha\* Beta** | ***Top*** **Sub** | ***Both Lines*** |" + "\n"
         "| --- | --- | --- | --- |\n"
         "| A | 1 | 2 | 3 |"
     )

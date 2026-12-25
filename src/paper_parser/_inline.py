@@ -46,6 +46,7 @@ from paper_parser._text import (
     UNDERLINE_OPEN,
     _escape_emphasis_chars,
     _escape_link_label,
+    _escape_plain_asterisks,
     _find_closing_backticks,
     inline_code_ticks,
     is_escaped,
@@ -256,7 +257,13 @@ def _render_code_span(
     code_buf: list[str] = []
     notes_out: list[str] = []
     has_script = False
-    has_math = False
+    has_math = is_typewriter and any(
+        isinstance(child, HtmlElement)
+        and not _is_note(child)
+        and not _is_script(child)
+        and (_tag_name(child) == "math" or _find_first_tag(child, "math") is not None)
+        for child in node
+    )
 
     def _flush_code() -> None:
         if code_buf:
@@ -289,13 +296,6 @@ def _render_code_span(
                 has_script = True
                 runs.append((True, [script]))
         else:
-            if (
-                is_typewriter
-                and not has_math
-                and isinstance(child, HtmlElement)
-                and (_tag_name(child) == "math" or _find_first_tag(child, "math") is not None)
-            ):
-                has_math = True
             code_buf.append(
                 _render_inline(
                     child,
@@ -304,7 +304,7 @@ def _render_code_span(
                     font_spans=False,
                     emphasis=False,
                     escape_emphasis=False,
-                    in_code=True,
+                    in_code=not has_math,
                 )
             )
     _flush_code()
@@ -397,6 +397,8 @@ def _render_link_text(
     if "." not in target and ":" not in target:
         return stripped
     collapsed = _URL_BREAK_WS_RE.sub("", target)
+    if code_body is None and r"\*" in collapsed:
+        collapsed = collapsed.replace(r"\*", "*")
     matches = _urls_match(collapsed, href) or (
         bool(_URL_BREAK_WS_RE.search(target))
         and _urls_match(f"{urlsplit(href).scheme}://{collapsed}", href)
@@ -667,6 +669,12 @@ def _classify_inline_classes(raw_cls: str) -> int:
     return flags
 
 
+def _escape_inline_text(text: str, *, escape_emphasis: bool, in_code: bool) -> str:
+    if in_code:
+        return text
+    return _escape_emphasis_chars(text) if escape_emphasis else _escape_plain_asterisks(text)
+
+
 def _render_inline_children(
     node: HtmlElement,
     *,
@@ -685,7 +693,7 @@ def _render_inline_children(
     parts: list[str] = []
     text = node.text
     if text:
-        parts.append(_escape_emphasis_chars(text) if escape_emphasis else text)
+        parts.append(_escape_inline_text(text, escape_emphasis=escape_emphasis, in_code=in_code))
     for child in node:
         rendered = _render_inline(
             child,
@@ -711,7 +719,7 @@ def _render_inline_children(
             parts.append(rendered)
         tail = child.tail
         if tail:
-            piece = _escape_emphasis_chars(tail) if escape_emphasis else tail
+            piece = _escape_inline_text(tail, escape_emphasis=escape_emphasis, in_code=in_code)
             if (
                 parts
                 and piece[0] == "$"
@@ -743,7 +751,7 @@ def _render_inline(
     plain, for headings, caption labels and references, and emphasis False also leaves `<em>`,
     `<strong>`, strikethrough, underline, and highlights plain."""
     if isinstance(node, str):
-        return _escape_emphasis_chars(node) if escape_emphasis else node
+        return _escape_inline_text(node, escape_emphasis=escape_emphasis, in_code=in_code)
 
     raw_tag = node.tag
     name = raw_tag if type(raw_tag) is str and raw_tag.islower() else _tag_name(node)
@@ -763,7 +771,7 @@ def _render_inline(
             text = node.text
             if not text:
                 return ""
-            return _escape_emphasis_chars(text) if escape_emphasis else text
+            return _escape_inline_text(text, escape_emphasis=escape_emphasis, in_code=in_code)
         return _render_inline_children(
             node,
             base_url=base_url,
@@ -843,7 +851,9 @@ def _render_inline(
     child_escape = escape_emphasis or (emphasis and not in_code and name in _EMPHASIS_TAGS)
     if len(node) == 0:
         text = node.text
-        inner = (_escape_emphasis_chars(text) if child_escape else text) if text else ""
+        inner = (
+            _escape_inline_text(text, escape_emphasis=child_escape, in_code=in_code) if text else ""
+        )
     else:
         inner = _render_inline_children(
             node,

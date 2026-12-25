@@ -1276,9 +1276,9 @@ def test_convert_escapes_special_markdown_chars_inside_emphasis() -> None:
         r"Underscores **\_wrap\_**, *a \_b\_ c*, **a\_\_b**, clean **train_val**, "
         r"backtick **a \`b\` c**, and slash **foo\\**."
         "\n\n"
-        r"Protected **$a*b_1$**, code **`a*b_c\d`**, reset **bold\*** plain*, and plain * here."
+        r"Protected **$a*b_1$**, code **`a*b_c\d`**, reset **bold\*** plain\*, and plain \* here."
         "\n\n"
-        "## * Heading"
+        r"## \* Heading"
     )
 
 
@@ -1351,4 +1351,74 @@ def test_convert_coalesces_adjacent_and_overlapping_emphasis_runs() -> None:
         "Separated: **a** **b**, **a** **b**, **a**\\\n**b**, math **$x$ $y$**.\n\n"
         "Protected: `**a****b**` and $a**b$.\n\n"
         "```\n**a****b**\n```"
+    )
+
+
+def test_convert_escapes_literal_asterisks_in_plain_text_and_table_cells() -> None:
+    # Modeled on arXiv 2303.06662v2 (#S4.T2) and 2205.07459v1 (#S3.T1): literal `*`/`**`
+    # significance markers in table cells, captions, and prose must escape as `\*` so they never
+    # collide with adjacent `**bold**` markers, pair into emphasis, or open a bullet list.
+    html = """
+    <html><body><article class="ltx_document">
+      <h2>A* and B* Search</h2>
+      <p class="ltx_p">* and ** indicate significance in A* and B*, plus **<b>27.53</b>,
+        <b>a</b>*<b>b</b>, and raw slash a\\*b or a\\\\*b.</p>
+      <figure class="ltx_table">
+        <figcaption class="ltx_caption"><span class="ltx_tag ltx_tag_table">Table 2: </span>* and
+          ** indicate statistically significant gains (<math alttext="p&lt;0.05"
+          display="inline"></math>).</figcaption>
+        <table class="ltx_tabular"><tbody>
+          <tr class="ltx_tr"><td class="ltx_td ltx_border_t">Model</td>
+            <td class="ltx_td ltx_border_t">DE</td><td class="ltx_td ltx_border_t">EN</td></tr>
+          <tr class="ltx_tr"><td class="ltx_td ltx_border_t">FA-DAT</td>
+            <td class="ltx_td ltx_border_t">27.49**</td>
+            <td class="ltx_td ltx_border_t">33.97*</td></tr>
+          <tr class="ltx_tr"><td class="ltx_td">Lookahead</td>
+            <td class="ltx_td"><span class="ltx_text ltx_font_bold">27.53</span>**</td>
+            <td class="ltx_td"><span class="ltx_text ltx_font_bold">31.44</span>*</td></tr>
+        </tbody></table>
+      </figure>
+      <p class="ltx_p">Footnote<span class="ltx_note ltx_role_footnote"><sup
+        class="ltx_note_mark">1</sup><span class="ltx_note_outer"><span
+        class="ltx_note_content"><span class="ltx_tag ltx_tag_note">1</span>* denotes top-1 and **
+        denotes top-2.</span></span></span>, URL https://example.org/a*b and split
+        <a href="https://example.org/a*b">https://example. org/a*b</a>.</p>
+      <p class="ltx_p">Keep math <math alttext="a*b" display="inline"></math>, code
+        <code>a*b**c</code>, typewriter <span class="ltx_text ltx_font_typewriter">x*y</span>,
+        and SVG <svg class="ltx_picture"><g><path d="M 0 0"/></g></svg>.</p>
+      <pre>a*b**c</pre>
+      <section class="ltx_bibliography">
+        <h2>References</h2>
+        <ul class="ltx_biblist">
+          <li class="ltx_bibitem"><span class="ltx_tag ltx_tag_bibitem">[1]</span>
+            <span class="ltx_bibblock">A* Search for B* Graphs, 2024.</span></li>
+        </ul>
+      </section>
+      Stray 5* text
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        r"## A\* and B\* Search"
+        "\n\n"
+        r"\* and \*\* indicate significance in A\* and B\*, plus \*\***27.53**, "
+        r"**a**\***b**, and raw slash a\\\*b or a\\\\\*b."
+        "\n\n"
+        r"**Table 2:** \* and \*\* indicate statistically significant gains ($p<0.05$)."
+        "\n\n"
+        "| Model | DE | EN |\n"
+        "| --- | --- | --- |\n"
+        r"| FA-DAT | 27.49\*\* | 33.97\* |"
+        "\n"
+        r"| Lookahead | **27.53**\*\* | **31.44**\* |"
+        "\n\n"
+        "Footnote[^1], URL https://example.org/a*b and split https://example.org/a*b.\n\n"
+        r"[^1]: \* denotes top-1 and \*\* denotes top-2."
+        "\n\n"
+        "Keep math $a*b$, code `a*b**c`, typewriter `x*y`, "
+        "and SVG *[Inline SVG figure not rendered]*.\n\n"
+        "```\na*b**c\n```\n\n"
+        "## References\n\n"
+        r"- [1] A\* Search for B\* Graphs, 2024."
+        "\n\n"
+        r"Stray 5\* text"
     )

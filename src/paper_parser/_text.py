@@ -54,6 +54,9 @@ _MERGE_INLINE_TAGS = (("<u>", "</u>"), ("<mark>", "</mark>"))
 # `<sup>`/`<sub>` scripts: `\`, `*`, `` ` ``, and any `_` not strictly between two word characters
 # (arXiv 2312.01597v4 #S4.T1: `<span class="ltx_font_bold">*</span>` -> `**\***`).
 _EMPHASIS_CHAR_RE = re.compile(r"[\\*`]|(?<![^\W_])_|_(?![^\W_])")
+# Literal `*` (with any immediately preceding backslashes) in plain HTML text outside code, math,
+# and URLs (arXiv 2303.06662v2 #S4.T2: `27.49**` -> `27.49\*\*`, `**27.53****` -> `**27.53**\*\*`).
+_PLAIN_STAR_RE = re.compile(r"(\\*)\*")
 
 
 def _is_cmark_punct(ch: str) -> bool:
@@ -505,6 +508,30 @@ def normalize_inline_ws(value: str) -> str:
 
 def _escape_emphasis_chars(text: str) -> str:
     return _EMPHASIS_CHAR_RE.sub(r"\\\g<0>", text)
+
+
+def _escape_stars_chunk(chunk: str) -> str:
+    if "*" not in chunk:
+        return chunk
+    if "\\" not in chunk:
+        return chunk.replace("*", r"\*")
+    return _PLAIN_STAR_RE.sub(lambda m: m.group(1) * 2 + r"\*", chunk)
+
+
+def _escape_plain_asterisks(text: str) -> str:
+    """Escape literal `*` in plain HTML text while preserving `http(s)://` URLs."""
+    if "*" not in text:
+        return text
+    if "://" not in text:
+        return _escape_stars_chunk(text)
+    out: list[str] = []
+    last = 0
+    for match in _HTTP_URL_RE.finditer(text):
+        out.append(_escape_stars_chunk(text[last : match.start()]))
+        out.append(match.group(0))
+        last = match.end()
+    out.append(_escape_stars_chunk(text[last:]))
+    return "".join(out)
 
 
 def _escape_link_label(text: str) -> str:

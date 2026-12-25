@@ -308,7 +308,7 @@ def test_convert_strips_empty_optional_alignment_brackets_on_math_environments()
         r"aligned $\begin{aligned}a &= b\end{aligned}$, "
         r"gathered $\begin{gathered}a \\ b\end{gathered}$, "
         r"alignedat $\begin{alignedat}{2}a &= b\end{alignedat}$, "
-        r"and matrix* $\begin{pmatrix*}-1 & 2\end{pmatrix*}$."
+        r"and matrix\* $\begin{pmatrix*}-1 & 2\end{pmatrix*}$."
         "\n\n"
         r"Keep non-empty $\begin{array}[t]{ll}a &= b\end{array} + "
         r"\begin{aligned}[b]x\end{aligned}$ and $\begin{pmatrix*}[r]-1\end{pmatrix*}$, "

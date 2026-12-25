@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- Escaped literal `*` characters from source HTML text nodes as `\*` (doubling any immediately preceding literal backslashes) across paragraphs, headings, captions, table cells, lists, quotes, footnotes, and references—outside math, inline code, fenced code blocks, and `http(s)://` URLs—so statistical-significance markers and plain-text asterisks no longer collide with adjacent `**bold**` delimiters, trigger accidental emphasis, or open bullet lists: e.g. `**27.53****` → `**27.53**\*\*`, `**31.44***` → `**31.44**\*`, `27.49**` → `27.49\*\*`, `* and ** indicate...` → `\* and \*\* indicate...`.
 - Coalesced adjacent inline emphasis spans with no intervening text (identical `*`/`**`/`***` runs, partially overlapping bold/italic runs, and redundant nested identical emphasis) as well as back-to-back `~~...~~` strikethrough and `<u>...</u>` underline spans at the inline sentinel layer—leaving spaces, inline code, fenced code, and math untouched—so LaTeXML split bold numbers/units no longer emit broken CommonMark `****` delimiters: e.g. `**+6.0****AP**` → `**+6.0AP**`, `**218****M**` → `**218M**`, `*a**b*` → `*ab*`, `<u>a</u><u>b</u>` → `<u>ab</u>`, `~~a~~~~b~~` → `~~ab~~`.
 
 ## [0.9.8] - 2026-12-25

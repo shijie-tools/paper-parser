@@ -19,6 +19,7 @@ from paper_parser._svg import FigureCollector
 from paper_parser._text import (
     _escape_block_start,
     _escape_emphasis_chars,
+    _escape_plain_asterisks,
     join_inline,
     normalize_inline_ws,
     normalize_prose,
@@ -215,7 +216,7 @@ def _note_parts(
                 )
             )
         else:
-            parts.append(child)
+            parts.append(render_inline(child))
     return lead, normalize_prose(join_inline(parts))
 
 
@@ -275,7 +276,7 @@ def _render_note_paragraph(
         printed = _printed_label(note)
         # LaTeX unnumbered footnotes (\blfootnote / \footnotetext[0]) emit mark "0" (arXiv
         # 2106.09685v2 #footnotex1, 2308.12950v3 #footnotex2); omit that placeholder label.
-        label = "" if printed == "0" else printed
+        label = "" if printed == "0" else _escape_plain_asterisks(printed)
     else:
         parts = (
             render_inline(

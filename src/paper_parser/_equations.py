@@ -19,7 +19,12 @@ from paper_parser._dom import (
     _text_content,
 )
 from paper_parser._math import extract_math_latex, strip_leading_displaystyle
-from paper_parser._text import is_escaped, normalize_inline_ws, normalize_prose
+from paper_parser._text import (
+    _escape_plain_asterisks,
+    is_escaped,
+    normalize_inline_ws,
+    normalize_prose,
+)
 
 EQUATION_TABLE_CLASSES = frozenset({"ltx_equation", "ltx_equationgroup", "ltx_eqn_table"})
 _EQUATION_PAD_SUFFIXES = ("padleft", "padright", "_leftpad", "_rightpad")
@@ -251,7 +256,7 @@ def _render_display_equation_blocks(
     long_text_fallbacks: list[str] = []
     for piece_kind, piece_text in row_tokens:
         if piece_kind == "text" and len(piece_text) > _MAX_EQN_INLINE_PROSE_CHARS:
-            long_text_fallbacks.append(piece_text)
+            long_text_fallbacks.append(_escape_plain_asterisks(piece_text))
         else:
             formula_tokens.append((piece_kind, piece_text))
 

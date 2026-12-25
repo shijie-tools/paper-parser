@@ -564,7 +564,7 @@ Zan et al. (2023) retrieves potentially relevant code from API documentation, th
 
 Zhang et al. (2024b) builds a prompt context for program repair by retrieving class signatures and method implementations based on model-extracted keywords from GitHub issue descriptions. This is similar (and likely complementary) to our approach in that the authors define an LSP-like API for retrieval, but base this retrieval on inferring intent from unstructured text rather than cursor-local derived semantics.
 
-Chakraborty et al. (2024) uses RAG-based methods to retrieve relevant types from a large corpus to support synthesis of programs/proofs in the dependently-typed F* language. Corpus-based RAG on types is complementary to our approach, as it provides an avenue to retrieve semantically-similar code in cases where there are no local values with appropriate types.
+Chakraborty et al. (2024) uses RAG-based methods to retrieve relevant types from a large corpus to support synthesis of programs/proofs in the dependently-typed F\* language. Corpus-based RAG on types is complementary to our approach, as it provides an avenue to retrieve semantically-similar code in cases where there are no local values with appropriate types.
 
 Parasaram et al. (2024) examines the issue of ‘fact selection’ for program repair prompt construction: How to decide which context to include and how that decision effects performance. They consider multiple types of static and dynamic information, with particular focus on localized dynamics, complementary to our more specific treatment of localized static information.
 
