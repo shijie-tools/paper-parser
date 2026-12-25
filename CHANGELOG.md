@@ -2,7 +2,11 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/). The output format is part of the public API, so every output change gets an entry.
 
-## [Unreleased]
+## [0.9.7] - 2026-12-25
+
+### Changed
+
+- Reduced converter CPU overhead (~13% faster median wall time and ~28% fewer Python calls across the 19-paper snapshot suite, 0.83 MiB peak Python heap) by caching inline/preprocess/table class flags and fast-pathing plain inline/text/DOM hot paths, and split `_equations.py` and `_inline.py` along one-way responsibility boundaries into `_math.py` + `_equations.py` and `_styles.py` + `_inline.py` while deduplicating float traversal, URL escaping, and TeX boundary helpers; public API, `Block` schema, and conversion output are unchanged by these performance and refactor changes.
 
 ### Fixed
 
