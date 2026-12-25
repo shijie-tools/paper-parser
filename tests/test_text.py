@@ -1422,3 +1422,30 @@ def test_convert_renders_semantic_highlights_merges_same_color_and_skips_neutral
         "suppressed `raw` and x<sup>2</sup>, flanking *foo* <mark>bar</mark>baz, "
         "and break:\\\n<mark>next</mark>."
     )
+
+
+def test_convert_merges_nested_html_emphasis_and_decorated_font_spans() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <p class="ltx_p"><span class="ltx_text ltx_font_bold">A <b>B</b> C</span>,
+        <span class="ltx_text ltx_font_bold">A <span class="ltx_text ltx_underline"><span
+          class="ltx_text ltx_font_bold">B</span></span> C</span>,
+        <span class="ltx_text ltx_font_bold">A <span class="ltx_text ltx_underline"><span
+          class="ltx_text ltx_font_medium">B</span></span> C</span>,
+        <span class="ltx_text ltx_font_bold">A <i>B</i> C</span>,
+        <span class="ltx_text ltx_font_italic">Given <em class="ltx_emph ltx_font_upright"
+          >upright</em> text.</span></p>
+      <figure class="ltx_figure">
+        <figcaption class="ltx_caption">Unnumbered caption<span
+          class="ltx_note ltx_role_footnote"><sup class="ltx_note_mark">1</sup><span
+          class="ltx_note_outer"><span class="ltx_note_content"><span
+          class="ltx_tag ltx_tag_note">1</span> Footnote text.</span></span></span>.</figcaption>
+      </figure>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "**A B C**, **A <u>B</u> C**, **A** <u>B</u> **C**, **A *B* C**, "
+        "*Given* upright *text.*\n\n"
+        "**Unnumbered caption[^1].**\n\n"
+        "[^1]: Footnote text."
+    )

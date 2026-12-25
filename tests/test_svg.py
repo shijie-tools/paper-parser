@@ -643,3 +643,24 @@ def test_convert_unwrapped_inline_svgs_do_not_consume_figure_limit() -> None:
     assert "*[Inline SVG figure not rendered]*" not in result.markdown
     assert "Scores: 0 1 2" in result.markdown
     assert "43 44" in result.markdown
+
+
+def test_sanitize_inline_svg_renders_standard_mathml_mover_accents() -> None:
+    svg = _first_tag(
+        '<svg viewBox="0 0 100 50"><foreignObject width="80" height="20"><math><semantics>'
+        "<mrow>"
+        "<mover><mi>x</mi><mo>˙</mo></mover>"
+        "<mover><mi>y</mi><mo>¨</mo></mover>"
+        "<mover><mi>v</mi><mo>→</mo></mover>"
+        "<mover><mi>a</mi><mo>ˇ</mo></mover>"
+        "<mover><mi>b</mi><mo>´</mo></mover>"
+        "<mover><mi>c</mi><mo>`</mo></mover>"
+        "<mover><mi>d</mi><mo>˘</mo></mover>"
+        "</mrow></semantics></math></foreignObject></svg>",
+        "svg",
+    )
+    sanitized = _sanitize_inline_svg_bytes(svg)
+
+    assert sanitized is not None
+    expected = "x\u0307y\u0308v\u20d7a\u030cb\u0301c\u0300d\u0306".encode()
+    assert expected in sanitized

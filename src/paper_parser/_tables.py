@@ -36,13 +36,20 @@ _MAX_TABLE_SPAN = 100
 
 # Trailing footnote/script/significance marks on a table cell ("74.2<sup>†</sup>", "52.3[^1]").
 _CELL_ANNOTATION_RE = re.compile(r"(?:\[\^[^\]\s]+\]|<(?:sup|sub)>.*?</(?:sup|sub)>|\\\*)+$")
-# TeX math spacing/sign macros normalized before testing whether a cell holds a numeric datum.
+# TeX math spacing/sign/scientific macros normalized before testing whether a cell is numeric.
 _MATH_PM_RE = re.compile(r"\\(?:pm|mp)(?![A-Za-z])")
+_MATH_SCI_RE = re.compile(r"\s*\\(?:times|cdot)(?![A-Za-z])\s*10\s*\^\s*\{?\s*([-+]?\d+)\s*\}?")
 _MATH_SPACE_RE = re.compile(r"\\[,;! ]")
-# A table cell holding a numeric value ("52.3", "-0.5", "12%"), optionally with an uncertainty
-# ("81.5 ± 0.4") or parenthesized delta ("38.3 (+5.6)").
+_NUM_ATOM = r"[-+±−]?\d[\d.,]*(?:[eE][-+]?\d+)?%?"
+# A table cell holding a numeric value ("52.3", "-0.5", "12%", "1.2e-3"), optionally with an
+# uncertainty ("81.5 ± 0.4"), parenthesized delta ("38.3 (+5.6)"), or slash-separated pair/triple
+# ("0.59 / 0.48", arXiv 2510.12764v2 #S5.T6).
 _NUMERIC_CELL_RE = re.compile(
-    r"^[-+±−]?\d[\d.,]*%?(?:\s*[±∓]\s*[-+]?\d[\d.,]*%?|\s*\(\s*[-+±−]?\d[\d.,]*%?\s*\))?$"
+    rf"^{_NUM_ATOM}(?:"
+    rf"\s*[±∓]\s*[-+]?\d[\d.,]*(?:[eE][-+]?\d+)?%?"
+    rf"|\s*\(\s*{_NUM_ATOM}\s*\)"
+    rf"|(?:\s*/\s*{_NUM_ATOM})+"
+    rf")?$"
 )
 # The two halves of a number a table splits on its decimal point to align it: "12" | ".5".
 _INTEGER_PART_RE = re.compile(r"^[-+±−]?\d+$")
@@ -454,6 +461,7 @@ def _is_numeric_cell(text: str) -> bool:
     ):
         cleaned = cleaned[1:-1].strip()
         cleaned = cleaned.replace(r"\%", "%")
+        cleaned = _MATH_SCI_RE.sub(r"e\1", cleaned)
         cleaned = _MATH_PM_RE.sub("±", cleaned)
         cleaned = _MATH_SPACE_RE.sub(" ", cleaned).strip()
     return bool(_NUMERIC_CELL_RE.fullmatch(cleaned))
@@ -584,8 +592,10 @@ def _ungrouped_header_row_count(
     if thead_limit > 1:
         count = 1
         while count < thead_limit:
-            if _row_boundary_strength(grid, count, max_cols) >= 1 or _holds_numbers(
-                grid[count], count
+            if (
+                _row_boundary_strength(grid, count, max_cols) >= 1
+                or _is_full_width_row(grid[count], count, max_cols)
+                or _holds_numbers(grid[count], count)
             ):
                 break
             count += 1
@@ -599,9 +609,13 @@ def _ungrouped_header_row_count(
         for row_idx in range(1, len(grid)):
             if _row_boundary_strength(grid, row_idx, max_cols) >= 1:
                 if row_idx > 1 and all(
-                    not _holds_numbers(grid[idx], idx) for idx in range(row_idx)
+                    not _holds_numbers(grid[idx], idx)
+                    and not _is_full_width_row(grid[idx], idx, max_cols)
+                    for idx in range(row_idx)
                 ):
                     return row_idx
+                return 1
+            if _is_full_width_row(grid[row_idx], row_idx, max_cols):
                 return 1
     return 1
 

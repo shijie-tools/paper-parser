@@ -671,3 +671,29 @@ def test_convert_normalizes_tabular_inside_math_to_cases_and_array() -> None:
         r"+ \\begin{tabular}{l}y\end{tabular}"
         "\n$$"
     )
+
+
+def test_convert_strips_inpgf_ignorespaces_and_normalizes_tabular_star_x_and_booktabs() -> None:
+    star = r"\left\{\begin{tabular*}{\linewidth}{ll}\(1\)&\(x>0\)\\\end{tabular*}\right."
+    tabularx = (
+        r"\begin{tabularx}{\textwidth}{lX}"
+        r"\toprule \(a\) & note \\ \midrule \(b\) & text \\ \bottomrule\end{tabularx}"
+    )
+    ruled = r"\left\{\begin{tabular}{ll}\toprule \(1\) & \(x>0\) \\ \bottomrule\end{tabular}\right."
+    html = (
+        '<html><body><article class="ltx_document">'
+        r'<p>PGF math <math alttext="{\lx@inpgf@ignorespaces\alpha_{1}}" display="inline"></math>'
+        r' and inline <math alttext="\sum\lx@inpgf@ignorespaces x" display="inline"></math>.</p>'
+        f'<p>Star <math alttext="{star}" display="inline"></math>, '
+        f'tabularx <math alttext="{tabularx}" display="inline"></math>, '
+        f'ruled cases <math alttext="{ruled}" display="inline"></math>.</p>'
+        "</article></body></html>"
+    )
+    assert convert(html).markdown == (
+        r"PGF math ${\alpha_{1}}$ and inline $\sum x$."
+        "\n\n"
+        r"Star $\begin{cases}1&x>0\end{cases}$, "
+        r"tabularx $\begin{array}{ll}\hline a & \text{note} \\ \hline b & \text{text} \\ "
+        r"\hline\end{array}$, "
+        r"ruled cases $\left\{\begin{array}{ll}\hline 1 & x>0 \\ \hline\end{array}\right.$."
+    )

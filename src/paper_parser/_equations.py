@@ -72,6 +72,9 @@ _TEXT_SYMBOL_COMMANDS: dict[str, str] = {
     r"\lx@copyright": "©",
     r"\lx@pounds": "£",
 }
+# LaTeXML internal no-op macros injected into math `alttext` (e.g. `\lx@inpgf@ignorespaces`
+# inside PGF/TikZ `<foreignObject>` math, arXiv 2405.11943v2 #S1.Ex1.m1.pic1).
+_NOOP_MATH_COMMANDS = frozenset({r"\lx@inpgf@ignorespaces"})
 # Commands whose braced argument switches from math mode into text mode (tracked so
 # `\textsuperscript` / `\textsubscript` inside text boxes wrap their script in `\(...\)`).
 _TEXT_BOX_COMMANDS = frozenset(
@@ -167,16 +170,21 @@ _TEX_GLUE_RE = re.compile(
 )
 _TRAILING_HSPACE_RE = re.compile(r"[ \t]*")
 _END_ENV_LOOKAHEAD_RE = re.compile(r"\\end[ \t]*\{")
-# Text-mode `\begin{tabular}{...}...\end{tabular}` environments leaked by LaTeXML into math
-# `alttext` (e.g. `\left\{\begin{tabular}{@{}p{0.5cm}p{1.8cm}}\(1\)&\(q(x)\leq p(x)\)\\ ...`
-# in arXiv 2211.17192v2 #S3.SS2.p4.1 and `\begin{tabular}[]{l}\text{if ...}\end{tabular}` in
-# 2505.03349v1 #A3.Ex66.m1).
-_TABULAR_TRIGGER_RE = re.compile(r"\\begin[ \t]*\{[ \t]*tabular[ \t]*\}")
-_LEFT_BRACE_TABULAR_RE = re.compile(r"[ \t\r\n]*\\\{[ \t\r\n]*\\begin[ \t]*\{[ \t]*tabular[ \t]*\}")
+# Text-mode `tabular` / `tabular*` / `tabularx` environments leaked by LaTeXML into math `alttext`
+# (e.g. `\left\{\begin{tabular}{@{}p{0.5cm}p{1.8cm}}\(1\)&\(q(x)\leq p(x)\)\\ ...` in arXiv
+# 2211.17192v2 #S3.SS2.p4.1 and `\begin{tabular}[]{l}\text{if ...}\end{tabular}` in 2505.03349v1
+# #A3.Ex66.m1).
+_MATH_TABULAR_ENVS = frozenset({"tabular", "tabular*", "tabularx"})
+_MATH_TABULAR_WIDTH_ENVS = frozenset({"tabular*", "tabularx"})
+_TABULAR_TRIGGER_RE = re.compile(r"\\begin[ \t]*\{[ \t]*tabular(?:\*|x)?[ \t]*\}")
+_LEFT_BRACE_TABULAR_RE = re.compile(
+    r"[ \t\r\n]*\\\{[ \t\r\n]*\\begin[ \t]*\{[ \t]*(tabular(?:\*|x)?)[ \t]*\}"
+)
 _RIGHT_DOT_RE = re.compile(r"[ \t\r\n]*\\right[ \t\r\n]*\.")
 _OPT_BRACKETS_RE = re.compile(r"[ \t]*\[([^\]]*)\]")
 _ROW_BREAK_TAIL_RE = re.compile(r"\*?(?:[ \t]*\[[^\]]*\])?[ \t]*(?:\r?\n)?")
-_TABULAR_HLINE_RE = re.compile(r"\\hline(?![A-Za-z@])")
+_TABULAR_RULE_COMMANDS = frozenset({r"\hline", r"\toprule", r"\midrule", r"\bottomrule"})
+_TABULAR_HLINE_RE = re.compile(r"\\(?:hline|toprule|midrule|bottomrule)(?![A-Za-z@])")
 _TABULAR_BARE_PUNCT_RE = re.compile(r"^[.,;:]+$")
 _MAX_COLSPEC_REPEAT = 50
 # Fast-path guard derived from the normalized command tables so they cannot drift apart.
@@ -184,7 +192,7 @@ _MATH_NORMALIZE_TRIGGER_RE = re.compile(
     r"\\(?:"
     + "|".join(
         re.escape(cmd.removeprefix("\\"))
-        for cmd in (*_TEXT_SYMBOL_COMMANDS, *_MATH_SCRIPT_COMMANDS)
+        for cmd in (*_TEXT_SYMBOL_COMMANDS, *_MATH_SCRIPT_COMMANDS, *_NOOP_MATH_COMMANDS)
     )
     + r")(?![A-Za-z@])"
 )
@@ -597,7 +605,7 @@ def _try_scan_tabular_math_token(cell: str, pos: int) -> tuple[str, int] | None:
         return None
     cmd_end = _scan_control_word(cell, pos)
     cmd = cell[pos:cmd_end]
-    if cmd == r"\hline":
+    if cmd in _TABULAR_RULE_COMMANDS:
         return r"\hline", cmd_end
     if cmd in _TEXT_BOX_COMMANDS:
         group = _read_braced_group(cell, cmd_end)
@@ -689,9 +697,16 @@ def _normalize_tabular_body(body: str, *, is_cases: bool) -> str:
     return "".join(out)
 
 
-def _parse_tabular_env(latex: str, after_begin_brace: int) -> tuple[str, str, int, str, int] | None:
-    """Parse optional `[pos]`, `{colspec}`, body, and `\\end{tabular}` after `\\begin{tabular}`."""
+def _parse_tabular_env(
+    latex: str, after_begin_brace: int, *, env_name: str = "tabular"
+) -> tuple[str, str, int, str, int] | None:
+    """Parse width (if any), optional `[pos]`, `{colspec}`, body, and `\\end{<env>}`."""
     pos = after_begin_brace
+    if env_name in _MATH_TABULAR_WIDTH_ENVS:
+        width_group = _read_braced_group(latex, pos)
+        if width_group is None:
+            return None
+        pos = width_group[1]
     opt_pos = ""
     opt = _OPT_BRACKETS_RE.match(latex, pos)
     if opt is not None:
@@ -705,7 +720,7 @@ def _parse_tabular_env(latex: str, after_begin_brace: int) -> tuple[str, str, in
     normalized_spec = _normalize_tabular_colspec(colspec_group[0])
     if normalized_spec is None:
         return None
-    env_end = _find_matching_end_env(latex, colspec_group[1], "tabular")
+    env_end = _find_matching_end_env(latex, colspec_group[1], env_name)
     if env_end is None:
         return None
     body = latex[colspec_group[1] : env_end[0]]
@@ -717,7 +732,7 @@ def _try_normalize_left_tabular_cases(latex: str, cmd_end: int) -> tuple[str, in
     left_match = _LEFT_BRACE_TABULAR_RE.match(latex, cmd_end)
     if left_match is None:
         return None
-    parsed = _parse_tabular_env(latex, left_match.end())
+    parsed = _parse_tabular_env(latex, left_match.end(), env_name=left_match.group(1))
     if parsed is None:
         return None
     _, colspec, col_count, body, after_end = parsed
@@ -742,6 +757,15 @@ def _normalize_control_word(
     out: list[str],
 ) -> tuple[str, int]:
     """Rewrite one LaTeXML text-artifact control word, TeX skip, or environment in math."""
+    if cmd in _NOOP_MATH_COMMANDS:
+        next_pos = _consume_control_word_tail(latex, cmd_end)
+        needs_space = (
+            _ends_with_control_word(out)
+            and next_pos < len(latex)
+            and latex[next_pos].isascii()
+            and (latex[next_pos].isalpha() or latex[next_pos] == "@")
+        )
+        return (" " if needs_space else ""), next_pos
     if cmd in _SKIP_COMMANDS:
         return _normalize_skip_command(latex, cmd, cmd_end, out)
     if cmd == r"\left" and not in_text_mode:
@@ -753,8 +777,8 @@ def _normalize_control_word(
             return cmd, cmd_end
         env_name, next_pos = group
         stripped_env = env_name.strip()
-        if stripped_env == "tabular" and not in_text_mode:
-            parsed = _parse_tabular_env(latex, next_pos)
+        if stripped_env in _MATH_TABULAR_ENVS and not in_text_mode:
+            parsed = _parse_tabular_env(latex, next_pos, env_name=stripped_env)
             if parsed is not None:
                 opt_pos, colspec, _, body, after_end = parsed
                 converted = _normalize_tabular_body(body, is_cases=False)

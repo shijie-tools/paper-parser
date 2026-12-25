@@ -39,7 +39,8 @@ _NON_COMPOUND_CLASSES = _CODE_FLOAT_CLASSES | {"ltx_bibliography", "ltx_note"}
 # punctuation right after `\caption{...}` inside a float (arXiv 1905.11006v2 #S4.F3).
 _CAPTION_TRAILING_PUNCT = frozenset({".", ",", ";"})
 _FLEX_WRAPPER_CLASSES = frozenset({"ltx_flex_figure", "ltx_flex_cell"})
-_NON_PUNCT_PANEL_TAGS = frozenset({"img", "object", "math", "svg", "table"})
+_PUNCT_WRAPPER_TAGS = frozenset({"p", "div", "span"})
+_NON_PUNCT_PANEL_TAGS = frozenset({"img", "object", "math", "svg", "table", "figcaption"})
 
 
 def _flex_rows(node: HtmlElement) -> list[list[Node]]:
@@ -59,21 +60,14 @@ def _is_caption(node: HtmlElement) -> bool:
 
 def _punctuation_panel_text(node: Node) -> str | None:
     """Return the punctuation mark for stray punctuation following a caption (bare text, a
-    punctuation-only `ltx_figure_panel` paragraph, or a single-cell flex wrapper), else None."""
+    punctuation-only paragraph/div/span wrapper, or a single-cell flex wrapper), else None."""
     if isinstance(node, str):
         text = node.strip()
         return text if text in _CAPTION_TRAILING_PUNCT else None
     name = _tag_name(node)
     classes = _tag_classes(node)
-    if name == "p" and "ltx_figure_panel" in classes:
-        if any(
-            _tag_name(el) in _NON_PUNCT_PANEL_TAGS or _has_class(el, "ltx_note")
-            for el in node.iter()
-            if el is not node
-        ):
-            return None
-        text = _text_content(node).strip()
-        return text if text in _CAPTION_TRAILING_PUNCT else None
+    if _is_caption(node) or _is_stripped_element(name, classes):
+        return None
     if classes & _FLEX_WRAPPER_CLASSES:
         items = [
             child
@@ -83,6 +77,19 @@ def _punctuation_panel_text(node: Node) -> str | None:
         ]
         if len(items) == 1:
             return _punctuation_panel_text(items[0])
+        return None
+    if name in _PUNCT_WRAPPER_TAGS:
+        if any(
+            _tag_name(el) in _NON_PUNCT_PANEL_TAGS
+            or _tag_name(el) in _STRIP_TAGS
+            or _has_class(el, "ltx_note")
+            or _has_class(el, "ltx_caption")
+            for el in node.iter()
+            if el is not node
+        ):
+            return None
+        text = _text_content(node).strip()
+        return text if text in _CAPTION_TRAILING_PUNCT else None
     return None
 
 
@@ -331,6 +338,19 @@ def _group_id_node(content_elements: Sequence[HtmlElement]) -> HtmlElement | Non
     return content_elements[0] if len(content_elements) == 1 else None
 
 
+def _has_table_content(nodes: Sequence[HtmlElement]) -> bool:
+    stack: list[HtmlElement] = list(reversed(nodes))
+    while stack:
+        el = stack.pop()
+        name = _tag_name(el)
+        classes = _tag_classes(el)
+        if (name == "table" or "ltx_tabular" in classes) and not (classes & EQUATION_TABLE_CLASSES):
+            return True
+        if name not in _SKIP_MATH_AND_SVG and len(el):
+            stack.extend(reversed(el))
+    return False
+
+
 def _figure_block_type(
     classes: frozenset[str],
     *,
@@ -341,12 +361,13 @@ def _figure_block_type(
         return "table"
     if classes & _CODE_FLOAT_CLASSES:
         return "code"
-    # LaTeXML gives minipage panels inside `<figure class="ltx_table">` the class `ltx_figure`
-    # (arXiv 2402.19173v1 #A2.T27); inherit "table" unless the panel holds figure media.
+    # LaTeXML gives minipage subfloats inside `<figure class="ltx_table">` the class `ltx_figure`
+    # (arXiv 2402.19173v1 #A2.T27); inherit "table" when the subfloat is a panel or holds a table
+    # and carries no figure media.
     if (
         inherited_float_type == "table"
-        and "ltx_figure_panel" in classes
         and not _has_figure_media(media_nodes)
+        and ("ltx_figure_panel" in classes or _has_table_content(media_nodes))
     ):
         return "table"
     return "figure"

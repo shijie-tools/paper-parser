@@ -407,8 +407,8 @@ Thank you for participating in our study. We are in the process of testing mobil
 
    - (a) Which message would you prefer? This one or the one you currently get? Why?
 
-**Proxy-Withdraw Privacy Preserving Process\
-*Before showing the proxy-withdraw process, ask:***
+**Proxy-Withdraw Privacy Preserving Process**\
+*Before showing the proxy-withdraw process, ask:*
 
 1. Has any of your customers ever transacted and sent someone else to collect the money? If yes, how do customers normally do this? If no, imagine someone (a child or an adult) comes to your shop and says they have been sent by someone who happens to be your customer who has withdrawn some money using your agent number.
 

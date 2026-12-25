@@ -10,8 +10,10 @@ from lxml.html import HtmlElement
 
 from paper_parser._dom import (
     _SCRIPT_CLASSES,
+    _SKIP_MATH_AND_SVG,
     Node,
     _find_first_tag,
+    _has_class,
     _has_whitespace_or_control_chars,
     _is_script,
     _iter_children,
@@ -42,6 +44,9 @@ from paper_parser._text import (
 )
 
 _LTX_TAG_CLASS_RE = re.compile(r"^ltx_tag")
+# `ltx_tag_*` classes that belong to inner notes, list items, or bibliography entries rather than
+# caption labels (so an unnumbered caption holding a footnote never grabs `ltx_tag_note`).
+_NON_CAPTION_TAG_CLASSES = frozenset({"ltx_tag_note", "ltx_tag_item", "ltx_tag_bibitem"})
 # Whitespace and line breaks at either end of emphasised text, which stay outside the markers.
 _EMPHASIS_EDGES_RE = re.compile(rf"^([\s{LINE_BREAK}]*)(.*?)([\s{LINE_BREAK}]*)$", re.DOTALL)
 # A line break in code, with the newline LaTeXML writes before it in the source and any
@@ -798,6 +803,23 @@ def _merge_font_runs(runs: list[tuple[str, _Font]]) -> list[tuple[str, _Font]]:
     return merged
 
 
+def _child_font_state(name: str, classes: frozenset[str], outer: _Font) -> tuple[bool, bool, _Font]:
+    """Return `(can_descend, explicit_font, inner_font)` for a child inside `_font_runs`."""
+    if name in ("strong", "b"):
+        return True, True, _font_within(classes, outer._replace(bold=True))
+    if name in ("em", "i"):
+        return True, True, _font_within(classes, outer._replace(italic=True))
+    if (
+        name == "span"
+        and "ltx_note" not in classes
+        and "ltx_note_type" not in classes
+        and not _is_code_span("span", classes, font_spans=True, in_code=False)
+    ):
+        has_font = bool(classes & _FONT_CLASSES)
+        return True, has_font, (_font_within(classes, outer) if has_font else outer)
+    return False, False, outer
+
+
 def _font_runs(
     node: HtmlElement,
     font: _Font,
@@ -812,26 +834,25 @@ def _font_runs(
 ) -> list[tuple[str, _Font]]:
     runs: list[tuple[str, _Font]] = []
     for child in _iter_children(node):
-        if isinstance(child, HtmlElement) and _tag_name(child) == "span":
+        if isinstance(child, HtmlElement):
+            child_name = _tag_name(child)
             child_classes = _tag_classes(child)
-            if child_classes & _FONT_CLASSES:
-                inner_font = _font_within(child_classes, font)
+            can_descend, explicit_font, inner_font = _child_font_state(
+                child_name, child_classes, font
+            )
+            if can_descend:
                 child_style = child.get("style")
                 decor_tokens = _text_decoration_tokens(child_style)
                 child_strike = not in_strikethrough and _is_strikethrough(
-                    "span", child_classes, decor_tokens
+                    child_name, child_classes, decor_tokens
                 )
                 child_underline = not in_underline and _is_underline(
-                    "span", child_classes, decor_tokens
+                    child_name, child_classes, decor_tokens
                 )
                 child_highlight = (
-                    None if in_highlight else _highlight_key("span", child_classes, child_style)
+                    None if in_highlight else _highlight_key(child_name, child_classes, child_style)
                 )
                 if child_strike or child_underline or child_highlight is not None:
-                    base_font = _Font(
-                        bold=font.bold and inner_font.bold,
-                        italic=font.italic and inner_font.italic,
-                    )
                     inner_runs = _merge_font_runs(
                         _font_runs(
                             child,
@@ -845,6 +866,19 @@ def _font_runs(
                             internal_ref_ids=internal_ref_ids,
                         )
                     )
+                    non_empty_fonts = [rf for txt, rf in inner_runs if txt.strip()]
+                    base_font = _Font(
+                        bold=(
+                            font.bold
+                            and bool(non_empty_fonts)
+                            and all(rf.bold for rf in non_empty_fonts)
+                        ),
+                        italic=(
+                            font.italic
+                            and bool(non_empty_fonts)
+                            and all(rf.italic for rf in non_empty_fonts)
+                        ),
+                    )
                     wrapped = _apply_inline_decorations(
                         _nest_emphasis(inner_runs, base_font),
                         strike=child_strike,
@@ -853,44 +887,21 @@ def _font_runs(
                     )
                     runs.append((wrapped, base_font))
                     continue
-                runs.extend(
-                    _font_runs(
-                        child,
-                        inner_font,
-                        base_url=base_url,
-                        figure_collector=figure_collector,
-                        escape_emphasis=escape_emphasis,
-                        in_strikethrough=in_strikethrough,
-                        in_underline=in_underline,
-                        in_highlight=in_highlight,
-                        internal_ref_ids=internal_ref_ids,
+                if explicit_font or len(child) > 0:
+                    runs.extend(
+                        _font_runs(
+                            child,
+                            inner_font,
+                            base_url=base_url,
+                            figure_collector=figure_collector,
+                            escape_emphasis=escape_emphasis,
+                            in_strikethrough=in_strikethrough,
+                            in_underline=in_underline,
+                            in_highlight=in_highlight,
+                            internal_ref_ids=internal_ref_ids,
+                        )
                     )
-                )
-                continue
-            if (
-                len(child) > 0
-                and "ltx_note" not in child_classes
-                and "ltx_note_type" not in child_classes
-                and not _is_code_span("span", child_classes, font_spans=True, in_code=False)
-                and not _has_inline_style_decoration(child.get("style"))
-                and not _is_strikethrough("span", child_classes)
-                and not _is_underline("span", child_classes)
-                and not (child_classes & _HIGHLIGHT_CLASSES)
-            ):
-                runs.extend(
-                    _font_runs(
-                        child,
-                        font,
-                        base_url=base_url,
-                        figure_collector=figure_collector,
-                        escape_emphasis=escape_emphasis,
-                        in_strikethrough=in_strikethrough,
-                        in_underline=in_underline,
-                        in_highlight=in_highlight,
-                        internal_ref_ids=internal_ref_ids,
-                    )
-                )
-                continue
+                    continue
         # A superscript keeps no emphasis, so it sits outside the markers:
         # "**Ben Batten**<sup>∗</sup>" (arXiv 2401.11627v2, #p2.1).
         run_font = _Font() if _is_script(child) else font
@@ -1156,11 +1167,19 @@ def _render_inline(
 
 
 def _find_caption_tag_span(tag: HtmlElement) -> HtmlElement | None:
-    for node in tag.iter():
-        if node is tag:
+    stack: list[HtmlElement] = list(tag)[::-1]
+    while stack:
+        node = stack.pop()
+        name = _tag_name(node)
+        if name in _SKIP_MATH_AND_SVG or _has_class(node, "ltx_note"):
             continue
-        if any(_LTX_TAG_CLASS_RE.match(cls) for cls in _tag_classes(node)):
+        classes = _tag_classes(node)
+        if any(_LTX_TAG_CLASS_RE.match(cls) for cls in classes) and not (
+            classes & _NON_CAPTION_TAG_CLASSES
+        ):
             return node
+        if len(node):
+            stack.extend(list(node)[::-1])
     return None
 
 

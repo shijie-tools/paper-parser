@@ -155,7 +155,7 @@ Let $\Pi$ be an optimal non-anticipatory policy. By Lemma 2.1, it is non-idling,
 
 ###### Definition 3.1 (Stratified policy for two types).
 
-*Given time points $Q_{2}\supseteq Q_{1}\ni 0$ and *threshold time points* $p_{1}^{\circ}\in Q_{1},p_{2}^{\circ}\in Q_{2}$, we say policy $\Pi$ is *stratified with respect to $(Q_{1},Q_{2})$ and $(p^{\circ}_{1},p_{2}^{\circ})$* if it satisfies the following two properties for all times $t$.*
+*Given time points $Q_{2}\supseteq Q_{1}\ni 0$ and* threshold time points *$p_{1}^{\circ}\in Q_{1},p_{2}^{\circ}\in Q_{2}$, we say policy $\Pi$ is* stratified with respect to $(Q_{1},Q_{2})$ and $(p^{\circ}_{1},p_{2}^{\circ})$ *if it satisfies the following two properties for all times $t$.*
 
 - (i) *If* $\Pi$ *starts a job* $J$ *of type* $j$ *at time* $t$*, then* $t\in Q_{j}$*.*
 - (ii) *If* $\Pi$ *starts a job* $J$ *of type* $j$ *and* $J$ *is long, then* $\Pi$ *starts no job on the same machine between* $c_{J}$*, the completion time of* $J$*, and* $t^{\prime}:=\min\{t\in Q_{j}\mid t\geq\max\{p_{j}^{\circ},c_{J}\}\}$*, the next time point from* $Q_{j}$ *not before* $p_{j}^{\circ}$*.*
@@ -423,7 +423,7 @@ With more than two job types, more than two time discretizations are necessary. 
 
 ###### Definition 4.2 (Stratified policy for $\varepsilon^{2}$-separated job types).
 
-*Given point sets $Q_{n}\supseteq\dots\supseteq Q_{1}\ni 0$ and *threshold points* $p_{1}^{\circ}\in Q_{1},\dots,p_{n}^{\circ}\in Q_{n}$, we say policy $\Pi$ is *stratified with respect to $(Q_{1},\dots,Q_{n})$ and $(p^{\circ}_{1},\dots,p^{\circ}_{n})$* if it satisfies the following properties.*
+*Given point sets $Q_{n}\supseteq\dots\supseteq Q_{1}\ni 0$ and* threshold points *$p_{1}^{\circ}\in Q_{1},\dots,p_{n}^{\circ}\in Q_{n}$, we say policy $\Pi$ is* stratified with respect to $(Q_{1},\dots,Q_{n})$ and $(p^{\circ}_{1},\dots,p^{\circ}_{n})$ *if it satisfies the following properties.*
 
 - (i) *If* $\Pi$ *starts a job* $J$ *of type* $j$ *at time* $t$*, then* $t\in Q_{j}$*.*
 - (ii) *If* $\Pi$ *starts a job* $J$ *of type* $j$*, and* $J$ *is long, then* $\Pi$ *starts no job on the same machine between* $c_{J}$*, the completion time of* $J$*, and* $t^{\prime}:=\min\{t\in Q_{j}\mid t\geq\max\{p_{j}^{\circ},c_{J}\}\}$*, the next time point from* $Q_{j}$ *after* $p_{j}^{\circ}$*.*
@@ -479,7 +479,7 @@ For each machine $i$, let $\mathcal{J}_{i}=\{j\in\{1,\dots,n-1\}\;|\;\nexists j^
 
 ###### Definition 4.4 (Ahead and on-par types).
 
-*At time $t$, we say that type $j\in\{2,\dots,n\}$ is an *ahead type* if $t\geq p_{j-1}^{*}$. All types that are not ahead types at $t$ are *on-par types* at $t$. Additionally, we say that a job $J$ of type $j$ is an *ahead job* if $j$ is an ahead type at time $S^{1}_{J}$, the start time of $J$, and, similarly, that it is an *on-par job* if $j$ is on-par at time $S^{1}_{J}$.*
+*At time $t$, we say that type $j\in\{2,\dots,n\}$ is an* ahead type *if $t\geq p_{j-1}^{*}$. All types that are not ahead types at $t$ are* on-par types *at $t$. Additionally, we say that a job $J$ of type $j$ is an* ahead job *if $j$ is an ahead type at time $S^{1}_{J}$, the start time of $J$, and, similarly, that it is an* on-par job *if $j$ is on-par at time $S^{1}_{J}$.*
 
 **Stochastic schedule $\mbox{\({\mathcal{S}}\)}^{2}$:** For each machine $i$, copy $\mbox{\({\mathcal{S}}\)}^{1}$ up to time $C^{+}_{i}(n-1)$. For each $j\in\mathcal{J}_{i}$, we reserve spaces in the interval of length $\sum_{k=j+1}^{n}\lfloor\frac{\varepsilon p_{j}}{p_{k}}+1\rfloor p_{k}$ that starts at $C^{+}_{i}(j)+2(1+\varepsilon)\varepsilon p_{j}$ on machine $i$. Specifically, for all $k\in\{j+1,\dots,n\}$ (in that order and without gaps), we place $\lfloor\frac{\varepsilon p_{j}}{p_{k}}+1\rfloor$ consecutive type-$k$ spaces, i.e., all ahead types. Now, consider a time $t\geq C^{+}_{i}(n-1)$, s.t. $t\notin\bigcup_{j=1}^{n-1}[C^{+}_{i}(j),S^{+}_{i}(j))$, where $\mbox{\({\mathcal{S}}\)}^{1}$ starts a job $J$ on machine $i$. There are three cases: • If $J$’s type is on-par at time $t$, then in $\mbox{\({\mathcal{S}}\)}^{2}$, job $J$ is also started on machine $i$ at time $t$. • If $J$’s type is ahead at time $t$ and long, then in $\mbox{\({\mathcal{S}}\)}^{2}$, we reserve a type-$k$-space $[t,t+p_{k})$ on machine $i$. • If $J$’s type is ahead at time $t$ and short, then we ignore it (for now). The stochastic schedule $\mbox{\({\mathcal{S}}\)}^{2}$ is then obtained by filling, for all $j\in\{1,\dots,n\}$, the type-$j$ spaces with the unscheduled type-$j$ jobs and one additional dummy job of type $j$ that is always long, i.e., it is last among type-$j$ jobs to be filled, and its completion time does not contribute to the objective function.
 
@@ -530,7 +530,7 @@ Clearly, all of these functions are non-decreasing. We now generalize Definition
 
 ###### Definition 4.8 ((Generalization of) Ahead and on-par types).
 
-*In $\mbox{\({\mathcal{S}}\)}^{i}$, at time $t$, we say that type $j\in\{1,\dots,n\}$ is an *ahead type* if $f^{i\to 1}(t)\geq p_{j-1}^{*}$, otherwise it is an *on-par type*. Additionally, we say that a job $J$ of type $j$ is an *ahead job* if $j$ is an ahead type at time $S^{i}_{J}$, the start time of $J$, and, similarly, that it is an *on-par job* if $j$ is on-par at time $S^{i}_{J}$.*
+*In $\mbox{\({\mathcal{S}}\)}^{i}$, at time $t$, we say that type $j\in\{1,\dots,n\}$ is an* ahead type *if $f^{i\to 1}(t)\geq p_{j-1}^{*}$, otherwise it is an* on-par type. *Additionally, we say that a job $J$ of type $j$ is an* ahead job *if $j$ is an ahead type at time $S^{i}_{J}$, the start time of $J$, and, similarly, that it is an* on-par job *if $j$ is on-par at time $S^{i}_{J}$.*
 
 **Stochastic schedule $\mbox{\({\mathcal{S}}\)}^{3}$:** Every job started in $\mbox{\({\mathcal{S}}\)}^{2}$ at time $t$ is started in $\mbox{\({\mathcal{S}}\)}^{3}$ at time $f^{2\to 3}(t)$ on the same machine.
 
@@ -793,7 +793,7 @@ This implies that, in the context of the structural theorem, all types in one ty
 
 ###### Definition 5.2 (Stratified policy for grouped types).
 
-*Given size groups $G_{1},\dots,G_{\gamma}$, point sets $Q_{G_{\gamma}}\supseteq\dots\supseteq Q_{G_{1}}\ni 0$, and *threshold points* $p_{G_{1}}^{\circ}\in Q_{G_{1}},\dots,p_{G_{\gamma}}^{\circ}\in Q_{G_{\gamma}}$, we say policy $\Pi$ is *stratified with respect to $(Q_{G_{1}},\dots,Q_{G_{\gamma}})$ and $(p^{\circ}_{G_{1}},\dots,p^{\circ}_{G_{\gamma}})$* if it satisfies the following properties.*
+*Given size groups $G_{1},\dots,G_{\gamma}$, point sets $Q_{G_{\gamma}}\supseteq\dots\supseteq Q_{G_{1}}\ni 0$, and* threshold points *$p_{G_{1}}^{\circ}\in Q_{G_{1}},\dots,p_{G_{\gamma}}^{\circ}\in Q_{G_{\gamma}}$, we say policy $\Pi$ is* stratified with respect to $(Q_{G_{1}},\dots,Q_{G_{\gamma}})$ and $(p^{\circ}_{G_{1}},\dots,p^{\circ}_{G_{\gamma}})$ *if it satisfies the following properties.*
 
 - (i) *If* $\Pi$ *starts a job* $J$ *of type* $j$ *at time* $t$*, then* $t\in Q_{G(j)}$*.*
 - (ii) *If* $\Pi$ *starts a job* $J$ *of type* $j$ *and* $J$ *is long, then* $\Pi$ *starts no job on the same machine between* $C_{J}$*, the completion time of* $J$*, and* $t^{\prime}:=\arg\min_{t\in Q_{G(j)}}\{t\geq\max\{p_{G(j)}^{\circ},C_{J}\}\}$*, the next time point from* $Q_{G(j)}$ *after* $p_{G(j)}^{\circ}$*.*
@@ -894,7 +894,7 @@ The following lemma is the equivalent of Lemma 2.1 for optimal stratified polici
 
 ###### Definition 6.3 (Relevant parameter values).
 
-*We say that a combination of values $(\mathbf{m},{\boldsymbol{\nu}})$ is *relevant* if that combination of values is necessary to recursively compute $\textup{cost}({\boldsymbol{0}},\mathbf{N})$. Additionally, we say that a time point $t$ is relevant if $t=t^{*}(\mathbf{m})$ for some relevant $(\mathbf{m},{\boldsymbol{\nu}})$.*
+*We say that a combination of values $(\mathbf{m},{\boldsymbol{\nu}})$ is* relevant *if that combination of values is necessary to recursively compute $\textup{cost}({\boldsymbol{0}},\mathbf{N})$. Additionally, we say that a time point $t$ is relevant if $t=t^{*}(\mathbf{m})$ for some relevant $(\mathbf{m},{\boldsymbol{\nu}})$.*
 
 It may seem that the definition of relevant time point depends on the relevant machine loads. However, both are in fact governed by the recursion that computes $\textup{cost}({\boldsymbol{0}},\mathbf{N})$. To bound the overall computation time, we divide the proof into three lemmas. First the number of vectors of leftover jobs is easily bounded. Then we bound the number of relevant time points $t^{*}$. Finally, we bound the number of relevant machine load profiles $\mathbf{m}$ with $t^{*}=t^{*}(\mathbf{m})$. Combining these three lemmas, gives us the desired bound on the total number of relevant values $(\mathbf{m},{\boldsymbol{\nu}})$.
 
@@ -1402,7 +1402,7 @@ and
 
 ###### Definition C.2 (Ahead and on-par types).
 
-*In $\mbox{\({\mathcal{S}}\)}^{i}$, at time $t$, we say that type $j\in\{1,\dots,n\}$ from group $G_{h}$ is an *ahead type* if $f^{i\to 1}(t)\geq p_{G_{h}}^{*}$, otherwise it is an *on-par type*. Additionally, we say that a job $J$ of type $j$ is an *ahead job* if $j$ is an ahead type at time $S^{i}_{J}$, the start time of $J$, and, similarly, that it is an *on-par job* if $j$ is on-par at time $S^{i}_{J}$.*
+*In $\mbox{\({\mathcal{S}}\)}^{i}$, at time $t$, we say that type $j\in\{1,\dots,n\}$ from group $G_{h}$ is an* ahead type *if $f^{i\to 1}(t)\geq p_{G_{h}}^{*}$, otherwise it is an* on-par type. *Additionally, we say that a job $J$ of type $j$ is an* ahead job *if $j$ is an ahead type at time $S^{i}_{J}$, the start time of $J$, and, similarly, that it is an* on-par job *if $j$ is on-par at time $S^{i}_{J}$.*
 
 The functions $f^{i\to j}$ are defined analogously to how they are defined in Section 4.
 

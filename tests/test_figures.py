@@ -570,3 +570,40 @@ def test_convert_splits_ltx_caption_multi_caption_figure_and_attaches_trailing_p
     assert result.blocks[1].markdown == (
         "![B](https://arxiv.org/html/2401.00001v1/b.png)\n\n**Figure 9:** Second panel"
     )
+
+
+def test_convert_attaches_general_trailing_punct_and_classifies_table_subfloat() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <figure id="S4.F10" class="ltx_figure">
+        <img src="2401.00001v1/a.png" alt="A"/>
+        <figcaption class="ltx_caption"><span class="ltx_tag">Figure 10: </span>Plain p</figcaption>
+        <p class="ltx_p">.</p>
+      </figure>
+      <figure id="S4.F11" class="ltx_figure">
+        <img src="2401.00001v1/b.png" alt="B"/>
+        <figcaption class="ltx_caption"><span class="ltx_tag">Figure 11: </span>
+          Div wrap</figcaption>
+        <div class="ltx_para"><span class="ltx_text">,</span></div>
+      </figure>
+      <figure id="A2.T28" class="ltx_table">
+        <figure id="A2.T28.sub1" class="ltx_figure">
+          <figcaption class="ltx_caption"><span class="ltx_tag">Table 28: </span>Sub</figcaption>
+          <table class="ltx_tabular"><tbody>
+            <tr><th>M</th><th>S</th></tr>
+            <tr><td>A</td><td>1.0</td></tr>
+          </tbody></table>
+        </figure>
+      </figure>
+    </article></body></html>
+    """
+    result = convert(html, base_url="https://arxiv.org/html/2401.00001v1")
+
+    assert result.blocks[0].markdown == (
+        "![A](https://arxiv.org/html/2401.00001v1/a.png)\n\n**Figure 10:** Plain p."
+    )
+    assert result.blocks[1].markdown == (
+        "![B](https://arxiv.org/html/2401.00001v1/b.png)\n\n**Figure 11:** Div wrap,"
+    )
+    assert result.blocks[2].id == "A2.T28.sub1"
+    assert result.blocks[2].type == "table"

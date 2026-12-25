@@ -30,8 +30,13 @@ _LST_LANGUAGE_CLASS_RE = re.compile(r"(?:^|\s)ltx_lst_language_([\w+#.-]+)(?=\s|
 _LANGUAGE_ALIASES: dict[str, str] = {
     "c++": "cpp",
     "cxx": "cpp",
+    "c#": "csharp",
+    "f#": "fsharp",
+    "python2": "python",
     "python3": "python",
 }
+# Versioned C++ standard names emitted by LaTeX `listings` ("c++11", "c++17", "c++20").
+_CPP_VERSION_RE = re.compile(r"^c\+\+\d+$")
 _ALGORITHM_CONTAINER_CLASSES = frozenset({"ltx_algorithm", "ltx_float_algorithm"})
 # A run of two or more em spaces between the words of a line, as LaTeX quad spacing leaves it.
 _MIDLINE_EM_SPACES_RE = re.compile(r"(?<=\S)(?:\s*[\u2001\u2003]){2,}\s*(?=\S)")
@@ -93,6 +98,8 @@ def _detect_code_language(tag: HtmlElement, *, is_algorithm: bool) -> str:
     classes = " ".join(sorted(_tag_classes(tag))).lower()
     if (language := _LST_LANGUAGE_CLASS_RE.search(classes)) is not None:
         raw = language.group(1)
+        if _CPP_VERSION_RE.fullmatch(raw):
+            return "cpp"
         return _LANGUAGE_ALIASES.get(raw, raw)
     if is_algorithm:
         return "algorithm"
@@ -178,18 +185,15 @@ def _extract_listing_code(tag: HtmlElement, caption: HtmlElement | None) -> str:
     if lines:
         return "\n".join(lines).strip("\n")
 
-    # Exclude caption text if falling back to full tag text
-    fallback_texts: list[str] = []
+    # Exclude caption and data download nodes when falling back to direct listing content.
+    fallback_parts: list[str] = []
     for child in _iter_children(tag):
         if child is caption:
             continue
-        if isinstance(child, HtmlElement):
-            if _has_class(child, "ltx_listing_data"):
-                continue
-            fallback_texts.append(_text_content(child, sep="\n"))
-        else:
-            fallback_texts.append(child)
-    return "".join(fallback_texts).strip("\n")
+        if isinstance(child, HtmlElement) and _has_class(child, "ltx_listing_data"):
+            continue
+        _collect_line_text(child, fallback_parts, strip_displaystyle=algorithm)
+    return join_inline(fallback_parts).strip("\n")
 
 
 def _render_listing(tag: HtmlElement, *, internal_ref_ids: frozenset[str] | None = None) -> str:

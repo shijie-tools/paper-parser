@@ -1711,3 +1711,49 @@ def test_convert_preserves_inline_highlights_in_tables_and_skips_cell_row_shadin
         "| src+xattn | <mark>découverte</mark> | <mark>91.2</mark> |\n"
         "| src+body | amende | 78.4 |"
     )
+
+
+def test_convert_handles_slash_scientific_numeric_cells_and_ungrouped_header_banners() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <table class="ltx_tabular ltx_guessed_headers">
+        <thead>
+          <tr><th>Method</th><th>RMSE (abs / rel)</th><th>LR</th></tr>
+          <tr>
+            <th>AnyUp</th>
+            <th>0.59 / 0.48</th>
+            <th><math alttext="1.2 \\times 10^{-3}" display="inline"></math></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Base</td><td>0.65 / 0.51</td><td>1.0e-4</td></tr>
+        </tbody>
+      </table>
+      <table class="ltx_tabular"><tbody>
+        <tr>
+          <td class="ltx_td ltx_border_tt">Model</td>
+          <td class="ltx_td ltx_border_tt">Acc</td>
+          <td class="ltx_td ltx_border_tt">F1</td>
+        </tr>
+        <tr>
+          <td class="ltx_td" colspan="3"><em>Section A</em></td>
+        </tr>
+        <tr>
+          <td class="ltx_td ltx_border_t">Ours</td>
+          <td class="ltx_td ltx_border_t">90.1</td>
+          <td class="ltx_td ltx_border_t">88.4</td>
+        </tr>
+      </tbody></table>
+    </article></body></html>
+    """
+    result = convert(html)
+
+    assert result.blocks[0].markdown == (
+        "| Method | RMSE (abs / rel) | LR |\n"
+        "| --- | --- | --- |\n"
+        r"| AnyUp | 0.59 / 0.48 | $1.2 \times 10^{-3}$ |" + "\n"
+        "| Base | 0.65 / 0.51 | 1.0e-4 |"
+    )
+    assert result.blocks[1].markdown == (
+        "| Model | Acc | F1 |\n| --- | --- | --- |\n| *Section A* |  |  |\n| Ours | 90.1 | 88.4 |"
+    )

@@ -36,6 +36,27 @@ _SVG_LENGTH_RE = re.compile(r"^([0-9]+(?:\.[0-9]+)?|\.[0-9]+)(px|pt)?$", re.IGNO
 _SVG_PATH_CMD_RE = re.compile(r"[A-Za-z]")
 # How far a foreignObject subscript drops and a superscript rises (SVG `dy`), then the shift back.
 _SCRIPT_SHIFTS = {"sub": ("2.2", "-2.2"), "sup": ("-3.2", "3.2")}
+# Standard TeX/MathML `<mover>` accents mapped to Unicode combining marks for rasterized SVG labels.
+_MATHML_OVER_ACCENTS: dict[str, str] = {
+    "~": "\u0303",
+    "˜": "\u0303",
+    "∼": "\u0303",
+    "^": "\u0302",
+    "ˆ": "\u0302",
+    "¯": "\u0304",
+    "−": "\u0304",
+    "-": "\u0304",
+    "˙": "\u0307",
+    "⋅": "\u0307",
+    ".": "\u0307",
+    "¨": "\u0308",
+    "→": "\u20d7",
+    "⃗": "\u20d7",
+    "ˇ": "\u030c",
+    "´": "\u0301",
+    "`": "\u0300",
+    "˘": "\u0306",
+}
 
 # Inline text-decoration SVGs emitted by LaTeXML for TikZ/PGF underlines, circled numbers, pills,
 # and framed badges (arXiv 2510.12764v2 #S5.T2 dashed underlines, 2603.04892 #S5.T5 circled digits).
@@ -378,12 +399,8 @@ def _extract_mathml_label_text(node: Node) -> str:
         if len(children) == 2:
             base = _extract_mathml_label_text(children[0]).strip()
             over = _extract_mathml_label_text(children[1]).strip()
-            if over in ("~", "˜", "∼"):
-                return f"{base}\u0303"
-            if over in ("^", "ˆ"):
-                return f"{base}\u0302"
-            if over in ("¯", "−", "-"):
-                return f"{base}\u0304"
+            if (accent := _MATHML_OVER_ACCENTS.get(over)) is not None:
+                return f"{base}{accent}"
             return base
     return "".join(_extract_mathml_label_text(child) for child in _iter_children(node))
 

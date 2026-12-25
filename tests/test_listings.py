@@ -463,3 +463,32 @@ def test_convert_listing_language_aliases_em_quad_indent_and_adjacent_math() -> 
         "```\nplain text\n```\n\n"
         "```algorithm\n1:   $a$ $b$\n```"
     )
+
+
+def test_convert_listing_extended_language_aliases_and_math_in_fallback_text() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <div class="ltx_listing ltx_lst_language_C++17">
+        <div class="ltx_listingline">auto x = 1;</div>
+      </div>
+      <div class="ltx_listing ltx_lst_language_C#">
+        <div class="ltx_listingline">var x = 1;</div>
+      </div>
+      <div class="ltx_listing ltx_lst_language_F#">
+        <div class="ltx_listingline">let x = 1</div>
+      </div>
+      <div class="ltx_listing ltx_lst_language_Python2">
+        <div class="ltx_listingline">print 1</div>
+      </div>
+      <div class="ltx_listing"><span>let y = <math alttext="x+1" display="inline"><semantics>
+        <mrow><mi>x</mi><mo>+</mo><mn>1</mn></mrow>
+        <annotation encoding="application/x-tex">x+1</annotation></semantics></math></span></div>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "```cpp\nauto x = 1;\n```\n\n"
+        "```csharp\nvar x = 1;\n```\n\n"
+        "```fsharp\nlet x = 1\n```\n\n"
+        "```python\nprint 1\n```\n\n"
+        "```\nlet y = $x+1$\n```"
+    )
