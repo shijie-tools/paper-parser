@@ -220,6 +220,11 @@ def _has_whitespace_or_control_chars(value: str) -> bool:
     return _WS_OR_CTRL_RE.search(value) is not None
 
 
+def _escape_markdown_url(url: str) -> str:
+    """Percent-encode characters (`\\`, `(`, `)`) that terminate Markdown link destinations."""
+    return url.replace("\\", "%5C").replace("(", "%28").replace(")", "%29")
+
+
 def _url_reference(raw: str | None) -> str | None:
     """raw stripped, if it is an http(s) or relative reference (not `//host`); else None."""
     if raw is None:

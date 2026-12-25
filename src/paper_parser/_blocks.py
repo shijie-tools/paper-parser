@@ -19,7 +19,7 @@ from paper_parser._dom import (
     _tag_name,
     _text_content,
 )
-from paper_parser._equations import EQUATION_TABLE_CLASSES, render_math
+from paper_parser._equations import EQUATION_TABLE_CLASSES
 from paper_parser._figures import (
     _figure_block_type,
     _flex_rows,
@@ -45,6 +45,7 @@ from paper_parser._footnotes import (
 from paper_parser._images import _render_image, _render_image_object
 from paper_parser._inline import _render_caption, _render_inline
 from paper_parser._listings import _render_listing
+from paper_parser._math import render_math
 from paper_parser._references import _render_bibliography, _render_bibliography_entries
 from paper_parser._svg import FigureCollector, render_inline_svg
 from paper_parser._tables import _render_table

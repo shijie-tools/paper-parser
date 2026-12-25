@@ -15,12 +15,9 @@ from paper_parser._dom import (
     _tag_classes,
     _tag_name,
 )
-from paper_parser._equations import (
-    EQUATION_TABLE_CLASSES,
-    render_equation_table,
-    replace_math_pipes,
-)
+from paper_parser._equations import EQUATION_TABLE_CLASSES, render_equation_table
 from paper_parser._inline import _render_inline
+from paper_parser._math import replace_math_pipes
 from paper_parser._svg import FigureCollector
 from paper_parser._text import (
     _escape_gfm_tildes,

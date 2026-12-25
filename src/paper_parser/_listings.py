@@ -17,8 +17,8 @@ from paper_parser._dom import (
     _tag_name,
     _text_content,
 )
-from paper_parser._equations import extract_math_latex, strip_leading_displaystyle
 from paper_parser._inline import _render_caption
+from paper_parser._math import extract_math_latex, strip_leading_displaystyle
 from paper_parser._text import _WHITESPACE_RUN_RE, dynamic_fence, join_inline, normalize_inline_ws
 
 logger = logging.getLogger(__name__)

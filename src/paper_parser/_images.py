@@ -4,7 +4,11 @@ from urllib.parse import urljoin, urlsplit
 
 from lxml.html import HtmlElement
 
-from paper_parser._dom import _has_whitespace_or_control_chars, _url_reference
+from paper_parser._dom import (
+    _escape_markdown_url,
+    _has_whitespace_or_control_chars,
+    _url_reference,
+)
 from paper_parser._text import normalize_inline_ws
 
 # The alt text LaTeXML gives an image when the author wrote none (arXiv 2402.18614v1).
@@ -30,7 +34,7 @@ def _render_image_url(raw_src: str | None, *, raw_alt: str | None, base_url: str
     if parsed_resolved.scheme.lower() not in {"http", "https"} or not parsed_resolved.netloc:
         return ""
 
-    safe_url = resolved_url.replace("\\", "%5C").replace("(", "%28").replace(")", "%29")
+    safe_url = _escape_markdown_url(resolved_url)
 
     alt_text = normalize_inline_ws(raw_alt) if raw_alt else ""
     safe_alt = (

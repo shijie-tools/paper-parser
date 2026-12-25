@@ -1,6 +1,6 @@
 """Detect and split compound and multi-caption float containers (`<figure>`, `ltx_flex_figure`)."""
 
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from typing import Literal
 
 from lxml.html import HtmlElement
@@ -208,16 +208,26 @@ def _paired_caption_figure(row: list[Node]) -> HtmlElement | None:
     return None
 
 
-def _has_figure_media(nodes: Sequence[HtmlElement]) -> bool:
+def _is_figure_media(name: str, classes: frozenset[str]) -> bool:
+    return name in ("img", "object") or (name == "svg" and "ltx_picture" in classes)
+
+
+def _iter_float_elements(nodes: Sequence[HtmlElement]) -> Iterator[HtmlElement]:
+    """Yield elements in `nodes` in document order without descending into `<math>` or `<svg>`."""
     stack: list[HtmlElement] = list(reversed(nodes))
     while stack:
         el = stack.pop()
-        name = _tag_name(el)
-        if name in ("img", "object") or (name == "svg" and _has_class(el, "ltx_picture")):
-            return True
-        if name not in _SKIP_MATH_AND_SVG and len(el):
-            stack.extend(reversed(el))
-    return False
+        yield el
+        if _tag_name(el) not in _SKIP_MATH_AND_SVG and len(el):
+            children = list(el)
+            children.reverse()
+            stack.extend(children)
+
+
+def _has_figure_media(nodes: Sequence[HtmlElement]) -> bool:
+    return any(
+        _is_figure_media(_tag_name(el), _tag_classes(el)) for el in _iter_float_elements(nodes)
+    )
 
 
 def _is_direct_caption(node: Node) -> bool:
@@ -300,7 +310,7 @@ def _group_block_type(
         el = stack.pop()
         name = _tag_name(el)
         classes = _tag_classes(el)
-        if name in ("img", "object") or (name == "svg" and "ltx_picture" in classes):
+        if _is_figure_media(name, classes):
             has_media = True
             continue
         if name == "table" and not (classes & EQUATION_TABLE_CLASSES):
@@ -310,7 +320,9 @@ def _group_block_type(
             has_code = True
             continue
         if name not in _SKIP_MATH_AND_SVG and len(el):
-            stack.extend(reversed(el))
+            children = list(el)
+            children.reverse()
+            stack.extend(children)
     if has_media and not has_table:
         return "figure"
     if has_table and not has_media:
@@ -322,32 +334,24 @@ def _group_block_type(
 
 def _group_id_node(content_elements: Sequence[HtmlElement]) -> HtmlElement | None:
     """Return the primary content element of a split float slice so `_block_id` reads its id."""
-    stack: list[HtmlElement] = list(reversed(content_elements))
-    while stack:
-        el = stack.pop()
+    for el in _iter_float_elements(content_elements):
         name = _tag_name(el)
         classes = _tag_classes(el)
         if (
-            name in ("table", "img", "object", "pre", "figure")
-            or (name == "svg" and "ltx_picture" in classes)
+            name in ("table", "pre", "figure")
+            or _is_figure_media(name, classes)
             or _is_block_listing(name, classes)
         ):
             return el
-        if name not in _SKIP_MATH_AND_SVG and len(el):
-            stack.extend(reversed(el))
     return content_elements[0] if len(content_elements) == 1 else None
 
 
 def _has_table_content(nodes: Sequence[HtmlElement]) -> bool:
-    stack: list[HtmlElement] = list(reversed(nodes))
-    while stack:
-        el = stack.pop()
+    for el in _iter_float_elements(nodes):
         name = _tag_name(el)
         classes = _tag_classes(el)
         if (name == "table" or "ltx_tabular" in classes) and not (classes & EQUATION_TABLE_CLASSES):
             return True
-        if name not in _SKIP_MATH_AND_SVG and len(el):
-            stack.extend(reversed(el))
     return False
 
 
