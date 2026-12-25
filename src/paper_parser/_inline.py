@@ -867,6 +867,30 @@ def _font_runs(
                     )
                 )
                 continue
+            if (
+                len(child) > 0
+                and "ltx_note" not in child_classes
+                and "ltx_note_type" not in child_classes
+                and not _is_code_span("span", child_classes, font_spans=True, in_code=False)
+                and not _has_inline_style_decoration(child.get("style"))
+                and not _is_strikethrough("span", child_classes)
+                and not _is_underline("span", child_classes)
+                and not (child_classes & _HIGHLIGHT_CLASSES)
+            ):
+                runs.extend(
+                    _font_runs(
+                        child,
+                        font,
+                        base_url=base_url,
+                        figure_collector=figure_collector,
+                        escape_emphasis=escape_emphasis,
+                        in_strikethrough=in_strikethrough,
+                        in_underline=in_underline,
+                        in_highlight=in_highlight,
+                        internal_ref_ids=internal_ref_ids,
+                    )
+                )
+                continue
         # A superscript keeps no emphasis, so it sits outside the markers:
         # "**Ben Batten**<sup>∗</sup>" (arXiv 2401.11627v2, #p2.1).
         run_font = _Font() if _is_script(child) else font

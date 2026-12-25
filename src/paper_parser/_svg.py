@@ -1,5 +1,6 @@
 import hashlib
 import logging
+import math
 import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
@@ -7,7 +8,15 @@ from dataclasses import dataclass, field
 from lxml import html as lxml_html
 from lxml.html import HtmlElement
 
-from paper_parser._dom import _STRIP_TAGS, Node, _iter_children, _tag_name
+from paper_parser._dom import (
+    _STRIP_CLASSES,
+    _STRIP_TAGS,
+    Node,
+    _has_class,
+    _iter_children,
+    _tag_classes,
+    _tag_name,
+)
 from paper_parser._text import _WHITESPACE_RUN_RE
 
 logger = logging.getLogger(__name__)
@@ -21,8 +30,81 @@ _SVG_RENDER_DPI = 220
 
 _SVG_PT_UNIT_RE = re.compile(r"([0-9.]+)\s*pt\b", re.IGNORECASE)
 _SVG_FONT_SIZE_RE = re.compile(r"font-size\s*:\s*([0-9.]+(?:pt|px))", re.IGNORECASE)
+# Positive SVG numeric lengths with optional px/pt unit ("33.89", "12.24px", "10pt").
+_SVG_LENGTH_RE = re.compile(r"^([0-9]+(?:\.[0-9]+)?|\.[0-9]+)(px|pt)?$", re.IGNORECASE)
+# SVG path drawing commands ("M -16.39 -6.19 L 16.39 -6.19" -> 2; circle path -> 7).
+_SVG_PATH_CMD_RE = re.compile(r"[A-Za-z]")
 # How far a foreignObject subscript drops and a superscript rises (SVG `dy`), then the shift back.
 _SCRIPT_SHIFTS = {"sub": ("2.2", "-2.2"), "sup": ("-3.2", "3.2")}
+
+# Inline text-decoration SVGs emitted by LaTeXML for TikZ/PGF underlines, circled numbers, pills,
+# and framed badges (arXiv 2510.12764v2 #S5.T2 dashed underlines, 2603.04892 #S5.T5 circled digits).
+_SVG_SHAPE_TAGS = frozenset({"path", "rect", "circle", "ellipse", "line", "polyline", "polygon"})
+_SVG_DISALLOWED_INLINE_TAGS = frozenset(
+    {"svg", "text", "image", "use", "marker", "pattern", "filter", "mask"}
+)
+_SVG_DISALLOWED_INLINE_CLASSES = frozenset({"ltx_nestedsvg", "ltx_tikzmatrix"})
+_SVG_FOREIGNOBJECT_BLOCK_TAGS = frozenset(
+    {
+        "blockquote",
+        "div",
+        "dl",
+        "figure",
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6",
+        "img",
+        "object",
+        "ol",
+        "p",
+        "pre",
+        "svg",
+        "table",
+        "ul",
+    }
+)
+_SVG_FOREIGNOBJECT_BLOCK_CLASSES = frozenset(
+    {
+        "ltx_algorithm",
+        "ltx_bibliography",
+        "ltx_figure",
+        "ltx_listing",
+        "ltx_minipage",
+        "ltx_tabular",
+    }
+)
+_INLINE_TEXT_CONTEXT_TAGS = frozenset(
+    {
+        "blockquote",
+        "dd",
+        "dt",
+        "figcaption",
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6",
+        "li",
+        "p",
+        "td",
+        "th",
+    }
+)
+_INLINE_TEXT_CONTEXT_CLASSES = frozenset(
+    {"ltx_bibitem", "ltx_caption", "ltx_keywords", "ltx_note", "ltx_td", "ltx_th"}
+)
+_MAX_INLINE_TEXT_SVG_SHAPES = 4
+_MAX_INLINE_TEXT_SVG_PATH_COMMANDS = 64
+_MAX_INLINE_TEXT_SVG_HEIGHT = 40.0
+_MAX_INLINE_TEXT_SVG_FO_HEIGHT = 32.0
+_MAX_INLINE_TEXT_SVG_PAD_X = 28.0
+_MAX_INLINE_TEXT_SVG_PAD_Y = 24.0
+_MAX_INLINE_TEXT_SVG_FALLBACK_WIDTH = 120.0
+_MAX_INLINE_TEXT_SVG_FALLBACK_HEIGHT = 32.0
 
 _ALLOWED_SVG_TAGS = frozenset(
     {
@@ -119,6 +201,170 @@ def require_svg_extra() -> None:
         import pymupdf  # noqa: F401  # imported only to check that the svg extra is installed
     except ImportError as exc:
         raise ImportError(_MISSING_SVG_EXTRA) from exc
+
+
+def _parse_svg_length(raw: str | None) -> float | None:
+    if not raw:
+        return None
+    match = _SVG_LENGTH_RE.match(raw.strip())
+    if match is None:
+        return None
+    val = float(match.group(1))
+    if not math.isfinite(val) or val <= 0:
+        return None
+    unit = match.group(2)
+    return val * (4.0 / 3.0) if unit and unit.lower() == "pt" else val
+
+
+def _svg_dimensions(svg_tag: HtmlElement) -> tuple[float, float, float] | None:
+    """Return `(coord_width, coord_height, visual_height)` for `svg_tag`, else None."""
+    width_attr = _parse_svg_length(svg_tag.get("width"))
+    height_attr = _parse_svg_length(svg_tag.get("height"))
+    raw_vb = svg_tag.get("viewbox") or svg_tag.get("viewBox")
+    if raw_vb:
+        parts = raw_vb.split()
+        if len(parts) == 4:
+            try:
+                vw, vh = float(parts[2]), float(parts[3])
+            except ValueError:
+                vw = vh = 0.0
+            if math.isfinite(vw) and math.isfinite(vh) and vw > 0 and vh > 0:
+                return vw, vh, (height_attr if height_attr is not None else vh)
+    if width_attr is not None and height_attr is not None:
+        return width_attr, height_attr, height_attr
+    return None
+
+
+def _figure_paragraph_has_prose(paragraph: HtmlElement) -> bool:
+    """True when a `<p>` inside a non-table `<figure>` carries prose outside inline SVGs."""
+    if paragraph.text and paragraph.text.strip():
+        return True
+    stack: list[HtmlElement] = list(paragraph)
+    while stack:
+        el = stack.pop()
+        if el.tail and el.tail.strip():
+            return True
+        name = _tag_name(el)
+        if name in ("svg", "img", "object") or name in _STRIP_TAGS:
+            continue
+        if _tag_classes(el) & _STRIP_CLASSES:
+            continue
+        if name == "math":
+            return True
+        if el.text and el.text.strip():
+            return True
+        if len(el):
+            stack.extend(el)
+    return False
+
+
+def _is_inline_svg_context(svg_tag: HtmlElement) -> bool:
+    """True when `svg_tag` sits inside inline text content rather than as a standalone figure."""
+    paragraph: HtmlElement | None = None
+    for anc in svg_tag.iterancestors():
+        name = _tag_name(anc)
+        classes = _tag_classes(anc)
+        if name == "figure" or "ltx_flex_figure" in classes or "ltx_figure" in classes:
+            if paragraph is not None:
+                return bool(
+                    classes & {"ltx_table", "ltx_flex_table"}
+                ) or _figure_paragraph_has_prose(paragraph)
+            return False
+        if name == "p":
+            if paragraph is None:
+                paragraph = anc
+            continue
+        if name in _INLINE_TEXT_CONTEXT_TAGS or (classes & _INLINE_TEXT_CONTEXT_CLASSES):
+            return True
+    return paragraph is not None
+
+
+def _svg_fits_inline_bounds(svg_tag: HtmlElement, fo: HtmlElement) -> bool:
+    dims = _svg_dimensions(svg_tag)
+    if dims is None:
+        return False
+    coord_w, coord_h, visual_h = dims
+    if visual_h > _MAX_INLINE_TEXT_SVG_HEIGHT or coord_h > _MAX_INLINE_TEXT_SVG_HEIGHT:
+        return False
+    fo_w = _parse_svg_length(fo.get("width"))
+    fo_h = _parse_svg_length(fo.get("height"))
+    if fo_w is not None and fo_h is not None:
+        return (
+            fo_h <= _MAX_INLINE_TEXT_SVG_FO_HEIGHT
+            and coord_w - fo_w <= _MAX_INLINE_TEXT_SVG_PAD_X
+            and coord_h - fo_h <= _MAX_INLINE_TEXT_SVG_PAD_Y
+        )
+    return (
+        coord_w <= _MAX_INLINE_TEXT_SVG_FALLBACK_WIDTH
+        and coord_h <= _MAX_INLINE_TEXT_SVG_FALLBACK_HEIGHT
+    )
+
+
+def _foreignobject_has_inline_content(fo: HtmlElement) -> bool:
+    """True when `fo` holds non-empty inline phrasing/math content and no block/media nodes."""
+    has_content = bool(fo.text and fo.text.strip())
+    stack: list[HtmlElement] = list(fo)
+    while stack:
+        el = stack.pop()
+        name = _tag_name(el)
+        classes = _tag_classes(el)
+        if (
+            name in _SVG_FOREIGNOBJECT_BLOCK_TAGS
+            or (classes & _SVG_FOREIGNOBJECT_BLOCK_CLASSES)
+            or (name != "span" and "ltx_lstlisting" in classes)
+        ):
+            return False
+        if el.tail and el.tail.strip():
+            has_content = True
+        if name in _STRIP_TAGS or name == "annotation" or (classes & _STRIP_CLASSES):
+            continue
+        if name == "math":
+            if (el.get("alttext") or "").strip() or any(t.strip() for t in el.itertext()):
+                has_content = True
+            continue
+        if el.text and el.text.strip():
+            has_content = True
+        if len(el):
+            stack.extend(el)
+    return has_content
+
+
+def inline_text_svg_foreignobject(svg_tag: HtmlElement) -> HtmlElement | None:
+    """Return the single `<foreignObject>` of an inline text-decoration `svg.ltx_picture`, else
+    None so genuine vector diagrams remain on the SVG figure path."""
+    if not _has_class(svg_tag, "ltx_picture") or not _is_inline_svg_context(svg_tag):
+        return None
+    fo: HtmlElement | None = None
+    shape_count = 0
+    path_commands = 0
+    stack: list[HtmlElement] = list(svg_tag)
+    while stack:
+        el = stack.pop()
+        name = _tag_name(el)
+        if name == "foreignobject":
+            if fo is not None:
+                return None
+            fo = el
+            continue
+        if name in _SVG_DISALLOWED_INLINE_TAGS or (
+            _tag_classes(el) & _SVG_DISALLOWED_INLINE_CLASSES
+        ):
+            return None
+        if name in _SVG_SHAPE_TAGS:
+            shape_count += 1
+            if shape_count > _MAX_INLINE_TEXT_SVG_SHAPES:
+                return None
+            if name == "path" and (d_attr := el.get("d")):
+                path_commands += len(_SVG_PATH_CMD_RE.findall(d_attr))
+                if path_commands > _MAX_INLINE_TEXT_SVG_PATH_COMMANDS:
+                    return None
+        if len(el):
+            stack.extend(el)
+    if fo is None:
+        return None
+    if not _svg_fits_inline_bounds(svg_tag, fo) or not _foreignobject_has_inline_content(fo):
+        return None
+    return fo
 
 
 def _extract_mathml_label_text(node: Node) -> str:

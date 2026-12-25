@@ -12,14 +12,14 @@ from paper_parser._dom import (
     _STRIP_TAGS,
     _find_first_by_class,
     _find_first_tag,
-    _has_class,
     _parse_classes,
     _parse_html,
     _resolve_html_base_url,
+    _tag_classes,
     _tag_name,
 )
 from paper_parser._footnotes import _prepare_footnotes
-from paper_parser._svg import FigureCollector, require_svg_extra
+from paper_parser._svg import FigureCollector, inline_text_svg_foreignobject, require_svg_extra
 
 
 def _find_document_root(doc: HtmlElement) -> HtmlElement:
@@ -36,6 +36,22 @@ def _find_document_root(doc: HtmlElement) -> HtmlElement:
     return doc
 
 
+def _unwrap_inline_text_svg(svg_tag: HtmlElement, fo: HtmlElement) -> HtmlElement | None:
+    """Replace an inline text-decoration `<svg>` with a `<span>` carrying its `<foreignObject>`."""
+    parent = svg_tag.getparent()
+    if parent is None:
+        return None
+    wrapper = svg_tag.makeelement("span")
+    if svg_id := svg_tag.get("id"):
+        wrapper.set("id", svg_id)
+    wrapper.text = fo.text
+    for child in list(fo):
+        wrapper.append(child)
+    wrapper.tail = svg_tag.tail
+    parent.replace(svg_tag, wrapper)
+    return wrapper
+
+
 def _preprocess_tree(root: HtmlElement) -> tuple[list[HtmlElement], frozenset[HtmlElement]]:
     """Strip noise elements in one top-down pass, collect footnotes, and index block-span `<p>`s.
 
@@ -49,7 +65,17 @@ def _preprocess_tree(root: HtmlElement) -> tuple[list[HtmlElement], frozenset[Ht
     while stack:
         node = stack.pop()
         name = _tag_name(node)
-        if name in _STRIP_TAGS and not (name == "svg" and _has_class(node, "ltx_picture")):
+        if name == "svg":
+            svg_classes = _tag_classes(node)
+            if "ltx_picture" not in svg_classes or (svg_classes & _STRIP_CLASSES):
+                node.drop_tree()
+                continue
+            if (fo := inline_text_svg_foreignobject(node)) is not None and (
+                unwrapped := _unwrap_inline_text_svg(node, fo)
+            ) is not None:
+                stack.append(unwrapped)
+                continue
+        elif name in _STRIP_TAGS:
             node.drop_tree()
             continue
         raw_cls = node.get("class")

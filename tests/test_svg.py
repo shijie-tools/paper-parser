@@ -351,3 +351,295 @@ def test_sanitize_inline_svg_renders_msubsup_and_scales_backdrop_to_viewbox() ->
         b'<tspan dy="2.2" font-size="72%">i</tspan><tspan dy="-2.2">\xe2\x80\x8b</tspan>'
         b'<tspan dy="-3.2" font-size="72%">2</tspan><tspan dy="3.2">\xe2\x80\x8b</tspan>'
     ) in sanitized
+
+
+def _dashed_underline_svg(text_html: str, *, width: float, fo_width: float) -> str:
+    """Trimmed inline dashed-underline TikZ SVG from arXiv 2510.12764v2 (#S5.T2)."""
+    return (
+        f'<span class="ltx_inline-block"><svg class="ltx_picture" height="12.24"'
+        f' style="vertical-align:-1.94px" viewBox="0 0 {width} 12.24" width="{width}">'
+        '<g><g><foreignObject height="8.92" width="'
+        f'{fo_width}"><span class="ltx_foreignobject_container">'
+        f'<span class="ltx_foreignobject_content">{text_html}</span></span></foreignObject></g>'
+        '<g stroke-dasharray="3.0pt,2.0pt" stroke-width="0.8pt">'
+        '<path style="fill:none" d="M -16 0 L 16 0"></path></g></g></svg></span>'
+    )
+
+
+def _circled_badge_svg(text_html: str, *, svg_id: str | None = None) -> str:
+    """Trimmed inline circled-number TikZ SVG from arXiv 2603.04892 (#S5.T5)."""
+    id_attr = f' id="{svg_id}"' if svg_id else ""
+    return (
+        f'<span class="ltx_inline-block"><svg{id_attr} class="ltx_picture" height="15.83"'
+        ' viewBox="0 0 15.83 15.83" width="15.83"><g>'
+        '<g fill="#8C6666"><path style="stroke:none" d="M 7.91 0 C 7.91 4.37 4.37 7.91 0 7.91'
+        " C -4.37 7.91 -7.91 4.37 -7.91 0 C -7.91 -4.37 -4.37 -7.91 0 -7.91"
+        ' C 4.37 -7.91 7.91 -4.37 7.91 0 Z M 0 0"></path></g>'
+        '<g><foreignObject height="8.92" width="7.96"><span class="ltx_foreignobject_container">'
+        f'<span class="ltx_foreignobject_content">{text_html}</span></span>'
+        "</foreignObject></g></g></svg></span>"
+    )
+
+
+def test_convert_unwraps_inline_dashed_underline_svg_in_caption_and_table() -> None:
+    third = _dashed_underline_svg(
+        '<span class="ltx_text">third</span>', width=33.89, fo_width=30.02
+    )
+    num1 = _dashed_underline_svg('<span class="ltx_text">61.95</span>', width=35.39, fo_width=31.52)
+    wide = _dashed_underline_svg(
+        '<span class="ltx_text">51.68 (73.35)</span>', width=82.28, fo_width=78.41
+    )
+    med = _dashed_underline_svg('<span class="ltx_text">0.3378</span>', width=42.31, fo_width=38.44)
+    html = f"""
+    <html><body><article class="ltx_document">
+      <figure id="S5.T2" class="ltx_table">
+        <figcaption class="ltx_caption">
+          <span class="ltx_tag ltx_tag_table">Table 2: </span>Highlights for
+          <span class="ltx_text ltx_font_bold">best</span>,
+          <span class="ltx_text ltx_underline">second</span> and {third} best scores.
+        </figcaption>
+        <table class="ltx_tabular"><tbody>
+          <tr><th>Method</th><th>mIoU</th><th>Pair</th><th>Loss</th></tr>
+          <tr>
+            <td>FeatUp</td>
+            <td>{num1}</td>
+            <td>{wide}</td>
+            <td><span class="ltx_text ltx_font_bold"><span
+              class="ltx_text ltx_font_medium">{med}</span></span></td>
+          </tr>
+        </tbody></table>
+      </figure>
+    </article></body></html>
+    """
+    for render_svg in (False, True):
+        result = convert(html, render_svg=render_svg)
+        assert result.figures == {}
+        assert "*[Inline SVG figure not rendered]*" not in result.markdown
+        assert (
+            "**Table 2:** Highlights for **best**, <u>second</u> and third best scores."
+            in result.markdown
+        )
+        assert "| FeatUp | 61.95 | 51.68 (73.35) | 0.3378 |" in result.markdown
+
+
+def test_convert_unwraps_inline_circled_badge_svg_in_table_and_paragraph() -> None:
+    badge = _circled_badge_svg(
+        '<span class="ltx_text ltx_font_bold" style="--ltx-fg-color:#FFFFFF;">1</span>',
+        svg_id="S5.T5.pic1",
+    )
+    med_badge = _circled_badge_svg('<span class="ltx_text ltx_font_medium">2</span>')
+    html = f"""
+    <html><body><article class="ltx_document">
+      <table class="ltx_tabular"><tbody>
+        <tr><th>Group</th><th>Method</th></tr>
+        <tr><td rowspan="2">{badge}</td><td>A</td></tr>
+        <tr><td>B</td></tr>
+      </tbody></table>
+      <p>Part {badge} improves accuracy.</p>
+      <p><span class="ltx_text ltx_font_bold">Method {badge} wins.</span></p>
+      <p><span class="ltx_text ltx_font_bold">Score {med_badge} tie.</span></p>
+    </article></body></html>
+    """
+    result = convert(html, render_svg=True)
+
+    assert result.figures == {}
+    assert "| **1** | A |\n| **1** | B |" in result.markdown
+    assert "Part **1** improves accuracy." in result.markdown
+    assert "**Method 1 wins.**" in result.markdown
+    assert "**Score** 2 **tie.**" in result.markdown
+
+
+def test_convert_unwraps_general_inline_text_decoration_svgs_across_contexts() -> None:
+    boxed_math = (
+        '<svg class="ltx_picture" viewBox="0 0 28 16" width="28" height="16">'
+        '<rect x="0" y="0" width="28" height="16" fill="#eef"/>'
+        '<rect x="0" y="0" width="28" height="16" fill="none" stroke="#00f"/>'
+        '<foreignObject width="20" height="10"><span class="ltx_foreignobject_container">'
+        '<span class="ltx_foreignobject_content"><math alttext="\\alpha_{1}">'
+        "<semantics><msub><mi>α</mi><mn>1</mn></msub></semantics></math>"
+        "</span></span></foreignObject></svg>"
+    )
+    framed_four_sides = (
+        '<svg class="ltx_picture" viewBox="0 0 36 16" width="36" height="16">'
+        '<line x1="0" y1="0" x2="36" y2="0"/><line x1="0" y1="16" x2="36" y2="16"/>'
+        '<line x1="0" y1="0" x2="0" y2="16"/><line x1="36" y1="0" x2="36" y2="16"/>'
+        '<foreignObject width="26" height="10"><i>x</i><sup class="ltx_sup">†</sup></foreignObject>'
+        "</svg>"
+    )
+    wide_phrase = _dashed_underline_svg(
+        '<span class="ltx_text">our proposed method</span>', width=180.0, fo_width=176.0
+    )
+    ref_badge = _circled_badge_svg('<a class="ltx_ref" href="#S1">Sec. 1</a>', svg_id="badge-ref")
+    heading_badge = _circled_badge_svg('<span class="ltx_text ltx_font_bold">A</span>')
+    table_num = _dashed_underline_svg(
+        '<span class="ltx_text">9.4</span>', width=24.0, fo_width=20.0
+    )
+    phantom_svg = (
+        '<svg class="ltx_picture ltx_phantom" viewBox="0 0 24 12" width="24" height="12">'
+        '<foreignObject width="20" height="10"><span>ghost</span></foreignObject></svg>'
+    )
+    html = f"""
+    <html><body><article class="ltx_document">
+      <section id="S1">
+        <h2>{heading_badge} Overview</h2>
+        <p>Value {boxed_math} and {framed_four_sides} tail{phantom_svg}; see {wide_phrase}
+          in {ref_badge} and <a class="ltx_ref" href="#badge-ref">badge</a>.</p>
+        <ul><li>Step {boxed_math}</li></ul>
+        <p>Claim<span class="ltx_note ltx_role_footnote"><sup class="ltx_note_mark">1</sup>
+          <span class="ltx_note_outer"><span class="ltx_note_content">
+          <span class="ltx_tag ltx_tag_note">1</span> Note {boxed_math}.</span></span></span></p>
+        <figure class="ltx_table">
+          <figure id="T1.sub" class="ltx_figure ltx_figure_panel">
+            <figcaption class="ltx_caption"><span class="ltx_tag">Table 1:</span> Sub</figcaption>
+            <table class="ltx_tabular"><tbody>
+              <tr><th>M</th><th>S</th></tr>
+              <tr><td>X</td><td>{table_num}</td></tr>
+            </tbody></table>
+          </figure>
+        </figure>
+      </section>
+    </article></body></html>
+    """
+    result = convert(html, render_svg=True, link_internal_refs=True)
+
+    assert result.figures == {}
+    assert "ghost" not in result.markdown
+    assert "## A Overview" in result.markdown
+    assert (
+        "Value $\\alpha_{1}$ and *x*<sup>†</sup> tail; see our proposed method in [Sec. 1](#S1) "
+        "and [badge](#badge-ref)."
+    ) in result.markdown
+    assert "- Step $\\alpha_{1}$" in result.markdown
+    assert "[^1]: Note $\\alpha_{1}$." in result.markdown
+    table_blocks = [b for b in result.blocks if b.id == "T1.sub"]
+    assert len(table_blocks) == 1
+    assert table_blocks[0].type == "table"
+    assert "| X | 9.4 |" in table_blocks[0].markdown
+
+
+@pytest.mark.parametrize(
+    ("name", "body_html"),
+    [
+        (
+            "two_foreignobjects_including_empty",
+            '<p><svg class="ltx_picture" viewBox="0 0 30 15" width="30" height="15">'
+            '<foreignObject width="10" height="10"><span>A</span></foreignObject>'
+            '<foreignObject width="0" height="0"></foreignObject></svg></p>',
+        ),
+        (
+            "foreignobject_plus_svg_text",
+            '<p><svg class="ltx_picture" viewBox="0 0 30 15" width="30" height="15">'
+            '<foreignObject width="20" height="10"><span>A</span></foreignObject>'
+            '<text x="1" y="10">B</text></svg></p>',
+        ),
+        (
+            "too_many_shapes",
+            '<p><svg class="ltx_picture" viewBox="0 0 30 15" width="30" height="15">'
+            + '<path d="M 0 0 L 1 1"/>' * 5
+            + '<foreignObject width="20" height="10"><span>A</span></foreignObject></svg></p>',
+        ),
+        (
+            "complex_single_path",
+            '<p><svg class="ltx_picture" viewBox="0 0 30 15" width="30" height="15">'
+            '<path d="M 0 0 ' + "L 1 1 " * 70 + '"/>'
+            '<foreignObject width="20" height="10"><span>A</span></foreignObject></svg></p>',
+        ),
+        (
+            "tall_diagram_height",
+            '<p><svg class="ltx_picture" viewBox="0 0 60 60" width="60" height="60">'
+            '<path d="M 0 0 L 60 60"/>'
+            '<foreignObject width="50" height="45"><span>A</span></foreignObject></svg></p>',
+        ),
+        (
+            "wide_arrow_excess_horizontal_padding",
+            '<p><svg class="ltx_picture" viewBox="0 0 120 18" width="120" height="18">'
+            '<path d="M 0 9 L 120 9"/>'
+            '<foreignObject width="12" height="10"><span>f</span></foreignObject></svg></p>',
+        ),
+        (
+            "excess_vertical_padding",
+            '<p><svg class="ltx_picture" viewBox="0 0 24 38" width="24" height="38">'
+            '<path d="M 12 0 L 12 38"/>'
+            '<foreignObject width="12" height="9"><span>x</span></foreignObject></svg></p>',
+        ),
+        (
+            "block_content_inside_foreignobject",
+            '<p><svg class="ltx_picture" viewBox="0 0 30 16" width="30" height="16">'
+            '<foreignObject width="24" height="12"><span class="ltx_minipage"><p>Box</p></span>'
+            "</foreignObject></svg></p>",
+        ),
+        (
+            "phantom_only_foreignobject",
+            '<p><svg class="ltx_picture" viewBox="0 0 30 16" width="30" height="16">'
+            '<path d="M 0 8 L 30 8"/>'
+            '<foreignObject width="24" height="12"><span class="ltx_phantom">x</span>'
+            "</foreignObject></svg></p>",
+        ),
+        (
+            "standalone_figure_body",
+            '<figure class="ltx_figure"><span class="ltx_inline-block">'
+            '<svg class="ltx_picture" viewBox="0 0 30 16" width="30" height="16">'
+            '<rect x="0" y="0" width="30" height="16"/>'
+            '<foreignObject width="20" height="10"><span>Box</span></foreignObject>'
+            "</svg></span><figcaption>Figure 1: Diagram.</figcaption></figure>",
+        ),
+        (
+            "standalone_figure_paragraph_body",
+            '<figure class="ltx_figure"><p class="ltx_p"><span class="ltx_inline-block">'
+            '<svg class="ltx_picture" viewBox="0 0 30 16" width="30" height="16">'
+            '<rect x="0" y="0" width="30" height="16"/>'
+            '<foreignObject width="20" height="10"><span>Box</span></foreignObject>'
+            "</svg></span></p><figcaption>Figure 1: Diagram.</figcaption></figure>",
+        ),
+        (
+            "standalone_flex_figure_paragraph_body",
+            '<div class="ltx_flex_figure"><div class="ltx_flex_cell"><p class="ltx_p">'
+            '<svg class="ltx_picture" viewBox="0 0 30 16" width="30" height="16">'
+            '<rect x="0" y="0" width="30" height="16"/>'
+            '<foreignObject width="20" height="10"><span>Box</span></foreignObject>'
+            "</svg></p></div></div>",
+        ),
+        (
+            "top_level_standalone_svg",
+            '<svg class="ltx_picture" viewBox="0 0 30 16" width="30" height="16">'
+            '<rect x="0" y="0" width="30" height="16"/>'
+            '<foreignObject width="20" height="10"><span>Box</span></foreignObject></svg>',
+        ),
+    ],
+)
+def test_convert_keeps_genuine_svg_figures_and_diagrams_not_unwrapped(
+    name: str, body_html: str
+) -> None:
+    html = f'<html><body><article class="ltx_document">{body_html}</article></body></html>'
+
+    res_off = convert(html, render_svg=False)
+    assert "*[Inline SVG figure not rendered]*" in res_off.markdown, name
+
+    res_on = convert(html, render_svg=True)
+    assert len(res_on.figures) == 1, name
+
+
+def test_convert_unwrapped_inline_svgs_do_not_consume_figure_limit() -> None:
+    badges = " ".join(
+        _dashed_underline_svg(f'<span class="ltx_text">{i}</span>', width=20.0, fo_width=16.0)
+        for i in range(45)
+    )
+    html = f"""
+    <html><body><article class="ltx_document">
+      <p>Scores: {badges}</p>
+      <figure class="ltx_figure">
+        <span class="ltx_inline-block">
+          <svg class="ltx_picture" viewBox="0 0 120 80" width="120" height="80">
+            <path d="M 0 0 L 120 80" stroke="#000" fill="none"/>
+          </svg>
+        </span>
+        <figcaption class="ltx_caption"><span class="ltx_tag">Figure 1:</span> Plot.</figcaption>
+      </figure>
+    </article></body></html>
+    """
+    result = convert(html, render_svg=True)
+
+    assert len(result.figures) == 1
+    assert "*[Inline SVG figure not rendered]*" not in result.markdown
+    assert "Scores: 0 1 2" in result.markdown
+    assert "43 44" in result.markdown

@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/). The output format is part of the public API, so every output change gets an entry.
 
+## [Unreleased]
+
+### Fixed
+
+- Unwrapped inline single-`<foreignObject>` text-decoration `<svg class="ltx_picture">` elements (such as TikZ dashed-underlined table scores, circled numbers, and framed inline badges inside tables, captions, paragraphs, headings, lists, or footnotes) into their converted inline Markdown content regardless of `render_svg`—preserving nested formatting, math, scripts, and internal links without counting against the SVG figure limit—while keeping genuine vector diagrams and standalone figures on the SVG figure path: e.g. `| FeatUp | *[Inline SVG figure not rendered]* |` → `| FeatUp | 61.95 |`, `Part *[Inline SVG figure not rendered]*` → `Part **1**`.
+
 ## [0.9.6] - 2026-12-25
 
 ### Fixed

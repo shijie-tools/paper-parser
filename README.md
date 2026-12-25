@@ -211,7 +211,8 @@ Each top-level rendered unit of the document becomes one `Block` in `blocks` (em
 
 LaTeXML draws TikZ and pgfplots figures as inline `<svg class="ltx_picture">`.
 
-- With `render_svg=False`, each becomes exactly `*[Inline SVG figure not rendered]*`.
+- Small inline text-decoration `<svg class="ltx_picture">` wrappers inside prose, tables, captions, headings, lists, or footnotes—carrying a single inline-only `<foreignObject>` tightly bounded by a few simple decorative shapes (such as TikZ dashed underlines, circled numbers, or framed badges)—are unwrapped and rendered through the normal inline converter (preserving nested bold, italic, math, links, and scripts) regardless of `render_svg`, without counting toward the figure limit.
+- For all other `<svg class="ltx_picture">` figures, with `render_svg=False`, each becomes exactly `*[Inline SVG figure not rendered]*`.
 - With `render_svg=True`, each becomes `![Figure](<figure_prefix>svg_<h>.png)`, where `<h>` is the first 16 hex digits of the SHA-256 of the PNG bytes, so identical figures share one file. `Conversion.figures["svg_<h>.png"]` holds the PNG: the sanitised SVG on white, at 220 dpi, at most 1600 px on its longer side.
 - At most 40 distinct figures are rendered per document. Later ones, and any figure that cannot be sanitised or rasterised, get the marker.
 - Other `<svg>` elements are left out.
