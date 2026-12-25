@@ -1,0 +1,198 @@
+from support import read_fixture
+
+from paper_parser import convert
+
+
+def test_convert_equation_group_align_table_renders_one_aligned_block() -> None:
+    html = read_fixture("arxiv_equation_group_align.html")
+    md = convert(html).markdown
+
+    assert (
+        "$$\n\\begin{align*}\n"
+        r"\textup{Attn}_{p} & =\textup{SoftMax}(\boldsymbol{x}\boldsymbol{x}^{T}), \tag{4} \\"
+        "\n"
+        r"\boldsymbol{z} & =\textup{Proj}(\textup{Attn}_{p}\cdot\boldsymbol{v}), \tag{5}"
+        "\n\\end{align*}\n$$"
+    ) in md
+    assert md.count("$$") == 2
+    assert r"\displaystyle" not in md
+    assert "\n\n(4)" not in md
+    assert "\n\n(5)" not in md
+    assert "$\\textup{Attn}_{p}$" not in md
+
+
+def test_convert_align_group_keeps_unnumbered_rows_and_falls_back_on_prose() -> None:
+    def _row(lhs: str, rhs: str, eqno: str = "") -> str:
+        lhs_cell = f'<math alttext="{lhs}"></math>' if lhs else ""
+        eqno_cell = (
+            f'<td class="ltx_eqn_cell ltx_eqn_eqno"><span class="ltx_tag">{eqno}</span></td>'
+            if eqno
+            else ""
+        )
+        return (
+            '<tr class="ltx_equation ltx_eqn_row">'
+            '<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>'
+            f'<td class="ltx_td ltx_align_right ltx_eqn_cell">{lhs_cell}</td>'
+            f'<td class="ltx_td ltx_align_left ltx_eqn_cell">{rhs}</td>'
+            f'<td class="ltx_eqn_cell ltx_eqn_center_padright"></td>{eqno_cell}</tr>'
+        )
+
+    long_prose = "applies to every index that lies past the last nonzero term of the sequence"
+    split_rows = _row("g(t)", '<math alttext="\\displaystyle=\\sum_{k}c_{k}t^{k}"></math>') + _row(
+        "", '<math alttext="=\\sum_{k}c_{k}e^{k\\log t}"></math>', "(1)"
+    )
+    prose_rows = _row("h_{0}", '<math alttext="=1"></math>', "(2)") + _row(
+        "h_{n}", '<math alttext="=0"></math> ' + long_prose, "(3)"
+    )
+    html = f"""
+    <html><body><article class="ltx_document">
+      <table class="ltx_equationgroup ltx_eqn_align ltx_eqn_table">{split_rows}</table>
+      <table class="ltx_equationgroup ltx_eqn_align ltx_eqn_table">{prose_rows}</table>
+    </article></body></html>
+    """
+    md = convert(html).markdown
+
+    # Unnumbered first row stays untagged; the empty left column keeps the `=` aligned.
+    assert (
+        "$$\n\\begin{align*}\n"
+        "g(t) & =\\sum_{k}c_{k}t^{k} \\\\\n"
+        " & =\\sum_{k}c_{k}e^{k\\log t} \\tag{1}\n"
+        "\\end{align*}\n$$"
+    ) in md
+    # A row carrying long prose is not plain math, so the group falls back to one block per row.
+    assert md.count("\\begin{align*}") == 1
+    assert "$$\nh_{0} =1 \\tag{2}\n$$" in md
+    assert long_prose in md
+
+
+def test_convert_rows_sharing_one_equation_number_render_as_one_aligned_block() -> None:
+    # One equation written over two rows: an ltx_equationgroup without ltx_eqn_align whose
+    # number cell spans every row. The math is invented; the structure follows arXiv 2404.19245v2
+    # (#S3.E2).
+    html = """
+    <html><body><article class="ltx_document">
+<table class="ltx_equationgroup ltx_eqn_table" id="S2.E7">
+<tbody>
+<tr class="ltx_equation ltx_eqn_row ltx_align_baseline" id="S2.E7X">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_td ltx_align_right ltx_eqn_cell"><math alttext="\\displaystyle f(x)"
+class="ltx_Math" display="inline">f(x)</math></td>
+<td class="ltx_td ltx_align_left ltx_eqn_cell"><math alttext="\\displaystyle=(x+1)^{2}"
+class="ltx_Math" display="inline">=(x+1)2</math></td>
+<td class="ltx_eqn_cell ltx_eqn_center_padright"></td>
+<td class="ltx_eqn_cell ltx_eqn_eqno ltx_align_middle ltx_align_right" rowspan="2"><span
+class="ltx_tag ltx_tag_equationgroup ltx_align_right">(7)</span></td></tr>
+<tr class="ltx_equation ltx_eqn_row ltx_align_baseline" id="S2.E7Xa">
+<td class="ltx_eqn_cell ltx_eqn_center_padleft"></td>
+<td class="ltx_td ltx_eqn_cell"></td>
+<td class="ltx_td ltx_align_left ltx_eqn_cell"><math alttext="\\displaystyle=x^{2}+2x+1"
+class="ltx_Math" display="inline">=x2+2x+1</math></td>
+<td class="ltx_eqn_cell ltx_eqn_center_padright"></td></tr></tbody>
+</table>
+    </article></body></html>
+    """
+    # The number goes on the last row it spans.
+    assert convert(html).markdown == (
+        "$$\n\\begin{align*}\nf(x) & =(x+1)^{2} \\\\\n & =x^{2}+2x+1 \\tag{7}\n\\end{align*}\n$$"
+    )
+
+
+def test_convert_single_equation_tables_tags_edge_cases_and_regular_table() -> None:
+    html = read_fixture("arxiv_single_equation_tables.html")
+    md = convert(html).markdown
+
+    # Numbered single equation with trailing punctuation preserved
+    assert "$$\ny = Wx + b, \\tag{1}\n$$" in md
+    # Unnumbered single equation
+    assert "$$\na^2 + b^2 = c^2\n$$" in md
+    # Already-present \tag{A.1} is NOT double-tagged with \tag{3}
+    assert "$$\nE = mc^2 \\tag{A.1}\n$$" in md
+    assert r"\tag{3}" not in md
+    # Unsafe braces/backslashes in tag text sanitized cleanly (detected via ltx_tag_equation)
+    assert "$$\n\\alpha + \\beta = 1 \\tag{4b}\n$$" in md
+    # Tag that becomes empty after sanitization omits \tag{...} completely
+    assert "$$\n\\gamma = 0\n$$" in md
+    assert r"\tag{}" not in md
+    # Pure-text fallback row stays on a single inline line without blank-line splitting
+    assert "Subject to: x >= 0 (6)" in md
+    # Short prose between math tokens wrapped cleanly in \text{...} with trailing punctuation
+    assert "$$\na = b\\;\\text{for all}\\;i \\in \\mathcal{I}. \\tag{8}\n$$" in md
+    # Regular non-equation HTML table remains a GFM Markdown table
+    assert "| Metric | Value |\n| --- | --- |\n| mIoU | 61.3 |" in md
+
+
+def test_convert_equation_tables_katex_escaping_notes_prose_delims_and_comments() -> None:
+    html = read_fixture("arxiv_equation_tables_katex_notes.html")
+    md = convert(html).markdown
+
+    # 1. Active KaTeX text-mode characters escaped in both \text{...} and \tag{...}
+    assert (
+        "$$\n"
+        r"x = y\;\text{with 50\% \& \#1\_a \^{}2} \tag{A\_1 \& 50\% \#2 \^{}x}"
+        "\n$$"
+    ) in md
+
+    # 2. A footnote in a formula: its reference follows the display block, its definition the
+    # reference
+    assert (
+        "$$\nf(x) = x^2 \\tag{2}\n$$\n\n[^1]\n\n"
+        r"[^1]: Here $x \in \mathbb{R}$ is a very long explanatory footnote exceeding "
+        r"forty-eight characters in total length."
+    ) in md
+
+    # 3. No-math / prose-heavy fallback preserves sibling text cell AND eqno (3)
+    assert (
+        "Case 1: This is a long prose explanation exceeding forty-eight characters where "
+        "$x > 0$ holds everywhere. (3)"
+    ) in md
+
+    # 4a. Wrapping $$ ... $$ and $ ... $ delimiters stripped cleanly; internal $$ sanitized
+    assert "$$\np + q = r \\tag{4}\n$$" in md
+    assert "$$\nm = n \\tag{5}\n$$" in md
+    assert "$$\nu + \\$\\$ + v\n$$" in md
+    assert "$$$$" not in md
+
+    # 4b. Trailing unescaped % comment puts \tag{...} on a new line so it isn't commented out
+    assert "$$\na = b % inline comment\n\\tag{6}\n$$" in md
+    # Escaped \% is NOT treated as a comment
+    assert "$$\nr = 50\\% \\tag{7}\n$$" in md
+
+    # 5. Deeply nested equation tables render once with outer eqno preserved
+    assert md.count("$$\nw = z \\tag{8}\n$$") == 1
+
+
+def test_convert_equation_row_orders_prose_long_text_and_note_fallbacks() -> None:
+    html = """
+    <html><body><article class="ltx_document">
+      <table class="ltx_equation ltx_eqn_table" id="C1">
+        <tr class="ltx_equation ltx_eqn_row"></tr>
+        <tr class="ltx_equation ltx_eqn_row">
+          <td><math alttext="x = y" display="inline">x=y</math></td>
+          <td>where the remaining symbols denote learned projection weights per head</td>
+          <td>
+            This long explanatory prose clearly exceeds the inline limit whenever
+            <math alttext="k" display="inline">k</math> varies.
+          </td>
+          <td>
+            <span class="ltx_note ltx_role_footnote">
+              <sup class="ltx_note_mark">1</sup>
+              <span class="ltx_note_outer"><span class="ltx_note_content">
+                <sup class="ltx_note_mark">1</sup>
+                <span class="ltx_note_type">footnote: </span>Row footnote.
+              </span></span>
+            </span>
+          </td>
+          <td class="ltx_eqn_eqno">(9)</td>
+        </tr>
+      </table>
+    </article></body></html>
+    """
+    # Empty row is skipped; display math first, then prose-heavy cell, long text cell, the
+    # footnote reference and, after the equation, its definition
+    assert convert(html).markdown == (
+        "$$\nx = y \\tag{9}\n$$\n\n"
+        "This long explanatory prose clearly exceeds the inline limit whenever $k$ varies.\n\n"
+        "where the remaining symbols denote learned projection weights per head\n\n"
+        "[^1]\n\n"
+        "[^1]: Row footnote."
+    )
