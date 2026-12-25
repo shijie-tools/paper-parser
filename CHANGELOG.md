@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/). The output format is part of the public API, so every output change gets an entry.
 
+## [Unreleased]
+
+### Fixed
+
+- Normalized `xcolor` optional `[model]{spec}` color specifications in math (including inside text boxes such as `\textbf{...}`) across `\color`, `\textcolor`, `\mathcolor` (emitted as `\textcolor`), `\colorbox`, and `\fcolorbox` for standard `xcolor` models (`rgb`, `RGB`, `HTML`, `gray`, `Gray`, `cmyk`, `cmy`, `hsb`, `HSB`) to KaTeX-compatible `#rrggbb` hex colors—stripping unparseable `[model]{spec}` commands safely while keeping their content and leaving plain KaTeX colors untouched: e.g. `\textbf{{\color[rgb]{0.4,0.55,0.4}+6.17}}` → `\textbf{{\color{#668c66}+6.17}}`, `\textcolor[RGB]{0,128,255}{x}` → `\textcolor{#0080ff}{x}`.
+
 ## [0.9.7] - 2026-12-25
 
 ### Changed

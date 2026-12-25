@@ -500,3 +500,83 @@ def test_convert_strips_inpgf_ignorespaces_and_normalizes_tabular_star_x_and_boo
         r"\hline\end{array}$, "
         r"ruled cases $\left\{\begin{array}{ll}\hline 1 & x>0 \\ \hline\end{array}\right.$."
     )
+
+
+def test_convert_normalizes_xcolor_model_specs_in_math() -> None:
+    # Modeled on arXiv 2603.04892 (#S5.T1, #S5.T3, #S5.T4): LaTeXML emits xcolor `[model]{spec}`
+    # syntax inside math (including inside `\textbf{...}`), which KaTeX rejects. Normalize standard
+    # xcolor models to `#rrggbb` across color commands and strip unparseable specs safely.
+    models_alt = r"{\color[rgb]{.5, 0, 1}a} + {\color[RGB]{255,128,0}b} + {\color[HTML]{1A2b3C}c}"
+    more_alt = r"{\color[html]{#ABCDEF}d} + {\color[gray]{0.5}e} + {\color[Gray]{15}f}"
+    cmds_alt = (
+        r"\textcolor[RGB]{0,128,255}{x + y} + "
+        r"\textcolor[HTML]{FF0000}{\text{Euler\textquoteright s}}"
+    )
+    boxes_alt = r"\colorbox[gray]{0.9}{note\textquoteright s} + \fcolorbox[rgb]{1,0,0}{0,0,1}{A}"
+    two_model_alt = r"\fcolorbox[RGB]{255,0,0}[HTML]{00FF00}{B} + \fcolorbox{red}[gray]{0.5}{C}"
+    fallback_alt = (
+        r"{\color[named]{BrickRed} x} + \alpha\color[rgb]{1.5,0,0}y + "
+        r"\text{hi\color[rgb]{bad} there} + {\color[wave]{500}w}"
+    )
+    body_fallback_alt = (
+        r"\textcolor[named]{ForestGreen}{a + b} + \alpha\textcolor[rgb]{bad}{x} + "
+        r"\colorbox[wave]{500}{hi}"
+    )
+    untouched_alt = (
+        r"{\color{red}x} + {\color{#668c66}y} + \textcolor{blue}{z} + "
+        r"\colorbox{yellow}{a} + \fcolorbox{red}{yellow}{b}"
+    )
+    guards_alt = r"\colorfoo[rgb]{1,0,0} + \textcolorbar[rgb]{1,0,0}{x} + \\color[rgb]{1,0,0}"
+    html = f"""
+    <html><body><article class="ltx_document">
+      <p class="ltx_p">Delta 23.47<math
+        alttext="{{}}_{{{{\\textbf{{{{\\color[rgb]{{0.4,0.55,0.4}}+6.17}}}}}}}}"
+        display="inline"></math>,
+        models <math alttext="{models_alt}" display="inline"></math>,
+        more <math alttext="{more_alt}" display="inline"></math>,
+        cmyk <math
+        alttext="{{\\color[cmyk]{{0.2,0.4,0.6,0.5}}g}} + {{\\color[cmy]{{0,0.5,1}}h}}"
+        display="inline"></math>,
+        hsb <math
+        alttext="{{\\color[hsb]{{0,1,1}}i}} + {{\\color[HSB]{{80,240,240}}j}}"
+        display="inline"></math>.</p>
+      <p class="ltx_p">Commands <math alttext="{cmds_alt}" display="inline"></math>,
+        mathcolor <math alttext="\\mathcolor[rgb]{{1,0,0}}{{z}}" display="inline"></math>,
+        boxes <math alttext="{boxes_alt}" display="inline"></math>,
+        two-model <math alttext="{two_model_alt}" display="inline"></math>.</p>
+      <p class="ltx_p">Fallbacks <math alttext="{fallback_alt}" display="inline"></math>,
+        body fallbacks <math alttext="{body_fallback_alt}" display="inline"></math>,
+        fbox fallbacks <math
+        alttext="\\fcolorbox[rgb]{{bad}}{{0,0,1}}{{P}} + \\fcolorbox{{red}}[rgb]{{1,2,3}}{{Q}}"
+        display="inline"></math>.</p>
+      <p class="ltx_p">Untouched <math alttext="{untouched_alt}" display="inline"></math>,
+        guards <math alttext="{guards_alt}" display="inline"></math>.</p>
+      <math alttext="a % \\color[rgb]{{1,0,0}}&#10;+ {{\\color[rgb]{{0,1,0}}b}}"
+        display="block"></math>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        r"Delta 23.47${}_{{\textbf{{\color{#668c66}+6.17}}}}$, "
+        r"models ${\color{#8000ff}a} + {\color{#ff8000}b} + {\color{#1a2b3c}c}$, "
+        r"more ${\color{#abcdef}d} + {\color{#808080}e} + {\color{#ffffff}f}$, "
+        r"cmyk ${\color{#664d33}g} + {\color{#ff8000}h}$, "
+        r"hsb ${\color{#ff0000}i} + {\color{#00ff00}j}$."
+        "\n\n"
+        r"Commands $\textcolor{#0080ff}{x + y} + \textcolor{#ff0000}{\text{Euler’s}}$, "
+        r"mathcolor $\textcolor{#ff0000}{z}$, "
+        r"boxes $\colorbox{#e6e6e6}{note’s} + \fcolorbox{#ff0000}{#0000ff}{A}$, "
+        r"two-model $\fcolorbox{#ff0000}{#00ff00}{B} + \fcolorbox{red}{#808080}{C}$."
+        "\n\n"
+        r"Fallbacks ${x} + \alpha y + \text{hi there} + {w}$, "
+        r"body fallbacks $a + b + \alpha x + hi$, "
+        r"fbox fallbacks $P + Q$."
+        "\n\n"
+        r"Untouched ${\color{red}x} + {\color{#668c66}y} + \textcolor{blue}{z} "
+        r"+ \colorbox{yellow}{a} + \fcolorbox{red}{yellow}{b}$, "
+        r"guards $\colorfoo[rgb]{1,0,0} + \textcolorbar[rgb]{1,0,0}{x} + \\color[rgb]{1,0,0}$."
+        "\n\n"
+        "$$\n"
+        "a % \\color[rgb]{1,0,0}\n"
+        "+ {\\color{#00ff00}b}\n"
+        "$$"
+    )

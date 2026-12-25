@@ -1,5 +1,7 @@
 """Extract, normalize, and render LaTeX math from LaTeXML `<math>` elements."""
 
+import colorsys
+import math
 import re
 from typing import Literal
 
@@ -169,6 +171,15 @@ _TABULAR_RULE_COMMANDS = frozenset({r"\hline", r"\toprule", r"\midrule", r"\bott
 _TABULAR_HLINE_RE = re.compile(r"\\(?:hline|toprule|midrule|bottomrule)(?![A-Za-z@])")
 _TABULAR_BARE_PUNCT_RE = re.compile(r"^[.,;:]+$")
 _MAX_COLSPEC_REPEAT = 50
+# LaTeX `xcolor` commands accepting an optional `[model]` color specification that KaTeX rejects
+# (e.g. `\color[rgb]{0.4,0.55,0.4}` in arXiv 2603.04892 #S5.T1, #S5.T3, #S5.T4).
+_COLOR_MODEL_COMMANDS = frozenset(
+    {r"\color", r"\textcolor", r"\mathcolor", r"\colorbox", r"\fcolorbox"}
+)
+_COLOR_MODEL_TRIGGER_RE = re.compile(
+    r"\\(?:color|textcolor|mathcolor|colorbox|fcolorbox)(?![A-Za-z@])"
+)
+_HTML_HEX_COLOR_RE = re.compile(r"^#?([0-9A-Fa-f]{6})$")
 # Fast-path guard derived from the normalized command tables so they cannot drift apart.
 _MATH_NORMALIZE_TRIGGER_RE = re.compile(
     r"\\(?:"
@@ -325,6 +336,163 @@ def _needs_control_word_space(out: list[str], latex: str, next_pos: int) -> bool
         and latex[next_pos].isascii()
         and (latex[next_pos].isalpha() or latex[next_pos] == "@")
     )
+
+
+def _strip_token_spacing(out: list[str], latex: str, end_pos: int) -> tuple[str, int]:
+    """Compute replacement space and next index when stripping a token ending at `end_pos`."""
+    prev_ch = ""
+    for token in reversed(out):
+        if token:
+            prev_ch = token[-1]
+            break
+    if not prev_ch or prev_ch in (" ", "\t", "\n", "\r", "{", "(", "["):
+        ws_match = _TRAILING_HSPACE_RE.match(latex, end_pos)
+        return "", (ws_match.end() if ws_match is not None else end_pos)
+    return (" " if _needs_control_word_space(out, latex, end_pos) else ""), end_pos
+
+
+def _prefix_control_word_space(out: list[str], replacement: str) -> str:
+    """Prepend a space to `replacement` when appending it to `out` would merge a control word."""
+    if (
+        _ends_with_control_word(out)
+        and replacement
+        and replacement[0].isascii()
+        and (replacement[0].isalpha() or replacement[0] == "@")
+    ):
+        return f" {replacement}"
+    return replacement
+
+
+def _parse_color_floats(spec: str, count: int, upper: float) -> tuple[float, ...] | None:
+    """Parse `count` comma-separated finite numbers in `[0, upper]`."""
+    parts = spec.split(",")
+    if len(parts) != count:
+        return None
+    values: list[float] = []
+    for part in parts:
+        try:
+            value = float(part.strip())
+        except ValueError:
+            return None
+        if not math.isfinite(value) or value < 0.0 or value > upper:
+            return None
+        values.append(value)
+    return tuple(values)
+
+
+def _rgb_unit_to_hex(red: float, green: float, blue: float) -> str:
+    """Format unit-interval `(r, g, b)` channels as lowercase `#rrggbb`."""
+    return (
+        f"#{int(red * 255.0 + 0.5):02x}{int(green * 255.0 + 0.5):02x}{int(blue * 255.0 + 0.5):02x}"
+    )
+
+
+def _xcolor_to_hex(model: str, spec: str) -> str | None:
+    """Convert a standard LaTeX `xcolor` `(model, spec)` pair to `#rrggbb`, else None."""
+    clean_model = model.strip()
+    clean_spec = spec.strip()
+    if clean_model == "rgb":
+        vals = _parse_color_floats(clean_spec, 3, 1.0)
+        return _rgb_unit_to_hex(*vals) if vals is not None else None
+    if clean_model == "RGB":
+        vals = _parse_color_floats(clean_spec, 3, 255.0)
+        if vals is None:
+            return None
+        return f"#{int(vals[0] + 0.5):02x}{int(vals[1] + 0.5):02x}{int(vals[2] + 0.5):02x}"
+    if clean_model in ("HTML", "html"):
+        match = _HTML_HEX_COLOR_RE.fullmatch(clean_spec)
+        return f"#{match.group(1).lower()}" if match is not None else None
+    if clean_model == "gray":
+        vals = _parse_color_floats(clean_spec, 1, 1.0)
+        return _rgb_unit_to_hex(vals[0], vals[0], vals[0]) if vals is not None else None
+    if clean_model == "Gray":
+        vals = _parse_color_floats(clean_spec, 1, 15.0)
+        if vals is None:
+            return None
+        unit = vals[0] / 15.0
+        return _rgb_unit_to_hex(unit, unit, unit)
+    if clean_model == "cmyk":
+        vals = _parse_color_floats(clean_spec, 4, 1.0)
+        if vals is None:
+            return None
+        cyan, magenta, yellow, black = vals
+        scale = 1.0 - black
+        return _rgb_unit_to_hex(
+            (1.0 - cyan) * scale, (1.0 - magenta) * scale, (1.0 - yellow) * scale
+        )
+    if clean_model == "cmy":
+        vals = _parse_color_floats(clean_spec, 3, 1.0)
+        if vals is None:
+            return None
+        return _rgb_unit_to_hex(1.0 - vals[0], 1.0 - vals[1], 1.0 - vals[2])
+    if clean_model == "hsb":
+        vals = _parse_color_floats(clean_spec, 3, 1.0)
+        return _rgb_unit_to_hex(*colorsys.hsv_to_rgb(*vals)) if vals is not None else None
+    if clean_model == "HSB":
+        vals = _parse_color_floats(clean_spec, 3, 240.0)
+        if vals is None:
+            return None
+        return _rgb_unit_to_hex(
+            *colorsys.hsv_to_rgb(vals[0] / 240.0, vals[1] / 240.0, vals[2] / 240.0)
+        )
+    return None
+
+
+def _normalize_color_command(
+    latex: str,
+    cmd: str,
+    cmd_end: int,
+    *,
+    in_text_mode: bool,
+    out: list[str],
+) -> tuple[str, int]:
+    """Normalize `xcolor` `[model]{spec}` color commands to KaTeX `#rrggbb` or strip safely."""
+    if cmd == r"\fcolorbox":
+        opt1 = _OPT_BRACKETS_RE.match(latex, cmd_end)
+        border_group = _read_braced_group(latex, opt1.end() if opt1 is not None else cmd_end)
+        if border_group is None:
+            return cmd, cmd_end
+        opt2 = _OPT_BRACKETS_RE.match(latex, border_group[1])
+        if opt1 is None and opt2 is None:
+            return cmd, cmd_end
+        bg_group = _read_braced_group(latex, opt2.end() if opt2 is not None else border_group[1])
+        if bg_group is None:
+            return cmd, cmd_end
+        body_group = _read_braced_group(latex, bg_group[1])
+        if body_group is None:
+            return cmd, cmd_end
+        norm_body = _normalize_math_latex(body_group[0], text_mode=True)
+        border_color = (
+            _xcolor_to_hex(opt1.group(1), border_group[0]) if opt1 is not None else border_group[0]
+        )
+        bg_model = opt2.group(1) if opt2 is not None else (opt1.group(1) if opt1 else None)
+        bg_color = _xcolor_to_hex(bg_model, bg_group[0]) if bg_model is not None else bg_group[0]
+        if border_color is not None and bg_color is not None:
+            return f"\\fcolorbox{{{border_color}}}{{{bg_color}}}{{{norm_body}}}", body_group[1]
+        return _prefix_control_word_space(out, norm_body), body_group[1]
+
+    opt = _OPT_BRACKETS_RE.match(latex, cmd_end)
+    if opt is None:
+        return cmd, cmd_end
+    spec_group = _read_braced_group(latex, opt.end())
+    if spec_group is None:
+        return cmd, cmd_end
+    hex_color = _xcolor_to_hex(opt.group(1), spec_group[0])
+    if cmd == r"\color":
+        if hex_color is not None:
+            return f"\\color{{{hex_color}}}", spec_group[1]
+        return _strip_token_spacing(out, latex, spec_group[1])
+
+    body_group = _read_braced_group(latex, spec_group[1])
+    if body_group is None:
+        return cmd, cmd_end
+    norm_body = _normalize_math_latex(
+        body_group[0], text_mode=True if cmd == r"\colorbox" else in_text_mode
+    )
+    if hex_color is not None:
+        target_cmd = r"\textcolor" if cmd == r"\mathcolor" else cmd
+        return f"{target_cmd}{{{hex_color}}}{{{norm_body}}}", body_group[1]
+    return _prefix_control_word_space(out, norm_body), body_group[1]
 
 
 def _has_math_content_before(out: list[str]) -> bool:
@@ -730,6 +898,28 @@ def _try_normalize_left_tabular_cases(latex: str, cmd_end: int) -> tuple[str, in
     return f"\\begin{{cases}}{converted}\\end{{cases}}", right_match.end()
 
 
+def _normalize_begin_env(
+    latex: str, cmd: str, cmd_end: int, *, in_text_mode: bool
+) -> tuple[str, int]:
+    """Rewrite math-mode `tabular*`/`tabularx` environments and strip empty `[]` options."""
+    group = _read_braced_group(latex, cmd_end)
+    if group is None:
+        return cmd, cmd_end
+    env_name, next_pos = group
+    stripped_env = env_name.strip()
+    if stripped_env in _MATH_TABULAR_ENVS and not in_text_mode:
+        parsed = _parse_tabular_env(latex, next_pos, env_name=stripped_env)
+        if parsed is not None:
+            opt_pos, colspec, _, body, after_end = parsed
+            converted = _normalize_tabular_body(body, is_cases=False)
+            return f"\\begin{{array}}{opt_pos}{{{colspec}}}{converted}\\end{{array}}", after_end
+    if stripped_env in _OPT_ARG_MATH_ENVS:
+        opt = _EMPTY_OPT_BRACKETS_RE.match(latex, next_pos)
+        if opt is not None:
+            return f"{cmd}{latex[cmd_end:next_pos]}", opt.end()
+    return cmd, cmd_end
+
+
 def _normalize_control_word(
     latex: str,
     cmd: str,
@@ -738,32 +928,19 @@ def _normalize_control_word(
     in_text_mode: bool,
     out: list[str],
 ) -> tuple[str, int]:
-    """Rewrite one LaTeXML text-artifact control word, TeX skip, or environment in math."""
+    """Rewrite one LaTeXML text-artifact control word, TeX skip, color, or environment in math."""
     if cmd in _NOOP_MATH_COMMANDS:
         next_pos = _consume_control_word_tail(latex, cmd_end)
         return (" " if _needs_control_word_space(out, latex, next_pos) else ""), next_pos
     if cmd in _SKIP_COMMANDS:
         return _normalize_skip_command(latex, cmd, cmd_end, out)
+    if cmd in _COLOR_MODEL_COMMANDS:
+        return _normalize_color_command(latex, cmd, cmd_end, in_text_mode=in_text_mode, out=out)
     if cmd == r"\left" and not in_text_mode:
         cases = _try_normalize_left_tabular_cases(latex, cmd_end)
         return cases if cases is not None else (cmd, cmd_end)
     if cmd == r"\begin":
-        group = _read_braced_group(latex, cmd_end)
-        if group is None:
-            return cmd, cmd_end
-        env_name, next_pos = group
-        stripped_env = env_name.strip()
-        if stripped_env in _MATH_TABULAR_ENVS and not in_text_mode:
-            parsed = _parse_tabular_env(latex, next_pos, env_name=stripped_env)
-            if parsed is not None:
-                opt_pos, colspec, _, body, after_end = parsed
-                converted = _normalize_tabular_body(body, is_cases=False)
-                return f"\\begin{{array}}{opt_pos}{{{colspec}}}{converted}\\end{{array}}", after_end
-        if stripped_env in _OPT_ARG_MATH_ENVS:
-            opt = _EMPTY_OPT_BRACKETS_RE.match(latex, next_pos)
-            if opt is not None:
-                return f"{cmd}{latex[cmd_end:next_pos]}", opt.end()
-        return cmd, cmd_end
+        return _normalize_begin_env(latex, cmd, cmd_end, in_text_mode=in_text_mode)
     if (symbol := _TEXT_SYMBOL_COMMANDS.get(cmd)) is not None:
         return symbol, _consume_control_word_tail(latex, cmd_end)
     if (script_op := _MATH_SCRIPT_COMMANDS.get(cmd)) is not None:
@@ -862,7 +1039,10 @@ def _normalize_math_latex(latex: str, *, text_mode: bool = False) -> str:
     has_skip_trigger = (r"\vskip" in latex or r"\hskip" in latex) and _SKIP_TRIGGER_RE.search(
         latex
     ) is not None
-    if not (has_text_trigger or has_env_trigger or has_skip_trigger):
+    has_color_trigger = (
+        "[" in latex and "color" in latex and _COLOR_MODEL_TRIGGER_RE.search(latex) is not None
+    )
+    if not (has_text_trigger or has_env_trigger or has_skip_trigger or has_color_trigger):
         return latex
     out: list[str] = []
     pos = 0
