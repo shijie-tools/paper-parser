@@ -180,6 +180,41 @@ _COLOR_MODEL_TRIGGER_RE = re.compile(
     r"\\(?:color|textcolor|mathcolor|colorbox|fcolorbox)(?![A-Za-z@])"
 )
 _HTML_HEX_COLOR_RE = re.compile(r"^#?([0-9A-Fa-f]{6})$")
+# Non-math TeX/LaTeX page-color and line/page-break layout primitives leaked by LaTeXML into math
+# `alttext` (e.g. `\pagecolor{rosewater}` and `\penalty\ ` in arXiv 2212.02437 #algorithm1, #S6.T4,
+# #S6.SS1.SSS0.Px5.p1.1; `\penalty\ ` in 2512.17369v3 #S1.E6, #S2.E9).
+_LAYOUT_NOOP_COMMANDS = frozenset(
+    {
+        r"\nopagecolor",
+        r"\nobreak",
+        r"\leavevmode",
+        r"\noindent",
+        r"\indent",
+        r"\unskip",
+        r"\ignorespaces",
+    }
+)
+_OPT_BREAK_COMMANDS = frozenset({r"\linebreak", r"\nolinebreak", r"\pagebreak", r"\nopagebreak"})
+_LAYOUT_COMMANDS = frozenset(
+    {r"\pagecolor", r"\penalty", *_LAYOUT_NOOP_COMMANDS, *_OPT_BREAK_COMMANDS}
+)
+_OPT_BREAK_ARG_RE = re.compile(r"[ \t]*\[[ \t]*[0-4][ \t]*\]")
+_PENALTY_ARG_RE = re.compile(r"[ \t]*(?:(?:[+-][ \t]*)?\d+(?!\.\d)|\\@M(?![A-Za-z@]))")
+_CONTROL_SPACE_RE = re.compile(r"\\(?: |$)")
+_LAYOUT_SUBSTR_HINTS = (
+    "color",
+    "penalty",
+    "break",
+    "indent",
+    "leavevmode",
+    "unskip",
+    "ignorespaces",
+)
+_LAYOUT_TRIGGER_RE = re.compile(
+    r"\\(?:"
+    + "|".join(re.escape(cmd.removeprefix("\\")) for cmd in sorted(_LAYOUT_COMMANDS))
+    + r")(?![A-Za-z@])"
+)
 # Fast-path guard derived from the normalized command tables so they cannot drift apart.
 _MATH_NORMALIZE_TRIGGER_RE = re.compile(
     r"\\(?:"
@@ -338,17 +373,51 @@ def _needs_control_word_space(out: list[str], latex: str, next_pos: int) -> bool
     )
 
 
-def _strip_token_spacing(out: list[str], latex: str, end_pos: int) -> tuple[str, int]:
-    """Compute replacement space and next index when stripping a token ending at `end_pos`."""
-    prev_ch = ""
+def _last_non_empty_char(out: list[str]) -> str:
+    """Return the last character of the last non-empty token in `out`, or empty string."""
     for token in reversed(out):
         if token:
-            prev_ch = token[-1]
-            break
+            return token[-1]
+    return ""
+
+
+def _strip_token_spacing(out: list[str], latex: str, end_pos: int) -> tuple[str, int]:
+    """Compute replacement space and next index when stripping a token ending at `end_pos`."""
+    prev_ch = _last_non_empty_char(out)
     if not prev_ch or prev_ch in (" ", "\t", "\n", "\r", "{", "(", "["):
         ws_match = _TRAILING_HSPACE_RE.match(latex, end_pos)
         return "", (ws_match.end() if ws_match is not None else end_pos)
     return (" " if _needs_control_word_space(out, latex, end_pos) else ""), end_pos
+
+
+def _normalize_layout_command(
+    latex: str, cmd: str, cmd_end: int, out: list[str]
+) -> tuple[str, int]:
+    """Strip non-math TeX/LaTeX page-color, penalty, and break/paragraph-mode primitives."""
+    if cmd == r"\pagecolor":
+        opt = _OPT_BRACKETS_RE.match(latex, cmd_end)
+        spec_group = _read_braced_group(latex, opt.end() if opt is not None else cmd_end)
+        if spec_group is None:
+            return cmd, cmd_end
+        return _strip_token_spacing(out, latex, spec_group[1])
+    if cmd == r"\penalty":
+        arg_match = _PENALTY_ARG_RE.match(latex, cmd_end)
+        end_pos = arg_match.end() if arg_match is not None else cmd_end
+        ctrl_space = _CONTROL_SPACE_RE.match(latex, end_pos)
+        if ctrl_space is not None:
+            ws_match = _TRAILING_HSPACE_RE.match(latex, ctrl_space.end())
+            next_pos = ws_match.end() if ws_match is not None else ctrl_space.end()
+            prev_ch = _last_non_empty_char(out)
+            next_ch = latex[next_pos] if next_pos < len(latex) else ""
+            has_before = bool(prev_ch) and prev_ch not in (" ", "\t", "\n", "\r", "{", "(", "[")
+            has_after = bool(next_ch) and next_ch not in (" ", "\t", "\n", "\r", "}", ")", "]")
+            return (" " if has_before and has_after else ""), next_pos
+        return _strip_token_spacing(out, latex, end_pos)
+    if cmd in _OPT_BREAK_COMMANDS:
+        opt = _OPT_BREAK_ARG_RE.match(latex, cmd_end)
+        return _strip_token_spacing(out, latex, opt.end() if opt is not None else cmd_end)
+    end_pos = cmd_end + 2 if latex[cmd_end : cmd_end + 2] == "{}" else cmd_end
+    return _strip_token_spacing(out, latex, end_pos)
 
 
 def _prefix_control_word_space(out: list[str], replacement: str) -> str:
@@ -936,6 +1005,8 @@ def _normalize_control_word(
         return _normalize_skip_command(latex, cmd, cmd_end, out)
     if cmd in _COLOR_MODEL_COMMANDS:
         return _normalize_color_command(latex, cmd, cmd_end, in_text_mode=in_text_mode, out=out)
+    if cmd in _LAYOUT_COMMANDS:
+        return _normalize_layout_command(latex, cmd, cmd_end, out)
     if cmd == r"\left" and not in_text_mode:
         cases = _try_normalize_left_tabular_cases(latex, cmd_end)
         return cases if cases is not None else (cmd, cmd_end)
@@ -1042,7 +1113,18 @@ def _normalize_math_latex(latex: str, *, text_mode: bool = False) -> str:
     has_color_trigger = (
         "[" in latex and "color" in latex and _COLOR_MODEL_TRIGGER_RE.search(latex) is not None
     )
-    if not (has_text_trigger or has_env_trigger or has_skip_trigger or has_color_trigger):
+    has_layout_trigger = (
+        "\\" in latex
+        and any(hint in latex for hint in _LAYOUT_SUBSTR_HINTS)
+        and _LAYOUT_TRIGGER_RE.search(latex) is not None
+    )
+    if not (
+        has_text_trigger
+        or has_env_trigger
+        or has_skip_trigger
+        or has_color_trigger
+        or has_layout_trigger
+    ):
         return latex
     out: list[str] = []
     pos = 0

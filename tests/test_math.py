@@ -580,3 +580,74 @@ def test_convert_normalizes_xcolor_model_specs_in_math() -> None:
         "+ {\\color{#00ff00}b}\n"
         "$$"
     )
+
+
+def test_convert_strips_tex_pagecolor_penalty_and_break_primitives_in_math() -> None:
+    # Modeled on arXiv 2212.02437 (#algorithm1, #S6.T4, #S6.SS1.SSS0.Px5.p1.1) and 2512.17369v3
+    # (#S1.E6, #S2.E9): LaTeXML leaks TeX page-color, penalty, and break/paragraph-mode primitives
+    # into math `alttext`, which KaTeX rejects as unknown macros.
+    algo1 = r"S\leftarrow\hbox{\pagecolor{rosewater}EXTRACT\_WORD\_NGRAMS\_WITH\_COUNTS}(x)"
+    algo2 = r"Score[i]\leftarrow\hbox{\pagecolor{cream}NGRAM\_OVERLAP\_SCORE}(S,Q[i])"
+    pagecolor_more = (
+        r"{\pagecolor[rgb]{1,0.9,0.8}a} + \nopagecolor b + "
+        r"\alpha\pagecolor{yellow}x + \text{hi\pagecolor{cream} there}"
+    )
+    penalty_nums = (
+        r"\penalty10000 x + \penalty 10000 y + \penalty -10000 z + "
+        r"\penalty\@M w + \alpha\penalty10000 u + \alpha\penalty10000\beta"
+    )
+    penalty_spaces = (
+        r"h_{\penalty\ \tau}^{\mu} + h_{\nu}^{\penalty\ \lambda} + "
+        r"\text{Fig.\penalty\ 2} + a \penalty\ b + x\penalty\ "
+    )
+    penalty_lb = r"a\penalty\\ b"
+    breaks = (
+        r"a\nobreak + \leavevmode b + \noindent\indent c\unskip + \ignorespaces d + "
+        r"e \linebreak[4] + f \nolinebreak[2] + g \pagebreak + h \nopagebreak[0]"
+    )
+    guards = (
+        r"a + \allowbreak b + \penaltyfoo + \pagecolorfoo{x} + \nobreakfoo + "
+        r"\\penalty 10000 + \\pagecolor{red}"
+    )
+    html = f"""
+    <html><body><article class="ltx_document">
+      <div class="ltx_algorithm"><div class="ltx_listing">
+        <div class="ltx_listingline"><span class="ltx_tag ltx_tag_listingline">1:</span><math
+          alttext="{algo1}" display="inline"></math></div>
+        <div class="ltx_listingline"><span class="ltx_tag ltx_tag_listingline">2:</span><math
+          alttext="{algo2}" display="inline"></math></div>
+      </div></div>
+      <p class="ltx_p">0.837 <math alttext="\\pm\\penalty\\ 0.015" display="inline"></math>
+        and extremely low Bleu score of <math alttext="\\penalty\\ 1" display="inline"></math>.</p>
+      <p class="ltx_p">Pagecolor <math alttext="{pagecolor_more}" display="inline"></math>,
+        penalties <math alttext="{penalty_nums}" display="inline"></math>,
+        blank penalty <math alttext="{penalty_spaces}" display="inline"></math>,
+        linebreak <math alttext="{penalty_lb}" display="inline"></math>.</p>
+      <p class="ltx_p">Breaks <math alttext="{breaks}" display="inline"></math>,
+        guards <math alttext="{guards}" display="inline"></math>.</p>
+      <math alttext="a % \\penalty 10000 \\pagecolor{{red}}&#10;+ \\penalty\\ b"
+        display="block"></math>
+    </article></body></html>
+    """
+    assert convert(html).markdown == (
+        "```algorithm\n"
+        r"1: $S\leftarrow\hbox{EXTRACT\_WORD\_NGRAMS\_WITH\_COUNTS}(x)$"
+        "\n"
+        r"2: $Score[i]\leftarrow\hbox{NGRAM\_OVERLAP\_SCORE}(S,Q[i])$"
+        "\n```\n\n"
+        r"0.837 $\pm 0.015$ and extremely low Bleu score of $1$."
+        "\n\n"
+        r"Pagecolor ${a} + b + \alpha x + \text{hi there}$, "
+        r"penalties $x + y + z + w + \alpha u + \alpha\beta$, "
+        r"blank penalty $h_{\tau}^{\mu} + h_{\nu}^{\lambda} + \text{Fig. 2} + a b + x$, "
+        r"linebreak $a\\ b$."
+        "\n\n"
+        r"Breaks $a + b + c + d + e + f + g + h$, "
+        r"guards $a + \allowbreak b + \penaltyfoo + \pagecolorfoo{x} + \nobreakfoo + "
+        r"\\penalty 10000 + \\pagecolor{red}$."
+        "\n\n"
+        "$$\n"
+        "a % \\penalty 10000 \\pagecolor{red}\n"
+        "+ b\n"
+        "$$"
+    )

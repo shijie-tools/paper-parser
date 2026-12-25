@@ -49,7 +49,7 @@ $$
 the first step in the computation is to calculate the inverse metric, $g^{\mu\nu}$. This is only possible as an infinite power series, namely
 
 $$
-g^{\mu\nu}=\bar{g}^{\mu\nu}-\kappa h^{\mu\nu}+\kappa^{2}h_{\penalty\ \tau}^{\mu}h^{\tau\nu}+\mathcal{O}(h^{2}) \tag{6}
+g^{\mu\nu}=\bar{g}^{\mu\nu}-\kappa h^{\mu\nu}+\kappa^{2}h_{\tau}^{\mu}h^{\tau\nu}+\mathcal{O}(h^{2}) \tag{6}
 $$
 
 let us note that indices are raised with the $\bar{g}_{\mu\nu}$ metric, there is no closed formula in the general case. The same thing happens with the determinant of the metric.
@@ -85,21 +85,21 @@ $$
 where
 
 $$
-R_{\mu\nu}^{\text{\tiny{(1)}}}=\frac{\kappa}{2}\left[\bar{\nabla}_{\lambda}\bar{\nabla}_{\mu}h_{\nu}^{\penalty\ \lambda}+\bar{\nabla}_{\lambda}\bar{\nabla}_{\nu}h_{\mu}^{\penalty\ \lambda}-\bar{\Box}h_{\mu\nu}\right]
+R_{\mu\nu}^{\text{\tiny{(1)}}}=\frac{\kappa}{2}\left[\bar{\nabla}_{\lambda}\bar{\nabla}_{\mu}h_{\nu}^{\lambda}+\bar{\nabla}_{\lambda}\bar{\nabla}_{\nu}h_{\mu}^{\lambda}-\bar{\Box}h_{\mu\nu}\right]
 $$
 
 $$
-R_{\mu\nu}^{\text{\tiny{(2)}}}=\frac{\kappa^{2}}{2}\Big[\bar{\nabla}_{\sigma}\left[h^{\sigma\rho}\bar{\nabla}_{\rho}h_{\mu\nu}\right]-\bar{\nabla}_{\sigma}h_{\mu}^{\penalty\ \rho}\bar{\nabla}_{\rho}h_{\nu}^{\penalty\ \sigma}+\bar{\nabla}^{\rho}h_{\mu}^{\penalty\ \sigma}\bar{\nabla}_{\rho}h_{\nu\sigma}-\frac{1}{2}\bar{\nabla}_{\mu}h_{\rho\sigma}\bar{\nabla}_{\nu}h^{\rho\sigma}\Big]
+R_{\mu\nu}^{\text{\tiny{(2)}}}=\frac{\kappa^{2}}{2}\Big[\bar{\nabla}_{\sigma}\left[h^{\sigma\rho}\bar{\nabla}_{\rho}h_{\mu\nu}\right]-\bar{\nabla}_{\sigma}h_{\mu}^{\rho}\bar{\nabla}_{\rho}h_{\nu}^{\sigma}+\bar{\nabla}^{\rho}h_{\mu}^{\sigma}\bar{\nabla}_{\rho}h_{\nu\sigma}-\frac{1}{2}\bar{\nabla}_{\mu}h_{\rho\sigma}\bar{\nabla}_{\nu}h^{\rho\sigma}\Big]
 $$
 
 $$
-R_{\mu\nu}^{\text{\tiny{(3)}}}=-\frac{\kappa^{3}}{2}h^{\rho\sigma}\bar{\nabla}_{\rho}h_{\mu\lambda}\bar{\nabla}_{\sigma}h_{\nu}^{\penalty\ \lambda} \tag{11}
+R_{\mu\nu}^{\text{\tiny{(3)}}}=-\frac{\kappa^{3}}{2}h^{\rho\sigma}\bar{\nabla}_{\rho}h_{\mu\lambda}\bar{\nabla}_{\sigma}h_{\nu}^{\lambda} \tag{11}
 $$
 
 The first term is essentially the Fierz-Pauli [5] equation for traceless spin 2 particles in flat space. Hereinafter we will use
 
 $$
-FP_{\mu\nu}\equiv\frac{1}{2}\left[\bar{\nabla}_{\lambda}\bar{\nabla}_{\mu}h_{\nu}^{\penalty\ \lambda}+\bar{\nabla}_{\lambda}\bar{\nabla}_{\nu}h_{\mu}^{\penalty\ \lambda}-\bar{\Box}h_{\mu\nu}\right] \tag{12}
+FP_{\mu\nu}\equiv\frac{1}{2}\left[\bar{\nabla}_{\lambda}\bar{\nabla}_{\mu}h_{\nu}^{\lambda}+\bar{\nabla}_{\lambda}\bar{\nabla}_{\nu}h_{\mu}^{\lambda}-\bar{\Box}h_{\mu\nu}\right] \tag{12}
 $$
 
 in the references it was proved that
